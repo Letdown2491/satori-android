@@ -169,6 +169,8 @@ fun ZapDialog(
         PaymentTargetSheet(target = target) { selectedTarget = null }
     }
 
+    val walletOff = LocalWalletOff.current
+
     // Lightning zapping needs a connected wallet and a recipient lightning address.
     // When either is missing but the author published NIP-A3 payment targets, show
     // those instead of dead-ending.
@@ -176,10 +178,21 @@ fun ZapDialog(
         if (paymentTargets.isNotEmpty()) {
             PaymentTargetsOnlyDialog(
                 targets = paymentTargets,
-                showGoToWallet = !isWalletConnected,
+                showGoToWallet = !isWalletConnected && !walletOff,
                 onTargetClick = { selectedTarget = it },
                 onGoToWallet = onGoToWallet,
                 onDismiss = onDismiss
+            )
+            return
+        }
+        if (walletOff) {
+            AlertDialog(
+                onDismissRequest = onDismiss,
+                title = { Text(stringResource(R.string.zap_off_title)) },
+                text = { Text(stringResource(R.string.zap_off_anonymous)) },
+                confirmButton = {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_ok)) }
+                }
             )
             return
         }

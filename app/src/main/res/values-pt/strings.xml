@@ -854,4 +854,6 @@
     <string name="feed_filter_loading">Procurando publicações…</string>
     <string name="feed_filter_empty">Ainda não há nada para mostrar</string>
     <string name="cd_feed_filter">Mostrando: %1$s</string>
+    <string name="zap_off_title">Os zaps estão desativados</string>
+    <string name="zap_off_anonymous">Você não pode pagar com sua carteira no modo anônimo, porque o serviço da carteira poderia ver o pagamento.</string>
 </resources>

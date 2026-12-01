@@ -854,4 +854,6 @@
     <string name="feed_filter_loading">Ricerca dei post…</string>
     <string name="feed_filter_empty">Ancora niente da mostrare</string>
     <string name="cd_feed_filter">Visualizzazione: %1$s</string>
+    <string name="zap_off_title">Gli zap sono disattivati</string>
+    <string name="zap_off_anonymous">Non puoi pagare con il tuo portafoglio in modalità anonima, perché il suo servizio potrebbe vedere il pagamento.</string>
 </resources>

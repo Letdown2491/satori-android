@@ -851,4 +851,6 @@
     <string name="feed_filter_loading">Beiträge werden gesucht…</string>
     <string name="feed_filter_empty">Noch nichts vorhanden</string>
     <string name="cd_feed_filter">Angezeigt: %1$s</string>
+    <string name="zap_off_title">Zaps sind deaktiviert</string>
+    <string name="zap_off_anonymous">Im anonymen Modus kannst du nicht mit deiner Wallet bezahlen, weil dein Wallet-Dienst die Zahlung sehen könnte.</string>
 </resources>

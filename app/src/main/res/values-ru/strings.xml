@@ -815,4 +815,6 @@
     <string name="feed_filter_loading">Поиск публикаций…</string>
     <string name="feed_filter_empty">Пока ничего нет</string>
     <string name="cd_feed_filter">Показано: %1$s</string>
+    <string name="zap_off_title">Запы отключены</string>
+    <string name="zap_off_anonymous">В анонимном режиме нельзя платить из кошелька, потому что сервис кошелька может увидеть платёж.</string>
 </resources>

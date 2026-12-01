@@ -851,4 +851,6 @@
     <string name="feed_filter_loading">게시물을 찾는 중…</string>
     <string name="feed_filter_empty">아직 표시할 내용이 없습니다</string>
     <string name="cd_feed_filter">표시 중: %1$s</string>
+    <string name="zap_off_title">잽이 꺼져 있습니다</string>
+    <string name="zap_off_anonymous">익명 모드에서는 지갑으로 결제할 수 없습니다. 지갑 서비스가 결제를 볼 수 있기 때문입니다.</string>
 </resources>

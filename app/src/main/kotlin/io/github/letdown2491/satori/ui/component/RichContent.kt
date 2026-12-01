@@ -143,6 +143,9 @@ data class MediaSettings(
         io.github.letdown2491.satori.repo.InterfacePreferences.MediaLayoutStyle.GALLERY
 )
 
+/** True in anonymous mode, when the account's wallet can't be used. */
+val LocalWalletOff = compositionLocalOf { false }
+
 val LocalMediaSettings = compositionLocalOf { MediaSettings() }
 
 internal data class AudioPostContext(
@@ -517,6 +520,8 @@ private fun LightningInvoiceCard(
     decoded: Bolt11.DecodedInvoice,
     onPayInvoice: (suspend (String) -> Boolean)?
 ) {
+    @Suppress("NAME_SHADOWING")
+    val onPayInvoice = onPayInvoice.takeUnless { LocalWalletOff.current }
     val primary = MaterialTheme.colorScheme.primary
     val onPrimary = MaterialTheme.colorScheme.onPrimary
     val isExpired = decoded.isExpired()

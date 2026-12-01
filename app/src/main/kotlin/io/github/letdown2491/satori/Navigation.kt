@@ -345,8 +345,11 @@ fun SatoriNavHost(
 
     // Always open Wallet on its main page, not the page it was left on.
     val openWallet: () -> Unit = {
-        walletViewModel.navigateHome()
-        navController.navigate(Routes.WALLET) { launchSingleTop = true }
+        // Opening Wallet would reconnect it
+        if (feedViewModel.anonMode.value == null) {
+            walletViewModel.navigateHome()
+            navController.navigate(Routes.WALLET) { launchSingleTop = true }
+        }
     }
     var scrollToTopTrigger by remember { mutableStateOf(0) }
     var addToListEventId by remember { mutableStateOf<String?>(null) }
@@ -402,10 +405,16 @@ fun SatoriNavHost(
         }
     }
     val onEnterAnonMode: () -> Unit = {
-        onAnonSwitch(feedViewModel.enterAnonMode { groupListViewModel.reset() })
+        onAnonSwitch(feedViewModel.enterAnonMode {
+            groupListViewModel.reset()
+            walletViewModel.suspendForAccountSwitch()
+        })
     }
     val onExitAnonMode: () -> Unit = {
-        onAnonSwitch(feedViewModel.exitAnonMode { groupListViewModel.reset() })
+        onAnonSwitch(feedViewModel.exitAnonMode(
+            beforeSwitch = { groupListViewModel.reset() },
+            afterSwitch = { walletViewModel.refreshState() }
+        ))
     }
 
     val startDestination = rememberSaveable {
@@ -767,6 +776,9 @@ fun SatoriNavHost(
             // Without the footer, this padding is only the audio player's. Mark it as
             // used so screens don't add the navigation bar or keyboard space twice.
             .then(if (showBottomBar) Modifier else Modifier.consumeWindowInsets(innerPadding))
+    ) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        io.github.letdown2491.satori.ui.component.LocalWalletOff provides (anonMode != null)
     ) {
     NavHost(
         navController = navController,
@@ -3652,6 +3664,7 @@ fun SatoriNavHost(
                 )
             }
         }
+    }
     }
 
     FloatingVideoPlayer(

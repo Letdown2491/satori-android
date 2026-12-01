@@ -850,4 +850,6 @@
     <string name="feed_filter_loading">Berichten zoeken…</string>
     <string name="feed_filter_empty">Nog niets om te tonen</string>
     <string name="cd_feed_filter">Weergave: %1$s</string>
+    <string name="zap_off_title">Zaps staan uit</string>
+    <string name="zap_off_anonymous">Je kunt in de anonieme modus niet met je wallet betalen, omdat je walletdienst de betaling kan zien.</string>
 </resources>

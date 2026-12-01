@@ -848,4 +848,6 @@
     <string name="feed_filter_loading">投稿を探しています…</string>
     <string name="feed_filter_empty">まだ何もありません</string>
     <string name="cd_feed_filter">表示中: %1$s</string>
+    <string name="zap_off_title">Zapはオフです</string>
+    <string name="zap_off_anonymous">匿名モードではウォレットから支払えません。ウォレットサービスに支払いを見られる可能性があるためです。</string>
 </resources>

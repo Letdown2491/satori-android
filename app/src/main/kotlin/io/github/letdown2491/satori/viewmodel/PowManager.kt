@@ -10,7 +10,6 @@ import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.PowPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -36,7 +35,7 @@ class PowManager(
     private val _status = MutableStateFlow<PowStatus>(PowStatus.Idle)
     val status: StateFlow<PowStatus> = _status
 
-    private var miningJob: Job? = null
+    private val posts = OneAtATime(scope)
 
     val isBusy: Boolean get() = _status.value is PowStatus.Mining
 
@@ -49,11 +48,10 @@ class PowManager(
         inboxPubkeys: Collection<String> = replyToPubkey?.let { listOf(it) } ?: emptyList(),
         onPublished: (() -> Unit)? = null
     ) {
-        miningJob?.cancel()
         val difficulty = powPrefs.getNoteDifficulty()
         val createdAt = System.currentTimeMillis() / 1000
 
-        miningJob = scope.launch {
+        posts.add {
             try {
                 _status.value = PowStatus.Mining(kind, 0, difficulty)
 
@@ -98,33 +96,36 @@ class PowManager(
                 }
 
                 if (sentCount == 0) {
-                    _status.value = PowStatus.Failed("No relays connected")
-                    delay(3000)
-                    _status.value = PowStatus.Idle
-                    return@launch
+                    showBriefly(PowStatus.Failed("No relays connected"))
+                    return@add
                 }
 
                 relayPool.trackPublish(event.id, sentCount)
                 eventRepo.addEvent(event)
                 onPublished?.invoke()
 
-                _status.value = PowStatus.Done("Published to $sentCount relay${if (sentCount != 1) "s" else ""}")
-                delay(3000)
-                _status.value = PowStatus.Idle
+                showBriefly(PowStatus.Done("Published to $sentCount relay${if (sentCount != 1) "s" else ""}"))
             } catch (e: kotlinx.coroutines.CancellationException) {
                 _status.value = PowStatus.Idle
                 throw e
             } catch (e: Exception) {
-                _status.value = PowStatus.Failed(e.message ?: "Mining failed")
-                delay(3000)
-                _status.value = PowStatus.Idle
+                showBriefly(PowStatus.Failed(e.message ?: "Mining failed"))
             }
         }
     }
 
-    fun cancel() {
-        miningJob?.cancel()
-        miningJob = null
-        _status.value = PowStatus.Idle
+    /** Shows a result for a few seconds, unless the next post starts first. */
+    private fun showBriefly(result: PowStatus) {
+        _status.value = result
+        scope.launch {
+            try {
+                delay(3000)
+            } finally {
+                _status.compareAndSet(result, PowStatus.Idle)
+            }
+        }
     }
+
+    /** Cancels the post in progress. Any others waiting are still sent. */
+    fun cancel() = posts.cancelRunning()
 }

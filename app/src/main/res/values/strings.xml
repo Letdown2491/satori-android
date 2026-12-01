@@ -879,4 +879,6 @@
     <string name="feed_filter_loading">Looking for posts…</string>
     <string name="feed_filter_empty">Nothing to show yet</string>
     <string name="cd_feed_filter">Showing: %1$s</string>
+    <string name="zap_off_title">Zaps are off</string>
+    <string name="zap_off_anonymous">You can\'t pay from your wallet in anonymous mode, because your wallet service could see the payment.</string>
 </resources>

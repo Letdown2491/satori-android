@@ -67,7 +67,9 @@ class SocialActionManager(
     private val scope: CoroutineScope,
     private val saver: ReplaceableEventSaver,
     private val getSigner: () -> NostrSigner?,
-    private val getUserPubkey: () -> String?
+    private val getUserPubkey: () -> String?,
+    /** Why zaps are off, or null if they can be sent. */
+    private val zapsOffMessage: () -> String?
 ) {
     private val _zapInProgress = MutableStateFlow<Set<String>>(emptySet())
     val zapInProgress: StateFlow<Set<String>> = _zapInProgress
@@ -348,6 +350,10 @@ class SocialActionManager(
      *   "a" tag instead of "e" so the receipt is associated with the addressable event.
      */
     fun sendZap(event: NostrEvent, amountMsats: Long, message: String = "", isAnonymous: Boolean = false, isPrivate: Boolean = false, extraRelayHints: List<String> = emptyList(), recipientOverride: String? = null, eventATag: String? = null) {
+        zapsOffMessage()?.let {
+            _zapError.tryEmit(it)
+            return
+        }
         // NIP-17 private reply targets must use DIP-03. The synthetic event's id is the
         // rumor id and its created_at is the rumor timestamp — both feed the existing
         // ephemeral derivation cleanly. Force the flag even if the caller forgot it so a
@@ -458,6 +464,10 @@ class SocialActionManager(
         isAnonymous: Boolean = false,
         rumorId: String? = null
     ) {
+        zapsOffMessage()?.let {
+            _zapError.tryEmit(it)
+            return
+        }
         val lud16 = eventRepo.getProfileData(pubkey)?.lud16
         if (lud16.isNullOrBlank()) {
             _zapError.tryEmit("This user has no lightning address")
@@ -537,6 +547,10 @@ class SocialActionManager(
         message: String = "",
         isAnonymous: Boolean = false
     ) {
+        zapsOffMessage()?.let {
+            _zapError.tryEmit(it)
+            return
+        }
         val profileData = eventRepo.getProfileData(pollEvent.pubkey)
         val lud16 = profileData?.lud16
         if (lud16.isNullOrBlank()) {

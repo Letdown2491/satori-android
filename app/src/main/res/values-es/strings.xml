@@ -854,4 +854,6 @@
     <string name="feed_filter_loading">Buscando publicaciones…</string>
     <string name="feed_filter_empty">Aún no hay nada</string>
     <string name="cd_feed_filter">Mostrando: %1$s</string>
+    <string name="zap_off_title">Los zaps están desactivados</string>
+    <string name="zap_off_anonymous">No puedes pagar con tu billetera en modo anónimo, porque el servicio de tu billetera podría ver el pago.</string>
 </resources>

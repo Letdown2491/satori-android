@@ -849,4 +849,6 @@
     <string name="feed_filter_loading">正在查找帖子…</string>
     <string name="feed_filter_empty">暂无内容</string>
     <string name="cd_feed_filter">当前显示：%1$s</string>
+    <string name="zap_off_title">打闪已关闭</string>
+    <string name="zap_off_anonymous">匿名模式下无法使用钱包付款，因为钱包服务可能会看到这笔付款。</string>
 </resources>

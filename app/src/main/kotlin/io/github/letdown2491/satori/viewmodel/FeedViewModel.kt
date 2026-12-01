@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.viewmodel
 
+import io.github.letdown2491.satori.repo.NoWallet
+import io.github.letdown2491.satori.R
 import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
@@ -199,14 +201,18 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Ends the anonymous session and goes back to the signed-in account. */
-    fun exitAnonMode(beforeSwitch: suspend () -> Unit): Boolean {
+    /**
+     * Ends the anonymous session and goes back to the signed-in account. [afterSwitch] runs once
+     * that account is ready.
+     */
+    fun exitAnonMode(beforeSwitch: suspend () -> Unit, afterSwitch: () -> Unit): Boolean {
         if (_anonMode.value == null) return false
         return beginSwitch {
             beforeSwitch()
             endAnonymousSession()
             accountScope.start()
             _accountSwitching.value = false
+            afterSwitch()
         }
     }
 
@@ -343,8 +349,9 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     val nwcRepo = NwcRepository(app, relayPool, pubkeyHex)
     val walletModeRepo = WalletModeRepository(app, pubkeyHex)
 
+    /** The account's wallet, or [NoWallet] in anonymous mode. */
     val activeWalletProvider: WalletProvider
-        get() = nwcRepo
+        get() = if (keyRepo.identity.isAnonymous) NoWallet else nwcRepo
 
     val zapSender = ZapSender(keyRepo, { activeWalletProvider }, relayPool, relayListRepo, { HttpClientFactory.getGeneralClient() }, interfacePrefs)
     val powManager = PowManager(powPrefs, relayPool, outboxRouter, eventRepo, accountScope)
@@ -379,7 +386,10 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         pinRepo, deletedEventsRepo, { activeWalletProvider }, customEmojiRepo, zapSender, powPrefs, interfacePrefs,
         relayListRepo, accountScope, saver,
         getSigner = { signer },
-        getUserPubkey = { getUserPubkey() }
+        getUserPubkey = { getUserPubkey() },
+        zapsOffMessage = {
+            if (keyRepo.identity.isAnonymous) app.getString(R.string.zap_off_anonymous) else null
+        }
     )
 
     val listCrud: ListCrudManager = ListCrudManager(
