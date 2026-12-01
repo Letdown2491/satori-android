@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/src/main/ic_launcher-playstore.png" width="96" alt="">
+  <img src="app/src/main/ic_launcher-playstore.png" width="96" alt="Satori icon">
 </p>
 
 <h1 align="center">Satori for Android</h1>
@@ -9,11 +9,10 @@
 Satori is a calm, open-source [Nostr](https://nostr.com) app for Android. Like and repost counts stay out of the way until you ask for them, spam is filtered on your phone, and your private key can stay in a signer app or bunker. It's also on [desktop](https://github.com/Letdown2491/satori-desktop).
 
 <p align="center">
-  <img src="docs/screenshots/timeline.png" width="19%" alt="The Home feed, with the New post button in the center of the bottom bar">
-  <img src="docs/screenshots/start.png" width="19%" alt="Satori's start screen">
-  <img src="docs/screenshots/login.png" width="19%" alt="The sign-in page, with a field for an npub or bunker link and a button to sign in with a signer app">
-  <img src="docs/screenshots/relays.png" width="19%" alt="The Your network, your relays setup screen">
-  <img src="docs/screenshots/wallet.png" width="19%" alt="The Nostr Wallet Connect screen, where you connect or restore a wallet">
+  <img src="docs/screenshots/login.png" width="24%" alt="The sign-in page, with a field for an npub or bunker link and a button to sign in with a signer app">
+  <img src="docs/screenshots/timeline.png" width="24%" alt="The Home feed, with the New post button in the center of the bottom bar">
+  <img src="docs/screenshots/thread.png" width="24%" alt="A thread with a post, a reply and a box for writing your own reply">
+  <img src="docs/screenshots/wallet.png" width="24%" alt="The Nostr Wallet Connect screen, where you connect or restore a wallet">
 </p>
 
 > **Early development:** there are no Satori releases yet. To try it, [build it yourself](CONTRIBUTING.md#build-the-app).
