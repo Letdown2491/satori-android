@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.ui.unit.em
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.PaddingValues
@@ -188,7 +189,7 @@ fun OutlinedTextField(
         label = label,
         placeholder = placeholder,
         trailingIcon = trailingIcon,
-        supportingText = supportingText,
+        supportingText = supportingText?.let { { SupportingText(it) } },
         isError = isError,
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
@@ -200,6 +201,11 @@ fun OutlinedTextField(
         colors = satoriTextFieldColors()
     )
 }
+
+/** Without this, text below a field uses the taller line height of the text inside it. */
+@Composable
+private fun SupportingText(content: @Composable () -> Unit) =
+    ProvideTextStyle(LocalTextStyle.current.copy(lineHeight = 1.4.em), content)
 
 /** The same field, for screens that track the cursor. */
 @Composable
@@ -233,7 +239,7 @@ fun OutlinedTextField(
         label = label,
         placeholder = placeholder,
         trailingIcon = trailingIcon,
-        supportingText = supportingText,
+        supportingText = supportingText?.let { { SupportingText(it) } },
         isError = isError,
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,

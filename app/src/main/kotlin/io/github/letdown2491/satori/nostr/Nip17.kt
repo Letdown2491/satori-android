@@ -302,6 +302,8 @@ object Nip17 {
             throw e
         } catch (e: SignerCancelledException) {
             throw e
+        } catch (e: SignerUnavailableException) {
+            throw e
         } catch (_: Exception) {
             null
         }

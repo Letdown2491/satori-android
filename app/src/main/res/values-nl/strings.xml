@@ -51,12 +51,9 @@
     <!-- Auth Screen -->
     <string name="auth_sign_up">Aanmelden</string>
     <string name="auth_log_in">Inloggen</string>
-    <string name="auth_login_with_signer">Inloggen met Signer</string>
+    <string name="auth_login_with_signer">Inloggen met signer-app</string>
     <string name="auth_or_log_in_with_key">Of log in met je sleutel</string>
-    <string name="auth_nsec_or_npub">nsec of npub…</string>
     <string name="auth_satori">Satori</string>
-    <string name="auth_hide_key">Sleutel verbergen</string>
-    <string name="auth_show_key">Sleutel tonen</string>
 
     <!-- Buttons -->
     <string name="btn_continue">Doorgaan</string>
@@ -668,7 +665,7 @@
     <string name="drawer_payment_targets">Betaalbestemmingen</string>
     <string name="auth_tagline">Nostr, met helderheid.</string>
     <string name="remove_saved_key_title">Opgeslagen privésleutel verwijderen?</string>
-    <string name="remove_saved_key_text_signer">De privésleutel (nsec) van dit account is opgeslagen in deze app. Als je inlogt met een signer-app, wordt de opgeslagen kopie verwijderd. Zorg eerst dat je een back-up hebt, want niemand kan een verloren sleutel herstellen.</string>
+    <string name="remove_saved_key_text_signer">De privésleutel (nsec) van dit account is opgeslagen in deze app. Als je inlogt met een signer-app of bunker, wordt de opgeslagen kopie verwijderd. Zorg eerst dat je een back-up hebt, want niemand kan een verloren sleutel herstellen.</string>
     <string name="remove_saved_key_text_read_only">De privésleutel (nsec) van dit account is opgeslagen in deze app. Als je alleen met de publieke sleutel inlogt, wordt de opgeslagen kopie verwijderd en kun je niets meer plaatsen. Zorg eerst dat je een back-up hebt, want niemand kan een verloren sleutel herstellen.</string>
     <string name="remove_saved_key_confirm">Sleutel verwijderen en inloggen</string>
     <string name="btn_copy_private_key">Privésleutel kopiëren</string>
@@ -845,11 +842,28 @@
     <string name="btn_read_article">Lezen</string>
     <string name="feed_filter_all">Alles</string>
     <string name="feed_filter_articles">Artikelen</string>
-    <string name="feed_filter_media">Foto\'s en video\'s</string>
     <string name="feed_filter_polls">Peilingen</string>
     <string name="feed_filter_loading">Berichten zoeken…</string>
     <string name="feed_filter_empty">Nog niets om te tonen</string>
     <string name="cd_feed_filter">Weergave: %1$s</string>
     <string name="zap_off_title">Zaps staan uit</string>
     <string name="zap_off_anonymous">Je kunt in de anonieme modus niet met je wallet betalen, omdat je walletdienst de betaling kan zien.</string>
+    <string name="auth_npub_or_bunker">npub of bunkerlink</string>
+    <string name="auth_npub_or_bunker_help">Gebruik een bunkerlink om in te loggen met een externe signer, of een npub om rond te kijken zonder te plaatsen.</string>
+    <string name="auth_hide_link">Link verbergen</string>
+    <string name="auth_show_link">Link tonen</string>
+    <string name="auth_connecting">Wachten op je signer. Mogelijk moet je de verbinding daar goedkeuren.</string>
+    <string name="auth_error_invalid">Voer een npub of bunkerlink in.</string>
+    <string name="auth_error_bunker_link">Deze bunkerlink is ongeldig. Kopieer hem opnieuw vanuit je signer.</string>
+    <string name="auth_error_unreachable">De relays van je signer zijn niet bereikbaar. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="auth_error_no_reply">Je signer heeft niet gereageerd. Controleer of hij online is en probeer het opnieuw met een nieuwe link.</string>
+    <string name="auth_error_refused">Je signer heeft de verbinding niet geaccepteerd. Links werken vaak maar één keer, dus probeer een nieuwe.</string>
+    <string name="bunker_approval_title">De pagina van je signer openen?</string>
+    <string name="bunker_approval_text">Je signer wil dat je een verzoek goedkeurt op %1$s. Ga alleen verder als je deze site vertrouwt.</string>
+    <string name="bunker_approval_open">Pagina openen</string>
+    <string name="bunker_approval_failed">De pagina kon niet worden geopend.</string>
+    <string name="keys_signer_info">Een signer ondertekent voor dit account. De privésleutel is niet op deze telefoon opgeslagen.</string>
+    <string name="private_key_backup_note">Maak een back-up van je privésleutel, want niemand kan hem herstellen als je hem kwijtraakt. Je kunt niet met een nsec inloggen bij Satori. Als je dit account na het uitloggen weer wilt gebruiken, voeg de sleutel dan eerst toe aan een signer-app of bunker.</string>
+    <string name="feed_filter_photos">Foto\'s</string>
+    <string name="feed_filter_videos">Video\'s</string>
 </resources>

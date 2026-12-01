@@ -22,6 +22,8 @@ import io.github.letdown2491.satori.repo.MetadataFetcher
 import io.github.letdown2491.satori.repo.NotificationRepository
 import io.github.letdown2491.satori.repo.ProfileRepository
 import io.github.letdown2491.satori.nostr.Nip57
+import io.github.letdown2491.satori.nostr.Nip68
+import io.github.letdown2491.satori.nostr.Nip71
 import io.github.letdown2491.satori.nostr.Nip69
 import io.github.letdown2491.satori.nostr.Nip88
 import io.github.letdown2491.satori.nostr.RelaySet
@@ -37,9 +39,11 @@ import kotlin.coroutines.CoroutineContext
 
 enum class FeedContentFilter(val kinds: Set<Int>?) {
     ALL(null),
-    TEXT_ONLY(setOf(1, 6)),
+    /** Quotes are notes too. A repost shows the original post, so only reposted notes appear. */
+    NOTES_ONLY(setOf(1, 6)),
     ARTICLES_ONLY(setOf(30023)),
-    GALLERY_ONLY(setOf(20, 21, 22)),
+    PHOTOS_ONLY(setOf(Nip68.KIND_PICTURE)),
+    VIDEOS_ONLY(setOf(Nip71.KIND_VIDEO_HORIZONTAL, Nip71.KIND_VIDEO_VERTICAL)),
     POLLS_ONLY(setOf(Nip88.KIND_POLL, Nip69.KIND_ZAP_POLL));
 
     /** Each filter has its own, so posts that arrive after a switch still belong to the right one. */
@@ -135,12 +139,12 @@ class FeedSubscriptionManager(
     }
 
     /**
-     * The normal feed only covers recent days, which may have no articles, gallery posts or polls,
+     * The normal feed only covers recent days, which may have no articles, photos, videos or polls,
      * so this also asks for older ones.
      */
     private fun loadFilteredPosts() {
         val filter = _feedContentFilter.value
-        if (filter == FeedContentFilter.ALL || filter == FeedContentFilter.TEXT_ONLY) return
+        if (filter == FeedContentFilter.ALL || filter == FeedContentFilter.NOTES_ONLY) return
         if (_feedType.value == FeedType.RELAY) return
         loadOlder(before = System.currentTimeMillis() / 1000 + 1)
     }

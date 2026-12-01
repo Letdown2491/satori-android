@@ -51,12 +51,9 @@
     <!-- Auth Screen -->
     <string name="auth_sign_up">회원가입</string>
     <string name="auth_log_in">로그인</string>
-    <string name="auth_login_with_signer">서명으로 로그인</string>
+    <string name="auth_login_with_signer">서명 앱으로 로그인</string>
     <string name="auth_or_log_in_with_key">또는 키로 로그인</string>
-    <string name="auth_nsec_or_npub">nsec 또는 npub…</string>
     <string name="auth_satori">Satori</string>
-    <string name="auth_hide_key">키 숨기기</string>
-    <string name="auth_show_key">키 표시</string>
 
     <!-- Buttons -->
     <string name="btn_continue">계속</string>
@@ -668,7 +665,7 @@
     <string name="drawer_payment_targets">결제 대상</string>
     <string name="auth_tagline">Nostr를 명료하게.</string>
     <string name="remove_saved_key_title">저장된 개인 키를 삭제하시겠습니까?</string>
-    <string name="remove_saved_key_text_signer">이 계정의 개인 키(nsec)가 이 앱에 저장되어 있습니다. 서명 앱으로 로그인하면 저장된 사본이 삭제됩니다. 잃어버린 키는 누구도 복구할 수 없으므로 먼저 백업이 있는지 확인하세요.</string>
+    <string name="remove_saved_key_text_signer">이 계정의 개인 키(nsec)가 이 앱에 저장되어 있습니다. 서명 앱이나 bunker로 로그인하면 저장된 사본이 삭제됩니다. 잃어버린 키는 누구도 복구할 수 없으므로 먼저 백업이 있는지 확인하세요.</string>
     <string name="remove_saved_key_text_read_only">이 계정의 개인 키(nsec)가 이 앱에 저장되어 있습니다. 공개 키로만 로그인하면 저장된 사본이 삭제되고 게시할 수 없게 됩니다. 잃어버린 키는 누구도 복구할 수 없으므로 먼저 백업이 있는지 확인하세요.</string>
     <string name="remove_saved_key_confirm">키 삭제 후 로그인</string>
     <string name="btn_copy_private_key">개인 키 복사</string>
@@ -846,11 +843,28 @@
     <string name="btn_read_article">읽기</string>
     <string name="feed_filter_all">전체</string>
     <string name="feed_filter_articles">아티클</string>
-    <string name="feed_filter_media">사진 및 동영상</string>
     <string name="feed_filter_polls">투표</string>
     <string name="feed_filter_loading">게시물을 찾는 중…</string>
     <string name="feed_filter_empty">아직 표시할 내용이 없습니다</string>
     <string name="cd_feed_filter">표시 중: %1$s</string>
     <string name="zap_off_title">잽이 꺼져 있습니다</string>
     <string name="zap_off_anonymous">익명 모드에서는 지갑으로 결제할 수 없습니다. 지갑 서비스가 결제를 볼 수 있기 때문입니다.</string>
+    <string name="auth_npub_or_bunker">npub 또는 bunker 링크</string>
+    <string name="auth_npub_or_bunker_help">bunker 링크로 원격 서명기를 사용해 로그인하거나, npub으로 게시 없이 둘러보세요.</string>
+    <string name="auth_hide_link">링크 숨기기</string>
+    <string name="auth_show_link">링크 표시</string>
+    <string name="auth_connecting">서명기의 응답을 기다리는 중입니다. 서명기에서 연결을 승인해야 할 수 있습니다.</string>
+    <string name="auth_error_invalid">npub 또는 bunker 링크를 입력하세요.</string>
+    <string name="auth_error_bunker_link">올바르지 않은 bunker 링크입니다. 서명기에서 다시 복사하세요.</string>
+    <string name="auth_error_unreachable">서명기의 릴레이에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="auth_error_no_reply">서명기가 응답하지 않았습니다. 온라인 상태인지 확인한 후 새 링크로 다시 시도하세요.</string>
+    <string name="auth_error_refused">서명기가 연결을 수락하지 않았습니다. 링크는 한 번만 사용할 수 있는 경우가 많으니 새 링크로 시도하세요.</string>
+    <string name="bunker_approval_title">서명기 페이지를 열까요?</string>
+    <string name="bunker_approval_text">서명기가 %1$s에서 요청을 승인해 달라고 합니다. 이 사이트를 신뢰하는 경우에만 계속하세요.</string>
+    <string name="bunker_approval_open">페이지 열기</string>
+    <string name="bunker_approval_failed">페이지를 열 수 없습니다.</string>
+    <string name="keys_signer_info">서명기가 이 계정의 서명을 처리합니다. 개인 키는 이 휴대전화에 저장되어 있지 않습니다.</string>
+    <string name="private_key_backup_note">잃어버린 개인 키는 누구도 복구할 수 없으므로 백업해 두세요. nsec으로는 Satori에 로그인할 수 없습니다. 로그아웃한 후 이 계정을 다시 사용하려면 먼저 서명 앱이나 bunker에 키를 추가하세요.</string>
+    <string name="feed_filter_photos">사진</string>
+    <string name="feed_filter_videos">동영상</string>
 </resources>

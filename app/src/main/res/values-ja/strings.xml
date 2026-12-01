@@ -51,12 +51,9 @@
     <!-- Auth Screen -->
     <string name="auth_sign_up">サインアップ</string>
     <string name="auth_log_in">ログイン</string>
-    <string name="auth_login_with_signer">サイナーでログイン</string>
+    <string name="auth_login_with_signer">署名アプリでログイン</string>
     <string name="auth_or_log_in_with_key">または鍵でログイン</string>
-    <string name="auth_nsec_or_npub">nsecまたはnpub…</string>
     <string name="auth_satori">Satori</string>
-    <string name="auth_hide_key">鍵を隠す</string>
-    <string name="auth_show_key">鍵を表示</string>
 
     <!-- Buttons -->
     <string name="btn_continue">続ける</string>
@@ -667,7 +664,7 @@
     <string name="drawer_payment_targets">支払い先</string>
     <string name="auth_tagline">Nostrを、明快に。</string>
     <string name="remove_saved_key_title">保存済みの秘密鍵を削除しますか？</string>
-    <string name="remove_saved_key_text_signer">このアカウントの秘密鍵（nsec）はこのアプリに保存されています。署名アプリでログインすると、保存された秘密鍵は削除されます。失くした鍵は誰にも復元できないため、先にバックアップがあることを確認してください。</string>
+    <string name="remove_saved_key_text_signer">このアカウントの秘密鍵（nsec）はこのアプリに保存されています。署名アプリまたはbunkerでログインすると、保存された秘密鍵は削除されます。失くした鍵は誰にも復元できないため、先にバックアップがあることを確認してください。</string>
     <string name="remove_saved_key_text_read_only">このアカウントの秘密鍵（nsec）はこのアプリに保存されています。公開鍵だけでログインすると、保存された秘密鍵は削除され、投稿できなくなります。失くした鍵は誰にも復元できないため、先にバックアップがあることを確認してください。</string>
     <string name="remove_saved_key_confirm">鍵を削除してログイン</string>
     <string name="btn_copy_private_key">秘密鍵をコピー</string>
@@ -843,11 +840,28 @@
     <string name="btn_read_article">読む</string>
     <string name="feed_filter_all">すべて</string>
     <string name="feed_filter_articles">記事</string>
-    <string name="feed_filter_media">写真と動画</string>
     <string name="feed_filter_polls">投票</string>
     <string name="feed_filter_loading">投稿を探しています…</string>
     <string name="feed_filter_empty">まだ何もありません</string>
     <string name="cd_feed_filter">表示中: %1$s</string>
     <string name="zap_off_title">Zapはオフです</string>
     <string name="zap_off_anonymous">匿名モードではウォレットから支払えません。ウォレットサービスに支払いを見られる可能性があるためです。</string>
+    <string name="auth_npub_or_bunker">npubまたはbunkerリンク</string>
+    <string name="auth_npub_or_bunker_help">bunkerリンクを使うとリモート署名でログインできます。npubでは投稿はできず、閲覧のみできます。</string>
+    <string name="auth_hide_link">リンクを隠す</string>
+    <string name="auth_show_link">リンクを表示</string>
+    <string name="auth_connecting">署名アプリの応答を待っています。署名アプリ側で接続の承認が必要な場合があります。</string>
+    <string name="auth_error_invalid">npubまたはbunkerリンクを入力してください。</string>
+    <string name="auth_error_bunker_link">このbunkerリンクは無効です。署名アプリからもう一度コピーしてください。</string>
+    <string name="auth_error_unreachable">署名アプリのリレーに接続できませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="auth_error_no_reply">署名アプリから応答がありませんでした。オンラインであることを確認し、新しいリンクでもう一度お試しください。</string>
+    <string name="auth_error_refused">署名アプリが接続を受け付けませんでした。リンクは一度しか使えないことが多いため、新しいリンクをお試しください。</string>
+    <string name="bunker_approval_title">署名アプリのページを開きますか？</string>
+    <string name="bunker_approval_text">署名アプリが%1$sでのリクエストの承認を求めています。このサイトを信頼できる場合のみ続けてください。</string>
+    <string name="bunker_approval_open">ページを開く</string>
+    <string name="bunker_approval_failed">ページを開けませんでした。</string>
+    <string name="keys_signer_info">このアカウントの署名は署名アプリが行います。秘密鍵はこの端末に保存されていません。</string>
+    <string name="private_key_backup_note">失くした秘密鍵は誰にも復元できないため、必ずバックアップしてください。Satoriにnsecでログインすることはできません。ログアウト後にこのアカウントを再び使うには、先に秘密鍵を署名アプリまたはbunkerに追加してください。</string>
+    <string name="feed_filter_photos">写真</string>
+    <string name="feed_filter_videos">動画</string>
 </resources>

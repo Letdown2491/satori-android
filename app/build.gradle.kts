@@ -26,7 +26,7 @@ android {
         applicationId = baseApplicationId
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
+        versionCode = 11
         versionName = "1.3.0"
         resValue("string", "app_name", "Satori")
 
@@ -103,6 +103,8 @@ android {
 dependencies {
     testImplementation(libs.kotlinx.serialization.json)
     testImplementation("junit:junit:4.13.2")
+    // Lets unit tests sign and encrypt on a computer. It isn't included in the app.
+    testImplementation(libs.secp256k1.kmp.jni.jvm)
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

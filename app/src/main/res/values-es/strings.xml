@@ -51,12 +51,9 @@
     <!-- Auth Screen -->
     <string name="auth_sign_up">Registrarse</string>
     <string name="auth_log_in">Iniciar Sesión</string>
-    <string name="auth_login_with_signer">Iniciar sesión con Firmador</string>
+    <string name="auth_login_with_signer">Iniciar sesión con una app de firma</string>
     <string name="auth_or_log_in_with_key">O inicia sesión con tu clave</string>
-    <string name="auth_nsec_or_npub">nsec o npub…</string>
     <string name="auth_satori">Satori</string>
-    <string name="auth_hide_key">Ocultar clave</string>
-    <string name="auth_show_key">Mostrar clave</string>
 
     <!-- Buttons -->
     <string name="btn_continue">Continuar</string>
@@ -669,7 +666,7 @@
     <string name="drawer_payment_targets">Destinos de pago</string>
     <string name="auth_tagline">Nostr, con claridad.</string>
     <string name="remove_saved_key_title">¿Eliminar la clave privada guardada?</string>
-    <string name="remove_saved_key_text_signer">La clave privada (nsec) de esta cuenta está guardada en esta app. Si inicias sesión con una app de firma, se eliminará la copia guardada. Antes, asegúrate de tener una copia de seguridad, porque nadie puede recuperar una clave perdida.</string>
+    <string name="remove_saved_key_text_signer">La clave privada (nsec) de esta cuenta está guardada en esta app. Si inicias sesión con una app de firma o un bunker, se eliminará la copia guardada. Antes, asegúrate de tener una copia de seguridad, porque nadie puede recuperar una clave perdida.</string>
     <string name="remove_saved_key_text_read_only">La clave privada (nsec) de esta cuenta está guardada en esta app. Si inicias sesión solo con la clave pública, se eliminará la copia guardada y no podrás publicar. Antes, asegúrate de tener una copia de seguridad, porque nadie puede recuperar una clave perdida.</string>
     <string name="remove_saved_key_confirm">Eliminar clave e iniciar sesión</string>
     <string name="btn_copy_private_key">Copiar clave privada</string>
@@ -849,11 +846,28 @@
     <string name="btn_read_article">Leer</string>
     <string name="feed_filter_all">Todo</string>
     <string name="feed_filter_articles">Artículos</string>
-    <string name="feed_filter_media">Fotos y vídeos</string>
     <string name="feed_filter_polls">Encuestas</string>
     <string name="feed_filter_loading">Buscando publicaciones…</string>
     <string name="feed_filter_empty">Aún no hay nada</string>
     <string name="cd_feed_filter">Mostrando: %1$s</string>
     <string name="zap_off_title">Los zaps están desactivados</string>
     <string name="zap_off_anonymous">No puedes pagar con tu billetera en modo anónimo, porque el servicio de tu billetera podría ver el pago.</string>
+    <string name="auth_npub_or_bunker">npub o enlace bunker</string>
+    <string name="auth_npub_or_bunker_help">Usa un enlace bunker para iniciar sesión con un firmador remoto, o un npub para explorar sin publicar.</string>
+    <string name="auth_hide_link">Ocultar enlace</string>
+    <string name="auth_show_link">Mostrar enlace</string>
+    <string name="auth_connecting">Esperando a tu firmador. Es posible que debas aprobar la conexión allí.</string>
+    <string name="auth_error_invalid">Introduce un npub o un enlace bunker.</string>
+    <string name="auth_error_bunker_link">Este enlace bunker no es válido. Cópialo de nuevo desde tu firmador.</string>
+    <string name="auth_error_unreachable">No se pudo conectar con los relays de tu firmador. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="auth_error_no_reply">Tu firmador no respondió. Comprueba que esté en línea e inténtalo de nuevo con un enlace nuevo.</string>
+    <string name="auth_error_refused">Tu firmador no aceptó la conexión. Los enlaces suelen funcionar una sola vez, así que prueba con uno nuevo.</string>
+    <string name="bunker_approval_title">¿Abrir la página de tu firmador?</string>
+    <string name="bunker_approval_text">Tu firmador quiere que apruebes una solicitud en %1$s. Continúa solo si confías en este sitio.</string>
+    <string name="bunker_approval_open">Abrir página</string>
+    <string name="bunker_approval_failed">No se pudo abrir la página.</string>
+    <string name="keys_signer_info">Un firmador firma por esta cuenta. Su clave privada no está guardada en este teléfono.</string>
+    <string name="private_key_backup_note">Haz una copia de seguridad de tu clave privada, porque nadie puede recuperarla si se pierde. No puedes iniciar sesión en Satori con un nsec. Para volver a usar esta cuenta después de cerrar sesión, primero añade la clave a una app de firma o a un bunker.</string>
+    <string name="feed_filter_photos">Fotos</string>
+    <string name="feed_filter_videos">Vídeos</string>
 </resources>

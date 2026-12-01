@@ -3,6 +3,7 @@ package io.github.letdown2491.satori.repo
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.SignerCancelledException
 import io.github.letdown2491.satori.nostr.SignerRejectedException
+import io.github.letdown2491.satori.nostr.SignerUnavailableException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,7 +21,7 @@ class GiftWrapQueue(owner: String?) {
     private class Session(val owner: String?) {
         val waiting = mutableListOf<PendingGiftWrap>()
         val mutex = Mutex()
-        /** Set when the user declines a request, until they open their DMs again. */
+        /** Set when the user declines a request or the signer can't be reached, until they open their DMs again. */
         var paused = false
         var workers = 0
     }
@@ -73,6 +74,9 @@ class GiftWrapQueue(owner: String?) {
                     } catch (e: SignerRejectedException) {
                         putBack(current, wrap, pause = true)
                     } catch (e: SignerCancelledException) {
+                        putBack(current, wrap, pause = true)
+                    } catch (e: SignerUnavailableException) {
+                        // Every message would fail, so keep them all for later
                         putBack(current, wrap, pause = true)
                     } catch (_: Exception) {
                         // This message can't be read. Continue with the rest.

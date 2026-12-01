@@ -3,6 +3,7 @@ package io.github.letdown2491.satori.repo
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.SignerCancelledException
 import io.github.letdown2491.satori.nostr.SignerRejectedException
+import io.github.letdown2491.satori.nostr.SignerUnavailableException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancelAndJoin
@@ -39,6 +40,21 @@ class GiftWrapQueueTest {
 
             process(a, userStarted = true)
             assertEquals(listOf("one"), delivered)
+        }
+    }
+
+    @Test fun `messages are kept if the signer can't be reached`() = runBlocking {
+        for (sent in listOf(true, false)) {
+            delivered.clear()
+            val asked = mutableListOf<String>()
+            add("one")
+            add("two")
+            process(a, userStarted = true) { asked += it; throw SignerUnavailableException(sent) }
+            assertEquals(listOf("one"), asked)
+            assertEquals(2, queue.count.value)
+
+            process(a, userStarted = true)
+            assertEquals(setOf("one", "two"), delivered.toSet())
         }
     }
 

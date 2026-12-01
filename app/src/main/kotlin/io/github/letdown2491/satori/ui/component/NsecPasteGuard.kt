@@ -49,12 +49,6 @@ import java.lang.ref.WeakReference
 private val NSEC_REGEX = Regex("nsec1[a-z0-9]{58}")
 
 object NsecPasteGuard {
-    /**
-     * Set to true while a screen that intentionally accepts nsec input (e.g. login/import)
-     * is visible, so key entry continues to work normally.
-     */
-    var nsecPasteAllowed: Boolean = false
-
     var warningVisible by mutableStateOf(false)
         private set
 
@@ -71,7 +65,6 @@ object NsecPasteGuard {
      * Only triggers when an nsec appears in newText that wasn't in currentText.
      */
     fun blockIfNsec(currentText: String, newText: String): Boolean {
-        if (nsecPasteAllowed) return false
         if (containsNsec(newText) && !containsNsec(currentText)) {
             warningVisible = true
             hideKeyboard()
@@ -96,7 +89,7 @@ object NsecPasteGuard {
 
     /** InputTransformation for BasicTextField(state = TextFieldState) fields. */
     val inputTransformation = InputTransformation {
-        if (!nsecPasteAllowed && containsNsec(asCharSequence().toString())) {
+        if (containsNsec(asCharSequence().toString())) {
             revertAllChanges()
             warningVisible = true
             hideKeyboard()

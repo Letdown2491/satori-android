@@ -51,12 +51,9 @@
     <!-- Auth Screen -->
     <string name="auth_sign_up">Registrati</string>
     <string name="auth_log_in">Accedi</string>
-    <string name="auth_login_with_signer">Accedi con Signer</string>
+    <string name="auth_login_with_signer">Accedi con un\'app di firma</string>
     <string name="auth_or_log_in_with_key">O accedi con la tua chiave</string>
-    <string name="auth_nsec_or_npub">nsec o npub…</string>
     <string name="auth_satori">Satori</string>
-    <string name="auth_hide_key">Nascondi chiave</string>
-    <string name="auth_show_key">Mostra chiave</string>
 
     <!-- Buttons -->
     <string name="btn_continue">Continua</string>
@@ -670,7 +667,7 @@
     <string name="drawer_payment_targets">Destinazioni di pagamento</string>
     <string name="auth_tagline">Nostr, con chiarezza.</string>
     <string name="remove_saved_key_title">Eliminare la chiave privata salvata?</string>
-    <string name="remove_saved_key_text_signer">La chiave privata (nsec) di questo account è salvata in questa app. Se accedi con un\'app di firma, la copia salvata verrà eliminata. Prima assicurati di avere un backup, perché nessuno può recuperare una chiave persa.</string>
+    <string name="remove_saved_key_text_signer">La chiave privata (nsec) di questo account è salvata in questa app. Se accedi con un\'app di firma o un bunker, la copia salvata verrà eliminata. Prima assicurati di avere un backup, perché nessuno può recuperare una chiave persa.</string>
     <string name="remove_saved_key_text_read_only">La chiave privata (nsec) di questo account è salvata in questa app. Se accedi solo con la chiave pubblica, la copia salvata verrà eliminata e non potrai pubblicare. Prima assicurati di avere un backup, perché nessuno può recuperare una chiave persa.</string>
     <string name="remove_saved_key_confirm">Elimina la chiave e accedi</string>
     <string name="btn_copy_private_key">Copia chiave privata</string>
@@ -849,11 +846,28 @@
     <string name="btn_read_article">Leggi</string>
     <string name="feed_filter_all">Tutto</string>
     <string name="feed_filter_articles">Articoli</string>
-    <string name="feed_filter_media">Foto e video</string>
     <string name="feed_filter_polls">Sondaggi</string>
     <string name="feed_filter_loading">Ricerca dei post…</string>
     <string name="feed_filter_empty">Ancora niente da mostrare</string>
     <string name="cd_feed_filter">Visualizzazione: %1$s</string>
     <string name="zap_off_title">Gli zap sono disattivati</string>
     <string name="zap_off_anonymous">Non puoi pagare con il tuo portafoglio in modalità anonima, perché il suo servizio potrebbe vedere il pagamento.</string>
+    <string name="auth_npub_or_bunker">npub o link bunker</string>
+    <string name="auth_npub_or_bunker_help">Usa un link bunker per accedere con un firmatario remoto, oppure un npub per esplorare senza pubblicare.</string>
+    <string name="auth_hide_link">Nascondi link</string>
+    <string name="auth_show_link">Mostra link</string>
+    <string name="auth_connecting">In attesa del firmatario. Potresti dover approvare la connessione lì.</string>
+    <string name="auth_error_invalid">Inserisci un npub o un link bunker.</string>
+    <string name="auth_error_bunker_link">Questo link bunker non è valido. Copialo di nuovo dal tuo firmatario.</string>
+    <string name="auth_error_unreachable">Impossibile raggiungere i relay del firmatario. Controlla la connessione e riprova.</string>
+    <string name="auth_error_no_reply">Il firmatario non ha risposto. Assicurati che sia online, poi riprova con un nuovo link.</string>
+    <string name="auth_error_refused">Il firmatario non ha accettato la connessione. I link spesso funzionano una sola volta, quindi provane uno nuovo.</string>
+    <string name="bunker_approval_title">Aprire la pagina del firmatario?</string>
+    <string name="bunker_approval_text">Il firmatario ti chiede di approvare una richiesta su %1$s. Continua solo se ti fidi di questo sito.</string>
+    <string name="bunker_approval_open">Apri pagina</string>
+    <string name="bunker_approval_failed">Impossibile aprire la pagina.</string>
+    <string name="keys_signer_info">Un firmatario firma per questo account. La chiave privata non è salvata su questo telefono.</string>
+    <string name="private_key_backup_note">Fai un backup della tua chiave privata, perché nessuno può recuperarla se viene persa. Non puoi accedere a Satori con un nsec. Per usare di nuovo questo account dopo la disconnessione, aggiungi prima la chiave a un\'app di firma o a un bunker.</string>
+    <string name="feed_filter_photos">Foto</string>
+    <string name="feed_filter_videos">Video</string>
 </resources>

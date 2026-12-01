@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import io.github.letdown2491.satori.nostr.BunkerConnection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -73,5 +74,61 @@ class AccountStoreTest {
         assertEquals("old-key", old.values["privkey_old"])
         assertFalse(migrated.signInWithoutKey("old", SigningMode.REMOTE, "amber"))
         assertEquals("old-key", migrated.activePrivkey)
+    }
+
+    private fun bunker(key: String) = BunkerConnection("signer", listOf("wss://old.example"), key)
+
+    private fun signInWithBunker(pubkey: String, connection: BunkerConnection, deleteSavedKey: Boolean = false) =
+        store.signInWithoutKey(
+            pubkey, SigningMode.BUNKER, deleteSavedKey = deleteSavedKey, bunker = connection
+        )
+
+    @Test fun `each account keeps its own remote signer connection`() {
+        assertTrue(signInWithBunker("a", bunker("a-client")))
+        assertTrue(signInWithBunker("b", bunker("b-client")))
+        store.switchTo("a")
+        assertEquals(SigningMode.BUNKER, store.signingMode)
+        assertNull(store.activePrivkey)
+
+        val reopened = AccountStore(prefs)
+        assertEquals("a-client", reopened.bunker("a")?.clientKey)
+        assertEquals("b-client", reopened.bunker("b")?.clientKey)
+
+        store.remove("a")
+        assertNull(store.bunker("a"))
+        assertFalse(prefs.values.values.any { "a-client" in it.toString() })
+        assertEquals("b-client", store.bunker("b")?.clientKey)
+    }
+
+    @Test fun `a remote signer doesn't replace a saved key unless the user confirms`() {
+        store.signInWithKey("a", "a-key")
+        assertFalse(signInWithBunker("a", bunker("client")))
+        assertEquals("a-key", store.savedKey("a"))
+        assertNull(store.bunker("a"))
+
+        assertTrue(signInWithBunker("a", bunker("client"), deleteSavedKey = true))
+        assertNull(store.savedKey("a"))
+        assertEquals("client", store.bunker("a")?.clientKey)
+    }
+
+    @Test fun `signing in another way deletes the remote signer connection`() {
+        signInWithBunker("a", bunker("client"))
+        store.signInWithoutKey("a", SigningMode.READ_ONLY)
+        assertNull(store.bunker("a"))
+    }
+
+    @Test fun `late relay changes don't bring back an old connection`() {
+        val old = bunker("old")
+        signInWithBunker("a", old)
+        store.updateBunkerRelays("a", old, listOf("wss://new.example"))
+        assertEquals(listOf("wss://new.example"), store.bunker("a")?.relays)
+
+        signInWithBunker("a", bunker("new"))
+        store.updateBunkerRelays("a", old, listOf("wss://late.example"))
+        assertEquals(bunker("new"), store.bunker("a"))
+
+        store.remove("a")
+        store.updateBunkerRelays("a", bunker("new"), listOf("wss://late.example"))
+        assertNull(store.bunker("a"))
     }
 }

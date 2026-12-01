@@ -5,6 +5,7 @@ import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.nostr.SignerCancelledException
 import io.github.letdown2491.satori.nostr.SignerRejectedException
+import io.github.letdown2491.satori.nostr.SignerUnavailableException
 import io.github.letdown2491.satori.relay.RelayReply
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
@@ -91,6 +92,8 @@ class CurrentRevision internal constructor(val event: NostrEvent?, private val s
         } catch (e: SignerRejectedException) {
             throw e
         } catch (e: SignerCancelledException) {
+            throw e
+        } catch (e: SignerUnavailableException) {
             throw e
         } catch (e: Exception) {
             throw PrivateTagsUnreadableException(e)

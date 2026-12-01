@@ -102,6 +102,10 @@ import io.github.letdown2491.satori.ui.component.FloatingVideoPlayer
 import io.github.letdown2491.satori.ui.component.PipController
 import io.github.letdown2491.satori.ui.component.FullScreenVideoPlayer
 import io.github.letdown2491.satori.ui.component.FullScreenVideoState
+import io.github.letdown2491.satori.nostr.BunkerApproval
+import io.github.letdown2491.satori.nostr.BunkerClient
+import io.github.letdown2491.satori.nostr.BunkerSigner
+import io.github.letdown2491.satori.ui.component.BunkerApprovalDialog
 import io.github.letdown2491.satori.ui.component.NsecPasteWarningOverlay
 import io.github.letdown2491.satori.ui.screen.OnboardingSuggestionsScreen
 import io.github.letdown2491.satori.ui.screen.OnboardingTopicsScreen
@@ -248,14 +252,15 @@ fun SatoriNavHost(
 
     relayViewModel.relayPool = feedViewModel.relayPool
 
-    // Unified signer — handles both LOCAL (nsec) and REMOTE (NIP-55) modes
+    // One signer for every way to sign in: a saved key, a signer app (NIP-55) or a bunker (NIP-46)
     // Reactive: recomposes on login, logout, account switch, and anon mode toggle
     val context = LocalContext.current
     val signingMode by authViewModel.signingModeFlow.collectAsState()
     val npub by authViewModel.npub.collectAsState()
     val anonMode by feedViewModel.anonMode.collectAsState()
     val accountSwitching by feedViewModel.accountSwitching.collectAsState()
-    val activeSigner = remember(signingMode, npub, anonMode) {
+    val signInCount by authViewModel.signInCount.collectAsState()
+    val activeSigner = remember(signingMode, npub, anonMode, signInCount) {
         if (anonMode != null) {
             LocalSigner(anonMode!!.keypair.privkey, anonMode!!.keypair.pubkey)
         } else when (signingMode) {
@@ -267,9 +272,22 @@ fun SatoriNavHost(
             SigningMode.LOCAL -> {
                 authViewModel.keyRepo.getKeypair()?.let { LocalSigner(it.privkey, it.pubkey) }
             }
+            SigningMode.BUNKER -> {
+                val keyRepo = authViewModel.keyRepo
+                val pubkey = keyRepo.getPubkeyHex()
+                val connection = pubkey?.let { keyRepo.getBunker(it) }
+                if (pubkey == null || connection == null) null
+                else BunkerSigner(pubkey, BunkerClient(connection)) { relays ->
+                    keyRepo.updateBunkerRelays(pubkey, connection, relays)
+                }
+            }
             SigningMode.READ_ONLY -> null
             null -> null
         }
+    }
+    // Disconnects when the account changes, and during anonymous mode
+    DisposableEffect(activeSigner) {
+        onDispose { (activeSigner as? BunkerSigner)?.disconnect() }
     }
 
     // Push signer into FeedViewModel when it becomes available
@@ -707,6 +725,10 @@ fun SatoriNavHost(
             onDeny = { feedViewModel.relayPool.denyAuth(request) }
         )
     }
+
+    // Some remote signers need the user to approve a request on a web page
+    val approvalUrl by BunkerApproval.url.collectAsState()
+    approvalUrl?.let { url -> BunkerApprovalDialog(url, onDismiss = BunkerApproval::dismiss) }
 
     // On non-FEED app screens: pop the back stack, falling back to FEED if empty.
     // On FEED: let the system handle back (minimizes the app).

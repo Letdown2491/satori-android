@@ -51,12 +51,9 @@
     <!-- Auth Screen -->
     <string name="auth_sign_up">S\'inscrire</string>
     <string name="auth_log_in">Se Connecter</string>
-    <string name="auth_login_with_signer">Connexion avec Signer</string>
+    <string name="auth_login_with_signer">Se connecter avec une application de signature</string>
     <string name="auth_or_log_in_with_key">Ou connectez-vous avec votre clé</string>
-    <string name="auth_nsec_or_npub">nsec ou npub…</string>
     <string name="auth_satori">Satori</string>
-    <string name="auth_hide_key">Masquer la clé</string>
-    <string name="auth_show_key">Afficher la clé</string>
 
     <!-- Buttons -->
     <string name="btn_continue">Continuer</string>
@@ -670,7 +667,7 @@
     <string name="drawer_payment_targets">Destinations de paiement</string>
     <string name="auth_tagline">Nostr, en toute clarté.</string>
     <string name="remove_saved_key_title">Supprimer la clé privée enregistrée ?</string>
-    <string name="remove_saved_key_text_signer">La clé privée (nsec) de ce compte est enregistrée dans cette application. Si vous vous connectez avec une application de signature, la copie enregistrée sera supprimée. Assurez-vous d\'abord d\'avoir une sauvegarde, car personne ne peut récupérer une clé perdue.</string>
+    <string name="remove_saved_key_text_signer">La clé privée (nsec) de ce compte est enregistrée dans cette application. Si vous vous connectez avec une application de signature ou un bunker, la copie enregistrée sera supprimée. Assurez-vous d\'abord d\'avoir une sauvegarde, car personne ne peut récupérer une clé perdue.</string>
     <string name="remove_saved_key_text_read_only">La clé privée (nsec) de ce compte est enregistrée dans cette application. Si vous vous connectez uniquement avec la clé publique, la copie enregistrée sera supprimée et vous ne pourrez plus publier. Assurez-vous d\'abord d\'avoir une sauvegarde, car personne ne peut récupérer une clé perdue.</string>
     <string name="remove_saved_key_confirm">Supprimer la clé et se connecter</string>
     <string name="btn_copy_private_key">Copier la clé privée</string>
@@ -848,11 +845,28 @@
     <string name="btn_read_article">Lire</string>
     <string name="feed_filter_all">Tout</string>
     <string name="feed_filter_articles">Articles</string>
-    <string name="feed_filter_media">Photos et vidéos</string>
     <string name="feed_filter_polls">Sondages</string>
     <string name="feed_filter_loading">Recherche de publications…</string>
     <string name="feed_filter_empty">Rien à afficher pour le moment</string>
     <string name="cd_feed_filter">Affichage : %1$s</string>
     <string name="zap_off_title">Les zaps sont désactivés</string>
     <string name="zap_off_anonymous">Vous ne pouvez pas payer avec votre portefeuille en mode anonyme, car son service pourrait voir le paiement.</string>
+    <string name="auth_npub_or_bunker">npub ou lien bunker</string>
+    <string name="auth_npub_or_bunker_help">Utilisez un lien bunker pour vous connecter avec un signataire distant, ou un npub pour parcourir sans publier.</string>
+    <string name="auth_hide_link">Masquer le lien</string>
+    <string name="auth_show_link">Afficher le lien</string>
+    <string name="auth_connecting">En attente de votre signataire. Vous devrez peut-être y approuver la connexion.</string>
+    <string name="auth_error_invalid">Saisissez un npub ou un lien bunker.</string>
+    <string name="auth_error_bunker_link">Ce lien bunker n\'est pas valide. Copiez-le à nouveau depuis votre signataire.</string>
+    <string name="auth_error_unreachable">Impossible de joindre les relais de votre signataire. Vérifiez votre connexion et réessayez.</string>
+    <string name="auth_error_no_reply">Votre signataire n\'a pas répondu. Vérifiez qu\'il est en ligne, puis réessayez avec un nouveau lien.</string>
+    <string name="auth_error_refused">Votre signataire n\'a pas accepté la connexion. Les liens ne fonctionnent souvent qu\'une fois, essayez-en un nouveau.</string>
+    <string name="bunker_approval_title">Ouvrir la page de votre signataire ?</string>
+    <string name="bunker_approval_text">Votre signataire vous demande d\'approuver une requête sur %1$s. Continuez uniquement si vous faites confiance à ce site.</string>
+    <string name="bunker_approval_open">Ouvrir la page</string>
+    <string name="bunker_approval_failed">Impossible d\'ouvrir la page.</string>
+    <string name="keys_signer_info">Un signataire signe pour ce compte. Sa clé privée n\'est pas enregistrée sur ce téléphone.</string>
+    <string name="private_key_backup_note">Sauvegardez votre clé privée, car personne ne peut la récupérer si elle est perdue. Vous ne pouvez pas vous connecter à Satori avec un nsec. Pour réutiliser ce compte après vous être déconnecté, ajoutez d\'abord la clé à une application de signature ou à un bunker.</string>
+    <string name="feed_filter_photos">Photos</string>
+    <string name="feed_filter_videos">Vidéos</string>
 </resources>

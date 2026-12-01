@@ -3,7 +3,6 @@ package io.github.letdown2491.satori.ui.screen
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.ui.graphics.Color
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,6 +46,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -61,6 +61,7 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.HowToVote
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Photo
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -2986,18 +2987,20 @@ private fun formatFeedArticleTimestamp(epoch: Long): String {
 private val FeedContentFilter.labelRes: Int
     get() = when (this) {
         FeedContentFilter.ALL -> R.string.feed_filter_all
-        FeedContentFilter.TEXT_ONLY -> R.string.tab_notes
+        FeedContentFilter.NOTES_ONLY -> R.string.tab_notes
         FeedContentFilter.ARTICLES_ONLY -> R.string.feed_filter_articles
-        FeedContentFilter.GALLERY_ONLY -> R.string.feed_filter_media
+        FeedContentFilter.PHOTOS_ONLY -> R.string.feed_filter_photos
+        FeedContentFilter.VIDEOS_ONLY -> R.string.feed_filter_videos
         FeedContentFilter.POLLS_ONLY -> R.string.feed_filter_polls
     }
 
 private val FeedContentFilter.icon: androidx.compose.ui.graphics.vector.ImageVector
     get() = when (this) {
         FeedContentFilter.ALL -> Icons.Outlined.GridView
-        FeedContentFilter.TEXT_ONLY -> Icons.AutoMirrored.Outlined.Notes
+        FeedContentFilter.NOTES_ONLY -> Icons.AutoMirrored.Outlined.Notes
         FeedContentFilter.ARTICLES_ONLY -> Icons.AutoMirrored.Outlined.Article
-        FeedContentFilter.GALLERY_ONLY -> Icons.Outlined.Photo
+        FeedContentFilter.PHOTOS_ONLY -> Icons.Outlined.Photo
+        FeedContentFilter.VIDEOS_ONLY -> Icons.Outlined.Videocam
         FeedContentFilter.POLLS_ONLY -> Icons.Outlined.HowToVote
     }
 

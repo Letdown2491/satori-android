@@ -1,26 +1,32 @@
 package io.github.letdown2491.satori.ui.screen
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,13 +50,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.withResumed
 import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.nostr.Nip46
 import io.github.letdown2491.satori.nostr.RemoteSignerBridge
 import io.github.letdown2491.satori.nostr.toHex
 import io.github.letdown2491.satori.repo.SigningMode
@@ -76,18 +88,28 @@ fun AuthScreen(
     onToggleTor: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
-    val nsecInput by viewModel.nsecInput.collectAsState()
+    val loginInput by viewModel.loginInput.collectAsState()
     val error by viewModel.error.collectAsState()
-    var nsecVisible by remember { mutableStateOf(false) }
+    val connecting by viewModel.connecting.collectAsState()
+    val signedIn by viewModel.signedIn.collectAsState()
+    var linkVisible by remember { mutableStateOf(false) }
     val signerAvailable = remember { RemoteSignerBridge.isSignerAvailable(context) }
 
-    // Track when signer login completes so we can navigate after the composable
-    // is back to RESUMED state (activity result callbacks fire during STARTED,
-    // which causes navigateSafe() to silently drop the navigation call).
-    var signerLoginComplete by remember { mutableStateOf(false) }
-    if (signerLoginComplete) {
-        LaunchedEffect(Unit) {
-            signerLoginComplete = false
+    // Signer apps and remote signers can both finish while Satori is in the background, when
+    // navigation would be ignored.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(signedIn) {
+        if (!signedIn) return@LaunchedEffect
+        lifecycle.withResumed {
+            if (!viewModel.takeSignedIn()) return@withResumed
+            // A pasted hex private key looks just like a public key, so say the account can't post
+            if (viewModel.keyRepo.isReadOnly()) {
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.auth_read_only_notice),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
             onAuthenticated(false)
         }
     }
@@ -105,31 +127,12 @@ fun AuthScreen(
             result
         }
         if (!Regex("[0-9a-f]{64}").matches(pubkeyHex)) return@rememberLauncherForActivityResult
-        if (viewModel.loginWithSigner(pubkeyHex, pkg)) signerLoginComplete = true
+        viewModel.loginWithSigner(pubkeyHex, pkg)
     }
 
+    BackHandler(enabled = connecting) { viewModel.cancelConnecting() }
     DisposableEffect(Unit) {
-        NsecPasteGuard.nsecPasteAllowed = true
-        onDispose {
-            NsecPasteGuard.nsecPasteAllowed = false
-            // Don't let a typed-but-unsubmitted key linger in the ViewModel
-            // after the user backs out of this screen.
-            viewModel.updateNsecInput("")
-        }
-    }
-
-    val finishLogin = {
-        // npub/hex logins are watch-only; say so explicitly. A pasted hex private
-        // key is indistinguishable from a pubkey and would otherwise silently
-        // lack posting.
-        if (viewModel.keyRepo.isReadOnly()) {
-            Toast.makeText(
-                context,
-                context.getString(R.string.auth_read_only_notice),
-                Toast.LENGTH_LONG
-            ).show()
-        }
-        onAuthenticated(false)
+        onDispose { viewModel.leaveLogin() }
     }
 
     val keyRemovalRequest by viewModel.keyRemovalRequest.collectAsState()
@@ -141,7 +144,7 @@ fun AuthScreen(
                     viewModel.keyRepo.getSavedNsec(request.pubkeyHex)?.let { copyPrivateKey(context, it) }
                 }
             },
-            onConfirm = { if (viewModel.confirmKeyRemoval()) finishLogin() },
+            onConfirm = { viewModel.confirmKeyRemoval() },
             onDismiss = { viewModel.cancelKeyRemoval() }
         )
     }
@@ -150,6 +153,8 @@ fun AuthScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -201,35 +206,71 @@ fun AuthScreen(
             }
     
     
+            // A bunker link can include a secret
+            val hasSecret = Nip46.isBunkerUri(loginInput)
             OutlinedTextField(
-                value = nsecInput,
-                onValueChange = { viewModel.updateNsecInput(it) },
-                label = { Text(stringResource(R.string.auth_nsec_or_npub)) },
-                singleLine = true,
-                visualTransformation = if (nsecVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                trailingIcon = {
-                    IconButton(onClick = { nsecVisible = !nsecVisible }) {
-                        Icon(
-                            imageVector = if (nsecVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                            contentDescription = if (nsecVisible) stringResource(R.string.auth_hide_key) else stringResource(R.string.auth_show_key)
-                        )
-                    }
+                value = loginInput,
+                onValueChange = { new ->
+                    if (!NsecPasteGuard.blockIfNsec(loginInput, new)) viewModel.updateLoginInput(new)
                 },
+                enabled = !connecting,
+                label = { Text(stringResource(R.string.auth_npub_or_bunker)) },
+                supportingText = { Text(stringResource(R.string.auth_npub_or_bunker_help)) },
+                singleLine = true,
+                visualTransformation = if (linkVisible || !hasSecret) VisualTransformation.None
+                    else PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                trailingIcon = if (hasSecret) {
+                    {
+                        IconButton(onClick = { linkVisible = !linkVisible }) {
+                            Icon(
+                                imageVector = if (linkVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                contentDescription = stringResource(
+                                    if (linkVisible) R.string.auth_hide_link else R.string.auth_show_link
+                                )
+                            )
+                        }
+                    }
+                } else null,
                 modifier = Modifier.fillMaxWidth()
             )
-    
+
             Spacer(Modifier.height(12.dp))
-    
+
+            if (connecting) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                ) {
+                    CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        text = stringResource(R.string.auth_connecting),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+
             OutlinedButton(
-                onClick = {
-                    if (viewModel.logIn()) finishLogin()
-                },
+                onClick = { if (connecting) viewModel.cancelConnecting() else viewModel.logIn() },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(R.string.auth_log_in))
+                Text(stringResource(if (connecting) R.string.btn_cancel else R.string.auth_log_in))
             }
-    
+
+            // Next to the field it's about
+            error?.let {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(it),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
+
             if (signerAvailable) {
                 Spacer(Modifier.height(24.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
@@ -237,23 +278,14 @@ fun AuthScreen(
     
                 OutlinedButton(
                     onClick = {
-                        val permissions = """[{"type":"sign_event","kind":0},{"type":"sign_event","kind":1},{"type":"sign_event","kind":3},{"type":"sign_event","kind":5},{"type":"sign_event","kind":6},{"type":"sign_event","kind":7},{"type":"sign_event","kind":13},{"type":"sign_event","kind":9734},{"type":"sign_event","kind":10000},{"type":"sign_event","kind":10001},{"type":"sign_event","kind":10002},{"type":"sign_event","kind":10030},{"type":"sign_event","kind":10063},{"type":"sign_event","kind":22242},{"type":"sign_event","kind":24242},{"type":"sign_event","kind":30000},{"type":"sign_event","kind":30003},{"type":"sign_event","kind":30030},{"type":"nip44_encrypt"},{"type":"nip44_decrypt"}]"""
-                        val intent = RemoteSignerBridge.buildGetPublicKeyIntent(permissions)
+                        val intent = RemoteSignerBridge.buildGetPublicKeyIntent()
                         signerLauncher.launch(intent)
                     },
+                    enabled = !connecting,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(R.string.auth_login_with_signer))
                 }
-            }
-    
-            error?.let {
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = it,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall
-                )
             }
         }
         TorCornerButton(

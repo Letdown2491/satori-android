@@ -1,6 +1,7 @@
 package io.github.letdown2491.satori.repo
 
 import android.content.SharedPreferences
+import io.github.letdown2491.satori.nostr.BunkerConnection
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.encodeToString
@@ -40,28 +41,50 @@ class AccountStore(private val prefs: SharedPreferences) {
         save(AccountInfo(pubkeyHex, SigningMode.LOCAL), privkeyHex, null)
 
     /**
-     * Signs in with a signer app or as read-only. This deletes any key saved for the account,
-     * so if there is one, nothing changes and this returns false unless [deleteSavedKey] is true.
+     * Signs in with a signer app, a remote signer ([bunker]) or as read-only. This deletes any key
+     * saved for the account, so if there is one, nothing changes and this returns false unless
+     * [deleteSavedKey] is true.
      */
     fun signInWithoutKey(
         pubkeyHex: String,
         mode: SigningMode,
         signerPackage: String? = null,
-        deleteSavedKey: Boolean = false
+        deleteSavedKey: Boolean = false,
+        bunker: BunkerConnection? = null
     ): Boolean {
         require(mode != SigningMode.LOCAL)
+        require((mode == SigningMode.BUNKER) == (bunker != null))
         if (!deleteSavedKey && savedKey(pubkeyHex) != null) return false
-        save(AccountInfo(pubkeyHex, mode), null, signerPackage)
+        save(AccountInfo(pubkeyHex, mode), null, signerPackage, bunker)
         return true
     }
 
-    private fun save(account: AccountInfo, privkeyHex: String?, signerPackage: String?) {
+    fun bunker(pubkeyHex: String): BunkerConnection? = try {
+        prefs.getString("bunker_$pubkeyHex", null)?.let { json.decodeFromString<BunkerConnection>(it) }
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
+    /** Does nothing if the account has signed out or connected again since [connection] was made. */
+    fun updateBunkerRelays(pubkeyHex: String, connection: BunkerConnection, relays: List<String>) {
+        val saved = bunker(pubkeyHex)
+        if (saved?.clientKey != connection.clientKey) return
+        prefs.edit().putString("bunker_$pubkeyHex", json.encodeToString(saved.copy(relays = relays))).apply()
+    }
+
+    private fun save(
+        account: AccountInfo,
+        privkeyHex: String?,
+        signerPackage: String?,
+        bunker: BunkerConnection? = null
+    ) {
         val pubkey = account.pubkeyHex
         val updated = load().filterNot { it.pubkeyHex == pubkey } + account
         prefs.edit()
             .putString("accounts", json.encodeToString(updated))
             .putOrRemove("privkey_$pubkey", privkeyHex)
             .putOrRemove("signer_package_$pubkey", signerPackage)
+            .putOrRemove("bunker_$pubkey", bunker?.let { json.encodeToString(it) })
             .setActive(account, privkeyHex, signerPackage)
             .apply()
         _accounts.value = updated
@@ -83,6 +106,7 @@ class AccountStore(private val prefs: SharedPreferences) {
             .putString("accounts", json.encodeToString(updated))
             .remove("privkey_$pubkeyHex")
             .remove("signer_package_$pubkeyHex")
+            .remove("bunker_$pubkeyHex")
         if (activePubkey == pubkeyHex) ACTIVE_KEYS.forEach { editor.remove(it) }
         editor.apply()
         _accounts.value = updated

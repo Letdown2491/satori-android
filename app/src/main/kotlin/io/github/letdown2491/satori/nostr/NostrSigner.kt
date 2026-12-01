@@ -49,6 +49,12 @@ class LocalSigner(
     }
 }
 
+/** What Satori asks signers for permission to sign, so they can offer to approve it in advance. */
+internal val SIGNER_KINDS = listOf(
+    0, 1, 3, 5, 6, 7, 13, 9734, 10000, 10001, 10002, 10030, 10063, 22242, 24242, 30000, 30003, 30030
+)
+internal val SIGNER_METHODS = listOf("nip44_encrypt", "nip44_decrypt")
+
 // --- NIP-55 Remote Signer (Content Resolver + Intent Fallback) ---
 
 class SignerRejectedException(message: String) : Exception(message)
@@ -242,13 +248,15 @@ object RemoteSignerBridge {
         return infos.isNotEmpty()
     }
 
-    fun buildGetPublicKeyIntent(permissions: String? = null): Intent {
+    private fun permissions(): String =
+        (SIGNER_KINDS.map { """{"type":"sign_event","kind":$it}""" } +
+            SIGNER_METHODS.map { """{"type":"$it"}""" }).joinToString(",", "[", "]")
+
+    fun buildGetPublicKeyIntent(): Intent {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("nostrsigner:"))
         intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         intent.putExtra("type", "get_public_key")
-        if (permissions != null) {
-            intent.putExtra("permissions", permissions)
-        }
+        intent.putExtra("permissions", permissions())
         return intent
     }
 }

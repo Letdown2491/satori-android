@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import io.github.letdown2491.satori.nostr.BunkerConnection
 import io.github.letdown2491.satori.nostr.Keys
 import io.github.letdown2491.satori.nostr.Nip19
 import io.github.letdown2491.satori.nostr.hexToByteArray
@@ -16,7 +17,13 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
 
-enum class SigningMode { LOCAL, REMOTE, READ_ONLY }
+/** Saved by name, so don't rename these. [REMOTE] is a signer app, and [BUNKER] is a remote signer. */
+enum class SigningMode {
+    LOCAL, REMOTE, READ_ONLY, BUNKER;
+
+    /** True if signing and decrypting may have to wait for the user or a network. */
+    val usesSigner: Boolean get() = this == REMOTE || this == BUNKER
+}
 
 @Serializable
 data class AccountInfo(
@@ -102,8 +109,16 @@ class KeyRepository(private val context: Context) {
         pubkeyHex: String,
         mode: SigningMode,
         signerPackage: String?,
-        deleteSavedKey: Boolean
-    ): Boolean = accountStore.signInWithoutKey(pubkeyHex, mode, signerPackage, deleteSavedKey)
+        deleteSavedKey: Boolean,
+        bunker: BunkerConnection? = null
+    ): Boolean = accountStore.signInWithoutKey(pubkeyHex, mode, signerPackage, deleteSavedKey, bunker)
+
+    /** The remote signer connection saved for any account. */
+    fun getBunker(pubkeyHex: String): BunkerConnection? = accountStore.bunker(pubkeyHex)
+
+    /** See [AccountStore.updateBunkerRelays]. */
+    fun updateBunkerRelays(pubkeyHex: String, connection: BunkerConnection, relays: List<String>) =
+        accountStore.updateBunkerRelays(pubkeyHex, connection, relays)
 
     /** The signed-in account's key, even during an anonymous session. To sign, use [identity]. */
     fun getKeypair(): Keys.Keypair? {

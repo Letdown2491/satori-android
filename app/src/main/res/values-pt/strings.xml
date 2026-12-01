@@ -51,12 +51,9 @@
     <!-- Auth Screen -->
     <string name="auth_sign_up">Cadastrar</string>
     <string name="auth_log_in">Entrar</string>
-    <string name="auth_login_with_signer">Entrar com Assinante</string>
+    <string name="auth_login_with_signer">Entrar com um app assinador</string>
     <string name="auth_or_log_in_with_key">Ou entre com sua chave</string>
-    <string name="auth_nsec_or_npub">nsec ou npub…</string>
     <string name="auth_satori">Satori</string>
-    <string name="auth_hide_key">Ocultar chave</string>
-    <string name="auth_show_key">Mostrar chave</string>
 
     <!-- Buttons -->
     <string name="btn_continue">Continuar</string>
@@ -669,7 +666,7 @@
     <string name="drawer_payment_targets">Destinos de pagamento</string>
     <string name="auth_tagline">Nostr, com clareza.</string>
     <string name="remove_saved_key_title">Excluir a chave privada salva?</string>
-    <string name="remove_saved_key_text_signer">A chave privada (nsec) desta conta está salva neste app. Se você entrar com um app assinador, a cópia salva será excluída. Antes, confirme que você tem um backup, porque ninguém pode recuperar uma chave perdida.</string>
+    <string name="remove_saved_key_text_signer">A chave privada (nsec) desta conta está salva neste app. Se você entrar com um app assinador ou bunker, a cópia salva será excluída. Antes, confirme que você tem um backup, porque ninguém pode recuperar uma chave perdida.</string>
     <string name="remove_saved_key_text_read_only">A chave privada (nsec) desta conta está salva neste app. Se você entrar somente com a chave pública, a cópia salva será excluída e você não poderá publicar. Antes, confirme que você tem um backup, porque ninguém pode recuperar uma chave perdida.</string>
     <string name="remove_saved_key_confirm">Excluir chave e entrar</string>
     <string name="btn_copy_private_key">Copiar chave privada</string>
@@ -849,11 +846,28 @@
     <string name="btn_read_article">Ler</string>
     <string name="feed_filter_all">Tudo</string>
     <string name="feed_filter_articles">Artigos</string>
-    <string name="feed_filter_media">Fotos e vídeos</string>
     <string name="feed_filter_polls">Enquetes</string>
     <string name="feed_filter_loading">Procurando publicações…</string>
     <string name="feed_filter_empty">Ainda não há nada para mostrar</string>
     <string name="cd_feed_filter">Mostrando: %1$s</string>
     <string name="zap_off_title">Os zaps estão desativados</string>
     <string name="zap_off_anonymous">Você não pode pagar com sua carteira no modo anônimo, porque o serviço da carteira poderia ver o pagamento.</string>
+    <string name="auth_npub_or_bunker">npub ou link bunker</string>
+    <string name="auth_npub_or_bunker_help">Use um link bunker para entrar com um assinador remoto, ou um npub para navegar sem publicar.</string>
+    <string name="auth_hide_link">Ocultar link</string>
+    <string name="auth_show_link">Mostrar link</string>
+    <string name="auth_connecting">Aguardando seu assinador. Talvez você precise aprovar a conexão nele.</string>
+    <string name="auth_error_invalid">Digite um npub ou um link bunker.</string>
+    <string name="auth_error_bunker_link">Este link bunker não é válido. Copie-o novamente do seu assinador.</string>
+    <string name="auth_error_unreachable">Não foi possível acessar os relays do seu assinador. Verifique sua conexão e tente novamente.</string>
+    <string name="auth_error_no_reply">Seu assinador não respondeu. Verifique se ele está online e tente novamente com um novo link.</string>
+    <string name="auth_error_refused">Seu assinador não aceitou a conexão. Os links costumam funcionar só uma vez, então tente um novo.</string>
+    <string name="bunker_approval_title">Abrir a página do seu assinador?</string>
+    <string name="bunker_approval_text">Seu assinador quer que você aprove uma solicitação em %1$s. Continue apenas se confiar neste site.</string>
+    <string name="bunker_approval_open">Abrir página</string>
+    <string name="bunker_approval_failed">Não foi possível abrir a página.</string>
+    <string name="keys_signer_info">Um assinador assina por esta conta. A chave privada não está salva neste telefone.</string>
+    <string name="private_key_backup_note">Faça backup da sua chave privada, porque ninguém pode recuperá-la se for perdida. Não é possível entrar no Satori com um nsec. Para usar esta conta novamente depois de sair, primeiro adicione a chave a um app assinador ou bunker.</string>
+    <string name="feed_filter_photos">Fotos</string>
+    <string name="feed_filter_videos">Vídeos</string>
 </resources>

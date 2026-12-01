@@ -1135,6 +1135,8 @@ class WalletViewModel(
                 val cr = contentResolver ?: return null
                 RemoteSigner(pubkey, cr, pkg)
             }
+            // Shares the account's connection
+            SigningMode.BUNKER -> getSigner()?.takeIf { it.pubkeyHex == keyRepo.getPubkeyHex() }
             SigningMode.READ_ONLY -> null
         }
     }

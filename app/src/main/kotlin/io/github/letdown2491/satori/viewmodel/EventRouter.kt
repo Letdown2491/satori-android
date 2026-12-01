@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.viewmodel
 
+import io.github.letdown2491.satori.nostr.SignerUnavailableException
+import kotlinx.coroutines.delay
 import android.util.Log
 import io.github.letdown2491.satori.nostr.Blossom
 import io.github.letdown2491.satori.nostr.DmMessage
@@ -45,7 +47,6 @@ import io.github.letdown2491.satori.repo.LiveStreamRepository
 import io.github.letdown2491.satori.repo.RelayHintStore
 import io.github.letdown2491.satori.repo.RelayListRepository
 import io.github.letdown2491.satori.repo.RelaySetRepository
-import io.github.letdown2491.satori.repo.SigningMode
 import io.github.letdown2491.satori.repo.CurrentRevision
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -132,7 +133,7 @@ class EventRouter(
         if (!decryptAttempted.add(event.id)) return
         decryptScope.launch {
             val tags = try {
-                decryptMutex.withLock { CurrentRevision(event, signer).privateTags() }
+                readPrivateTags(event, signer) ?: return@launch
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -141,6 +142,20 @@ class EventRouter(
             }
             if (getUserPubkey() == event.pubkey) apply(tags)
         }
+    }
+
+    /** Returns null if the account changed while waiting for the signer's relays. */
+    private suspend fun readPrivateTags(event: NostrEvent, signer: NostrSigner): List<List<String>>? {
+        while (getUserPubkey() == event.pubkey) {
+            try {
+                return decryptMutex.withLock { CurrentRevision(event, signer).privateTags() }
+            } catch (e: SignerUnavailableException) {
+                // If it was sent, asking again could show the user the same request twice
+                if (e.sent) throw e
+                delay(SIGNER_RETRY_MS)
+            }
+        }
+        return null
     }
 
     fun clearSelfDataTimestamps() {
@@ -619,6 +634,7 @@ class EventRouter(
     }
 
     companion object {
+        private const val SIGNER_RETRY_MS = 30_000L
         private val SELF_DATA_KINDS = intArrayOf(
             0, 3, 5, 10002, 10050, 10007, 10006,
             Nip51.KIND_MUTE_LIST, Nip51.KIND_SIMPLE_GROUPS, Nip51.KIND_BOOKMARK_LIST,
@@ -630,8 +646,8 @@ class EventRouter(
 
     private fun processGiftWrap(event: NostrEvent, relayUrl: String) {
         dmRepo.updateLatestGiftWrapTimestamp(event.created_at)
-        // Remote signer mode: store raw gift wraps, decrypt later when user views DMs
-        if (keyRepo.identity.signingMode == SigningMode.REMOTE) {
+        // With a signer: store raw gift wraps, decrypt later when user views DMs
+        if (keyRepo.identity.signingMode.usesSigner) {
             dmRepo.addPendingGiftWrap(event, relayUrl)
             return
         }

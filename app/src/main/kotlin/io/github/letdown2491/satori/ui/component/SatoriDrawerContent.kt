@@ -666,10 +666,13 @@ fun SatoriDrawerContent(
         )
 
         if (showLogoutDialog) {
+            // Only these accounts lose a key. If the account isn't listed, show the warning anyway.
+            val hasSavedKey = accounts.find { it.pubkeyHex == pubkey }
+                .let { it == null || it.signingMode == io.github.letdown2491.satori.repo.SigningMode.LOCAL }
             AlertDialog(
                 onDismissRequest = { showLogoutDialog = false },
                 title = { Text(stringResource(R.string.btn_logout)) },
-                text = {
+                text = if (!hasSavedKey) null else ({
                     Column {
                         Row(verticalAlignment = Alignment.Top) {
                             Icon(
@@ -680,13 +683,13 @@ fun SatoriDrawerContent(
                             )
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                "Back up your private key before logging out. Without it, your Nostr account cannot be recovered.",
+                                stringResource(R.string.private_key_backup_note),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
-                },
+                }),
                 confirmButton = {
                     TextButton(onClick = {
                         showLogoutDialog = false

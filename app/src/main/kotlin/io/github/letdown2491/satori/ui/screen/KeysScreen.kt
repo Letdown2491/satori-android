@@ -123,7 +123,7 @@ fun KeysScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             when (keyRepository.getSigningMode()) {
-                SigningMode.REMOTE -> {
+                SigningMode.REMOTE, SigningMode.BUNKER -> {
                     Text(
                         text = stringResource(R.string.settings_private_key),
                         style = MaterialTheme.typography.titleSmall,
@@ -132,7 +132,7 @@ fun KeysScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = "Signing is handled by a connected signer app. No private key is stored on this device.",
+                            text = stringResource(R.string.keys_signer_info),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(12.dp)
@@ -209,6 +209,12 @@ fun KeysScreen(
                         text = stringResource(R.string.private_key_warning),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.private_key_backup_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

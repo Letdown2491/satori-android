@@ -56,15 +56,12 @@
     <!-- Auth Screen -->
     <string name="auth_sign_up">Sign Up</string>
     <string name="auth_log_in">Log In</string>
-    <string name="auth_login_with_signer">Login with Signer</string>
+    <string name="auth_login_with_signer">Log in with signer app</string>
     <string name="auth_or_log_in_with_key">Or log in with your key</string>
-    <string name="auth_nsec_or_npub">nsec or npub…</string>
     <string name="auth_satori">Satori</string>
     <string name="auth_tagline">Nostr, with clarity.</string>
-    <string name="auth_hide_key">Hide key</string>
-    <string name="auth_show_key">Show key</string>
     <string name="remove_saved_key_title">Delete the saved private key?</string>
-    <string name="remove_saved_key_text_signer">This account\'s private key (nsec) is saved in this app. If you sign in with a signer app, the saved copy will be deleted. Make sure you have a backup first, because nobody can recover a lost key.</string>
+    <string name="remove_saved_key_text_signer">This account\'s private key (nsec) is saved in this app. If you sign in with a signer app or bunker, the saved copy will be deleted. Make sure you have a backup first, because nobody can recover a lost key.</string>
     <string name="remove_saved_key_text_read_only">This account\'s private key (nsec) is saved in this app. If you sign in with only the public key, the saved copy will be deleted and you won\'t be able to post. Make sure you have a backup first, because nobody can recover a lost key.</string>
     <string name="remove_saved_key_confirm">Delete key and sign in</string>
     <string name="btn_copy_private_key">Copy private key</string>
@@ -874,11 +871,28 @@
     <string name="btn_read_article">Read</string>
     <string name="feed_filter_all">Everything</string>
     <string name="feed_filter_articles">Articles</string>
-    <string name="feed_filter_media">Photos and videos</string>
     <string name="feed_filter_polls">Polls</string>
     <string name="feed_filter_loading">Looking for posts…</string>
     <string name="feed_filter_empty">Nothing to show yet</string>
     <string name="cd_feed_filter">Showing: %1$s</string>
     <string name="zap_off_title">Zaps are off</string>
     <string name="zap_off_anonymous">You can\'t pay from your wallet in anonymous mode, because your wallet service could see the payment.</string>
+    <string name="auth_npub_or_bunker">npub or bunker link</string>
+    <string name="auth_npub_or_bunker_help">Use a bunker link to sign in with a remote signer, or an npub to browse without posting.</string>
+    <string name="auth_hide_link">Hide link</string>
+    <string name="auth_show_link">Show link</string>
+    <string name="auth_connecting">Waiting for your signer. You may need to approve the connection there.</string>
+    <string name="auth_error_invalid">Enter an npub or a bunker link.</string>
+    <string name="auth_error_bunker_link">This bunker link isn\'t valid. Copy it again from your signer.</string>
+    <string name="auth_error_unreachable">Couldn\'t reach your signer\'s relays. Check your connection and try again.</string>
+    <string name="auth_error_no_reply">Your signer didn\'t reply. Make sure it\'s online, then try again with a new link.</string>
+    <string name="auth_error_refused">Your signer didn\'t accept the connection. Links often work only once, so try a new one.</string>
+    <string name="bunker_approval_title">Open your signer\'s page?</string>
+    <string name="bunker_approval_text">Your signer wants you to approve a request at %1$s. Only continue if you trust this site.</string>
+    <string name="bunker_approval_open">Open page</string>
+    <string name="bunker_approval_failed">Couldn\'t open the page.</string>
+    <string name="keys_signer_info">A signer signs for this account. Its private key isn\'t saved on this phone.</string>
+    <string name="private_key_backup_note">Back up your private key, because nobody can recover it if it\'s lost. You can\'t sign in to Satori with an nsec. To use this account again after logging out, first add the key to a signer app or bunker.</string>
+    <string name="feed_filter_photos">Photos</string>
+    <string name="feed_filter_videos">Videos</string>
 </resources>

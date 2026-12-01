@@ -51,12 +51,9 @@
     <!-- Auth Screen -->
     <string name="auth_sign_up">Registrieren</string>
     <string name="auth_log_in">Anmelden</string>
-    <string name="auth_login_with_signer">Mit Signer anmelden</string>
+    <string name="auth_login_with_signer">Mit Signer-App anmelden</string>
     <string name="auth_or_log_in_with_key">Oder melde dich mit deinem Schlüssel an</string>
-    <string name="auth_nsec_or_npub">nsec oder npub…</string>
     <string name="auth_satori">Satori</string>
-    <string name="auth_hide_key">Schlüssel verbergen</string>
-    <string name="auth_show_key">Schlüssel anzeigen</string>
 
     <!-- Buttons -->
     <string name="btn_continue">Weiter</string>
@@ -669,7 +666,7 @@
     <string name="drawer_payment_targets">Zahlungsziele</string>
     <string name="auth_tagline">Nostr, mit Klarheit.</string>
     <string name="remove_saved_key_title">Gespeicherten privaten Schlüssel löschen?</string>
-    <string name="remove_saved_key_text_signer">Der private Schlüssel (nsec) dieses Kontos ist in dieser App gespeichert. Wenn du dich mit einer Signer-App anmeldest, wird die gespeicherte Kopie gelöscht. Stelle vorher sicher, dass du ein Backup hast, denn niemand kann einen verlorenen Schlüssel wiederherstellen.</string>
+    <string name="remove_saved_key_text_signer">Der private Schlüssel (nsec) dieses Kontos ist in dieser App gespeichert. Wenn du dich mit einer Signer-App oder einem Bunker anmeldest, wird die gespeicherte Kopie gelöscht. Stelle vorher sicher, dass du ein Backup hast, denn niemand kann einen verlorenen Schlüssel wiederherstellen.</string>
     <string name="remove_saved_key_text_read_only">Der private Schlüssel (nsec) dieses Kontos ist in dieser App gespeichert. Wenn du dich nur mit dem öffentlichen Schlüssel anmeldest, wird die gespeicherte Kopie gelöscht und du kannst nichts mehr posten. Stelle vorher sicher, dass du ein Backup hast, denn niemand kann einen verlorenen Schlüssel wiederherstellen.</string>
     <string name="remove_saved_key_confirm">Schlüssel löschen und anmelden</string>
     <string name="btn_copy_private_key">Privaten Schlüssel kopieren</string>
@@ -846,11 +843,28 @@
     <string name="btn_read_article">Lesen</string>
     <string name="feed_filter_all">Alles</string>
     <string name="feed_filter_articles">Artikel</string>
-    <string name="feed_filter_media">Fotos und Videos</string>
     <string name="feed_filter_polls">Umfragen</string>
     <string name="feed_filter_loading">Beiträge werden gesucht…</string>
     <string name="feed_filter_empty">Noch nichts vorhanden</string>
     <string name="cd_feed_filter">Angezeigt: %1$s</string>
     <string name="zap_off_title">Zaps sind deaktiviert</string>
     <string name="zap_off_anonymous">Im anonymen Modus kannst du nicht mit deiner Wallet bezahlen, weil dein Wallet-Dienst die Zahlung sehen könnte.</string>
+    <string name="auth_npub_or_bunker">npub oder Bunker-Link</string>
+    <string name="auth_npub_or_bunker_help">Melde dich mit einem Bunker-Link über einen Remote-Signer an, oder nutze einen npub, um nur zu lesen.</string>
+    <string name="auth_hide_link">Link verbergen</string>
+    <string name="auth_show_link">Link anzeigen</string>
+    <string name="auth_connecting">Warten auf deinen Signer. Möglicherweise musst du die Verbindung dort bestätigen.</string>
+    <string name="auth_error_invalid">Gib einen npub oder einen Bunker-Link ein.</string>
+    <string name="auth_error_bunker_link">Dieser Bunker-Link ist ungültig. Kopiere ihn erneut aus deinem Signer.</string>
+    <string name="auth_error_unreachable">Die Relays deines Signers sind nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="auth_error_no_reply">Dein Signer hat nicht geantwortet. Stelle sicher, dass er online ist, und versuche es mit einem neuen Link.</string>
+    <string name="auth_error_refused">Dein Signer hat die Verbindung nicht akzeptiert. Links funktionieren oft nur einmal, versuche es also mit einem neuen.</string>
+    <string name="bunker_approval_title">Seite deines Signers öffnen?</string>
+    <string name="bunker_approval_text">Dein Signer möchte, dass du eine Anfrage auf %1$s bestätigst. Fahre nur fort, wenn du dieser Website vertraust.</string>
+    <string name="bunker_approval_open">Seite öffnen</string>
+    <string name="bunker_approval_failed">Die Seite konnte nicht geöffnet werden.</string>
+    <string name="keys_signer_info">Ein Signer signiert für dieses Konto. Der private Schlüssel ist nicht auf diesem Telefon gespeichert.</string>
+    <string name="private_key_backup_note">Sichere deinen privaten Schlüssel, denn niemand kann ihn wiederherstellen, wenn er verloren geht. Du kannst dich bei Satori nicht mit einem nsec anmelden. Um dieses Konto nach dem Abmelden wieder zu nutzen, füge den Schlüssel zuerst einer Signer-App oder einem Bunker hinzu.</string>
+    <string name="feed_filter_photos">Fotos</string>
+    <string name="feed_filter_videos">Videos</string>
 </resources>
