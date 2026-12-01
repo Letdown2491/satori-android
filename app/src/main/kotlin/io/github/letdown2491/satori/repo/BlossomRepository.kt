@@ -6,6 +6,7 @@ import io.github.letdown2491.satori.nostr.Blossom
 import io.github.letdown2491.satori.nostr.EncryptedMedia
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrSigner
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -107,55 +108,56 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
         val body = fileBytes.toRequestBody(mediaType)
 
         // Build ordered server list with Primal as final fallback
-        // nostr.build uses blossom.band for their Blossom endpoint — substitute transparently
-        val serverList = loadServers().map { url ->
-            if (url.trimEnd('/').equals("https://nostr.build", ignoreCase = true)) {
-                "https://blossom.band"
-            } else url
-        }
-        val candidates = (serverList + Blossom.DEFAULT_SERVER).distinct()
+        val candidates = (loadServers() + Blossom.DEFAULT_SERVER).distinct()
 
+        val failures = mutableListOf<String>()
         var lastException: Exception? = null
         for (server in candidates) {
             try {
                 return@withContext uploadToServer(
-                    server, body, mediaAuthHeader, mimeType, ::getUploadAuthHeader
+                    server, body, mediaAuthHeader, sha256Hex, mimeType, ::getUploadAuthHeader
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                failures += "${server.substringAfter("://").trimEnd('/')}: ${e.message}"
                 lastException = e
             }
         }
-        throw lastException ?: Exception("Upload failed: no servers available")
+        throw Exception(failures.joinToString("\n"), lastException)
     }
 
     private suspend fun uploadToServer(
         server: String,
         body: okhttp3.RequestBody,
         mediaAuthHeader: String,
+        sha256Hex: String,
         mimeType: String,
         getUploadAuthHeader: suspend () -> String
     ): String {
-        // BUD-05 uses a distinct kind 24242 action (t=media) from BUD-02 (t=upload).
-        // If the server does not implement /media, fall back to /upload with its own token.
+        // /media lets the server remove photo metadata, which can include location. Only use
+        // /upload, with its own token, if the server has no /media, never after a 401.
         val mediaUrl = server.trimEnd('/') + "/media"
         val mediaResult = uploadToEndpoint(
             mediaUrl,
             body,
             mediaAuthHeader,
+            sha256Hex,
             mimeType,
             unsupportedStatusCodes = setOf(404, 405, 501)
         )
         if (mediaResult != null) return mediaResult
 
         val uploadUrl = server.trimEnd('/') + "/upload"
-        return uploadToEndpoint(uploadUrl, body, getUploadAuthHeader(), mimeType)
-            ?: throw Exception("Upload failed: unsupported /upload endpoint")
+        return uploadToEndpoint(uploadUrl, body, getUploadAuthHeader(), sha256Hex, mimeType)
+            ?: throw Exception("unsupported /upload endpoint")
     }
 
     private fun uploadToEndpoint(
         url: String,
         body: okhttp3.RequestBody,
         authHeader: String,
+        sha256Hex: String,
         mimeType: String,
         unsupportedStatusCodes: Set<Int> = emptySet()
     ): String? {
@@ -164,6 +166,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
             .put(body)
             .header("Authorization", authHeader)
             .header("Content-Type", mimeType)
+            .header("X-SHA-256", sha256Hex)
             .build()
 
         return httpClient.newCall(request).execute().use { response ->
@@ -178,7 +181,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
                         ?: throw Exception("No url in response")
                 }
                 response.code in unsupportedStatusCodes -> null
-                else -> throw Exception("Upload failed: ${response.code} ${response.message}")
+                else -> throw Exception("${response.code} ${response.message}".trim())
             }
         }
     }
@@ -211,17 +214,13 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
         }
         val body = encrypted.encryptedBytes.toRequestBody("application/octet-stream".toMediaType())
 
-        val serverList = loadServers().map { url ->
-            if (url.trimEnd('/').equals("https://nostr.build", ignoreCase = true)) {
-                "https://blossom.band"
-            } else url
-        }
-        val candidates = (serverList + Blossom.DEFAULT_SERVER).distinct()
+        val candidates = (loadServers() + Blossom.DEFAULT_SERVER).distinct()
 
+        val failures = mutableListOf<String>()
         var lastException: Exception? = null
         for (server in candidates) {
             try {
-                val url = uploadToServerRaw(server, body, authHeader)
+                val url = uploadToServerRaw(server, body, authHeader, sha256Hex)
                 return@withContext EncryptedUploadResult(
                     url = url,
                     keyHex = encrypted.keyHex,
@@ -230,11 +229,14 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
                     encryptedSha256Hex = encrypted.encryptedSha256Hex,
                     originalSize = fileBytes.size.toLong()
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                failures += "${server.substringAfter("://").trimEnd('/')}: ${e.message}"
                 lastException = e
             }
         }
-        throw lastException ?: Exception("Upload failed: no servers available")
+        throw Exception(failures.joinToString("\n"), lastException)
     }
 
     /**
@@ -244,7 +246,8 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
     private fun uploadToServerRaw(
         server: String,
         body: okhttp3.RequestBody,
-        authHeader: String
+        authHeader: String,
+        sha256Hex: String
     ): String {
         val url = server.trimEnd('/') + "/upload"
         val request = Request.Builder()
@@ -252,6 +255,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
             .put(body)
             .header("Authorization", authHeader)
             .header("Content-Type", "application/octet-stream")
+            .header("X-SHA-256", sha256Hex)
             .build()
 
         val response = httpClient.newCall(request).execute()
@@ -265,7 +269,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
                 ?: throw Exception("No url in response")
             return urlField
         }
-        throw Exception("Upload failed: ${response.code} ${response.message}")
+        throw Exception("${response.code} ${response.message}".trim())
     }
 
     companion object {

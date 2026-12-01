@@ -44,6 +44,7 @@ The first version since Satori took over from Dark Wisp.
 - You can now skip following suggested accounts during new account setup, even if your follow list can't be saved. Skipping doesn't publish a follow list.
 - On Android 8, crash logs no longer use a feature that needs Android 9, and animated images use a compatible decoder.
 - Quotes inside other quotes, and quotes without post buttons, now hide posts with content warnings until you tap to show them.
+- Uploads now follow the Blossom rules for signing in to media servers, with no exceptions for individual servers. Servers that don't follow them may reject uploads. If an upload fails, the error shows each server and what went wrong.
 - The app no longer crashes when a message has several images to swipe through. This applies to direct messages and group chats, including messages that quote a gallery post.
 - When there's only one new note, the button now says "1 new note".
 - Added missing translations in all 10 languages, including the new account and private key warnings.

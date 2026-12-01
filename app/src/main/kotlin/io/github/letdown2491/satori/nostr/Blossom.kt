@@ -1,7 +1,7 @@
 package io.github.letdown2491.satori.nostr
 
-import android.util.Base64
 import java.security.MessageDigest
+import java.util.Base64
 
 object Blossom {
     const val KIND_SERVER_LIST = 10063
@@ -23,6 +23,7 @@ object Blossom {
         return digest.digest(data).toHex()
     }
 
+    /** What a token allows (BUD-11): `media` for /media and `upload` for /upload. */
     enum class AuthAction(val tagValue: String) {
         UPLOAD("upload"),
         MEDIA("media")
@@ -51,7 +52,8 @@ object Blossom {
             pubkey = pubkey,
             kind = KIND_AUTH,
             content = "Upload",
-            tags = authTags(sha256Hex, action)
+            tags = authTags(sha256Hex, action),
+            createdAt = authCreatedAt()
         )
         return encodeAuthHeader(event)
     }
@@ -74,7 +76,8 @@ object Blossom {
         val event = signer.signEvent(
             kind = KIND_AUTH,
             content = "Upload",
-            tags = authTags(sha256Hex, action)
+            tags = authTags(sha256Hex, action),
+            createdAt = authCreatedAt()
         )
         return encodeAuthHeader(event)
     }
@@ -88,9 +91,14 @@ object Blossom {
         )
     }
 
-    private fun encodeAuthHeader(event: NostrEvent): String {
+    /** BUD-11 requires a time in the past, so allow for small clock differences. */
+    internal fun authCreatedAt(): Long = System.currentTimeMillis() / 1000 - 10
+
+    /** BUD-11 requires URL-safe base64 without padding. */
+    internal fun encodeAuthHeader(event: NostrEvent): String {
         val json = event.toJson()
-        val base64 = Base64.encodeToString(json.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        val base64 = Base64.getUrlEncoder().withoutPadding()
+            .encodeToString(json.toByteArray(Charsets.UTF_8))
         return "Nostr $base64"
     }
 }

@@ -27,4 +27,23 @@ class BlossomAuthTest {
         assertEquals("expiration", tags[2][0])
         assertTrue(tags[2][1].toLong() > System.currentTimeMillis() / 1000)
     }
+
+    @Test
+    fun headerIsUrlSafeBase64WithoutPadding() {
+        // Different lengths cover every padding case, and the text needs URL-safe characters
+        for (content in listOf("???>>>", "???>>>a", "???>>>ab", "\u00ff\u00fe\u07ff")) {
+            val event = NostrEvent("a".repeat(64), "b".repeat(64), 1, Blossom.KIND_AUTH, emptyList(), content, "c".repeat(128))
+            val header = Blossom.encodeAuthHeader(event)
+
+            assertTrue(header.startsWith("Nostr "))
+            val token = header.removePrefix("Nostr ")
+            assertTrue(token.matches(Regex("[A-Za-z0-9_-]+")))
+            assertEquals(event.toJson(), String(java.util.Base64.getUrlDecoder().decode(token), Charsets.UTF_8))
+        }
+    }
+
+    @Test
+    fun tokenIsCreatedInThePast() {
+        assertTrue(Blossom.authCreatedAt() < System.currentTimeMillis() / 1000)
+    }
 }
