@@ -19,12 +19,11 @@
     <string name="drawer_media_servers">Media Servers</string>
     <string name="drawer_keys">Keys</string>
     <string name="drawer_safety">Safety</string>
-    <string name="drawer_tor">Tor</string>
+    <string name="drawer_tor" translatable="false">Tor</string>
     <string name="tor_status_connecting">Connecting %1$d%%</string>
-    <string name="tor_status_on">Active</string>
     <string name="tor_status_error">Error — tap to retry</string>
     <string name="cd_tor_toggle">Toggle Tor</string>
-    <string name="tor_channel_name">Tor</string>
+    <string name="tor_channel_name" translatable="false">Tor</string>
     <string name="tor_channel_description">Status of the embedded Tor connection</string>
     <string name="drawer_proof_of_work">Proof of Work</string>
     <string name="drawer_social_graph">Social Graph</string>
@@ -185,7 +184,6 @@
     <string name="placeholder_lightning_or_invoice">Lightning address or invoice</string>
     <string name="placeholder_user_domain">user@domain.com or lnbc…</string>
     <string name="placeholder_amount_sats">Amount (sats)</string>
-    <string name="placeholder_amount_currency">Amount (%1$s)</string>
     <string name="placeholder_message_optional">Message (optional)</string>
     <string name="placeholder_new_list_name">New list name</string>
     <string name="placeholder_add_word_phrase">Add a word or phrase</string>
@@ -246,15 +244,10 @@
     <string name="btn_add_to_set">+Set</string>
     <string name="btn_details">Details</string>
     <string name="group_room_comment">Comment</string>
-    <string name="group_room_section_zap">Zap</string>
-    <string name="group_room_section_actions">Actions</string>
     <string name="group_room_eyebrow_react">REACT</string>
     <string name="group_room_eyebrow_zap">Zap</string>
     <string name="group_room_eyebrow_actions">ACTIONS</string>
-    <string name="cd_open_full_zap">Open zap dialog</string>
     <string name="cd_open_reaction_picker">Open reaction picker</string>
-    <string name="cd_send_options">Send options</string>
-    <string name="send_options_coming_soon">Send options coming soon.</string>
 
     <!-- Content Descriptions -->
     <string name="cd_back">Back</string>
@@ -284,7 +277,6 @@
     <string name="filter_votes">Votes</string>
     <string name="filter_dms">DMs</string>
     <string name="filter_zen">Zen</string>
-    <string name="notif_filtered">Filtered</string>
     <string name="notif_filter_title">Notification Filters</string>
     <string name="notif_chat_rooms">Chat rooms</string>
     <string name="notif_enable_all">Enable all</string>
@@ -469,7 +461,6 @@
     <string name="zap_other_ways_to_pay">Other ways to pay</string>
     <string name="zap_connect_wallet_to_zap">Connect a wallet to zap instead</string>
     <string name="zap_both_parties_need_dm_relays">Both parties need DM relays</string>
-    <string name="zap_private_locked_for_private_reply">Private — replying to a private thread</string>
     <string name="zap_private_requires_dm_relays">Private zap requires DM relays on both sides</string>
     <string name="zap_x_sats">Zap %d sats</string>
     <string name="zap_failed">Zap Failed</string>
@@ -480,10 +471,7 @@
     <string name="lightning_invoice_btn_pay">Pay</string>
     <string name="lightning_invoice_paid">Paid</string>
     <string name="lightning_payment_failed">Payment Failed</string>
-    <string name="wallet_connect_lightning">Connect a Lightning wallet to send and receive sats. Paste a NWC connection string from your wallet provider.</string>
-    <string name="wallet_recommended">Recommended wallets</string>
     <string name="wallet_connecting">Connecting…</string>
-    <string name="wallet_lightning_address_setup">Set up your Lightning Address</string>
     <string name="wallet_tap_to_reveal">Tap to reveal</string>
     <string name="dm_decrypting">Decrypting messages…</string>
     <string name="dm_mining">Mining…</string>
@@ -536,7 +524,6 @@
     <string name="settings_posting">Posting</string>
     <string name="settings_undo_countdown">Undo countdown</string>
     <string name="settings_undo_countdown_description">Holds new posts for a few seconds before publishing so you can cancel.</string>
-    <string name="settings_undo_duration">Duration</string>
     <string name="settings_undo_include_replies">Include replies</string>
     <string name="settings_undo_include_replies_description">Off by default — replies send immediately. Turn on to apply the same countdown to replies.</string>
     <string name="settings_public_key">Public Key</string>
@@ -681,7 +668,6 @@
     <string name="profile_pinned">Pinned</string>
     <string name="profile_json_copied">Profile JSON copied</string>
     <string name="profile_send_message">Send message</string>
-    <string name="profile_pay">Pay</string>
     <string name="profile_pay_zap">Profile Zap</string>
     <string name="profile_search_notes">Search notes</string>
 
@@ -709,7 +695,6 @@
     <string name="error_publish_unconfirmed">No relay confirmed your note. Check your connection and tap Publish to retry.</string>
 
     <!-- Logout Warning -->
-    <string name="logout_warning">Make sure you\'ve backed up your private key before logging out. You can find it in Keys settings. Without it, you won\'t be able to recover your account.</string>
 
     <!-- Wallet -->
     <string name="wallet_connect_wallet">Connect a Wallet</string>
@@ -718,13 +703,12 @@
     <string name="wallet_nwc_description">Connect an external Lightning wallet using a NWC connection string.</string>
     <string name="wallet_connect_title">Connect a wallet</string>
     <string name="wallet_connect_subtitle">Send and receive Lightning payments, and zap anyone on Nostr.</string>
-    <string name="wallet_nwc_title">Nostr Wallet Connect</string>
+    <string name="wallet_nwc_title" translatable="false">Nostr Wallet Connect</string>
     <string name="wallet_nwc_subtitle">Paste a connection string from Alby, Zeus, Rizful, Minibits, etc.</string>
     <string name="wallet_nwc_paste_prompt">Paste the connection string from your NWC-compatible wallet.</string>
     <string name="wallet_nwc_connection_hint">Connection string starts with nostr+walletconnect://</string>
     <string name="wallet_nwc_restore_title">Backup found</string>
     <string name="wallet_nwc_restore_searching">Searching for backup…</string>
-    <string name="wallet_nwc_restore_subtitle">Encrypted NWC backup from another device</string>
     <string name="wallet_nwc_restore_body">A connection backed up on %1$s is available. Restore it to reconnect without pasting a string.</string>
     <string name="wallet_nwc_restore_action">Restore connection</string>
     <string name="wallet_nwc_backup_footer">Connecting saves an encrypted backup to your Nostr relays so you can restore this connection on other devices.</string>
@@ -759,7 +743,6 @@
     <string name="wallet_fee">fee: %,d sats</string>
     <string name="wallet_not_supported">Not supported by your wallet</string>
     <string name="wallet_creating_invoice">Creating invoice…</string>
-    <string name="wallet_receive_invoice_tab">Invoice</string>
     <string name="wallet_receive_address_tab">Lightning Address</string>
     <string name="wallet_receive_amount_label">AMOUNT</string>
     <string name="wallet_receive_note_label">NOTE (OPTIONAL)</string>
@@ -774,14 +757,7 @@
     <!-- Lightning address receive row -->
     <string name="wallet_receive_via_address">or receive to your Lightning address</string>
     <string name="wallet_copy_address">Copy address</string>
-    <string name="wallet_share_address">Share address</string>
-    <string name="wallet_share">Share</string>
     <!-- Generic actions -->
-    <string name="retry">Retry</string>
-    <string name="cancel">Cancel</string>
-    <string name="done">Done</string>
-    <string name="wallet_powered_by">Powered by</string>
-    <string name="wallet_welcome_title">Secured by your Nostr key</string>
     <string name="wallet_recent">Recent</string>
     <string name="wallet_view_all">View all</string>
 
@@ -869,21 +845,17 @@
     <string name="cd_assign_role">Assign role</string>
 
 
-    <string name="zap_send_money">Send Money</string>
-    <string name="zap_x_amount">Send %1$s</string>
 
     <string name="amount_sats_format">%1$s sats</string>
-    <string name="wallet_generate_invoice">Generate invoice</string>
-    <string name="wallet_default_subtitle">Derived from your Nostr key — no extra backup needed.</string>
     <string name="wallet_switch_wallet">Switch to a different wallet</string>
     <string name="wallet_disconnect_section">Disconnect Wallet</string>
     <string name="wallet_switch_wallet_caption">This removes the connection from this device. You can then connect a different wallet.</string>
     <!-- NIP-92 imeta image descriptions (alt text) -->
-    <string name="alt_badge">ALT</string>
+    <string name="alt_badge" translatable="false">ALT</string>
     <string name="alt_description_title">Description</string>
     <string name="cd_view_image_description">View image description</string>
-    <string name="alt_chip_add">+ALT</string>
-    <string name="alt_chip_saved">✓ALT</string>
+    <string name="alt_chip_add" translatable="false">+ALT</string>
+    <string name="alt_chip_saved" translatable="false">✓ALT</string>
     <string name="cd_add_alt_text">Add alt text</string>
     <string name="cd_remove_image">Remove image</string>
     <string name="alt_editor_explainer">A short description makes your photo accessible to screen reader users — and gives everyone context if the image doesn\'t load.</string>

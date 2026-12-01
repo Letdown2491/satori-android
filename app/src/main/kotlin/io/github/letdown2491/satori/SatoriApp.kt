@@ -1,11 +1,13 @@
 package io.github.letdown2491.satori
 
 import android.app.Application
+import android.os.Build
 import android.util.Log
 import androidx.profileinstaller.ProfileVerifier
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.gif.AnimatedImageDecoder
+import coil3.gif.GifDecoder
 import coil3.intercept.Interceptor
 import coil3.memory.MemoryCache
 import coil3.request.ImageResult
@@ -96,7 +98,11 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
         )
         return ImageLoader.Builder(context)
             .components {
-                add(AnimatedImageDecoder.Factory())
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    add(AnimatedImageDecoder.Factory())
+                } else {
+                    add(GifDecoder.Factory())
+                }
                 add(VideoFrameDecoder.Factory())
                 // Coil caches the callFactory lambda's result forever; the delegating
                 // Call.Factory re-resolves the current client per request so a Tor

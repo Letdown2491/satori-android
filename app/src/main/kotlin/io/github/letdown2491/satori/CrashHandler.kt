@@ -2,6 +2,7 @@ package io.github.letdown2491.satori
 
 import android.content.Context
 import android.os.Build
+import androidx.core.content.pm.PackageInfoCompat
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -26,7 +27,7 @@ object CrashHandler {
             val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
             val version = try {
                 val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-                "${pInfo.versionName} (${pInfo.longVersionCode})"
+                "${pInfo.versionName} (${PackageInfoCompat.getLongVersionCode(pInfo)})"
             } catch (_: Exception) {
                 "unknown"
             }

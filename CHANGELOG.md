@@ -29,7 +29,9 @@ The first version since Satori took over from Dark Wisp.
 - Editing a profile keeps fields the app does not edit, such as `website`.
 - Removed unused wallet backup code that would have overwritten other apps' kind 30078 data. No button called it. Deleting an NWC backup only affects `nwc-wallet-backup`.
 - Fixed a freeze that could happen if one relay returned a server error while another was signing in. It was most likely during startup or sign-in.
-- New account setup now shows when your follows are being saved, and extra taps no longer start another save. If saving fails, you can try again. In debug builds, Skip no longer publishes a follow list.
+- New account setup now shows when your follows are being saved, and extra taps no longer start another save. If saving fails, you can try again.
+- On Android 8, crash logs no longer use a feature that needs Android 9, and animated images use a compatible decoder.
+- Added missing translations in all 10 languages, including the new account and private key warnings.
 
 ### Account safety
 - Saving a list, your profile or your relays now starts from the newest published version and changes only what you edited. Entries the app doesn't understand are kept, and private entries stay private.

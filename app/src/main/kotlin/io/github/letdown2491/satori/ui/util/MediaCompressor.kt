@@ -6,6 +6,7 @@ import android.graphics.ImageDecoder
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.os.Build
+import androidx.annotation.RequiresApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
@@ -71,6 +72,7 @@ object MediaCompressor {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.P)
     private fun decodeWithImageDecoder(bytes: ByteArray, maxDim: Int): Bitmap? = try {
         val source = ImageDecoder.createSource(ByteBuffer.wrap(bytes))
         ImageDecoder.decodeBitmap(source) { decoder, info, _ ->

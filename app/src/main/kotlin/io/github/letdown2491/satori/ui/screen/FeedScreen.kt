@@ -201,6 +201,7 @@ fun FeedScreen(
     // specific event/author), NOT here — collecting global counters at screen level
     // recomposes every visible card on every reaction, zap, or profile event.
     val followList by viewModel.contactRepo.followList.collectAsState()
+    val cachedNetwork by viewModel.extendedNetworkRepo.cachedNetwork.collectAsState()
     val statusVersion by viewModel.eventRepo.statusVersion.collectAsState()
     val connectedCount by viewModel.relayPool.connectedCount.collectAsState()
     val liveNowStreams by viewModel.liveNowStreams.collectAsState()
@@ -1119,7 +1120,7 @@ fun FeedScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            feedType == FeedType.EXTENDED_FOLLOWS && viewModel.extendedNetworkRepo.cachedNetwork.value == null -> {
+                            feedType == FeedType.EXTENDED_FOLLOWS && cachedNetwork == null -> {
                                 // Shouldn't normally reach here since the dropdown intercepts,
                                 // but handle it as a fallback
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {

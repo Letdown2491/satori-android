@@ -224,6 +224,7 @@ object HttpClientFactory {
         }
     }
 
+    @OptIn(UnstableApi::class)
     fun createExoPlayer(context: Context): ExoPlayer {
         return ExoPlayer.Builder(context)
             .setMediaSourceFactory(DefaultMediaSourceFactory(mediaDataSourceFactory()))
