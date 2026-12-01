@@ -10,10 +10,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DragHandle
@@ -22,11 +22,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,12 +36,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import androidx.compose.ui.res.stringResource
 import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.ui.component.BackButton
 import io.github.letdown2491.satori.ui.component.NsecPasteGuard
+import io.github.letdown2491.satori.ui.component.OutlinedTextField
+import io.github.letdown2491.satori.ui.component.TopAppBar
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.viewmodel.BlossomServersViewModel
 import kotlin.math.roundToInt
 
@@ -71,13 +72,8 @@ fun BlossomServersScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.blossom_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                    BackButton(onClick = onBack)
+                }
             )
         }
     ) { padding ->
@@ -118,7 +114,7 @@ fun BlossomServersScreen(
 
             Button(
                 onClick = onPublish,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().wrapContentWidth()
             ) {
                 Text(if (published) stringResource(R.string.blossom_broadcast_sent) else stringResource(R.string.blossom_broadcast))
             }
@@ -212,7 +208,7 @@ fun BlossomServersScreen(
                             Text(
                                 text = "Primary",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
+                                color = SatoriThemeColors.linkColor
                             )
                         }
                     }

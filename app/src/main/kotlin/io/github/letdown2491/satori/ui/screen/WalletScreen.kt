@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.foundation.layout.wrapContentWidth
 import android.Manifest
 import android.content.ClipData
 import android.widget.Toast
@@ -60,7 +61,6 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.VpnKey
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Surface
@@ -103,17 +103,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import io.github.letdown2491.satori.ui.component.OutlinedButton
+import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import io.github.letdown2491.satori.ui.component.TextButton
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -245,12 +244,9 @@ fun WalletScreen(
                                 onBack()
                             }
                         }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
+                            Icon(painterResource(R.drawable.ic_satori_back), contentDescription = stringResource(R.string.cd_back))
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background
-                    )
+                    }
                 )
             }
         }
@@ -679,8 +675,8 @@ private fun WalletConnectionContent(
             fmt.format(java.util.Date(nwcRestoreState.createdAt * 1000L))
         }
         Surface(
-            shape = RoundedCornerShape(14.dp),
-            color = accent.copy(alpha = 0.16f),
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
@@ -709,10 +705,10 @@ private fun WalletConnectionContent(
                 Button(
                     onClick = onRestoreFromBackup,
                     enabled = !isConnecting,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().wrapContentWidth(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = accent,
-                        contentColor = Color.White
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
                     Text(
@@ -733,8 +729,8 @@ private fun WalletConnectionContent(
     // divider. Matches iOS 1:1 — no separate text field, no trailing
     // icon, no Recommended-wallets stack.
     Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column {
@@ -748,7 +744,7 @@ private fun WalletConnectionContent(
                     Text(
                         "nostr+walletconnect://…",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
                     Text(
@@ -760,7 +756,7 @@ private fun WalletConnectionContent(
                     )
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -792,10 +788,10 @@ private fun WalletConnectionContent(
                     Text(
                         stringResource(R.string.wallet_paste),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = accent
+                        color = SatoriThemeColors.zapTextColor
                     )
                 }
-                VerticalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
+                VerticalDivider(color = MaterialTheme.colorScheme.outline)
                 Row(
                     modifier = Modifier
                         .weight(1f)
@@ -814,7 +810,7 @@ private fun WalletConnectionContent(
                     Text(
                         stringResource(R.string.wallet_scan_qr),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = accent
+                        color = SatoriThemeColors.zapTextColor
                     )
                 }
             }
@@ -870,7 +866,7 @@ private fun WalletConnectionContent(
             onDismissRequest = { showScanner = false }
         ) {
             androidx.compose.material3.Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -918,8 +914,9 @@ private fun WalletConnectionContent(
         onClick = onConnect,
         modifier = Modifier
             .fillMaxWidth()
+            .wrapContentWidth()
             .height(52.dp),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         enabled = connectionString.isNotBlank() && !isConnecting
     ) {
         if (isConnecting) {
@@ -962,7 +959,7 @@ private fun WalletConnectionContent(
             onDismissRequest = { showScanner = false }
         ) {
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -1283,7 +1280,7 @@ private fun WalletHomeContent(
                     }
                 }
                 HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
                 // Match iOS — show recent transactions inline, "View all"
                 // expands to the full screen. Row count scales with the
@@ -1327,7 +1324,7 @@ private fun WalletActionButton(
                 icon,
                 contentDescription = label,
                 modifier = Modifier.size(28.dp),
-                tint = Color.White
+                tint = MaterialTheme.colorScheme.background
             )
         }
         Spacer(Modifier.height(6.dp))
@@ -1382,8 +1379,8 @@ private fun SendInputContent(
     }
 
     val accent = SatoriThemeColors.zapColor
-    val fieldShape = RoundedCornerShape(14.dp)
-    val fieldBg = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+    val fieldShape = RoundedCornerShape(12.dp)
+    val fieldBg = MaterialTheme.colorScheme.surfaceVariant
     val hint = stringResource(R.string.wallet_lightning_address_invoice)
 
     Column(
@@ -1481,12 +1478,13 @@ private fun SendInputContent(
             onClick = onNext,
             modifier = Modifier
                 .fillMaxWidth()
+                .wrapContentWidth()
                 .height(52.dp),
             shape = fieldShape,
             enabled = input.isNotBlank(),
             colors = ButtonDefaults.buttonColors(
                 containerColor = accent,
-                contentColor = Color.White,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 disabledContainerColor = fieldBg,
                 disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1729,7 +1727,7 @@ private fun SendConfirmContent(
 
         Button(
             onClick = onPay,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().wrapContentWidth(),
             enabled = feeState !is FeeState.Loading
         ) {
             Icon(painter = painterResource(R.drawable.ic_bolt), contentDescription = null, modifier = Modifier.size(15.dp))
@@ -1849,7 +1847,7 @@ private fun SendResultContent(
             modifier = Modifier
                 .size(80.dp)
                 .background(
-                    if (success) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
+                    if (success) SatoriThemeColors.repostColor else MaterialTheme.colorScheme.error,
                     CircleShape
                 ),
             contentAlignment = Alignment.Center
@@ -1858,7 +1856,7 @@ private fun SendResultContent(
                 if (success) Icons.Default.Check else Icons.Default.Close,
                 contentDescription = null,
                 modifier = Modifier.size(48.dp),
-                tint = Color.White
+                tint = MaterialTheme.colorScheme.background
             )
         }
         Spacer(Modifier.height(24.dp))
@@ -1906,8 +1904,8 @@ private fun ReceiveAmountContent(
     val canCreate = (satAmount ?: 0L) > 0L && !isLoading &&
         (selectedExpiry != InvoiceExpiry.CUSTOM || expirySecs > 0)
 
-    val fieldShape = RoundedCornerShape(14.dp)
-    val fieldBg = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+    val fieldShape = RoundedCornerShape(12.dp)
+    val fieldBg = MaterialTheme.colorScheme.surfaceVariant
     val scrollState = rememberScrollState()
     var invoiceGenerating by remember { mutableStateOf(false) }
 
@@ -1948,7 +1946,6 @@ private fun ReceiveAmountContent(
             stringResource(R.string.wallet_receive_amount_label),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.5.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(8.dp))
@@ -2004,7 +2001,6 @@ private fun ReceiveAmountContent(
             stringResource(R.string.wallet_receive_note_label),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.5.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(8.dp))
@@ -2044,7 +2040,6 @@ private fun ReceiveAmountContent(
             stringResource(R.string.wallet_receive_expires_label),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.5.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(8.dp))
@@ -2059,8 +2054,8 @@ private fun ReceiveAmountContent(
                     onClick = { selectedExpiry = expiry },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent,
-                        contentColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        containerColor = if (isSelected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
+                        contentColor = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                     ),
                     border = BorderStroke(
                         1.dp,
@@ -2115,6 +2110,7 @@ private fun ReceiveAmountContent(
                 enabled = canCreate,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .wrapContentWidth()
                     .height(52.dp),
                 shape = fieldShape,
                 colors = ButtonDefaults.buttonColors(
@@ -2158,8 +2154,8 @@ private fun ReceiveAmountContent(
                         .fillMaxWidth()
                         .padding(top = 16.dp)
                         .background(
-                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                            RoundedCornerShape(16.dp)
+                            MaterialTheme.colorScheme.surfaceVariant,
+                            RoundedCornerShape(12.dp)
                         )
                         .padding(20.dp)
                 ) {
@@ -2220,8 +2216,8 @@ private fun LightningAddressReceiveRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                    RoundedCornerShape(14.dp)
+                    MaterialTheme.colorScheme.surfaceVariant,
+                    RoundedCornerShape(12.dp)
                 )
                 .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)
         ) {
@@ -2492,7 +2488,7 @@ private fun ReceiveSuccessContent(
         Text(
             AmountFormatter.formatFull(amountSats, ctx),
             style = MaterialTheme.typography.headlineMedium,
-            color = primary.copy(alpha = contentAlpha.value)
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha.value)
         )
 
         Spacer(Modifier.height(32.dp))
@@ -2656,8 +2652,7 @@ private fun TransactionRow(
                 modifier = Modifier
                     .size(40.dp)
                     .background(
-                        if (isIncoming) Color(0xFF2E7D32).copy(alpha = 0.1f)
-                        else MaterialTheme.colorScheme.error.copy(alpha = 0.1f),
+                        MaterialTheme.colorScheme.surfaceVariant,
                         CircleShape
                     ),
                 contentAlignment = Alignment.Center
@@ -2665,7 +2660,7 @@ private fun TransactionRow(
                 Icon(
                     if (isIncoming) Icons.Default.ArrowDownward else Icons.Default.ArrowUpward,
                     contentDescription = if (isIncoming) stringResource(R.string.wallet_received) else stringResource(R.string.wallet_sent),
-                    tint = if (isIncoming) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
+                    tint = if (isIncoming) SatoriThemeColors.repostColor else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -2706,7 +2701,7 @@ private fun TransactionRow(
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = if (tx.failed) MaterialTheme.colorScheme.error
-                        else SatoriThemeColors.zapColor
+                        else SatoriThemeColors.zapTextColor
                     )
                     Text(
                         " · ",
@@ -2728,8 +2723,8 @@ private fun TransactionRow(
         Column(horizontalAlignment = Alignment.End) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val sign = if (isIncoming) "+" else "-"
-                // Green means money arrived and red means it left.
-                val signColor = if (isIncoming) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error
+                // The sign and arrow show the direction. Red is only for errors.
+                val signColor = MaterialTheme.colorScheme.onSurface
                 when {
                     isHidden -> Text(
                         "$sign* * *",
@@ -2808,7 +2803,7 @@ private fun TransactionDetailPanel(
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
             .background(
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                MaterialTheme.colorScheme.surfaceVariant,
                 RoundedCornerShape(12.dp)
             )
             .padding(14.dp),
@@ -2819,7 +2814,7 @@ private fun TransactionDetailPanel(
             when (tx.status) {
                 TransactionStatus.PENDING -> "Pending"
                 TransactionStatus.COMPLETED -> "Completed"
-                TransactionStatus.FAILED -> "Failed — not sent"
+                TransactionStatus.FAILED -> "Failed. Not sent."
             }
         )
         TxDetailRow("Type", "Lightning")
@@ -2897,7 +2892,7 @@ private fun WalletModeSelectionContent(
                 Icon(
                     Icons.Outlined.Bolt,
                     contentDescription = null,
-                    tint = Color.Black,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(32.dp)
                 )
             }
@@ -2945,24 +2940,14 @@ private fun WalletModeRow(
     highlighted: Boolean = false
 ) {
     val accent = SatoriThemeColors.zapColor
-    val shape = RoundedCornerShape(14.dp)
-    val containerColor = if (highlighted) accent else MaterialTheme.colorScheme.surfaceVariant
-    val titleColor = if (highlighted) Color.White else MaterialTheme.colorScheme.onSurface
-    val subtitleColor = if (highlighted) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
-    val arrowColor = if (highlighted) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
-    // Layered shadows produce the iOS soft-glow halo: wide outer bleed +
-    // tighter inner glow, both tinted with the accent. Colored shadows
-    // only honor `ambientColor`/`spotColor` on API 28+; below that the
-    // device falls back to the system grey shadow.
-    val highlightModifier = if (highlighted) {
-        Modifier
-            .shadow(elevation = 24.dp, shape = shape, ambientColor = accent, spotColor = accent)
-            .shadow(elevation = 10.dp, shape = shape, ambientColor = accent, spotColor = accent)
-    } else Modifier
+    val shape = RoundedCornerShape(12.dp)
+    val containerColor = MaterialTheme.colorScheme.surfaceVariant
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val arrowColor = if (highlighted) accent else MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .then(highlightModifier)
             .clickable(onClick = onClick),
         color = containerColor,
         shape = shape
@@ -3077,8 +3062,8 @@ private fun WalletSettingsContent(
         val units = listOf(BalanceUnit.SATS, BalanceUnit.BITCOIN, BalanceUnit.LIGHTNING)
         units.forEach { unit ->
             val selected = balanceUnit == unit
-            val tint = if (selected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurface
+            val tint = if (selected) MaterialTheme.colorScheme.onSurface
+                else MaterialTheme.colorScheme.onSurfaceVariant
             OutlinedButton(
                 onClick = { onBalanceUnitChange(unit) },
                 modifier = Modifier.weight(1f),
@@ -3090,7 +3075,7 @@ private fun WalletSettingsContent(
                 ),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = if (selected)
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                        MaterialTheme.colorScheme.surfaceVariant
                     else MaterialTheme.colorScheme.surface
                 )
             ) {
@@ -3128,7 +3113,7 @@ private fun WalletSettingsContent(
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
             )
         ) {
             Text(
@@ -3154,7 +3139,7 @@ private fun WalletSettingsContent(
                 .fillMaxWidth()
                 .clickable(onClick = onDeleteWallet),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
             )
         ) {
             Row(
@@ -3166,14 +3151,14 @@ private fun WalletSettingsContent(
                 Icon(
                     Icons.Default.SwapHoriz,
                     contentDescription = null,
-                    tint = Color(0xFFFF3B30),
+                    tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(22.dp)
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(
                     stringResource(R.string.wallet_switch_wallet),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = Color(0xFFFF3B30)
+                    color = MaterialTheme.colorScheme.error
                 )
             }
         }
@@ -3304,7 +3289,7 @@ private fun DeleteWalletConfirmContent(
         Spacer(Modifier.height(32.dp))
 
         // Same red as the entry-point card in wallet settings.
-        val confirmAccent = Color(0xFFFF3B30)
+        val confirmAccent = MaterialTheme.colorScheme.error
         Icon(
             Icons.Default.Close,
             contentDescription = null,
@@ -3336,10 +3321,10 @@ private fun DeleteWalletConfirmContent(
 
         Button(
             onClick = onDelete,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().wrapContentWidth(),
             colors = ButtonDefaults.buttonColors(
                 containerColor = confirmAccent,
-                contentColor = Color.White
+                contentColor = MaterialTheme.colorScheme.onError
             )
         ) {
             Text("Disconnect")
@@ -3383,7 +3368,7 @@ private fun WalletInfoCard(
             .fillMaxWidth()
             .clickable { expanded = !expanded },
         color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = RoundedCornerShape(14.dp)
+        shape = RoundedCornerShape(12.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -3512,7 +3497,7 @@ private fun FlowMethodChips(methods: List<String>) {
             Surface(
                 color = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Text(
                     method,

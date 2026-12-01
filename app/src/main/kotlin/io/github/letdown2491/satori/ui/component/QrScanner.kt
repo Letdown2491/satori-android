@@ -124,7 +124,7 @@ fun QrScanner(
                     .fillMaxWidth()
                     .weight(1f)
                     .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(12.dp))
             ) {
                 androidx.compose.ui.viewinterop.AndroidView(
                     factory = { ctx ->

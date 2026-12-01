@@ -1,14 +1,13 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.graphics.luminance
 import android.app.Activity
 import android.app.Application
+import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -20,33 +19,33 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.CurrencyBitcoin
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -62,23 +61,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import android.content.Intent
-import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.repo.DiagnosticLogger
 import io.github.letdown2491.satori.repo.InterfacePreferences
 import io.github.letdown2491.satori.repo.LocaleRepository
+import io.github.letdown2491.satori.ui.component.BackButton
+import io.github.letdown2491.satori.ui.component.OutlinedTextField
+import io.github.letdown2491.satori.ui.component.TopAppBar
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.theme.ThemePreset
 import io.github.letdown2491.satori.ui.theme.Themes
 import io.github.letdown2491.satori.ui.theme.satoriSwitchColors
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -121,13 +121,8 @@ fun InterfaceScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.title_interface)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                    BackButton(onClick = onBack)
+                }
             )
         }
     ) { padding ->
@@ -190,7 +185,7 @@ fun InterfaceScreen(
                             text = language.displayName,
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (selectedLanguage == language.code) {
-                                MaterialTheme.colorScheme.primary
+                                SatoriThemeColors.linkColor
                             } else {
                                 MaterialTheme.colorScheme.onSurface
                             },
@@ -200,7 +195,7 @@ fun InterfaceScreen(
                             Text(
                                 text = "✓",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary
+                                color = SatoriThemeColors.linkColor
                             )
                         }
                     }
@@ -282,7 +277,7 @@ fun InterfaceScreen(
                         ThemeCard(
                             theme = theme,
                             isSelected = selectedTheme == theme.name,
-                            isDark = true,
+                            isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f,
                             onClick = {
                                 selectedTheme = theme.name
                                 isCustomTheme = theme.name == "custom"
@@ -776,7 +771,7 @@ fun InterfaceScreen(
                         Text(
                             text = stringResource(R.string.share_logs),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = SatoriThemeColors.linkColor,
                             modifier = Modifier
                                 .clickable {
                                     val logFile = DiagnosticLogger.getLogFile(context)
@@ -926,7 +921,7 @@ private fun ThemeCard(
                         shape = RoundedCornerShape(12.dp)
                     )
                 } else {
-                    Modifier
+                    Modifier.border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
                 }
             ),
         shape = RoundedCornerShape(12.dp),

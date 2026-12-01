@@ -17,6 +17,17 @@ The first version since Satori took over from Dark Wisp.
 
 ### Changed
 - Renamed the app to Satori, with the same icon as Satori for desktop. The launch, sign-in and other app screens use it too. Posts, zaps and wallet backups now use `Satori` as the client name. The new tagline is "Nostr, with clarity."
+- Redesigned the app to match Satori for desktop:
+  - The new Satori theme, with light and dark colors, is now the default. Themes and accent colors you've already chosen are kept, and the other themes are still available.
+  - Text uses Inter, and article titles use Source Serif 4. Both fonts come with the app, so nothing is downloaded.
+  - The bottom tabs and post buttons have new icons. Zaps use a bolt unless you chose the Bitcoin icon.
+  - Feeds have more space and no lines between posts. Replies can show a line from the original post, unless the post or its thread is muted, or it has a content warning.
+  - Counts are no longer shown under posts. Where available, tap the arrow next to the buttons to see reactions, zaps and reposts. Quote now has its own button.
+  - Quotes show only the name, time and content. Tap one to open the post and use its buttons.
+  - Notifications, New post and the start screen have new layouts. New post has a larger writing area, with Save draft and Publish at the bottom.
+  - Screens share the same headers, tabs, text fields and buttons. Panels and borders replace most shadows, tinted boxes and lines between rows.
+  - The accent color is mostly used for main buttons, icons, the selected item and the line beside quotes. In the Satori theme, links are underlined instead of colored. Wallet amounts use + and -, and live streams have a green dot.
+- The app no longer connects to `premium.primal.net` each time it opens. That connection loaded profiles and pictures for the old start screen.
 - **Satori installs as a separate app from Dark Wisp.** The new ID is `io.github.letdown2491.satori.android`. Accounts and settings don't carry over, so **back up any private keys saved in Dark Wisp before removing it**.
 - Rewrote the documentation for Satori, corrected outdated details and added a contributing guide.
 - QR codes are now scanned on the device with ZXing.
@@ -32,6 +43,8 @@ The first version since Satori took over from Dark Wisp.
 - New account setup now shows when your follows are being saved, and extra taps no longer start another save. If saving fails, you can try again.
 - You can now skip following suggested accounts during new account setup, even if your follow list can't be saved. Skipping doesn't publish a follow list.
 - On Android 8, crash logs no longer use a feature that needs Android 9, and animated images use a compatible decoder.
+- Quotes inside other quotes, and quotes without post buttons, now hide posts with content warnings until you tap to show them.
+- When there's only one new note, the button now says "1 new note".
 - Added missing translations in all 10 languages, including the new account and private key warnings.
 
 ### Account safety

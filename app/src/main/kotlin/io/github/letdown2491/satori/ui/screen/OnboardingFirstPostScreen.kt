@@ -14,31 +14,32 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.relay.OutboxRouter
 import io.github.letdown2491.satori.relay.RelayPool
+import io.github.letdown2491.satori.ui.component.OutlinedButton
+import io.github.letdown2491.satori.ui.component.OutlinedTextField
+import io.github.letdown2491.satori.ui.component.TextButton
 import io.github.letdown2491.satori.viewmodel.ComposeViewModel
 
 private const val INTRO_PREFIX = "#introductions\n\n"
@@ -93,7 +94,7 @@ fun OnboardingFirstPostScreen(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Post a short introduction with the #introductions hashtag — a few words about you and how you found satori is plenty.",
+                text = "Post a short introduction with the #introductions hashtag: a few words about you and how you found satori is plenty.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -166,7 +167,7 @@ fun OnboardingFirstPostScreen(
                         )
                     },
                     enabled = !publishing && content.text.trim().isNotEmpty() && signer != null,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().wrapContentWidth(),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(

@@ -127,7 +127,6 @@ import io.github.letdown2491.satori.viewmodel.SearchViewModel
 import io.github.letdown2491.satori.viewmodel.HashtagFeedViewModel
 import io.github.letdown2491.satori.viewmodel.OnboardingViewModel
 import io.github.letdown2491.satori.viewmodel.PowStatus
-import io.github.letdown2491.satori.viewmodel.SplashViewModel
 import io.github.letdown2491.satori.viewmodel.LiveStreamViewModel
 import io.github.letdown2491.satori.viewmodel.WalletViewModel
 import kotlinx.coroutines.delay
@@ -243,7 +242,6 @@ fun SatoriNavHost(
     val relayHealthViewModel: RelayHealthViewModel = viewModel()
     val onboardingViewModel: OnboardingViewModel = viewModel()
     val topicOnboardingViewModel: io.github.letdown2491.satori.viewmodel.TopicOnboardingViewModel = viewModel()
-    val splashViewModel: SplashViewModel = viewModel()
 
     relayViewModel.relayPool = feedViewModel.relayPool
 
@@ -725,7 +723,6 @@ fun SatoriNavHost(
     ) {
         composable(Routes.SPLASH) {
             SplashScreen(
-                viewModel = splashViewModel,
                 onSignUp = {
                     if (authViewModel.signUp()) {
                         navController.navigate(Routes.ONBOARDING_PROFILE) {
@@ -2737,7 +2734,7 @@ fun SatoriNavHost(
                     title = { androidx.compose.material3.Text("Zap Failed") },
                     text = { androidx.compose.material3.Text(liveZapError ?: "") },
                     confirmButton = {
-                        androidx.compose.material3.TextButton(onClick = { liveZapError = null }) {
+                        io.github.letdown2491.satori.ui.component.TextButton(onClick = { liveZapError = null }) {
                             androidx.compose.material3.Text("OK")
                         }
                     }

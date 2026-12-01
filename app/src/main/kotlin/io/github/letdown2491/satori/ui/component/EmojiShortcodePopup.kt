@@ -86,11 +86,10 @@ fun EmojiShortcodePopup(
 
     Surface(
         shape = RoundedCornerShape(8.dp),
-        tonalElevation = 3.dp,
-        shadowElevation = 2.dp,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         FlowRow(
             modifier = Modifier.padding(4.dp),

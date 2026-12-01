@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,10 +60,9 @@ fun EmojiReactionPopup(
         properties = PopupProperties(focusable = true)
     ) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surfaceVariant,
-            shadowElevation = 8.dp,
-            tonalElevation = 4.dp
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             FlowRow(
                 modifier = Modifier
@@ -96,7 +94,7 @@ fun EmojiReactionPopup(
                             .padding(8.dp)
                             .then(
                                 if (isSelected) Modifier.background(
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                                    MaterialTheme.colorScheme.outline,
                                     RoundedCornerShape(12.dp)
                                 ) else Modifier
                             )

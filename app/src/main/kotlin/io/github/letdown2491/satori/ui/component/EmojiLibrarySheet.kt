@@ -26,11 +26,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.ScrollableTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -211,11 +207,11 @@ fun EmojiLibrarySheet(
                                     .then(
                                         if (isAlreadyAdded) {
                                             Modifier.background(
-                                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                                MaterialTheme.colorScheme.surfaceVariant
                                             )
                                         } else if (isSelected) {
                                             Modifier.background(
-                                                MaterialTheme.colorScheme.primaryContainer
+                                                MaterialTheme.colorScheme.outline
                                             )
                                         } else {
                                             Modifier
@@ -245,7 +241,7 @@ fun EmojiLibrarySheet(
                                             .align(Alignment.TopEnd)
                                             .size(8.dp)
                                             .background(
-                                                MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                                                MaterialTheme.colorScheme.outline,
                                                 CircleShape
                                             )
                                     )
@@ -270,7 +266,7 @@ fun EmojiLibrarySheet(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer)
+                                .background(MaterialTheme.colorScheme.outline)
                                 .clickable { selectedEmojis = selectedEmojis - emoji }
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {

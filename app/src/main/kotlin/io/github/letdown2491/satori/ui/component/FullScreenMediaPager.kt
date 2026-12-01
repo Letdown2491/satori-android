@@ -168,7 +168,7 @@ fun FullScreenMediaPager(
 
             if (chromeVisible && items.size > 1) {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = Color.Black.copy(alpha = 0.5f),
                     modifier = Modifier
                         .align(Alignment.TopCenter)

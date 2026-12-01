@@ -70,7 +70,6 @@
     <string name="compose_quote">引用</string>
     <string name="compose_placeholder">你在想什么？</string>
     <string name="compose_switch_to_text">切换到文字</string>
-    <string name="compose_switch_to_gallery">切换到图库</string>
     <string name="compose_gallery_mode">图库帖子</string>
     <string name="compose_gallery_placeholder">为您的图库帖子添加描述…</string>
     <string name="compose_gallery_tap_to_add">点击添加照片或视频</string>
@@ -120,7 +119,6 @@
     <string name="btn_edit">编辑</string>
     <string name="btn_add_preset">添加预设</string>
     <string name="btn_paste">粘贴</string>
-    <string name="btn_back">返回</string>
     <string name="btn_clear">清除</string>
     <string name="btn_load_more">加载更多</string>
     <string name="btn_try_anyway">仍然尝试</string>
@@ -384,10 +382,10 @@
     <string name="onboarding_welcome_back">欢迎回来</string>
     <string name="onboarding_lets_get_set_up">让我们设置你的账户</string>
     <string name="onboarding_your_network_relays">你的网络，你的中继</string>
-    <string name="onboarding_network_description">Satori 发现你朋友实际使用的中继，然后直接连接到这些中继。这意味着更快的投递和更少的帖子遗漏——无需中央服务器。</string>
+    <string name="onboarding_network_description">Satori 发现你朋友实际使用的中继，然后直接连接到这些中继。这意味着更快的投递和更少的帖子遗漏，无需中央服务器。</string>
     <string name="onboarding_quick_follow">快速关注</string>
     <string name="onboarding_long_press_hint">长按任意头像可关注或取消关注</string>
-    <string name="onboarding_try_it">试试看——长按上面的图片</string>
+    <string name="onboarding_try_it">试试看：长按上面的图片</string>
     <string name="onboarding_lightning_wallet_info">Satori 支持通过 Nostr Wallet Connect 进行闪电支付。你可以随时在钱包页面设置。</string>
     <string name="onboarding_setting_things_up">正在设置</string>
     <string name="onboarding_youre_all_set">一切就绪！</string>
@@ -439,7 +437,9 @@
     <string name="settings_new_notes_button">新帖子按钮</string>
     <string name="settings_hide_new_notes_button">隐藏新帖子按钮</string>
     <string name="settings_hide_new_notes_description">隐藏新帖子到达时出现的浮动按钮</string>
-    <string name="new_notes_button">%d 条新帖子</string>
+    <plurals name="new_notes_button">
+        <item quantity="other">%d 条新帖子</item>
+    </plurals>
     <string name="new_notes_hide_temporary">隐藏直到应用重启</string>
     <string name="new_notes_hide_forever">永久隐藏</string>
     <string name="broadcast_mining">正在挖矿 PoW (%dk)…</string>
@@ -606,7 +606,6 @@
     <string name="splash_log_in">登录</string>
     <string name="online_now">当前在线</string>
     <string name="online_in_network">你的网络中有%d人在线</string>
-    <string name="cd_satori_logo">Satori标志</string>
 
     <!-- NIP-29 Chat Rooms -->
     <string name="tab_direct_messages">私信</string>
@@ -706,7 +705,6 @@
     <string name="cd_mention">提及</string>
     <string name="cd_vote">投票</string>
     <string name="cd_send_reply">发送回复</string>
-    <string name="cd_send_zap">发送闪电支付</string>
     <string name="cd_show_balance">显示余额</string>
     <string name="cd_hide_balance">隐藏余额</string>
     <string name="onboarding_followed">已关注！</string>
@@ -846,4 +844,5 @@
     <string name="save_kept_changing">未保存。同一时间其他地方也进行了更改。请重试。</string>
     <string name="save_unconfirmed">没有中继确认此更改。重试前请先检查。</string>
     <string name="save_failed">未保存。出了点问题。</string>
+    <string name="btn_read_article">阅读</string>
 </resources>

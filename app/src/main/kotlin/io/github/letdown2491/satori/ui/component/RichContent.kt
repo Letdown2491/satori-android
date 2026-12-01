@@ -3,11 +3,12 @@ package io.github.letdown2491.satori.ui.component
 import android.net.Uri
 import android.util.LruCache
 import androidx.annotation.OptIn
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -21,16 +22,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -39,20 +48,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.foundation.Image
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Text
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.painter.BitmapPainter
-import io.github.letdown2491.satori.util.MediaHashDecoder
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -63,72 +68,70 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import io.github.letdown2491.satori.relay.HttpClientFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.TextButton
 import io.github.letdown2491.satori.R
-import io.github.letdown2491.satori.nostr.Bolt11
 import io.github.letdown2491.satori.nostr.BlossomUri
+import io.github.letdown2491.satori.nostr.Bolt11
 import io.github.letdown2491.satori.nostr.Nip19
+import io.github.letdown2491.satori.nostr.Nip29
 import io.github.letdown2491.satori.nostr.Nip30
-import io.github.letdown2491.satori.nostr.toHex
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrUriData
-import io.github.letdown2491.satori.nostr.Nip29
+import io.github.letdown2491.satori.nostr.toHex
+import io.github.letdown2491.satori.relay.HttpClientFactory
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.GroupPreview
 import io.github.letdown2491.satori.repo.Nip05Repository
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.theme.articleTitle
+import io.github.letdown2491.satori.ui.theme.quotedPost
 import io.github.letdown2491.satori.util.MediaDownloader
-import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.PlayArrow
-import kotlinx.coroutines.Dispatchers
+import io.github.letdown2491.satori.util.MediaHashDecoder
+import java.net.URLEncoder
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.json.JSONObject
-import java.net.URLEncoder
 
 // Tag used by Compose's InlineTextContent system to identify inline content placeholders
 private const val INLINE_CONTENT_TAG = "androidx.compose.foundation.text.inlineContent"
@@ -577,7 +580,7 @@ private fun LightningInvoiceCard(
             .padding(vertical = 4.dp),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(1.dp, primary.copy(alpha = 0.4f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -598,7 +601,7 @@ private fun LightningInvoiceCard(
                         io.github.letdown2491.satori.ui.util.AmountFormatter.formatFull(decoded.amountSats, ctx)
                     else stringResource(io.github.letdown2491.satori.R.string.lightning_invoice_any_amount),
                     style = MaterialTheme.typography.titleSmall,
-                    color = primary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 if (!decoded.description.isNullOrBlank()) {
                     Text(
@@ -627,7 +630,7 @@ private fun LightningInvoiceCard(
                     InvoicePayState.Success -> Text(
                         text = "✓ ${stringResource(io.github.letdown2491.satori.R.string.lightning_invoice_paid)}",
                         style = MaterialTheme.typography.labelMedium,
-                        color = primary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     InvoicePayState.Failed -> Text(
                         text = "✗ ${stringResource(io.github.letdown2491.satori.R.string.lightning_payment_failed)}",
@@ -778,9 +781,9 @@ fun RichContent(
         built
     }
 
-    val defaultLinkColor = MaterialTheme.colorScheme.primary
-    val effectiveLinkColor = if (linkColor == Color.Unspecified) defaultLinkColor else linkColor
-    val linkDecoration = if (linkColor == Color.Unspecified) TextDecoration.None else TextDecoration.Underline
+    val effectiveLinkColor = if (linkColor == Color.Unspecified) SatoriThemeColors.linkColor else linkColor
+    val linkDecoration =
+        if (linkColor == Color.Unspecified) SatoriThemeColors.linkDecoration else TextDecoration.Underline
     val uriHandler = LocalUriHandler.current
 
     SelectionContainer {
@@ -994,7 +997,7 @@ fun RichContent(
                             Text(
                                 text = "nostr:${segment.eventId.take(8)}...",
                                 style = style,
-                                color = MaterialTheme.colorScheme.primary
+                                color = SatoriThemeColors.linkColor
                             )
                         }
                     }
@@ -1019,7 +1022,7 @@ fun RichContent(
                                     Text(
                                         text = "nostr:${segment.dTag.take(12)}...",
                                         style = style,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = SatoriThemeColors.linkColor
                                     )
                                 }
                             }
@@ -1140,10 +1143,6 @@ fun QuotedNote(
             eventRepo.engagementVersion(eventId)
         }.collectAsState(initial = 0)
 
-        val likeCount = remember(eventRepo, engagement, eventId) { eventRepo.getReactionCount(eventId) }
-        val replyCount = remember(eventRepo, engagement, eventId) { eventRepo.getReplyCount(eventId) }
-        val zapSats = remember(eventRepo, engagement, eventId) { eventRepo.getZapSats(eventId) }
-        val repostCount = remember(eventRepo, engagement, eventId) { eventRepo.getRepostCount(eventId) }
         val repostPubkeys = remember(eventRepo, engagement, eventId) { eventRepo.getReposterPubkeys(eventId) }
         val userEmojis = remember(eventRepo, engagement, eventId, effectiveActions.userPubkey) {
             effectiveActions.userPubkey?.let { eventRepo.getUserReactionEmojis(eventId, it) } ?: emptySet()
@@ -1179,13 +1178,8 @@ fun QuotedNote(
             if (event.kind == io.github.letdown2491.satori.nostr.Nip69.KIND_ZAP_POLL) eventRepo.getUserZapPollVote(eventId) else null
         }
 
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            color = MaterialTheme.colorScheme.surface,
+        QuoteBlock(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp)
                 .then(
                     // Only the no-actions fallback path below carried this, so
                     // taps landing on the card's padding rather than the inner
@@ -1207,12 +1201,8 @@ fun QuotedNote(
                     onRepost = { effectiveActions.onRepost(event) },
                     onQuote = { effectiveActions.onQuote(event) },
                     hasUserReposted = hasUserReposted,
-                    repostCount = repostCount,
                     onZap = { effectiveActions.onZap(event) },
                     hasUserZapped = hasUserZapped,
-                    likeCount = likeCount,
-                    replyCount = replyCount,
-                    zapSats = zapSats,
                     eventRepo = eventRepo,
                     reactionDetails = reactionDetails,
                     zapDetails = zapDetails,
@@ -1231,7 +1221,6 @@ fun QuotedNote(
                     resolvedEmojis = effectiveActions.resolvedEmojisProvider(),
                     unicodeEmojis = effectiveActions.unicodeEmojisProvider(),
                     onOpenEmojiLibrary = effectiveActions.onOpenEmojiLibrary,
-                    showDivider = false,
                     quoteDepth = quoteDepth + 1
                 )
             } else {
@@ -1247,13 +1236,9 @@ fun QuotedNote(
                     onRepost = { effectiveActions.onRepost(event) },
                     onQuote = { effectiveActions.onQuote(event) },
                     hasUserReposted = hasUserReposted,
-                    repostCount = repostCount,
                     onZap = { effectiveActions.onZap(event) },
                     onZapLongPress = { effectiveActions.onZapInstant(event) },
                     hasUserZapped = hasUserZapped,
-                    likeCount = likeCount,
-                    replyCount = replyCount,
-                    zapSats = zapSats,
                     eventRepo = eventRepo,
                     reactionDetails = reactionDetails,
                     zapDetails = zapDetails,
@@ -1279,48 +1264,33 @@ fun QuotedNote(
                     resolvedEmojis = effectiveActions.resolvedEmojisProvider(),
                     unicodeEmojis = effectiveActions.unicodeEmojisProvider(),
                     onOpenEmojiLibrary = effectiveActions.onOpenEmojiLibrary,
-                    showDivider = false,
                     quoteDepth = quoteDepth + 1
                 )
             }
         }
     } else if (event != null && isGalleryEvent(event)) {
         // Gallery quote preview — render with full media display
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp)
-        ) {
+        QuoteBlock {
             GalleryCard(
                 event = event,
                 profile = profile,
                 onNoteClick = { effectiveNoteClick?.invoke(eventId) },
                 onProfileClick = {},
                 eventRepo = eventRepo,
-                showDivider = false
+                quoteDepth = quoteDepth + 1
             )
         }
     } else if (event != null) {
         // Simple fallback rendering (no noteActions available)
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            color = MaterialTheme.colorScheme.surface,
+        QuoteBlock(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp)
                 .then(
                     if (effectiveNoteClick != null) Modifier.clickable { effectiveNoteClick(eventId) }
                     else Modifier
                 )
         ) {
-            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ProfilePicture(url = profile?.picture, size = 34)
-                    Spacer(Modifier.width(10.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.weight(1f)
@@ -1328,7 +1298,7 @@ fun QuotedNote(
                         Text(
                             text = profile?.displayString
                                 ?: event.pubkey.take(8) + "..." + event.pubkey.takeLast(4),
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -1346,42 +1316,33 @@ fun QuotedNote(
                     }
                     Text(
                         text = formatQuotedTimestamp(event.created_at),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Spacer(Modifier.height(6.dp))
-                RichContent(
-                    content = event.content,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    eventRepo = eventRepo,
-                    imetaMap = parseImetaTags(event.tags)
-                )
+                Spacer(Modifier.height(2.dp))
+                val contentWarning = event.tags.firstOrNull { it.firstOrNull() == "content-warning" }
+                var contentRevealed by remember(event.id) { mutableStateOf(false) }
+                if (contentWarning != null && !contentRevealed) {
+                    ContentWarningCover(contentWarning, onReveal = { contentRevealed = true })
+                } else {
+                    RichContent(
+                        content = event.content,
+                        style = MaterialTheme.typography.quotedPost,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        eventRepo = eventRepo,
+                        imetaMap = parseImetaTags(event.tags)
+                    )
+                }
             }
         }
     } else {
         // Loading state
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp)
-        ) {
+        QuoteBlock {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(14.dp)
+                modifier = Modifier.padding(vertical = 8.dp)
             ) {
-                CircularProgressIndicator(
-                    modifier = Modifier
-                        .width(14.dp)
-                        .height(14.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                )
-                Spacer(Modifier.width(8.dp))
                 Text(
                     text = "Loading note...",
                     style = MaterialTheme.typography.bodyMedium,
@@ -1423,26 +1384,11 @@ private fun QuotedAddressableNote(
         )
     } else {
         // Loading state
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp)
-        ) {
+        QuoteBlock {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(14.dp)
+                modifier = Modifier.padding(vertical = 8.dp)
             ) {
-                CircularProgressIndicator(
-                    modifier = Modifier
-                        .width(14.dp)
-                        .height(14.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                )
-                Spacer(Modifier.width(8.dp))
                 Text(
                     text = "Loading note...",
                     style = MaterialTheme.typography.bodyMedium,
@@ -1458,7 +1404,7 @@ private fun UnsupportedKindBadge(kind: Int?, style: TextStyle) {
     Surface(
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+        color = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp)
@@ -1542,21 +1488,9 @@ private fun ArticleCard(
                 }
                 Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(
-                            shape = RoundedCornerShape(4.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.padding(end = 8.dp)
-                        ) {
-                            Text(
-                                text = if (kind == io.github.letdown2491.satori.nostr.CustomNip.KIND) "NIP" else "ARTICLE",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
                         Text(
                             text = title ?: if (kind == io.github.letdown2491.satori.nostr.CustomNip.KIND) "Untitled NIP" else "Untitled Article",
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.articleTitle,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -1595,7 +1529,7 @@ private fun ArticleCard(
                             Text(
                                 text = " \u00b7 ${formatQuotedTimestamp(publishedAt)}",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -1704,18 +1638,7 @@ private fun LiveStreamCardContent(
                 Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (status == "live") {
-                            Surface(
-                                shape = RoundedCornerShape(4.dp),
-                                color = Color(0xFFE53935),
-                                modifier = Modifier.padding(end = 8.dp)
-                            ) {
-                                Text(
-                                    text = "LIVE",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
+                            LiveBadge(Modifier.padding(end = 8.dp))
                         } else if (status == "ended") {
                             Surface(
                                 shape = RoundedCornerShape(4.dp),
@@ -1906,7 +1829,7 @@ private fun EmojiPackCard(
                     Text(
                         text = " \u00b7 ${emojiSet.emojis.size} emojis",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -1941,7 +1864,7 @@ private fun EmojiPackCard(
                             ) {
                                 Text(
                                     text = "Add",
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = SatoriThemeColors.linkColor
                                 )
                             }
                         }
@@ -3166,7 +3089,7 @@ private fun LinkPreview(url: String) {
         Surface(
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+            color = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 4.dp)
@@ -3240,7 +3163,7 @@ private fun LinkPreview(url: String) {
             Text(
                 text = url,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = SatoriThemeColors.linkColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier

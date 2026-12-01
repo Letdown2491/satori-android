@@ -1,20 +1,20 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.content.MediaType
 import androidx.compose.foundation.content.ReceiveContentListener
@@ -22,7 +22,7 @@ import androidx.compose.foundation.content.TransferableContent
 import androidx.compose.foundation.content.consume
 import androidx.compose.foundation.content.contentReceiver
 import androidx.compose.foundation.content.hasMediaType
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,41 +52,33 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Tag
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -107,29 +99,37 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.Nip19
 import io.github.letdown2491.satori.nostr.Nip88
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.relay.RelayPool
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.MentionCandidate
-import io.github.letdown2491.satori.repo.ProfileRepository
 import io.github.letdown2491.satori.repo.PowPreferences
-import io.github.letdown2491.satori.R
-import io.github.letdown2491.satori.ui.component.EmojiShortcodePopup
+import io.github.letdown2491.satori.repo.ProfileRepository
 import io.github.letdown2491.satori.ui.component.AltTextEditorDialog
+import io.github.letdown2491.satori.ui.component.BackButton
+import io.github.letdown2491.satori.ui.component.EmojiShortcodePopup
 import io.github.letdown2491.satori.ui.component.EmojiVisualTransformation
 import io.github.letdown2491.satori.ui.component.MentionOutputTransformation
+import io.github.letdown2491.satori.ui.component.OutlinedButton
+import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import io.github.letdown2491.satori.ui.component.ProfilePicture
+import io.github.letdown2491.satori.ui.component.QuoteBlock
 import io.github.letdown2491.satori.ui.component.RichContent
+import io.github.letdown2491.satori.ui.component.TextButton
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.component.detectEmojiAutocomplete
 import io.github.letdown2491.satori.ui.component.insertEmojiShortcode
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.theme.quotedPost
 import io.github.letdown2491.satori.viewmodel.ComposeViewModel
 import io.github.letdown2491.satori.viewmodel.PowManager
 import io.github.letdown2491.satori.viewmodel.PowStatus
@@ -232,21 +232,20 @@ fun ComposeScreen(
                             quoteTo != null -> stringResource(R.string.compose_quote)
                             replyTo != null -> stringResource(R.string.compose_reply)
                             else -> stringResource(R.string.compose_new_post)
-                        }
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                    }
+                    BackButton(onClick = onBack)
                 },
                 actions = {
                     if (replyTo != null || quoteTo != null) {
                         // No gallery toggle when replying or quoting
                     } else if (galleryMode) {
-                        OutlinedButton(
-                            onClick = { viewModel.toggleGalleryMode() },
-                            modifier = Modifier.padding(end = 8.dp)
+                        TextButton(
+                            onClick = { viewModel.toggleGalleryMode() }
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Outlined.Article,
@@ -257,9 +256,8 @@ fun ComposeScreen(
                             Text(stringResource(R.string.compose_switch_to_text))
                         }
                     } else {
-                        OutlinedButton(
-                            onClick = { viewModel.toggleGalleryMode() },
-                            modifier = Modifier.padding(end = 8.dp)
+                        TextButton(
+                            onClick = { viewModel.toggleGalleryMode() }
                         ) {
                             Icon(
                                 Icons.Outlined.PhotoLibrary,
@@ -267,13 +265,10 @@ fun ComposeScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.compose_switch_to_gallery))
+                            Text(stringResource(R.string.btn_gallery))
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                }
             )
         }
     ) { padding ->
@@ -429,7 +424,7 @@ fun ComposeScreen(
                             Icon(
                                 Icons.Outlined.Tag,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
                                     .size(16.dp)
                                     .padding(top = 2.dp)
@@ -440,17 +435,11 @@ fun ComposeScreen(
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 hashtags.forEach { tag ->
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                                    ) {
-                                        Text(
-                                            text = "#$tag",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                        )
-                                    }
+                                    Text(
+                                        text = "#$tag",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = SatoriThemeColors.linkColor
+                                    )
                                 }
                             }
                         }
@@ -480,19 +469,14 @@ fun ComposeScreen(
                         val replyAuthorName = replyProfile?.displayString
                             ?: "${it.pubkey.take(8)}..."
                         var replyExpanded by remember { mutableStateOf(false) }
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 12.dp)
+                                .heightIn(min = 48.dp)
                                 .clickable { replyExpanded = !replyExpanded }
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .animateContentSize()
-                                    .padding(12.dp)
-                            ) {
+                            Column(modifier = Modifier.padding(vertical = 8.dp)) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.fillMaxWidth()
@@ -538,28 +522,18 @@ fun ComposeScreen(
                     quoteTo?.let {
                         val quoteAuthorName = profileRepo?.get(it.pubkey)?.displayString
                             ?: "${it.pubkey.take(8)}..."
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 12.dp)
-                                .border(
-                                    width = 1.dp,
-                                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-                                    shape = RoundedCornerShape(8.dp)
-                                )
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp)) {
+                        QuoteBlock(modifier = Modifier.padding(bottom = 12.dp)) {
+                            Column {
                                 Text(
                                     text = quoteAuthorName,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
-                                Spacer(Modifier.height(4.dp))
+                                Spacer(Modifier.height(2.dp))
                                 Text(
                                     text = it.content.take(200) + if (it.content.length > 200) "..." else "",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.quotedPost,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 4
                                 )
@@ -575,8 +549,8 @@ fun ComposeScreen(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            tonalElevation = 3.dp,
-                            shadowElevation = 2.dp,
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(max = 200.dp)
@@ -608,8 +582,7 @@ fun ComposeScreen(
 
                     // Text field with GIF keyboard support via BasicTextField(TextFieldState)
                     val textFieldState = remember { TextFieldState(content.text) }
-                    val interactionSource = remember { MutableInteractionSource() }
-                    val enabled = !publishing && countdownSeconds == null
+                        val enabled = !publishing && countdownSeconds == null
 
                     // Sync ViewModel -> TextFieldState (for programmatic updates: upload URL, mention select, etc.)
                     LaunchedEffect(content) {
@@ -637,7 +610,7 @@ fun ComposeScreen(
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(160.dp)
+                            .heightIn(min = 160.dp)
                             .contentReceiver(object : ReceiveContentListener {
                                 override fun onReceive(
                                     transferableContent: TransferableContent
@@ -660,18 +633,20 @@ fun ComposeScreen(
                         lineLimits = TextFieldLineLimits.MultiLine(),
                         outputTransformation = outputTransformation,
                         textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = if (enabled) MaterialTheme.colorScheme.onSurface
+                                else MaterialTheme.colorScheme.onSurfaceVariant
                         ),
                         decorator = { innerTextField ->
-                            OutlinedTextFieldDefaults.DecorationBox(
-                                value = textFieldState.text.toString(),
-                                innerTextField = innerTextField,
-                                enabled = enabled,
-                                singleLine = false,
-                                visualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
-                                interactionSource = interactionSource,
-                                label = { Text(stringResource(R.string.compose_placeholder)) }
-                            )
+                            Box(modifier = Modifier.padding(vertical = 8.dp)) {
+                                if (textFieldState.text.isEmpty()) {
+                                    Text(
+                                        stringResource(R.string.compose_placeholder),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                innerTextField()
+                            }
                         }
                     )
 
@@ -689,7 +664,12 @@ fun ComposeScreen(
                             },
                             enabled = uploadProgress == null && countdownSeconds == null
                         ) {
-                            Icon(Icons.Outlined.Image, contentDescription = "Attach media")
+                            Icon(
+                                Icons.Outlined.Image,
+                                contentDescription = "Attach media",
+                                tint = if (uploadProgress == null && countdownSeconds == null) MaterialTheme.colorScheme.onSurfaceVariant
+                                       else LocalContentColor.current
+                            )
                         }
 
                         IconButton(onClick = {
@@ -742,21 +722,12 @@ fun ComposeScreen(
                                 Icon(
                                     imageVector = Icons.Outlined.VisibilityOff,
                                     contentDescription = "Private reply",
-                                    tint = if (privateReply) androidx.compose.ui.graphics.Color(0xFFFF8C00)
+                                    tint = if (privateReply) SatoriThemeColors.paidColor
                                            else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
 
-                        Spacer(Modifier.weight(1f))
-
-                            if (content.text.isNotBlank()) {
-                            TextButton(
-                                onClick = onSaveDraft
-                            ) {
-                                Text(stringResource(R.string.btn_save_draft))
-                            }
-                        }
                     }
 
                     // Uploading indicator on its own line as a capsule pill, so
@@ -770,7 +741,7 @@ fun ComposeScreen(
                             modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp)
                         ) {
                             Surface(
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
                                 shape = RoundedCornerShape(50)
                             ) {
                                 Row(
@@ -865,7 +836,7 @@ fun ComposeScreen(
                             Icon(
                                 Icons.Outlined.Tag,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
                                     .size(16.dp)
                                     .padding(top = 2.dp)
@@ -876,17 +847,11 @@ fun ComposeScreen(
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 hashtags.forEach { tag ->
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                                    ) {
-                                        Text(
-                                            text = "#$tag",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                        )
-                                    }
+                                    Text(
+                                        text = "#$tag",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = SatoriThemeColors.linkColor
+                                    )
                                 }
                             }
                         }
@@ -916,9 +881,9 @@ fun ComposeScreen(
                                     val selected = isZapPoll == isZap
                                     Surface(
                                         shape = RoundedCornerShape(50),
-                                        color = if (selected) MaterialTheme.colorScheme.primaryContainer
+                                        color = if (selected) MaterialTheme.colorScheme.outline
                                                else Color.Transparent,
-                                        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                                        contentColor = if (selected) MaterialTheme.colorScheme.onSurface
                                                        else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier
                                             .weight(1f)
@@ -948,7 +913,7 @@ fun ComposeScreen(
                                     if (pollOptions.size > 2) {
                                         IconButton(
                                             onClick = { viewModel.removePollOption(index) },
-                                            modifier = Modifier.size(36.dp)
+                                            modifier = Modifier.size(48.dp)
                                         ) {
                                             Icon(
                                                 Icons.Filled.Close,
@@ -1047,19 +1012,9 @@ fun ComposeScreen(
                     AnimatedVisibility(
                         visible = !imeVisible && (content.text.isNotBlank() || (pollEnabled && pollOptions.any { it.isNotBlank() })) && eventRepo != null
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp)
-                                .border(
-                                    width = 1.dp,
-                                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                                    shape = RoundedCornerShape(8.dp)
-                                )
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp)) {
+                        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                            Column(modifier = Modifier.padding(vertical = 12.dp)) {
                                 val userProfile = userPubkey?.let { profileRepo?.get(it) }
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -1094,7 +1049,8 @@ fun ComposeScreen(
                                         previewOptions.forEachIndexed { index, label ->
                                             Surface(
                                                 shape = RoundedCornerShape(8.dp),
-                                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+                                                color = Color.Transparent,
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .padding(vertical = 2.dp)
@@ -1142,7 +1098,7 @@ fun ComposeScreen(
             }
 
             // Bottom bar — always visible above keyboard (shared by both modes)
-            Column(modifier = Modifier.padding(horizontal = 16.dp).padding(top = 4.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                     if (countdownSeconds != null) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1157,14 +1113,22 @@ fun ComposeScreen(
                             Text(stringResource(R.string.btn_undo))
                         }
                         Spacer(Modifier.width(8.dp))
-                        Button(
-                            onClick = { viewModel.publishNow() },
-                            modifier = Modifier.weight(1f)
-                        ) {
+                        Spacer(Modifier.weight(1f))
+                        Button(onClick = { viewModel.publishNow() }) {
                             Text(stringResource(R.string.compose_post_now, countdownSeconds!!))
                         }
                     }
                 } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                    if (!galleryMode && content.text.isNotBlank()) {
+                        TextButton(onClick = onSaveDraft) {
+                            Text(stringResource(R.string.btn_save_draft))
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
                     Button(
                         onClick = {
                             viewModel.publish(
@@ -1180,8 +1144,7 @@ fun ComposeScreen(
                                 resolvedEmojis = resolvedEmojis
                             )
                         },
-                        enabled = !publishing && !isMiningBusy && (content.text.isNotBlank() || uploadedUrls.isNotEmpty()),
-                        modifier = Modifier.fillMaxWidth()
+                        enabled = !publishing && !isMiningBusy && (content.text.isNotBlank() || uploadedUrls.isNotEmpty())
                     ) {
                         Text(
                             when {
@@ -1190,6 +1153,7 @@ fun ComposeScreen(
                                 else -> stringResource(R.string.compose_publish)
                             }
                         )
+                    }
                     }
                 }
             }
@@ -1237,7 +1201,7 @@ private fun MentionCandidateRow(
             Text(
                 text = "Following",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
+                color = SatoriThemeColors.linkColor
             )
         }
     }
@@ -1260,7 +1224,7 @@ private fun GalleryComposeSection(
             // Empty state — prominent upload area
             Surface(
                 onClick = onPickMedia,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(10.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1287,7 +1251,7 @@ private fun GalleryComposeSection(
                                 Icons.Outlined.Image,
                                 contentDescription = null,
                                 modifier = Modifier.size(48.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(Modifier.height(8.dp))
                             Text(
@@ -1306,7 +1270,7 @@ private fun GalleryComposeSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(4f / 3f)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(10.dp))
             ) {
                 HorizontalPager(
                     state = pagerState,
@@ -1383,7 +1347,7 @@ private fun GalleryComposeSection(
                 OutlinedButton(
                     onClick = onPickMedia,
                     enabled = uploadProgress == null && countdownSeconds == null,
-                    modifier = Modifier.height(36.dp)
+                    modifier = Modifier.height(48.dp)
                 ) {
                     Icon(Icons.Outlined.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))

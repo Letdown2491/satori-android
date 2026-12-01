@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import android.net.Uri
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
@@ -9,67 +10,66 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.content.MediaType
 import androidx.compose.foundation.content.ReceiveContentListener
 import androidx.compose.foundation.content.TransferableContent
 import androidx.compose.foundation.content.consume
 import androidx.compose.foundation.content.contentReceiver
 import androidx.compose.foundation.content.hasMediaType
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.CurrencyBitcoin
@@ -87,12 +87,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -101,23 +99,23 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
-import android.net.Uri
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
@@ -127,38 +125,38 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.Nip19
 import io.github.letdown2491.satori.nostr.NostrSigner
-import io.github.letdown2491.satori.nostr.hexToByteArray
 import io.github.letdown2491.satori.nostr.ProfileData
+import io.github.letdown2491.satori.nostr.hexToByteArray
 import io.github.letdown2491.satori.relay.RelayPool
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.GroupMessage
 import io.github.letdown2491.satori.repo.GroupPreview
 import io.github.letdown2491.satori.ui.component.EmojiReactionPopup
 import io.github.letdown2491.satori.ui.component.EmojiShortcodePopup
-import io.github.letdown2491.satori.ui.component.pendingEmojiReactCallback
 import io.github.letdown2491.satori.ui.component.MentionOutputTransformation
-import io.github.letdown2491.satori.ui.component.insertEmojiShortcode
 import io.github.letdown2491.satori.ui.component.NoteActions
 import io.github.letdown2491.satori.ui.component.ProfilePicture
 import io.github.letdown2491.satori.ui.component.RichContent
+import io.github.letdown2491.satori.ui.component.TopAppBar
+import io.github.letdown2491.satori.ui.component.insertEmojiShortcode
+import io.github.letdown2491.satori.ui.component.pendingEmojiReactCallback
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.viewmodel.GroupRoomViewModel
+import java.math.BigInteger
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.math.BigInteger
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -395,10 +393,7 @@ fun GroupRoomScreen(
                             contentDescription = "Search messages"
                         )
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                }
             )
         }
     ) { padding ->
@@ -430,7 +425,7 @@ fun GroupRoomScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Icon(
@@ -558,8 +553,8 @@ fun GroupRoomScreen(
                         Modifier
                     }
                 val fieldBorder = BorderStroke(
-                    0.33.dp,
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                    1.dp,
+                    MaterialTheme.colorScheme.outline
                 )
                 val sendEnabled =
                     messageText.isNotBlank() && signer != null && uploadProgress == null && !sending
@@ -590,7 +585,7 @@ fun GroupRoomScreen(
                                     Text(
                                         stringResource(R.string.placeholder_message),
                                         style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 innerTextField()
@@ -701,12 +696,11 @@ fun GroupRoomScreen(
                                     if (candidates.isNotEmpty()) {
                                         Surface(
                                             shape = RoundedCornerShape(8.dp),
-                                            tonalElevation = 3.dp,
-                                            shadowElevation = 2.dp,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .heightIn(max = 200.dp)
-                                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                                         ) {
                                             androidx.compose.foundation.lazy.LazyColumn {
                                                 items(candidates, key = { it.pubkey }) { profile ->
@@ -766,8 +760,8 @@ fun GroupRoomScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(start = 12.dp, end = 12.dp, top = 0.dp, bottom = 8.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
                                 border = fieldBorder
                             ) {
                                 Column(modifier = Modifier.padding(8.dp)) {
@@ -798,7 +792,7 @@ fun GroupRoomScreen(
                                                 onClick = onPickMedia,
                                                 enabled = uploadProgress == null && !sending,
                                                 shape = RoundedCornerShape(8.dp),
-                                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                                                color = MaterialTheme.colorScheme.surfaceVariant,
                                                 modifier = Modifier.size(32.dp)
                                             ) {
                                                 Box(
@@ -1026,9 +1020,9 @@ private fun profileBarColorFromPubkey(pubkey: String): Color {
 private fun GroupChatSectionEyebrow(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 2.sp),
+        style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(start = 4.dp, bottom = 2.dp)
     )
 }
@@ -1044,7 +1038,7 @@ private fun GroupChatQuotedMessage(
     onClick: (() -> Unit)? = null,
     onDismiss: (() -> Unit)? = null
 ) {
-    val quoteBg = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
+    val quoteBg = MaterialTheme.colorScheme.surface
     val backgroundScheme = MaterialTheme.colorScheme.background
     val isDarkTheme =
         (backgroundScheme.red * 0.299f + backgroundScheme.green * 0.587f + backgroundScheme.blue * 0.114f) < 0.5f
@@ -1088,7 +1082,7 @@ private fun GroupChatQuotedMessage(
                     Icon(
                         Icons.Outlined.Close,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .size(14.dp)
                             .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
@@ -1110,7 +1104,7 @@ private fun GroupChatQuotedMessage(
             Text(
                 text = content,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = maxContentLines,
                 overflow = TextOverflow.Ellipsis,
                 lineHeight = 17.sp
@@ -1135,7 +1129,7 @@ fun GroupChatHorizontalChipStrip(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(stripBackground)
             .padding(horizontal = 8.dp, vertical = verticalPadding),
         verticalAlignment = Alignment.CenterVertically
@@ -1182,7 +1176,7 @@ fun GroupChatHorizontalChipStrip(
                 Icon(
                     Icons.Filled.KeyboardArrowDown,
                     contentDescription = trailingContentDescription,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -1347,11 +1341,12 @@ private fun GroupMessageBubble(
             ) {
                 Surface(
                     shape = if (isOwnMessage)
-                        RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomEnd = 4.dp, bottomStart = 16.dp)
+                        RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomEnd = 4.dp, bottomStart = 12.dp)
                     else
-                        RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 4.dp),
-                    color = if (isOwnMessage) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
+                        RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomEnd = 12.dp, bottomStart = 4.dp),
+                    color = if (isOwnMessage) MaterialTheme.colorScheme.surfaceVariant
+                            else MaterialTheme.colorScheme.background,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     modifier = Modifier
                         .widthIn(min = 80.dp, max = maxWidth - 28.dp)
                         .wrapContentWidth(align = if (isOwnMessage) Alignment.End else Alignment.Start)
@@ -1381,7 +1376,7 @@ private fun GroupMessageBubble(
                                         text = formatZapSats(zapSats),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontSize = 10.sp,
-                                        color = io.github.letdown2491.satori.ui.theme.SatoriThemeColors.zapColor
+                                        color = io.github.letdown2491.satori.ui.theme.SatoriThemeColors.zapTextColor
                                     )
                                 }
                                 Text(
@@ -1434,9 +1429,9 @@ private fun GroupMessageBubble(
                                     val shortcode = if (emoji.startsWith(":") && emoji.endsWith(":")) emoji.removeSurrounding(":") else null
                                     val emojiUrl = shortcode?.let { reactionEmojiUrls[it] ?: resolvedEmojis[it] }
                                     Surface(
-                                        shape = RoundedCornerShape(14.dp),
-                                        color = if (isMe) MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
-                                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f),
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = if (isMe) MaterialTheme.colorScheme.outline
+                                        else MaterialTheme.colorScheme.surfaceVariant,
                                         modifier = Modifier.clickable { onReact(message.id, message.senderPubkey, emoji) }
                                     ) {
                                         Row(
@@ -1511,7 +1506,7 @@ private fun GroupMessageBubble(
             val zapScroll = rememberScrollState()
             val reactScroll = rememberScrollState()
             val modalBg = MaterialTheme.colorScheme.surface
-            val chipFill = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+            val chipFill = MaterialTheme.colorScheme.surfaceVariant
             val stripBg = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.5f)
             // Custom emoji shortcodes take priority; UTF emojis only shown when no custom ones exist
             val reactionPick = remember(unicodeEmojis) {
@@ -1527,11 +1522,11 @@ private fun GroupMessageBubble(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.5f),
                     border = BorderStroke(
-                        0.33.dp,
-                        MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)
+                        1.dp,
+                        MaterialTheme.colorScheme.outline
                     ),
                     modifier = Modifier
                         .padding(horizontal = 12.dp)
@@ -1559,7 +1554,7 @@ private fun GroupMessageBubble(
                             Icon(
                                 Icons.AutoMirrored.Filled.Reply,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
                                     .size(18.dp)
                                     .scale(scaleX = -1f, scaleY = -1f)
@@ -1568,7 +1563,7 @@ private fun GroupMessageBubble(
                                 text = stringResource(R.string.group_room_comment),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -1790,7 +1785,7 @@ private fun GroupChatCamPanelButton(
     Column(
         modifier = modifier
             .alpha(if (enabled) 1f else 0.35f)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .background(MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.5f))
             .padding(horizontal = 8.dp, vertical = 16.dp),

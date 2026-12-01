@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
@@ -90,7 +91,7 @@ fun PaymentTargetSheet(target: NipA3.PaymentTarget, onDismiss: () -> Unit) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(256.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(Color.White)
                     .padding(8.dp)
             ) {
@@ -143,7 +144,7 @@ fun PaymentTargetSheet(target: NipA3.PaymentTarget, onDismiss: () -> Unit) {
                         ).show()
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().wrapContentWidth()
             ) {
                 Icon(
                     Icons.Outlined.AccountBalanceWallet,

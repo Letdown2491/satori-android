@@ -1,5 +1,8 @@
 package io.github.letdown2491.satori.ui.component
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.LruCache
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -9,9 +12,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
@@ -44,21 +48,18 @@ import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.CurrencyBitcoin
 import androidx.compose.material.icons.outlined.FlashOn
-import androidx.compose.ui.draw.scale
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -66,6 +67,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -78,27 +81,22 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.util.LruCache
-import androidx.compose.foundation.Image
-import androidx.compose.ui.graphics.asImageBitmap
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.DmMessage
-import io.github.letdown2491.satori.ui.screen.GroupChatHorizontalChipStrip
 import io.github.letdown2491.satori.nostr.DmReaction
 import io.github.letdown2491.satori.nostr.EncryptedMedia
-import io.github.letdown2491.satori.ui.component.FullScreenEncryptedImageViewer
 import io.github.letdown2491.satori.repo.EventRepository
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import okhttp3.Request
+import io.github.letdown2491.satori.ui.component.FullScreenEncryptedImageViewer
+import io.github.letdown2491.satori.ui.screen.GroupChatHorizontalChipStrip
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.Request
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -139,8 +137,8 @@ fun DmBubble(
         label = "swipe"
     )
 
-    val bubbleColor = if (isSent) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
+    val bubbleColor = if (isSent) MaterialTheme.colorScheme.surfaceVariant
+    else MaterialTheme.colorScheme.background
 
     val quotedMessage = remember(message.replyToId, conversationMessages.size) {
         message.replyToId?.let { rid -> conversationMessages.firstOrNull { it.rumorId == rid || it.id == rid } }
@@ -206,13 +204,23 @@ fun DmBubble(
                         .wrapContentWidth(if (isSent) Alignment.End else Alignment.Start)
                         .clip(
                             RoundedCornerShape(
-                                topStart = 16.dp,
-                                topEnd = 16.dp,
-                                bottomStart = if (isSent) 16.dp else 4.dp,
-                                bottomEnd = if (isSent) 4.dp else 16.dp
+                                topStart = 12.dp,
+                                topEnd = 12.dp,
+                                bottomStart = if (isSent) 12.dp else 4.dp,
+                                bottomEnd = if (isSent) 4.dp else 12.dp
                             )
                         )
                         .background(bubbleColor)
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.outline,
+                            RoundedCornerShape(
+                                topStart = 12.dp,
+                                topEnd = 12.dp,
+                                bottomStart = if (isSent) 12.dp else 4.dp,
+                                bottomEnd = if (isSent) 4.dp else 12.dp
+                            )
+                        )
                         .combinedClickable(
                             onClick = { showActionsSheet = true },
                             onDoubleClick = { onDebugTap?.invoke(message) }
@@ -234,7 +242,7 @@ fun DmBubble(
                                     text = senderName,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = SatoriThemeColors.linkColor,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f)
@@ -267,7 +275,7 @@ fun DmBubble(
                                 content = message.content,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                linkColor = MaterialTheme.colorScheme.primary,
+                                linkColor = SatoriThemeColors.linkColor,
                                 emojiMap = resolvedEmojis + message.emojiMap,
                                 eventRepo = eventRepo,
                                 onProfileClick = onProfileClick,
@@ -316,8 +324,8 @@ fun DmBubble(
             val useZapBoltIcon = io.github.letdown2491.satori.ui.util.useBoltIcon()
             val sheetScroll = rememberScrollState()
             val reactScroll = rememberScrollState()
-            val stripBg = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.5f)
-            val chipFill = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+            val stripBg = MaterialTheme.colorScheme.surface
+            val chipFill = MaterialTheme.colorScheme.surfaceVariant
             val reactionPick = remember(unicodeEmojis) {
                 val customOnly = unicodeEmojis.filter { it.startsWith(":") && it.endsWith(":") }
                 if (customOnly.isNotEmpty()) customOnly.take(28) else unicodeEmojis.take(28)
@@ -332,9 +340,9 @@ fun DmBubble(
             ) {
                 // Comment / Reply section
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = stripBg,
-                    border = BorderStroke(0.33.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     modifier = Modifier
                         .padding(horizontal = 12.dp)
                         .fillMaxWidth()
@@ -360,7 +368,7 @@ fun DmBubble(
                                     .width(3.dp)
                                     .fillMaxHeight()
                                     .background(
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                                        MaterialTheme.colorScheme.primary,
                                         RoundedCornerShape(2.dp)
                                     )
                             )
@@ -374,14 +382,14 @@ fun DmBubble(
                                     text = senderName,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = SatoriThemeColors.linkColor,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = message.content,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -396,7 +404,7 @@ fun DmBubble(
                             Icon(
                                 Icons.AutoMirrored.Filled.Reply,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
                                     .size(18.dp)
                                     .scale(scaleX = -1f, scaleY = -1f)
@@ -405,7 +413,7 @@ fun DmBubble(
                                 text = stringResource(R.string.group_room_comment),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -418,9 +426,9 @@ fun DmBubble(
                 ) {
                     Text(
                         text = stringResource(R.string.group_room_eyebrow_react),
-                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 2.sp),
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
                     )
                     GroupChatHorizontalChipStrip(
@@ -472,9 +480,9 @@ fun DmBubble(
                 ) {
                     Text(
                         text = stringResource(R.string.group_room_eyebrow_actions),
-                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 2.sp),
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 16.dp, bottom = 2.dp)
                     )
                     Row(
@@ -541,23 +549,18 @@ private fun QuotedDmPreview(
         eventRepo?.getProfileData(message.senderPubkey)?.displayString
             ?: message.senderPubkey.take(8) + "…"
     }
-    val accentColor = if (parentIsSent) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f)
-    else MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-    val bgColor = if (parentIsSent) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f)
-    else MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)
-    val textColor = if (parentIsSent) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
-    else MaterialTheme.colorScheme.onSurfaceVariant
+    val accentColor = MaterialTheme.colorScheme.primary
+    val textColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(bgColor)
             .widthIn(max = 240.dp)
     ) {
         // Left accent bar
         Box(
             modifier = Modifier
-                .width(3.dp)
+                .width(1.dp)
                 .height(48.dp)
                 .background(accentColor)
         )
@@ -565,7 +568,7 @@ private fun QuotedDmPreview(
             Text(
                 text = senderName,
                 style = MaterialTheme.typography.labelSmall,
-                color = accentColor,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -589,8 +592,8 @@ private fun ReactionChips(
     resolvedEmojis: Map<String, String> = emptyMap()
 ) {
     val grouped = remember(reactions) { reactions.groupBy { it.emoji } }
-    val pillColor = if (isSent) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f)
-                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.15f)
+    val pillColor = if (isSent) MaterialTheme.colorScheme.background
+                    else MaterialTheme.colorScheme.surfaceVariant
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -737,9 +740,9 @@ private fun DmActionPanelButton(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.5f))
+            .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 8.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp)

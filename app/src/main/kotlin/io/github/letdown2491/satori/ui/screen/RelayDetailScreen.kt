@@ -15,19 +15,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,16 +38,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.nostr.ProfileData
 import io.github.letdown2491.satori.nostr.RelayInfo
+import io.github.letdown2491.satori.nostr.RelaySet
 import io.github.letdown2491.satori.relay.ConsoleLogEntry
 import io.github.letdown2491.satori.relay.ConsoleLogType
 import io.github.letdown2491.satori.relay.RelayHealthTracker
 import io.github.letdown2491.satori.repo.RelayInfoRepository
-import io.github.letdown2491.satori.nostr.ProfileData
-import io.github.letdown2491.satori.nostr.RelaySet
+import io.github.letdown2491.satori.ui.component.BackButton
+import io.github.letdown2491.satori.ui.component.DotLabel
 import io.github.letdown2491.satori.ui.component.NsecPasteGuard
 import io.github.letdown2491.satori.ui.component.ProfilePicture
 import io.github.letdown2491.satori.ui.component.RelayIcon
+import io.github.letdown2491.satori.ui.component.TextButton
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -106,13 +105,8 @@ fun RelayDetailScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                    BackButton(onClick = onBack)
+                }
             )
         }
     ) { padding ->
@@ -187,7 +181,7 @@ fun RelayDetailScreen(
                 }
                 items(relayConsoleEntries) { entry ->
                     ConsoleEntryItem(entry)
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 }
             }
 
@@ -258,10 +252,10 @@ private fun RelayHeader(
                 Surface(
                     onClick = onClearBad,
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.error.copy(alpha = 0.15f)
+                    color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Text(
-                        "Marked Bad — Tap to Clear",
+                        "Bad relay. Tap to clear.",
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error
@@ -272,13 +266,13 @@ private fun RelayHeader(
                 StatusBadge("Paid", SatoriThemeColors.paidColor)
             }
             if (info?.authRequired == true) {
-                StatusBadge("Auth Required", Color(0xFF90CAF9))
+                StatusBadge("Auth Required", MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (info?.restrictedWrites == true) {
-                StatusBadge("Restricted Writes", Color(0xFFCE93D8))
+                StatusBadge("Restricted Writes", MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (info != null && info.isOpenPublicRelay()) {
-                StatusBadge("Open", Color(0xFF81C784))
+                StatusBadge("Open", SatoriThemeColors.repostColor)
             }
         }
 
@@ -294,8 +288,7 @@ private fun RelayHeader(
                     Surface(
                         onClick = onToggleFavorite,
                         shape = RoundedCornerShape(12.dp),
-                        color = if (isFavorite) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                               else MaterialTheme.colorScheme.surfaceVariant
+                        color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -311,7 +304,7 @@ private fun RelayHeader(
                             Text(
                                 if (isFavorite) "Favorited" else "Favorite",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (isFavorite) MaterialTheme.colorScheme.primary
+                                color = if (isFavorite) MaterialTheme.colorScheme.onSurface
                                        else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -364,7 +357,7 @@ private fun RelayHeader(
                                                         Text(
                                                             "\u2713",
                                                             style = MaterialTheme.typography.bodyMedium,
-                                                            color = MaterialTheme.colorScheme.primary
+                                                            color = SatoriThemeColors.linkColor
                                                         )
                                                     }
                                                 }
@@ -372,11 +365,11 @@ private fun RelayHeader(
                                         }
                                         HorizontalDivider(
                                             modifier = Modifier.padding(vertical = 8.dp),
-                                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                                            color = MaterialTheme.colorScheme.outline
                                         )
                                     }
                                     // Create new set
-                                    androidx.compose.material3.OutlinedTextField(
+                                    io.github.letdown2491.satori.ui.component.OutlinedTextField(
                                         value = newSetName,
                                         onValueChange = { new -> if (!NsecPasteGuard.blockIfNsec(newSetName, new)) newSetName = new },
                                         placeholder = { Text(stringResource(R.string.placeholder_new_set_name)) },
@@ -427,17 +420,7 @@ private fun RelayHeader(
 
 @Composable
 private fun StatusBadge(label: String, color: Color) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = color.copy(alpha = 0.15f)
-    ) {
-        Text(
-            label,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelSmall,
-            color = color
-        )
-    }
+    DotLabel(label, color)
 }
 
 @Composable
@@ -496,7 +479,7 @@ private fun SectionHeader(title: String) {
         text = title,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.primary,
+        color = SatoriThemeColors.linkColor,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp)
     )
 }
@@ -538,7 +521,7 @@ private fun StatsGrid(stats: RelayHealthTracker.RelayStats) {
         ) {
             StatCard(
                 "Failures", stats.totalFailures.toString(), Modifier.weight(1f),
-                valueColor = if (stats.totalFailures > 0) Color(0xFFFF5252) else null
+                valueColor = if (stats.totalFailures > 0) MaterialTheme.colorScheme.error else null
             )
             StatCard(
                 "Rate Limits", stats.totalRateLimits.toString(), Modifier.weight(1f),
@@ -557,7 +540,7 @@ private fun StatsGrid(stats: RelayHealthTracker.RelayStats) {
                 StatCard("First Seen", dateFormat.format(Date(stats.firstSeenAt)), Modifier.weight(1f))
                 StatCard(
                     "Last Connected",
-                    if (stats.lastConnectedAt > 0) dateFormat.format(Date(stats.lastConnectedAt)) else "—",
+                    if (stats.lastConnectedAt > 0) dateFormat.format(Date(stats.lastConnectedAt)) else "-",
                     Modifier.weight(1f)
                 )
             }

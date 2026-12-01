@@ -17,18 +17,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,8 +36,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.ui.component.BackButton
 import io.github.letdown2491.satori.ui.component.ProfilePicture
 import io.github.letdown2491.satori.ui.component.RelayIcon
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.viewmodel.HealthFilter
 import io.github.letdown2491.satori.viewmodel.HealthSortMode
@@ -66,13 +62,8 @@ fun RelayHealthScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.title_relay_health)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                    BackButton(onClick = onBack)
+                }
             )
         }
     ) { padding ->
@@ -98,7 +89,7 @@ fun RelayHealthScreen(
                         label = stringResource(R.string.tab_bad),
                         value = state.totalBad.toString(),
                         modifier = Modifier.weight(1f),
-                        valueColor = if (state.totalBad > 0) Color(0xFFFF5252) else null
+                        valueColor = if (state.totalBad > 0) MaterialTheme.colorScheme.error else null
                     )
                 }
             }
@@ -251,7 +242,7 @@ private fun RelayHealthItem(
                 Surface(
                     shape = CircleShape,
                     color = when {
-                        relay.isBad -> Color(0xFFFF5252)
+                        relay.isBad -> MaterialTheme.colorScheme.error
                         relay.cooldownRemaining > 0 -> SatoriThemeColors.paidColor
                         relay.isConnected -> SatoriThemeColors.repostColor
                         else -> MaterialTheme.colorScheme.outline
@@ -295,8 +286,8 @@ private fun RelayHealthItem(
                         Surface(
                             shape = RoundedCornerShape(4.dp),
                             color = when (relay.relayType) {
-                                RelayType.DM -> Color(0xFF90CAF9).copy(alpha = 0.2f)
-                                RelayType.EPHEMERAL -> MaterialTheme.colorScheme.outline.copy(alpha = 0.15f)
+                                RelayType.DM -> MaterialTheme.colorScheme.surfaceVariant
+                                RelayType.EPHEMERAL -> MaterialTheme.colorScheme.surfaceVariant
                                 else -> Color.Transparent
                             }
                         ) {
@@ -312,11 +303,11 @@ private fun RelayHealthItem(
                         Surface(
                             onClick = onClearBad,
                             shape = RoundedCornerShape(4.dp),
-                            color = MaterialTheme.colorScheme.error.copy(alpha = 0.15f)
+                            color = MaterialTheme.colorScheme.surfaceVariant
                         ) {
                             Column(modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) {
                                 Text(
-                                    "BAD — Tap to clear",
+                                    "Bad relay. Tap to clear.",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.error
                                 )
@@ -324,7 +315,7 @@ private fun RelayHealthItem(
                                     Text(
                                         relay.badReason,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.7f),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -339,13 +330,13 @@ private fun RelayHealthItem(
                     Spacer(Modifier.height(2.dp))
                     Surface(
                         shape = RoundedCornerShape(4.dp),
-                        color = SatoriThemeColors.paidColor.copy(alpha = 0.15f)
+                        color = MaterialTheme.colorScheme.surface
                     ) {
                         Column(modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) {
                             Text(
                                 "Cooldown ${relay.cooldownRemaining}s",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = SatoriThemeColors.paidColor
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             if (relay.cooldownReason != null) {
                                 Text(
@@ -377,14 +368,14 @@ private fun RelayHealthItem(
                             Text(
                                 text = "${relay.stats.totalFailures} failures",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFFFF5252)
+                                color = MaterialTheme.colorScheme.error
                             )
                         }
                         if (relay.stats.totalRateLimits > 0) {
                             Text(
                                 text = "${relay.stats.totalRateLimits} rate limits",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = SatoriThemeColors.paidColor
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -395,7 +386,7 @@ private fun RelayHealthItem(
                     val okSessions = relay.sessionHistory.count { !it.hadMidSessionFailure }
                     val total = relay.sessionHistory.size
                     val healthColor = when {
-                        okSessions.toFloat() / total < 0.5f -> Color(0xFFFF5252)
+                        okSessions.toFloat() / total < 0.5f -> MaterialTheme.colorScheme.error
                         okSessions.toFloat() / total < 0.8f -> SatoriThemeColors.paidColor
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }

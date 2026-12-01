@@ -30,8 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -111,8 +109,8 @@ fun ProfileQrSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(4.dp)
             ) {
                 SegmentedTab(
@@ -163,7 +161,7 @@ fun ProfileQrSheet(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
                                     .size(240.dp)
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .clip(RoundedCornerShape(12.dp))
                                     .background(androidx.compose.ui.graphics.Color.White)
                                     .padding(8.dp)
                             ) {
@@ -215,7 +213,7 @@ fun ProfileQrSheet(
                                     contentAlignment = Alignment.Center,
                                     modifier = Modifier
                                         .size(240.dp)
-                                        .clip(RoundedCornerShape(16.dp))
+                                        .clip(RoundedCornerShape(12.dp))
                                         .background(androidx.compose.ui.graphics.Color.White)
                                         .padding(8.dp)
                                 ) {
@@ -313,7 +311,7 @@ private fun SegmentedTab(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(
                 if (selected) MaterialTheme.colorScheme.surfaceVariant
                 else androidx.compose.ui.graphics.Color.Transparent

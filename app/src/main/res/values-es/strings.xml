@@ -70,7 +70,6 @@
     <string name="compose_quote">Citar</string>
     <string name="compose_placeholder">¿Qué tienes en mente?</string>
     <string name="compose_switch_to_text">Cambiar a Texto</string>
-    <string name="compose_switch_to_gallery">Cambiar a Galería</string>
     <string name="compose_gallery_mode">Publicación de Galería</string>
     <string name="compose_gallery_placeholder">Agrega una descripción a tu publicación de galería…</string>
     <string name="compose_gallery_tap_to_add">Toca para agregar fotos o videos</string>
@@ -120,7 +119,6 @@
     <string name="btn_edit">Editar</string>
     <string name="btn_add_preset">Añadir preestablecido</string>
     <string name="btn_paste">Pegar</string>
-    <string name="btn_back">Atrás</string>
     <string name="btn_clear">Limpiar</string>
     <string name="btn_load_more">Cargar más</string>
     <string name="btn_try_anyway">Probar de todos modos</string>
@@ -384,10 +382,10 @@
     <string name="onboarding_welcome_back">Bienvenido de nuevo</string>
     <string name="onboarding_lets_get_set_up">Configuremos tu cuenta</string>
     <string name="onboarding_your_network_relays">Tu red, tus relays</string>
-    <string name="onboarding_network_description">Satori descubre qué relays usan realmente tus amigos, y luego se conecta directamente a esos relays. Esto significa entregas más rápidas y menos publicaciones perdidas — sin servidor central.</string>
+    <string name="onboarding_network_description">Satori descubre qué relays usan realmente tus amigos, y luego se conecta directamente a esos relays. Esto significa entregas más rápidas y menos publicaciones perdidas, sin servidor central.</string>
     <string name="onboarding_quick_follow">Seguir rápido</string>
     <string name="onboarding_long_press_hint">Mantén presionada cualquier foto de perfil para seguir o dejar de seguir</string>
-    <string name="onboarding_try_it">Pruébalo — mantén presionada la imagen de arriba</string>
+    <string name="onboarding_try_it">Pruébalo: mantén presionada la imagen de arriba</string>
     <string name="onboarding_lightning_wallet_info">Satori soporta zaps con Nostr Wallet Connect. Puedes configurarlo en cualquier momento desde la pantalla de Billetera.</string>
     <string name="onboarding_setting_things_up">Configurando</string>
     <string name="onboarding_youre_all_set">¡Todo listo!</string>
@@ -439,7 +437,11 @@
     <string name="settings_new_notes_button">Botón de Nuevas Notas</string>
     <string name="settings_hide_new_notes_button">Ocultar botón de nuevas notas</string>
     <string name="settings_hide_new_notes_description">Ocultar el botón flotante que aparece cuando llegan nuevas notas</string>
-    <string name="new_notes_button">%d notas nuevas</string>
+    <plurals name="new_notes_button">
+        <item quantity="one">%d nota nueva</item>
+        <item quantity="many">%d notas nuevas</item>
+        <item quantity="other">%d notas nuevas</item>
+    </plurals>
     <string name="new_notes_hide_temporary">Ocultar hasta reiniciar la app</string>
     <string name="new_notes_hide_forever">Ocultar para siempre</string>
     <string name="broadcast_mining">Minería PoW (%dk)…</string>
@@ -606,7 +608,6 @@
     <string name="splash_log_in">Iniciar sesión</string>
     <string name="online_now">En línea ahora</string>
     <string name="online_in_network">%d en línea en tu red</string>
-    <string name="cd_satori_logo">Logo de Satori</string>
 
     <!-- NIP-29 Chat Rooms -->
     <string name="tab_direct_messages">Mensajes directos</string>
@@ -705,7 +706,6 @@
     <string name="cd_mention">Mención</string>
     <string name="cd_vote">Voto</string>
     <string name="cd_send_reply">Enviar respuesta</string>
-    <string name="cd_send_zap">Enviar zap</string>
     <string name="cd_show_balance">Mostrar saldo</string>
     <string name="cd_hide_balance">Ocultar saldo</string>
     <string name="onboarding_followed">¡Siguiendo!</string>
@@ -849,4 +849,5 @@
     <string name="save_kept_changing">No se guardó. Se hizo otro cambio en otro lugar al mismo tiempo. Inténtalo de nuevo.</string>
     <string name="save_unconfirmed">Ningún relay confirmó el cambio. Compruébalo antes de volver a intentarlo.</string>
     <string name="save_failed">No se guardó. Algo salió mal.</string>
+    <string name="btn_read_article">Leer</string>
 </resources>

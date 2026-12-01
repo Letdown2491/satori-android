@@ -13,29 +13,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -54,7 +48,12 @@ import io.github.letdown2491.satori.repo.BookmarkRepository
 import io.github.letdown2491.satori.repo.BookmarkSetRepository
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.ListRepository
+import io.github.letdown2491.satori.ui.component.ActionFab
+import io.github.letdown2491.satori.ui.component.BackButton
+import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import io.github.letdown2491.satori.ui.component.ProfilePicture
+import io.github.letdown2491.satori.ui.component.TextButton
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.theme.satoriSwitchColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -128,19 +127,13 @@ fun ListsHubScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.drawer_lists)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                    BackButton(onClick = onBack)
+                }
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { showCreateDialog = true },
-                containerColor = MaterialTheme.colorScheme.primary
+            ActionFab(
+                onClick = { showCreateDialog = true }
             ) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.btn_create))
             }

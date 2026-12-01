@@ -15,19 +15,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,13 +34,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.Nip30
 import io.github.letdown2491.satori.nostr.Nip37
 import io.github.letdown2491.satori.nostr.ProfileData
+import io.github.letdown2491.satori.ui.component.BackButton
 import io.github.letdown2491.satori.ui.component.ProfilePicture
 import io.github.letdown2491.satori.ui.component.RichContent
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.component.parseImetaTags
-import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.viewmodel.DraftsViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -67,13 +66,8 @@ fun DraftsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.drawer_drafts)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                    BackButton(onClick = onBack)
+                }
             )
         }
     ) { padding ->
@@ -101,7 +95,7 @@ private fun DraftsTab(
 ) {
     if (drafts.isEmpty()) {
         EmptyState(
-            icon = { Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)) },
+            icon = { Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             message = stringResource(R.string.no_drafts_saved)
         )
     } else {
@@ -113,7 +107,6 @@ private fun DraftsTab(
                     onClick = { onDraftClick(draft) },
                     onDelete = { onDeleteDraft(draft.dTag) }
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.5.dp)
             }
         }
     }
@@ -153,32 +146,26 @@ private fun DraftItem(
                     Text(
                         text = userProfile!!.nip05!!,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = SatoriThemeColors.linkColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
             }
             if (isReply) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(4.dp)
-                ) {
                     Text(
                         text = stringResource(R.string.reply_label),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
                 Spacer(Modifier.width(4.dp))
             }
             Text(
                 text = formatDraftTimestamp(draft.createdAt),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = onDelete) {
                 Icon(
                     Icons.Outlined.Close,
                     contentDescription = stringResource(R.string.delete_draft),

@@ -61,7 +61,7 @@ fun QrCodeDialog(pubkeyHex: String, avatarUrl: String? = null, onDismiss: () -> 
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface,
             modifier = Modifier
                 .fillMaxWidth()
@@ -85,7 +85,7 @@ fun QrCodeDialog(pubkeyHex: String, avatarUrl: String? = null, onDismiss: () -> 
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(256.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .background(androidx.compose.ui.graphics.Color.White)
                         .padding(8.dp)
                 ) {

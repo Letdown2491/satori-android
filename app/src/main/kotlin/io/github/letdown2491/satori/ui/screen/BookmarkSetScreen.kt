@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -17,8 +16,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,7 +27,9 @@ import androidx.compose.ui.Modifier
 import io.github.letdown2491.satori.nostr.BookmarkSet
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.repo.EventRepository
+import io.github.letdown2491.satori.ui.component.BackButton
 import io.github.letdown2491.satori.ui.component.PostCard
+import io.github.letdown2491.satori.ui.component.TopAppBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,9 +67,7 @@ fun BookmarkSetScreen(
             TopAppBar(
                 title = { Text(bookmarkSet?.name ?: "List") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                    }
+                    BackButton(onClick = onBack)
                 },
                 actions = {
                     if (isOwnList && onDeleteList != null) {
@@ -97,10 +94,7 @@ fun BookmarkSetScreen(
                             )
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                }
             )
         }
     ) { padding ->
@@ -122,7 +116,6 @@ fun BookmarkSetScreen(
             ) {
                 items(items = events, key = { it.id }) { event ->
                     val profile = eventRepo.getProfileData(event.pubkey)
-                    val likeCount = reactionVersion.let { eventRepo.getReactionCount(event.id) }
                     val userEmojis = reactionVersion.let {
                         userPubkey?.let { eventRepo.getUserReactionEmojis(event.id, it) } ?: emptySet()
                     }
@@ -136,7 +129,6 @@ fun BookmarkSetScreen(
                         onQuotedNoteClick = onQuotedNoteClick,
                         onReact = { emoji -> onReact(event, emoji) },
                         userReactionEmojis = userEmojis,
-                        likeCount = likeCount,
                         eventRepo = eventRepo,
                         onFollowAuthor = { onToggleFollow(event.pubkey) },
                         onBlockAuthor = { onBlockUser(event.pubkey) },

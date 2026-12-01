@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,7 +33,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filter
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
@@ -166,8 +167,9 @@ fun NsecPasteWarningOverlay(modifier: Modifier = Modifier) {
                     exit = slideOutVertically(targetOffsetY = { it / 2 }) + fadeOut()
                 ) {
                     Surface(
-                        color = Color(0xFFB71C1C),
-                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .padding(horizontal = 20.dp)
                             // Enough clearance for nav bar + compose toolbar / bottom bars
@@ -181,12 +183,12 @@ fun NsecPasteWarningOverlay(modifier: Modifier = Modifier) {
                             Icon(
                                 imageVector = Icons.Outlined.Warning,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.padding(end = 8.dp)
                             )
                             Text(
-                                text = "Paste blocked — your nsec is your private key and must never be shared.",
-                                color = Color.White,
+                                text = "Paste blocked. Your nsec is your private key, so never share it.",
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 lineHeight = 18.sp

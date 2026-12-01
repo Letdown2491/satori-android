@@ -1,6 +1,5 @@
 package io.github.letdown2491.satori.ui.screen
 
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -10,6 +9,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,21 +19,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,6 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -51,23 +48,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import io.github.letdown2491.satori.repo.EventRepository
-import io.github.letdown2491.satori.ui.component.ProfilePicture
 import io.github.letdown2491.satori.nostr.CustomNip
 import io.github.letdown2491.satori.nostr.Nip30
 import io.github.letdown2491.satori.nostr.NostrEvent
+import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.ui.component.ActionBar
+import io.github.letdown2491.satori.ui.component.BackButton
+import io.github.letdown2491.satori.ui.component.CollapsedRepliesRow
 import io.github.letdown2491.satori.ui.component.NoteActions
 import io.github.letdown2491.satori.ui.component.PostCard
+import io.github.letdown2491.satori.ui.component.ProfilePicture
 import io.github.letdown2491.satori.ui.component.RichContent
-import io.github.letdown2491.satori.ui.component.CollapsedRepliesRow
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.component.threadConnector
 import io.github.letdown2491.satori.ui.component.threadIndentDp
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.theme.articleTitle
 import io.github.letdown2491.satori.viewmodel.ArticleViewModel
 import io.github.letdown2491.satori.viewmodel.thread.ThreadItem
 
@@ -107,7 +105,6 @@ fun ArticleScreen(
     val isCommentsLoading by viewModel.isCommentsLoading.collectAsState()
 
     val reactionVersion by eventRepo.reactionVersion.collectAsState()
-    val replyCountVersion by eventRepo.replyCountVersion.collectAsState()
     val zapVersion by eventRepo.zapVersion.collectAsState()
     val repostVersion by eventRepo.repostVersion.collectAsState()
     val profileVersion by eventRepo.profileVersion.collectAsState()
@@ -138,13 +135,8 @@ fun ArticleScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                    BackButton(onClick = onBack)
+                }
             )
         }
     ) { padding ->
@@ -193,7 +185,7 @@ fun ArticleScreen(
 
                             Text(
                                 text = title ?: "Untitled",
-                                style = MaterialTheme.typography.headlineMedium,
+                                style = MaterialTheme.typography.articleTitle.copy(fontSize = MaterialTheme.typography.headlineMedium.fontSize),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
 
@@ -283,14 +275,9 @@ fun ArticleScreen(
                     if (article != null) {
                         item(key = "action-bar") {
                             val articleEvent = article!!
-                            val likeCount = remember(reactionVersion, articleEvent.id) { eventRepo.getReactionCount(articleEvent.id) }
-                            // Use comment list size for consistency with the comments section below
-                            val replyCount = comments.size
-                            val zapSats = remember(zapVersion, articleEvent.id) { eventRepo.getZapSats(articleEvent.id) }
                             val userEmojis = remember(reactionVersion, articleEvent.id, userPubkey) {
                                 userPubkey?.let { eventRepo.getUserReactionEmojis(articleEvent.id, it) } ?: emptySet()
                             }
-                            val repostCount = remember(repostVersion, articleEvent.id) { eventRepo.getRepostCount(articleEvent.id) }
                             val hasUserReposted = remember(repostVersion, articleEvent.id) { eventRepo.hasUserReposted(articleEvent.id) }
                             val hasUserZapped = remember(zapVersion, articleEvent.id) { eventRepo.hasUserZapped(articleEvent.id) }
                             val eventReactionEmojiUrls = remember(reactionVersion, articleEvent.id) { eventRepo.getReactionEmojiUrls(articleEvent.id) }
@@ -307,10 +294,6 @@ fun ArticleScreen(
                                 hasUserZapped = hasUserZapped,
                                 onAddToList = { onAddToList(articleEvent.id) },
                                 isInList = articleEvent.id in listedIds,
-                                likeCount = likeCount,
-                                repostCount = repostCount,
-                                replyCount = replyCount,
-                                zapSats = zapSats,
                                 isZapAnimating = articleEvent.id in zapAnimatingIds,
                                 isZapInProgress = articleEvent.id in zapInProgressIds,
                                 reactionEmojiUrls = eventReactionEmojiUrls,
@@ -372,21 +355,19 @@ fun ArticleScreen(
                         } else {
                             val event = item.event
                             val commentProfile = remember(profileVersion, event.pubkey) { eventRepo.getProfileData(event.pubkey) }
-                            val commentLikeCount = remember(reactionVersion, event.id) { eventRepo.getReactionCount(event.id) }
-                            val commentReplyCount = remember(replyCountVersion, event.id) { eventRepo.getReplyCount(event.id) }
-                            val commentZapSats = remember(zapVersion, event.id) { eventRepo.getZapSats(event.id) }
                             val commentUserEmojis = remember(reactionVersion, event.id, userPubkey) {
                                 userPubkey?.let { eventRepo.getUserReactionEmojis(event.id, it) } ?: emptySet()
                             }
-                            val commentRepostCount = remember(repostVersion, event.id) { eventRepo.getRepostCount(event.id) }
                             val commentHasUserReposted = remember(repostVersion, event.id) { eventRepo.hasUserReposted(event.id) }
                             val commentHasUserZapped = remember(zapVersion, event.id) { eventRepo.hasUserZapped(event.id) }
                             val commentReactionEmojiUrls = remember(reactionVersion, event.id) { eventRepo.getReactionEmojiUrls(event.id) }
                             val indent = threadIndentDp(item.depth)
-                            val lineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            val lineColor = MaterialTheme.colorScheme.outlineVariant
                             PostCard(
                                 event = event,
                                 profile = commentProfile,
+                                avatarSize = 28,
+                                showReplyPreview = false,
                                 onReply = { onReply(event) },
                                 onProfileClick = { onProfileClick(event.pubkey) },
                                 onNavigateToProfile = onProfileClick,
@@ -396,13 +377,9 @@ fun ArticleScreen(
                                 onRepost = { onRepost(event) },
                                 onQuote = { onQuote(event) },
                                 hasUserReposted = commentHasUserReposted,
-                                repostCount = commentRepostCount,
                                 onZap = { onZap(event) },
                                 onZapLongPress = { onZapInstant(event) },
                                 hasUserZapped = commentHasUserZapped,
-                                likeCount = commentLikeCount,
-                                replyCount = commentReplyCount,
-                                zapSats = commentZapSats,
                                 isZapAnimating = event.id in zapAnimatingIds,
                                 isZapInProgress = event.id in zapInProgressIds,
                                 eventRepo = eventRepo,
@@ -520,7 +497,7 @@ private fun ArticleBlockQuote(block: MdBlock.BlockQuote, emojiMap: Map<String, S
                 .width(3.dp)
                 .height(24.dp)
                 .background(
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                    MaterialTheme.colorScheme.primary,
                     RoundedCornerShape(2.dp)
                 )
         )
@@ -571,7 +548,8 @@ private fun formatInlineWithEmoji(
     text: String,
     emojiMap: Map<String, String> = emptyMap()
 ): FormattedInline {
-    val linkColor = MaterialTheme.colorScheme.primary
+    val linkColor = SatoriThemeColors.linkColor
+    val linkDecoration = SatoriThemeColors.linkDecoration
     val codeBackground = MaterialTheme.colorScheme.surfaceVariant
     val fontSize = MaterialTheme.typography.bodyLarge.fontSize
 
@@ -600,7 +578,7 @@ private fun formatInlineWithEmoji(
         }
     } else emptyMap()
 
-    val annotated = remember(text, linkColor, emojiMap) {
+    val annotated = remember(text, linkColor, linkDecoration, emojiMap) {
         buildAnnotatedString {
             for (segment in segments) {
                 when (segment) {
@@ -697,7 +675,7 @@ private fun formatInlineWithEmoji(
                                 text.regionMatches(i, "note1", 0, 5, ignoreCase = true) -> {
                                     val match = nostrInlineRegex.find(text, i)
                                     if (match != null && match.range.first == i) {
-                                        withStyle(SpanStyle(color = linkColor)) {
+                                        withStyle(SpanStyle(color = linkColor, textDecoration = linkDecoration)) {
                                             append(shortenNostrEntity(match.value))
                                         }
                                         i = match.range.last + 1

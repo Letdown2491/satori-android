@@ -19,31 +19,23 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.GroupAdd
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import io.github.letdown2491.satori.ui.component.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,10 +56,16 @@ import io.github.letdown2491.satori.nostr.DmConversation
 import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.GroupRoom
+import io.github.letdown2491.satori.ui.component.ActionFab
+import io.github.letdown2491.satori.ui.component.BackButton
 import io.github.letdown2491.satori.ui.component.GroupCard
+import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import io.github.letdown2491.satori.ui.component.ProfilePicture
-import io.github.letdown2491.satori.viewmodel.DmListViewModel
+import io.github.letdown2491.satori.ui.component.TabRow
+import io.github.letdown2491.satori.ui.component.TextButton
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.theme.satoriSwitchColors
+import io.github.letdown2491.satori.viewmodel.DmListViewModel
 import io.github.letdown2491.satori.viewmodel.GroupListViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -114,24 +112,18 @@ fun DmListScreen(
                 title = { Text(stringResource(R.string.title_chat)) },
                 navigationIcon = {
                     if (onBack != null) {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cd_back))
-                        }
+                        BackButton(onClick = onBack)
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                }
             )
         },
         floatingActionButton = {
             Box {
-                FloatingActionButton(
+                ActionFab(
                     onClick = {
                         if (selectedTab == 0) onNewGroupDm()
                         else showFabMenu = true
-                    },
-                    containerColor = MaterialTheme.colorScheme.primary
+                    }
                 ) {
                     if (selectedTab == 0) {
                         Icon(Icons.Outlined.GroupAdd, contentDescription = stringResource(R.string.cd_new_group_dm))
@@ -330,7 +322,6 @@ private fun DmListContent(
                     eventRepo = eventRepo,
                     onClick = { onConversation(convo) }
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 0.5.dp)
             }
         }
     }
@@ -375,7 +366,6 @@ private fun GroupListContent(
                     onToggleNotify = { enabled -> onToggleNotify(room.relayUrl, room.groupId, enabled) },
                     onClick = { onGroupRoom(room.relayUrl, room.groupId) }
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 0.5.dp)
             }
         }
     }
@@ -400,8 +390,7 @@ private fun GroupRoomRow(
             .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)
     ) {
         IconButton(
-            onClick = { onToggleNotify(!isNotified) },
-            modifier = Modifier.size(36.dp)
+            onClick = { onToggleNotify(!isNotified) }
         ) {
             Icon(
                 if (isNotified) Icons.Outlined.Notifications else Icons.Outlined.NotificationsOff,
@@ -409,7 +398,7 @@ private fun GroupRoomRow(
                     if (isNotified) R.string.cd_unmute_notifications else R.string.cd_mute_notifications
                 ),
                 tint = if (isNotified) MaterialTheme.colorScheme.primary
-                       else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                       else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
         }

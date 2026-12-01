@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -36,17 +35,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -62,8 +57,13 @@ import coil3.compose.AsyncImage
 import io.github.letdown2491.satori.nostr.CustomEmoji
 import io.github.letdown2491.satori.nostr.EmojiSet
 import io.github.letdown2491.satori.repo.CustomEmojiRepository
+import io.github.letdown2491.satori.ui.component.ActionFab
+import io.github.letdown2491.satori.ui.component.BackButton
 import io.github.letdown2491.satori.ui.component.EmojiLibrarySheet
 import io.github.letdown2491.satori.ui.component.NsecPasteGuard
+import io.github.letdown2491.satori.ui.component.OutlinedTextField
+import io.github.letdown2491.satori.ui.component.TextButton
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.component.pendingEmojiReactCallback
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -97,14 +97,12 @@ fun CustomEmojiScreen(
             TopAppBar(
                 title = { Text("Custom Emojis") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
+                    BackButton(onClick = onBack)
                 }
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showCreateSetDialog = true }) {
+            ActionFab(onClick = { showCreateSetDialog = true }) {
                 Icon(Icons.Default.Add, contentDescription = "Create Emoji Set")
             }
         }

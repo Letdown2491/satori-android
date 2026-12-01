@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.repo
 
+import io.github.letdown2491.satori.nostr.Nip22
+import io.github.letdown2491.satori.nostr.Nip10
 import android.content.Context
 import android.content.SharedPreferences
 import io.github.letdown2491.satori.nostr.Nip51
@@ -108,6 +110,11 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
     }
 
     fun isThreadMuted(rootEventId: String): Boolean = threadSet.contains(rootEventId)
+
+    /** Comments (NIP-22) name their thread in an uppercase E tag, so that's checked first. */
+    fun isInMutedThread(event: NostrEvent): Boolean = isThreadMuted(
+        Nip22.getRootScopeId(event) ?: Nip10.getRootId(event) ?: Nip10.getReplyTarget(event) ?: event.id
+    )
 
     fun getBlockedPubkeys(): Set<String> = blockedSet.toSet()
 

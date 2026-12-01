@@ -15,11 +15,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.automirrored.outlined.ExitToApp
-import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EditOff
 import androidx.compose.material.icons.outlined.FileUpload
@@ -33,21 +32,16 @@ import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.PersonRemove
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -56,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -68,7 +63,12 @@ import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.relay.RelayPool
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.GroupRoom
+import io.github.letdown2491.satori.ui.component.BackButton
+import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import io.github.letdown2491.satori.ui.component.ProfilePicture
+import io.github.letdown2491.satori.ui.component.TextButton
+import io.github.letdown2491.satori.ui.component.TopAppBar
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.theme.satoriSwitchColors
 import io.github.letdown2491.satori.viewmodel.GroupListViewModel
 
@@ -113,9 +113,7 @@ fun GroupDetailScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.title_group_detail)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cd_back))
-                    }
+                    BackButton(onClick = onBack)
                 },
                 actions = {
                     if (isAdmin) {
@@ -123,10 +121,7 @@ fun GroupDetailScreen(
                             Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.cd_edit_group))
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                }
             )
         }
     ) { padding ->
@@ -145,7 +140,7 @@ fun GroupDetailScreen(
             val metadata = room?.metadata
             if (metadata != null) {
                 item {
-                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+                    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
                     Text(
                         stringResource(R.string.section_room_access),
                         style = MaterialTheme.typography.labelMedium,
@@ -201,7 +196,7 @@ fun GroupDetailScreen(
 
             // Invite link
             item {
-                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
@@ -231,7 +226,7 @@ fun GroupDetailScreen(
                         modifier = Modifier.size(20.dp)
                     )
                 }
-                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
             }
 
             // Notification toggle
@@ -276,7 +271,7 @@ fun GroupDetailScreen(
                         colors = satoriSwitchColors()
                     )
                 }
-                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
             }
 
             // Admin-only invite codes section
@@ -309,7 +304,7 @@ fun GroupDetailScreen(
                             Text(
                                 stringResource(R.string.action_generate_invite),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary
+                                color = SatoriThemeColors.linkColor
                             )
                         }
                         latestInviteCode?.let { code ->
@@ -359,7 +354,7 @@ fun GroupDetailScreen(
                                     Text(
                                         stringResource(R.string.action_copy_invite_link),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.primary,
+                                        color = SatoriThemeColors.linkColor,
                                         modifier = Modifier.weight(1f)
                                     )
                                     Icon(
@@ -371,7 +366,7 @@ fun GroupDetailScreen(
                                 }
                             }
                         }
-                        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+                        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
                     }
                 }
             }
@@ -398,7 +393,7 @@ fun GroupDetailScreen(
                         color = MaterialTheme.colorScheme.error
                     )
                 }
-                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
                 if (isAdmin) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -420,7 +415,7 @@ fun GroupDetailScreen(
                             color = MaterialTheme.colorScheme.error
                         )
                     }
-                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+                    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
                 }
             }
 
@@ -447,7 +442,6 @@ fun GroupDetailScreen(
                         onRemove = { removeTarget = pubkey },
                         onAssignRole = { assignRoleTarget = pubkey }
                     )
-                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
                 }
             } else {
                 item {

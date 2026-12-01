@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.ui.component.BackButton
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -14,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.outlined.Tag
@@ -27,9 +27,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import io.github.letdown2491.satori.ui.component.TextButton
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -79,7 +78,6 @@ fun HashtagFeedScreen(
 
     val profileVersion by eventRepo.profileVersion.collectAsState()
     val reactionVersion by eventRepo.reactionVersion.collectAsState()
-    val replyCountVersion by eventRepo.replyCountVersion.collectAsState()
     val zapVersion by eventRepo.zapVersion.collectAsState()
     val repostVersion by eventRepo.repostVersion.collectAsState()
     val pollVoteVersion by eventRepo.pollVoteVersion.collectAsState()
@@ -104,9 +102,7 @@ fun HashtagFeedScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
+                    BackButton(onClick = onBack)
                 },
                 actions = {
                     IconButton(onClick = onHashtagPicker) {
@@ -143,10 +139,7 @@ fun HashtagFeedScreen(
                             }
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                }
             )
         }
     ) { innerPadding ->
@@ -179,7 +172,6 @@ fun HashtagFeedScreen(
                         userPubkey = userPubkey,
                         profileVersion = profileVersion,
                         reactionVersion = reactionVersion,
-                        replyCountVersion = replyCountVersion,
                         zapVersion = zapVersion,
                         repostVersion = repostVersion,
                         noteActions = noteActions,
@@ -257,7 +249,6 @@ private fun HashtagFeedItem(
     userPubkey: String?,
     profileVersion: Int,
     reactionVersion: Int,
-    replyCountVersion: Int,
     zapVersion: Int,
     repostVersion: Int,
     noteActions: NoteActions,
@@ -271,15 +262,6 @@ private fun HashtagFeedItem(
     val profile = remember(profileVersion, event.pubkey) {
         eventRepo.getProfileData(event.pubkey)
     }
-    val likeCount = remember(reactionVersion, event.id) {
-        eventRepo.getReactionCount(event.id)
-    }
-    val replyCount = remember(replyCountVersion, event.id) {
-        eventRepo.getReplyCount(event.id)
-    }
-    val zapSats = remember(zapVersion, event.id) {
-        eventRepo.getZapSats(event.id)
-    }
     val userEmojis = remember(reactionVersion, event.id, userPubkey) {
         userPubkey?.let { eventRepo.getUserReactionEmojis(event.id, it) } ?: emptySet()
     }
@@ -288,9 +270,6 @@ private fun HashtagFeedItem(
     }
     val zapDetails = remember(zapVersion, event.id) {
         eventRepo.getZapDetails(event.id)
-    }
-    val repostCount = remember(repostVersion, event.id) {
-        eventRepo.getRepostCount(event.id)
     }
     val repostPubkeys = remember(repostVersion, event.id) {
         eventRepo.getReposterPubkeys(event.id)
@@ -335,12 +314,8 @@ private fun HashtagFeedItem(
         onRepost = { noteActions.onRepost(event) },
         onQuote = { noteActions.onQuote(event) },
         hasUserReposted = hasUserReposted,
-        repostCount = repostCount,
         onZap = { noteActions.onZap(event) },
         hasUserZapped = hasUserZapped,
-        likeCount = likeCount,
-        replyCount = replyCount,
-        zapSats = zapSats,
         isZapAnimating = isZapAnimating,
         isZapInProgress = isZapInProgress,
         eventRepo = eventRepo,

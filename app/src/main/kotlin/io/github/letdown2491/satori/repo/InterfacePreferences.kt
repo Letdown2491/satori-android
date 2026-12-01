@@ -41,7 +41,12 @@ class InterfacePreferences(context: Context) {
     fun isNewNotesButtonHidden(): Boolean = prefs.getBoolean("new_notes_button_hidden", false)
     fun setNewNotesButtonHidden(hidden: Boolean) = prefs.edit().putBoolean("new_notes_button_hidden", hidden).apply()
 
-    fun getTheme(): String = prefs.getString("theme", "custom") ?: "custom"
+    /**
+     * Satori unless a theme was chosen. Accent colors only work with "custom", so
+     * someone who saved one without choosing a theme stays on "custom".
+     */
+    fun getTheme(): String = prefs.getString("theme", null)
+        ?: if (prefs.contains("accent_color")) "custom" else "satori"
     fun setTheme(theme: String) = prefs.edit().putString("theme", theme).apply()
 
     fun isClientTagEnabled(): Boolean = prefs.getBoolean("client_tag_enabled", true)
@@ -72,7 +77,7 @@ class InterfacePreferences(context: Context) {
     fun getLanguage(): String = prefs.getString("language", "system") ?: "system"
     fun setLanguage(language: String) = prefs.edit().putString("language", language).apply()
 
-    fun isZapBoltIcon(): Boolean = prefs.getBoolean("zap_bolt_icon", false)
+    fun isZapBoltIcon(): Boolean = prefs.getBoolean("zap_bolt_icon", true)
     fun setZapBoltIcon(enabled: Boolean) = prefs.edit().putBoolean("zap_bolt_icon", enabled).apply()
 
     fun isLiveStreamsHidden(): Boolean = prefs.getBoolean("live_streams_hidden", false)

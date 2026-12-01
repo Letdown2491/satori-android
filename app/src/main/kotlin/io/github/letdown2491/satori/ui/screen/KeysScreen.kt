@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Button
@@ -20,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +39,8 @@ import io.github.letdown2491.satori.nostr.Nip19
 import io.github.letdown2491.satori.nostr.hexToByteArray
 import io.github.letdown2491.satori.repo.KeyRepository
 import io.github.letdown2491.satori.repo.SigningMode
+import io.github.letdown2491.satori.ui.component.BackButton
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.component.authenticateForPrivateKey
 import io.github.letdown2491.satori.ui.component.copyPrivateKey
 
@@ -70,9 +71,7 @@ fun KeysScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.title_keys)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.btn_back))
-                    }
+                    BackButton(onClick = onBack)
                 }
             )
         }
@@ -197,7 +196,7 @@ fun KeysScreen(
                                     keypair?.let { nsec = Nip19.nsecEncode(it.privkey) }
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().wrapContentWidth()
                         ) {
                             Icon(Icons.Outlined.Visibility, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))

@@ -4,6 +4,13 @@ import androidx.compose.ui.graphics.Color
 
 object Themes {
     val themes = listOf(
+        // First, so an unknown theme name falls back to it.
+        ThemePreset(
+            name = "satori",
+            displayName = "Satori",
+            dark = SatoriPalette.Dark.toThemeColors(),
+            light = SatoriPalette.Light.toThemeColors()
+        ),
         ThemePreset(
             name = "custom",
             displayName = "Custom",

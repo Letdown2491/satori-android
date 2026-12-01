@@ -21,7 +21,7 @@
     <string name="drawer_safety">Safety</string>
     <string name="drawer_tor" translatable="false">Tor</string>
     <string name="tor_status_connecting">Connecting %1$d%%</string>
-    <string name="tor_status_error">Error — tap to retry</string>
+    <string name="tor_status_error">Error. Tap to retry</string>
     <string name="cd_tor_toggle">Toggle Tor</string>
     <string name="tor_channel_name" translatable="false">Tor</string>
     <string name="tor_channel_description">Status of the embedded Tor connection</string>
@@ -55,7 +55,6 @@
     <string name="splash_log_in">Log In</string>
     <string name="online_now">Online Now</string>
     <string name="online_in_network">%d online in your network</string>
-    <string name="cd_satori_logo">Satori logo</string>
 
     <!-- Auth Screen -->
     <string name="auth_sign_up">Sign Up</string>
@@ -91,7 +90,6 @@
     <string name="compose_gallery_mode">Gallery Post</string>
     <string name="compose_gallery_tap_to_add">Tap to add photos or videos</string>
     <string name="compose_switch_to_text">Switch to Text</string>
-    <string name="compose_switch_to_gallery">Switch to Gallery</string>
     <string name="compose_publish">Publish</string>
     <string name="compose_publishing">Publishing…</string>
     <string name="compose_uploading">Uploading…</string>
@@ -139,7 +137,6 @@
     <string name="btn_edit">Edit</string>
     <string name="btn_add_preset">Add preset</string>
     <string name="btn_paste">Paste</string>
-    <string name="btn_back">Back</string>
     <string name="btn_clear">Clear</string>
     <string name="btn_load_more">Load more</string>
     <string name="btn_try_anyway">Try anyway</string>
@@ -297,7 +294,6 @@
     <string name="cd_mention">Mention</string>
     <string name="cd_vote">Vote</string>
     <string name="cd_send_reply">Send reply</string>
-    <string name="cd_send_zap">Send zap</string>
     <string name="cd_add_to_list">Add to List</string>
     <string name="cd_profile_picture">Profile picture</string>
     <string name="cd_following">Following</string>
@@ -431,11 +427,11 @@
     <string name="onboarding_welcome_back">Welcome back</string>
     <string name="onboarding_lets_get_set_up">Let\'s get you set up</string>
     <string name="onboarding_your_network_relays">Your network, your relays</string>
-    <string name="onboarding_network_description">Satori discovers which relays your friends actually use, then connects directly to those relays. This means faster delivery and fewer missed posts — no central server needed.</string>
+    <string name="onboarding_network_description">Satori discovers which relays your friends actually use, then connects directly to those relays. This means faster delivery and fewer missed posts, with no central server needed.</string>
     <string name="onboarding_followed">Followed!</string>
     <string name="onboarding_quick_follow">Quick follow</string>
     <string name="onboarding_long_press_hint">Long-press any profile picture to follow or unfollow</string>
-    <string name="onboarding_try_it">Try it — long-press the picture above</string>
+    <string name="onboarding_try_it">Try it: long-press the picture above</string>
     <string name="onboarding_lightning_wallet_info">Satori supports zaps with Nostr Wallet Connect. You can set this up anytime from the Wallet screen.</string>
     <string name="onboarding_setting_things_up">Setting things up</string>
     <string name="onboarding_youre_all_set">You\'re all set!</string>
@@ -492,7 +488,10 @@
     <string name="settings_new_notes_button">New Notes Button</string>
     <string name="settings_hide_new_notes_button">Hide new notes button</string>
     <string name="settings_hide_new_notes_description">Hide the floating button that appears when new notes arrive</string>
-    <string name="new_notes_button">%d new notes</string>
+    <plurals name="new_notes_button">
+        <item quantity="one">%d new note</item>
+        <item quantity="other">%d new notes</item>
+    </plurals>
     <string name="new_notes_hide_temporary">Hide until app restart</string>
     <string name="new_notes_hide_forever">Hide forever</string>
     <string name="broadcast_mining">Mining PoW (%dk)…</string>
@@ -525,7 +524,7 @@
     <string name="settings_undo_countdown">Undo countdown</string>
     <string name="settings_undo_countdown_description">Holds new posts for a few seconds before publishing so you can cancel.</string>
     <string name="settings_undo_include_replies">Include replies</string>
-    <string name="settings_undo_include_replies_description">Off by default — replies send immediately. Turn on to apply the same countdown to replies.</string>
+    <string name="settings_undo_include_replies_description">Off by default, so replies send immediately. Turn on to apply the same countdown to replies.</string>
     <string name="settings_public_key">Public Key</string>
     <string name="settings_private_key">Private Key</string>
     <string name="settings_public_key_copied">Public key copied</string>
@@ -691,7 +690,7 @@
     <string name="error_not_logged_in">Not logged in</string>
     <string name="error_publish_failed">Failed to publish: %s</string>
     <string name="error_poll_options">Poll needs at least 2 options</string>
-    <string name="error_no_relays_connected">No relays connected — note was not published</string>
+    <string name="error_no_relays_connected">No relays connected. Note was not published.</string>
     <string name="error_publish_unconfirmed">No relay confirmed your note. Check your connection and tap Publish to retry.</string>
 
     <!-- Logout Warning -->
@@ -768,7 +767,7 @@
     <string name="title_create_group">Create Chat Room</string>
     <string name="error_invalid_invite_link">Invalid invite link</string>
     <string name="title_join_rejected">Couldn\'t join chat room</string>
-    <string name="msg_join_rejected_body">The relay rejected your join request. This room may be invite-only — ask an admin for an invite link with a code.</string>
+    <string name="msg_join_rejected_body">The relay rejected your join request. This room may be invite-only. Ask an admin for an invite link with a code.</string>
     <string name="label_relay_url">Relay URL</string>
     <string name="label_group_id">Room ID</string>
     <string name="label_group_name">Room Name</string>
@@ -808,8 +807,8 @@
     <string name="title_delete_note">Delete note?</string>
     <string name="msg_delete_note_confirm">Send a deletion request to relays for this note? This cannot be guaranteed.</string>
     <string name="label_notifications">Notifications</string>
-    <string name="label_notifications_on">On — new messages will be tracked</string>
-    <string name="label_notifications_off">Off — tap to enable</string>
+    <string name="label_notifications_on">On. New messages will be tracked.</string>
+    <string name="label_notifications_off">Off. Tap to enable.</string>
 
     <!-- NIP-29 group configuration flags -->
     <string name="group_flag_private_label">Private</string>
@@ -858,7 +857,7 @@
     <string name="alt_chip_saved" translatable="false">✓ALT</string>
     <string name="cd_add_alt_text">Add alt text</string>
     <string name="cd_remove_image">Remove image</string>
-    <string name="alt_editor_explainer">A short description makes your photo accessible to screen reader users — and gives everyone context if the image doesn\'t load.</string>
+    <string name="alt_editor_explainer">A short description makes your photo accessible to screen reader users, and gives everyone context if the image doesn\'t load.</string>
     <string name="alt_editor_hint">Describe this image…</string>
     <string name="alt_editor_chars_remaining">%1$d remaining</string>
     <string name="alt_editor_clear">Clear description</string>
@@ -875,4 +874,5 @@
     <string name="save_kept_changing">Not saved. This was changed somewhere else at the same time. Try again.</string>
     <string name="save_unconfirmed">No relay confirmed the change. Check it before trying again.</string>
     <string name="save_failed">Not saved. Something went wrong.</string>
+    <string name="btn_read_article">Read</string>
 </resources>

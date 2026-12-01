@@ -1,5 +1,12 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,11 +47,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.OutlinedTextField
+import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import io.github.letdown2491.satori.ui.component.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.ui.focus.FocusRequester
@@ -179,8 +186,6 @@ fun SearchScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(50))
-                            .padding(4.dp)
                     ) {
                         SearchTab(
                             label = stringResource(R.string.tab_people),
@@ -224,7 +229,7 @@ fun SearchScreen(
                                 focusedIndicatorColor = Color.Transparent,
                                 unfocusedIndicatorColor = Color.Transparent,
                             ),
-                            shape = RoundedCornerShape(50),
+                            shape = RoundedCornerShape(8.dp),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(
                                 onSearch = { viewModel.search(query, relayPool, eventRepo, muteRepo) }
@@ -308,7 +313,9 @@ fun SearchScreen(
                     ) {
                         Text(
                             stringResource(R.string.error_search_hint),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 32.dp)
                         )
                     }
                 }
@@ -401,14 +408,17 @@ private fun SearchTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val lineColor = MaterialTheme.colorScheme.primary
     Box(
         modifier = modifier
-            .background(
-                if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                RoundedCornerShape(50)
-            )
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .drawBehind {
+                if (selected) {
+                    val stroke = 2.dp.toPx()
+                    drawRect(lineColor, Offset(0f, size.height - stroke), Size(size.width, stroke))
+                }
+            }
+            .heightIn(min = 48.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -419,13 +429,13 @@ private fun SearchTab(
                 icon,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
+                tint = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.width(6.dp))
             Text(
                 label,
                 style = MaterialTheme.typography.labelLarge,
-                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
             )
         }
@@ -470,13 +480,10 @@ private fun SearchNoteItem(
     onZapPollVote: (Int) -> Unit = {},
 ) {
     val profile = eventRepo.getProfileData(event.pubkey)
-    val likeCount = remember(reactionVersion, event.id) { eventRepo.getReactionCount(event.id) }
     val userEmojis = remember(reactionVersion, event.id, userPubkey) {
         userPubkey?.let { eventRepo.getUserReactionEmojis(event.id, it) } ?: emptySet()
     }
-    val repostCount = remember(repostVersion, event.id) { eventRepo.getRepostCount(event.id) }
     val hasUserReposted = remember(repostVersion, event.id) { eventRepo.hasUserReposted(event.id) }
-    val zapSats = remember(zapVersion, event.id) { eventRepo.getZapSats(event.id) }
     val hasUserZapped = remember(zapVersion, event.id) { eventRepo.hasUserZapped(event.id) }
     val isFollowingAuthor = remember(followList, event.pubkey) {
         contactRepo?.isFollowing(event.pubkey) == true
@@ -484,9 +491,7 @@ private fun SearchNoteItem(
     PostCard(
         event = event,
         profile = profile,
-        likeCount = likeCount,
         userReactionEmojis = userEmojis,
-        repostCount = repostCount,
         hasUserReposted = hasUserReposted,
         isFollowingAuthor = isFollowingAuthor,
         onReply = onReply,
@@ -500,7 +505,6 @@ private fun SearchNoteItem(
         onZap = onZap,
         onZapLongPress = onZapInstant,
         hasUserZapped = hasUserZapped,
-        zapSats = zapSats,
         isZapAnimating = isZapAnimating,
         isZapInProgress = isZapInProgress,
         eventRepo = eventRepo,

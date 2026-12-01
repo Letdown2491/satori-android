@@ -68,7 +68,6 @@
     <string name="compose_quote">Цитировать</string>
     <string name="compose_placeholder">О чём думаете?</string>
     <string name="compose_switch_to_text">Переключиться на текст</string>
-    <string name="compose_switch_to_gallery">Переключиться на галерею</string>
     <string name="compose_gallery_mode">Пост галереи</string>
     <string name="compose_gallery_placeholder">Добавьте описание для вашего поста галереи…</string>
     <string name="compose_gallery_tap_to_add">Нажмите, чтобы добавить фото или видео</string>
@@ -111,7 +110,6 @@
     <string name="btn_edit">Изменить</string>
     <string name="btn_add_preset">Добавить пресет</string>
     <string name="btn_paste">Вставить</string>
-    <string name="btn_back">Назад</string>
     <string name="btn_clear">Очистить</string>
     <string name="btn_load_more">Загрузить ещё</string>
     <string name="btn_try_anyway">Всё равно попробовать</string>
@@ -365,10 +363,10 @@
     <string name="onboarding_welcome_back">С возвращением</string>
     <string name="onboarding_lets_get_set_up">Настроим ваш аккаунт</string>
     <string name="onboarding_your_network_relays">Ваша сеть, ваши рилэи</string>
-    <string name="onboarding_network_description">Satori обнаруживает, какие рилэи используют ваши друзья, и подключается напрямую к ним. Это означает более быструю доставку и меньше пропущенных постов — без центрального сервера.</string>
+    <string name="onboarding_network_description">Satori обнаруживает, какие рилэи используют ваши друзья, и подключается напрямую к ним. Это означает более быструю доставку и меньше пропущенных постов, без центрального сервера.</string>
     <string name="onboarding_quick_follow">Быстрая подписка</string>
     <string name="onboarding_long_press_hint">Удерживайте аватар, чтобы подписаться или отписаться</string>
-    <string name="onboarding_try_it">Попробуйте — удерживайте картинку выше</string>
+    <string name="onboarding_try_it">Попробуйте: удерживайте картинку выше</string>
     <string name="onboarding_lightning_wallet_info">Satori поддерживает запы через Nostr Wallet Connect. Настроить можно в любой момент через экран кошелька.</string>
     <string name="onboarding_setting_things_up">Настройка</string>
     <string name="onboarding_youre_all_set">Готово!</string>
@@ -416,7 +414,12 @@
     <string name="settings_new_notes_button">Кнопка новых заметок</string>
     <string name="settings_hide_new_notes_button">Скрыть кнопку новых заметок</string>
     <string name="settings_hide_new_notes_description">Скрыть всплывающую кнопку при появлении новых заметок</string>
-    <string name="new_notes_button">%d новых заметок</string>
+    <plurals name="new_notes_button">
+        <item quantity="one">%d новая заметка</item>
+        <item quantity="few">%d новые заметки</item>
+        <item quantity="many">%d новых заметок</item>
+        <item quantity="other">%d новой заметки</item>
+    </plurals>
     <string name="new_notes_hide_temporary">Скрыть до перезапуска</string>
     <string name="new_notes_hide_forever">Скрыть навсегда</string>
     <string name="broadcast_mining">Майнинг PoW (%dk)…</string>
@@ -426,7 +429,7 @@
     <string name="broadcast_published_plural">Опубликовано на %d рилэях</string>
     <string name="settings_media">Медиа</string>
     <string name="settings_auto_load_media">Автозагрузка медиа</string>
-    <string name="settings_auto_load_description">Автоматически загружать изображения и видео в заметках. Если выключено — нажмите для загрузки.</string>
+    <string name="settings_auto_load_description">Автоматически загружать изображения и видео в заметках. Если выключено, нажмите для загрузки.</string>
     <string name="settings_video_autoplay">Автовоспроизведение видео</string>
     <string name="settings_video_autoplay_description">Автоматически воспроизводить видео при появлении в поле зрения</string>
     <string name="settings_hide_live_streams">Скрыть прямые трансляции</string>
@@ -567,7 +570,6 @@
     <string name="splash_log_in">Войти</string>
     <string name="online_now">Сейчас онлайн</string>
     <string name="online_in_network">%d онлайн в вашей сети</string>
-    <string name="cd_satori_logo">Логотип Satori</string>
 
     <!-- NIP-29 Chat Rooms -->
     <string name="tab_direct_messages">Личные сообщения</string>
@@ -666,7 +668,6 @@
     <string name="cd_mention">Упоминание</string>
     <string name="cd_vote">Голос</string>
     <string name="cd_send_reply">Отправить ответ</string>
-    <string name="cd_send_zap">Отправить зап</string>
     <string name="cd_show_balance">Показать баланс</string>
     <string name="cd_hide_balance">Скрыть баланс</string>
     <string name="onboarding_followed">Вы подписались!</string>
@@ -809,4 +810,5 @@
     <string name="save_kept_changing">Не сохранено. В это же время данные изменились в другом месте. Повторите попытку.</string>
     <string name="save_unconfirmed">Ни один релей не подтвердил изменение. Проверьте его, прежде чем повторять попытку.</string>
     <string name="save_failed">Не сохранено. Что-то пошло не так.</string>
+    <string name="btn_read_article">Читать</string>
 </resources>

@@ -9,30 +9,30 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
@@ -40,27 +40,15 @@ import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -71,38 +59,49 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import io.github.letdown2491.satori.nostr.DmMessage
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
+import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.nostr.DmMessage
+import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.nostr.ProfileData
 import io.github.letdown2491.satori.relay.RelayPool
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.RelayInfoRepository
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
 import io.github.letdown2491.satori.ui.component.DmBubble
 import io.github.letdown2491.satori.ui.component.EmojiShortcodePopup
 import io.github.letdown2491.satori.ui.component.EmojiVisualTransformation
+import io.github.letdown2491.satori.ui.component.OutlinedTextField
+import io.github.letdown2491.satori.ui.component.ProfilePicture
+import io.github.letdown2491.satori.ui.component.TopAppBar
+import io.github.letdown2491.satori.ui.component.ZapDialog
 import io.github.letdown2491.satori.ui.component.detectEmojiAutocomplete
 import io.github.letdown2491.satori.ui.component.insertEmojiShortcode
-import io.github.letdown2491.satori.ui.component.ProfilePicture
-import io.github.letdown2491.satori.ui.component.ZapDialog
-import io.github.letdown2491.satori.nostr.NostrSigner
-import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.viewmodel.DeliveryRelaySource
 import io.github.letdown2491.satori.viewmodel.DmConversationViewModel
 import io.github.letdown2491.satori.viewmodel.PowStatus
 import io.github.letdown2491.satori.viewmodel.SocialActionManager
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -239,7 +238,7 @@ fun DmConversationScreen(
                         }
                     },
                     navigationIcon = {
-                        IconButton(onClick = onBack, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = onBack) {
                             Icon(
                                 Icons.Filled.KeyboardArrowLeft,
                                 contentDescription = stringResource(R.string.cd_back),
@@ -278,10 +277,7 @@ fun DmConversationScreen(
                                 }
                             }
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background
-                    )
+                    }
                 )
 
                 // Expandable relay info panel
@@ -290,7 +286,7 @@ fun DmConversationScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
                         ) {
                             // Show relay info for each participant (works for 1:1 and group)
@@ -453,7 +449,7 @@ fun DmConversationScreen(
                 AnimatedVisibility(visible = uploadProgress != null) {
                     Text(
                         text = uploadProgress ?: "",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = SatoriThemeColors.linkColor,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
                     )
@@ -481,8 +477,9 @@ fun DmConversationScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 12.dp, end = 12.dp, top = 0.dp, bottom = 8.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Column(modifier = Modifier.padding(8.dp)) {
                         // Reply preview inside the composer surface
@@ -508,7 +505,7 @@ fun DmConversationScreen(
                                     text = senderName,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = SatoriThemeColors.linkColor,
                                     modifier = Modifier.weight(1f),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -544,7 +541,7 @@ fun DmConversationScreen(
                                 },
                                 enabled = uploadProgress == null && !sending,
                                 shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.size(32.dp)
                             ) {
                                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -580,7 +577,7 @@ fun DmConversationScreen(
                                             Text(
                                                 stringResource(R.string.placeholder_message),
                                                 style = MaterialTheme.typography.bodyLarge,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                         innerTextField()
@@ -659,9 +656,9 @@ private fun DmDebugDialog(message: DmMessage, onDismiss: () -> Unit) {
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            androidx.compose.material3.TabRow(selectedTabIndex = tab) {
-                androidx.compose.material3.Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Gift Wrap") })
-                androidx.compose.material3.Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Rumor") })
+            io.github.letdown2491.satori.ui.component.TabRow(selectedTabIndex = tab) {
+                io.github.letdown2491.satori.ui.component.Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Gift Wrap") })
+                io.github.letdown2491.satori.ui.component.Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Rumor") })
             }
         },
         text = {
@@ -676,13 +673,13 @@ private fun DmDebugDialog(message: DmMessage, onDismiss: () -> Unit) {
             )
         },
         confirmButton = {
-            androidx.compose.material3.TextButton(onClick = {
+            io.github.letdown2491.satori.ui.component.TextButton(onClick = {
                 val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("dm_debug", json))
             }) { Text("Copy") }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Close") }
+            io.github.letdown2491.satori.ui.component.TextButton(onClick = onDismiss) { Text("Close") }
         }
     )
 }

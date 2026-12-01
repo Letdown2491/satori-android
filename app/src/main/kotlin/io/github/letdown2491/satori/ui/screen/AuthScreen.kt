@@ -3,12 +3,9 @@ package io.github.letdown2491.satori.ui.screen
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
@@ -27,10 +25,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -41,38 +36,37 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.pow
-import kotlin.math.sign
-import kotlin.math.sin
-import androidx.compose.ui.res.stringResource
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.RemoteSignerBridge
 import io.github.letdown2491.satori.nostr.toHex
 import io.github.letdown2491.satori.repo.SigningMode
 import io.github.letdown2491.satori.ui.component.NsecPasteGuard
+import io.github.letdown2491.satori.ui.component.OutlinedButton
+import io.github.letdown2491.satori.ui.component.OutlinedTextField
+import io.github.letdown2491.satori.ui.component.TextButton
 import io.github.letdown2491.satori.ui.component.TorCornerButton
 import io.github.letdown2491.satori.ui.component.authenticateForPrivateKey
 import io.github.letdown2491.satori.ui.component.copyPrivateKey
 import io.github.letdown2491.satori.viewmodel.AuthViewModel
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sign
+import kotlin.math.sin
 
 @Composable
 fun AuthScreen(
@@ -162,19 +156,16 @@ fun AuthScreen(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_satori_logo),
-                contentDescription = stringResource(R.string.onboarding_satori_logo),
+                // The name is right below it.
+                contentDescription = null,
                 tint = androidx.compose.ui.graphics.Color.Unspecified,
-                modifier = Modifier.size(108.dp)
+                modifier = Modifier.size(96.dp)
             )
             Spacer(Modifier.height(12.dp))
             Text(
                 text = stringResource(R.string.auth_satori),
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontFamily = FontFamily.SansSerif,
-                    fontSize = 36.sp,
-                    fontWeight = FontWeight.W500
-                ),
-                color = MaterialTheme.colorScheme.primary
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(Modifier.height(4.dp))
             Text(
@@ -190,7 +181,7 @@ fun AuthScreen(
                     onClick = {
                         if (viewModel.signUp()) onAuthenticated(true)
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().wrapContentWidth()
                 ) {
                     Text(stringResource(R.string.auth_sign_up))
                 }

@@ -708,7 +708,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
 
                     if (firstSentRelayUrls.isEmpty() && participants.size == 1) {
                         _messageText.value = text
-                        _sendError.value = "Failed to deliver — no relays accepted the message"
+                        _sendError.value = "Failed to deliver. No relays accepted the message."
                     }
 
                     val selfWrap = Nip17.createGiftWrapRemote(
@@ -823,7 +823,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
 
                 if (firstSentRelayUrls.isEmpty() && participants.size == 1) {
                     _messageText.value = text
-                    _sendError.value = "Failed to deliver — no relays accepted the message"
+                    _sendError.value = "Failed to deliver. No relays accepted the message."
                 }
 
                 val selfWrap = Nip17.createGiftWrap(

@@ -1,15 +1,17 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.foundation.BorderStroke
+import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,14 +21,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Reply
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.outlined.CurrencyBitcoin
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -34,8 +44,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -49,44 +59,38 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.zIndex
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.Surface
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.Nip10
 import io.github.letdown2491.satori.nostr.Nip13
 import io.github.letdown2491.satori.nostr.Nip19
+import io.github.letdown2491.satori.nostr.Nip30
+import io.github.letdown2491.satori.nostr.Nip69
+import io.github.letdown2491.satori.nostr.Nip88
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.ProfileData
 import io.github.letdown2491.satori.nostr.hexToByteArray
-import io.github.letdown2491.satori.R
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.outlined.CurrencyBitcoin
-import io.github.letdown2491.satori.nostr.Nip30
-import androidx.compose.foundation.layout.Arrangement
-import io.github.letdown2491.satori.nostr.Nip69
-import io.github.letdown2491.satori.nostr.Nip88
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.Nip05Repository
-import io.github.letdown2491.satori.repo.ZapDetail
 import io.github.letdown2491.satori.repo.Nip05Status
+import io.github.letdown2491.satori.repo.ZapDetail
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.theme.authorName
+import io.github.letdown2491.satori.ui.theme.quotedPost
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -119,15 +123,11 @@ fun PostCard(
     onRepost: () -> Unit = {},
     onQuote: () -> Unit = {},
     hasUserReposted: Boolean = false,
-    repostCount: Int = 0,
     onZap: () -> Unit = {},
     onZapLongPress: (() -> Unit)? = null,
     onZapDisabledTap: () -> Unit = {},
     zapEnabled: Boolean = true,
     hasUserZapped: Boolean = false,
-    likeCount: Int = 0,
-    replyCount: Int = 0,
-    zapSats: Long = 0,
     isZapAnimating: Boolean = false,
     isZapInProgress: Boolean = false,
     eventRepo: EventRepository? = null,
@@ -167,8 +167,15 @@ fun PostCard(
     onZapPollVote: (Int) -> Unit = {},
     quoteDepth: Int = 0,
     modifier: Modifier = Modifier,
-    showDivider: Boolean = true
+    showDivider: Boolean = false,
+    avatarSize: Int = 32,
+    textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+    /** Shows a line from the post being replied to. Threads already show that post. */
+    showReplyPreview: Boolean = true
 ) {
+    // Quotes show only the name, time and content. Tapping one opens the post.
+    val isQuote = quoteDepth > 0
+    val bodyStyle = if (isQuote) MaterialTheme.typography.quotedPost else textStyle
     val displayName = remember(event.pubkey, profile?.displayString) {
         profile?.displayString
             ?: event.pubkey.take(8) + "..." + event.pubkey.takeLast(4)
@@ -208,7 +215,7 @@ fun PostCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onNoteClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .then(if (isQuote) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
     ) {
         if (repostPubkeys.isNotEmpty()) {
             val maxAvatars = 10
@@ -218,16 +225,15 @@ fun PostCard(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             ) {
                 Icon(
-                    Icons.Outlined.Repeat,
+                    painterResource(R.drawable.ic_satori_boost),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(18.dp)
                 )
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(8.dp))
 
                 // Overlapping avatars
                 Box(modifier = Modifier.height(20.dp).width((displayPubkeys.size * 14 + 6 + 4).dp)) {
@@ -262,60 +268,41 @@ fun PostCard(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
 
                 if (formattedRepostTime != null) {
                     Text(
                         text = " \u00B7 $formattedRepostTime",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
                     )
                 }
             }
         }
-        if (Nip10.isReply(event)) {
-            val replyToPubkey = replyTarget?.pubkey
-                ?: event.tags.firstOrNull { it.size >= 2 && it[0] == "p" }?.get(1)
-            val replyProfile = rememberProfile(eventRepo, replyToPubkey)
-            val replyToName = remember(replyToPubkey, replyProfile) {
-                replyProfile?.displayString ?: replyToPubkey?.let { (it.take(8) + "...") }
-            }
-            if (replyToName != null) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 4.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.Reply,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            // The menu button is 48dp, so it also sets the space above and below the name.
+            modifier = if (isQuote) Modifier else Modifier.heightIn(min = 48.dp)
+        ) {
+            if (!isQuote) {
+                ProfilePicture(
+                    url = profile?.picture,
+                    size = avatarSize,
+                    showFollowBadge = isFollowingAuthor && !isOwnEvent,
+                    onClick = onProfileClick,
+                    onLongPress = if (!isOwnEvent) onFollowAuthor else null
                 )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.post_replying_to, replyToName),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Spacer(Modifier.width(8.dp))
             }
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ProfilePicture(
-                url = profile?.picture,
-                showFollowBadge = isFollowingAuthor && !isOwnEvent,
-                onClick = onProfileClick,
-                onLongPress = if (!isOwnEvent) onFollowAuthor else null
-            )
-            Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = displayName,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = if (isQuote) MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium)
+                            else MaterialTheme.typography.authorName,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -339,59 +326,60 @@ fun PostCard(
                 val userStatus = remember(statusVersion, event.pubkey) {
                     eventRepo?.getUserStatus(event.pubkey)
                 }
-                if (userStatus != null && !Nip10.isReply(event)) {
+                if (userStatus != null && !isQuote && !Nip10.isReply(event)) {
                     Text(
                         text = userStatus,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                     )
                 }
             }
+            Spacer(Modifier.width(8.dp))
             if (isPrivate) {
                 Icon(
                     imageVector = Icons.Outlined.VisibilityOff,
                     contentDescription = "Private reply",
                     modifier = Modifier.size(14.dp),
-                    tint = Color(0xFFFF8C00)
+                    tint = SatoriThemeColors.paidColor
                 )
                 Spacer(Modifier.width(4.dp))
             }
             Text(
                 text = timestamp,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             val powBits = remember(event.id) { Nip13.verifyDifficulty(event) }
             if (powBits >= 16) {
                 Spacer(Modifier.width(4.dp))
                     Surface(
                     shape = RoundedCornerShape(4.dp),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                    color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Text(
                         text = stringResource(R.string.post_pow_x, powBits),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = SatoriThemeColors.linkColor,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                     )
                 }
             }
-            Box {
+            if (!isQuote) Box(modifier = Modifier.bleed(end = 15.dp)) {
                 var menuExpanded by remember { mutableStateOf(false) }
                 var showDeleteConfirm by remember { mutableStateOf(false) }
                 val context = LocalContext.current
                 val clipboardManager = LocalClipboardManager.current
                 IconButton(
                     onClick = { menuExpanded = true },
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         Icons.Default.MoreVert,
                         contentDescription = stringResource(R.string.cd_more_options),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -510,42 +498,38 @@ fun PostCard(
                 }
             }
         }
-        Spacer(Modifier.height(6.dp))
-
-        if (contentWarning != null && !contentRevealed) {
-            // Content warning overlay
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { contentRevealed = true }
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(vertical = 24.dp, horizontal = 16.dp)
-                ) {
-                    Icon(
-                        Icons.Outlined.Warning,
-                        contentDescription = stringResource(R.string.cd_content_warning),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(28.dp)
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    val reason = contentWarning.getOrNull(1)?.takeIf { it.isNotBlank() }
+        if (Nip10.isReply(event) && !isQuote) {
+            val replyToPubkey = replyTarget?.pubkey
+                ?: event.tags.firstOrNull { it.size >= 2 && it[0] == "p" }?.get(1)
+            val replyProfile = rememberProfile(eventRepo, replyToPubkey)
+            val replyToName = replyProfile?.displayString ?: replyToPubkey?.let { it.take(8) + "..." }
+            if (replyToName != null) {
+                Column(modifier = Modifier.padding(start = (avatarSize + 8).dp, bottom = 2.dp)) {
                     Text(
-                        text = reason ?: stringResource(R.string.translate_sensitive_content),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = "\u21B3 " + stringResource(R.string.post_replying_to, replyToName),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.translate_tap_to_reveal),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                    )
+                    val preview = if (showReplyPreview) replyPreview(replyTarget, eventRepo?.muteRepo) else null
+                    if (preview != null) {
+                        Text(
+                            text = preview,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontStyle = FontStyle.Italic,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
+        }
+        if (isQuote) Spacer(Modifier.height(2.dp))
+
+        if (contentWarning != null && !contentRevealed) {
+            ContentWarningCover(contentWarning, onReveal = { contentRevealed = true })
         } else {
             // Normal content display
             val emojiMap = remember(event.id) { Nip30.parseEmojiTags(event) }
@@ -559,7 +543,7 @@ fun PostCard(
             if (hasMedia) {
                 RichContent(
                     content = event.content,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = bodyStyle,
                     color = MaterialTheme.colorScheme.onSurface,
                     emojiMap = emojiMap,
                     imetaMap = imetaMap,
@@ -594,7 +578,7 @@ fun PostCard(
                     ) {
                         RichContent(
                             content = event.content,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = bodyStyle,
                             color = MaterialTheme.colorScheme.onSurface,
                             emojiMap = emojiMap,
                             imetaMap = imetaMap,
@@ -617,7 +601,7 @@ fun PostCard(
                                     Brush.verticalGradient(
                                         colors = listOf(
                                             Color.Transparent,
-                                            MaterialTheme.colorScheme.surface
+                                            MaterialTheme.colorScheme.background
                                         )
                                     )
                                 )
@@ -633,7 +617,7 @@ fun PostCard(
                         Text(
                             text = if (contentExpanded) stringResource(R.string.translate_show_less) else stringResource(R.string.translate_show_more),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
+                            color = SatoriThemeColors.linkColor
                         )
                     }
                 }
@@ -675,7 +659,7 @@ fun PostCard(
             }
 
             // Top zapper banner
-            if (zapDetails.isNotEmpty()) {
+            if (zapDetails.isNotEmpty() && !isQuote) {
                 val topZap = remember(zapDetails) {
                     zapDetails.maxByOrNull { it.sats }
                 }
@@ -699,7 +683,10 @@ fun PostCard(
             }
         }
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (!isQuote) Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.bleed(start = ActionBarInset, end = ActionBarInset).fillMaxWidth()
+        ) {
             ActionBar(
                 onReply = onReply,
                 onReact = onReact,
@@ -707,7 +694,6 @@ fun PostCard(
                 onRepost = onRepost,
                 onQuote = onQuote,
                 hasUserReposted = hasUserReposted,
-                repostCount = repostCount,
                 onZap = onZap,
                 // Self-zap short-circuit: long-press also disabled
                 // when zapEnabled is false. iOS does the same.
@@ -715,9 +701,6 @@ fun PostCard(
                 hasUserZapped = hasUserZapped,
                 onAddToList = onAddToList,
                 isInList = isInList,
-                likeCount = likeCount,
-                replyCount = replyCount,
-                zapSats = zapSats,
                 isZapAnimating = isZapAnimating,
                 isZapInProgress = isZapInProgress,
                 reactionEmojiUrls = reactionEmojiUrls,
@@ -738,8 +721,9 @@ fun PostCard(
                 contentDescription = if (expandedDetails) stringResource(R.string.cd_collapse) else stringResource(R.string.cd_expand),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
-                    .size(20.dp)
-                    .clickable { expandedDetails = !expandedDetails }
+                    .clickable(role = Role.Button) { expandedDetails = !expandedDetails }
+                    .size(48.dp)
+                    .padding(14.dp)
             )
         }
         AnimatedVisibility(
@@ -788,10 +772,11 @@ fun PostCard(
         }
     }
     if (showDivider) {
-        // Full-bleed inter-post separator — sits outside the content
-        // Column's 16dp horizontal padding so it spans edge to edge,
-        // matching the iOS feed.
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 0.5.dp)
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant,
+            thickness = 1.dp,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+        )
     }
     }
 }
@@ -883,8 +868,11 @@ private fun PollOptionRow(
 ) {
     Surface(
         shape = RoundedCornerShape(8.dp),
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer
-               else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        color = Color.Transparent,
+        border = BorderStroke(
+            1.dp,
+            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+        ),
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
@@ -926,7 +914,7 @@ private fun PollResultRow(
         animationSpec = androidx.compose.animation.core.tween(durationMillis = 600),
         label = "pollBar"
     )
-    val barColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+    val barColor = MaterialTheme.colorScheme.surfaceVariant
 
     val fillHeight = remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val density = LocalDensity.current
@@ -936,7 +924,7 @@ private fun PollResultRow(
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
             .onGloballyPositioned { fillHeight.intValue = it.size.height }
     ) {
         // Filled bar — primary color for all options
@@ -956,7 +944,7 @@ private fun PollResultRow(
                 Text(
                     text = "✓ ",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = SatoriThemeColors.linkColor
                 )
             }
             Text(
@@ -1053,7 +1041,7 @@ private fun ZapPollResultRow(
         animationSpec = androidx.compose.animation.core.tween(durationMillis = 600),
         label = "zapPollBar"
     )
-    val barColor = SatoriThemeColors.zapColor.copy(alpha = 0.25f)
+    val barColor = MaterialTheme.colorScheme.surfaceVariant
 
     val fillHeight = remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val density = LocalDensity.current
@@ -1063,7 +1051,7 @@ private fun ZapPollResultRow(
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
             .onGloballyPositioned { fillHeight.intValue = it.size.height }
     ) {
         Box(
@@ -1082,7 +1070,7 @@ private fun ZapPollResultRow(
                 Text(
                     text = "\u26A1 ",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = SatoriThemeColors.zapColor
+                    color = SatoriThemeColors.zapTextColor
                 )
             }
             Text(
@@ -1121,7 +1109,7 @@ internal fun TopZapperBanner(
             modifier = Modifier
                 .border(
                     width = 1.dp,
-                    color = orange.copy(alpha = 0.3f),
+                    color = MaterialTheme.colorScheme.outline,
                     shape = RoundedCornerShape(50)
                 )
                 .clickable(onClick = onClick)
@@ -1157,7 +1145,7 @@ internal fun TopZapperBanner(
             Text(
                 text = io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(sats),
                 style = MaterialTheme.typography.labelSmall,
-                color = orange
+                color = SatoriThemeColors.zapTextColor
             )
 
             // Message (if present) — image URLs collapse to "[image]"
@@ -1169,7 +1157,7 @@ internal fun TopZapperBanner(
                 Text(
                     text = io.github.letdown2491.satori.ui.util.ZapMessageImage.previewText(message),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -1228,7 +1216,6 @@ internal fun Nip05Badge(
     nip05Repo: Nip05Repository?,
     onClick: (() -> Unit)? = null,
     maxLines: Int = 1,
-    verifiedTint: Color = MaterialTheme.colorScheme.primary,
     /** When false, render only the verification icon — no handle text. The handle itself
      *  is reserved for the profile screen; everywhere else (feed, threads, comments) just
      *  the badge icon appears next to the username. */
@@ -1246,9 +1233,8 @@ internal fun Nip05Badge(
     val isImpersonator = status == Nip05Status.IMPERSONATOR
     val isError = status == Nip05Status.ERROR
     val textColor = when {
-        isImpersonator -> MaterialTheme.colorScheme.onSurfaceVariant
-        isError -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-        else -> MaterialTheme.colorScheme.primary
+        isImpersonator || isError -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> SatoriThemeColors.linkColor
     }
 
     Row(
@@ -1268,13 +1254,13 @@ internal fun Nip05Badge(
                 status == Nip05Status.VERIFIED -> Icon(
                     Icons.Default.Verified,
                     contentDescription = "Verified",
-                    tint = verifiedTint,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(14.dp)
                 )
                 isImpersonator -> Icon(
                     Icons.Default.Cancel,
                     contentDescription = "Impersonator",
-                    tint = Color.Red,
+                    tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(14.dp)
                 )
             }
@@ -1293,7 +1279,7 @@ internal fun Nip05Badge(
             Icon(
                 Icons.Default.Verified,
                 contentDescription = "Verified",
-                tint = verifiedTint,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(14.dp)
             )
         }
@@ -1302,7 +1288,7 @@ internal fun Nip05Badge(
             Icon(
                 Icons.Default.Cancel,
                 contentDescription = "Impersonator",
-                tint = Color.Red,
+                tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(14.dp)
             )
         }
@@ -1311,7 +1297,7 @@ internal fun Nip05Badge(
             Icon(
                 Icons.Default.Refresh,
                 contentDescription = "Retry verification",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(14.dp)
             )
         }

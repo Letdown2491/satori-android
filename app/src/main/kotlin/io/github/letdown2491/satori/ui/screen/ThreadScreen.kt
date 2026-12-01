@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.graphics.Color
+import io.github.letdown2491.satori.ui.component.BackButton
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
@@ -17,26 +19,25 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import io.github.letdown2491.satori.ui.component.TextButton
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import io.github.letdown2491.satori.R
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -55,6 +56,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import android.widget.Toast
+import io.github.letdown2491.satori.nostr.Nip10
 import io.github.letdown2491.satori.nostr.Nip69
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.repo.ContactRepository
@@ -68,6 +70,7 @@ import io.github.letdown2491.satori.ui.component.isGalleryEvent
 import io.github.letdown2491.satori.ui.component.PostCard
 import io.github.letdown2491.satori.ui.component.threadConnector
 import io.github.letdown2491.satori.ui.component.threadIndentDp
+import io.github.letdown2491.satori.ui.theme.mainPost
 import io.github.letdown2491.satori.viewmodel.ThreadViewModel
 import io.github.letdown2491.satori.viewmodel.thread.ThreadItem
 import kotlinx.coroutines.launch
@@ -175,7 +178,6 @@ fun ThreadScreen(
 
     val reactionVersion by eventRepo.reactionVersion.collectAsState()
     val zapVersion by eventRepo.zapVersion.collectAsState()
-    val replyCountVersion by eventRepo.replyCountVersion.collectAsState()
     val repostVersion by eventRepo.repostVersion.collectAsState()
     val relaySourceVersion by eventRepo.relaySourceVersion.collectAsState()
     val nip05Version by nip05Repo?.version?.collectAsState() ?: remember { mutableIntStateOf(0) }
@@ -237,15 +239,10 @@ fun ThreadScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Thread") },
+                title = { Text("Thread", style = MaterialTheme.typography.titleSmall) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                    BackButton(onClick = onBack)
+                }
             )
         },
         bottomBar = {
@@ -288,13 +285,9 @@ fun ThreadScreen(
                             val event = item.event
                             val depth = item.depth
                             val profileData = eventRepo.getProfileData(event.pubkey)
-                            val likeCount = reactionVersion.let { eventRepo.getReactionCount(event.id) }
-                            val replyCount = replyCountVersion.let { eventRepo.getReplyCount(event.id) }
-                            val zapSats = zapVersion.let { eventRepo.getZapSats(event.id) }
                             val userEmojis = reactionVersion.let { userPubkey?.let { eventRepo.getUserReactionEmojis(event.id, it) } ?: emptySet() }
                             val reactionDetails = reactionVersion.let { eventRepo.getReactionDetails(event.id) }
                             val zapDetailsList = zapVersion.let { eventRepo.getZapDetails(event.id) }
-                            val repostCount = repostVersion.let { eventRepo.getRepostCount(event.id) }
                             val repostPubkeys = repostVersion.let { eventRepo.getReposterPubkeys(event.id) }
                             val hasUserReposted = repostVersion.let { eventRepo.hasUserReposted(event.id) }
                             val hasUserZapped = zapVersion.let { eventRepo.hasUserZapped(event.id) }
@@ -323,8 +316,10 @@ fun ThreadScreen(
                                 if (event.kind == 6969) eventRepo.getUserZapPollVote(event.id) else null
                             }
                             val indentPadding = threadIndentDp(depth)
-                            val lineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            val lineColor = MaterialTheme.colorScheme.outlineVariant
                             val showConnector = depth > 0
+                            // Until the first post loads, its replies are also at depth 0.
+                            val isMainPost = event.id == focalEvent?.id && !Nip10.isReply(event)
                             Box(
                                 modifier = Modifier
                                     .animateItem()
@@ -349,12 +344,8 @@ fun ThreadScreen(
                                         onRepost = { onRepost(event) },
                                         onQuote = { onQuote(event) },
                                         hasUserReposted = hasUserReposted,
-                                        repostCount = repostCount,
                                         onZap = { onZap(event) },
                                         hasUserZapped = hasUserZapped,
-                                        likeCount = likeCount,
-                                        replyCount = replyCount,
-                                        zapSats = zapSats,
                                         isZapAnimating = event.id in zapAnimatingIds,
                                         isZapInProgress = event.id in zapInProgressIds,
                                         eventRepo = eventRepo,
@@ -379,7 +370,8 @@ fun ThreadScreen(
                                         nip05Repo = nip05Repo,
                                         onQuotedNoteClick = onQuotedNoteClick,
                                         noteActions = noteActions,
-                                        showDivider = !showConnector,
+                                        showDivider = isMainPost,
+                                        avatarSize = if (isMainPost) 40 else 28,
                                         modifier = Modifier.padding(start = indentPadding)
                                     )
                                 } else {
@@ -395,13 +387,9 @@ fun ThreadScreen(
                                         onRepost = { onRepost(event) },
                                         onQuote = { onQuote(event) },
                                         hasUserReposted = hasUserReposted,
-                                        repostCount = repostCount,
                                         onZap = { onZap(event) },
                                         onZapLongPress = { onZapInstant(event) },
                                         hasUserZapped = hasUserZapped,
-                                        likeCount = likeCount,
-                                        replyCount = replyCount,
-                                        zapSats = zapSats,
                                         isZapAnimating = event.id in zapAnimatingIds,
                                         isZapInProgress = event.id in zapInProgressIds,
                                         eventRepo = eventRepo,
@@ -437,7 +425,11 @@ fun ThreadScreen(
                                         zapPollTotalSats = zapPollTotalSats,
                                         userZapPollVote = userZapPollVote,
                                         onZapPollVote = { idx -> onZapPollVote(event.id, idx) },
-                                        showDivider = !showConnector,
+                                        showDivider = isMainPost,
+                                        avatarSize = if (isMainPost) 40 else 28,
+                                        textStyle = if (isMainPost) MaterialTheme.typography.mainPost
+                                            else MaterialTheme.typography.bodyLarge,
+                                        showReplyPreview = false,
                                         modifier = Modifier.padding(start = indentPadding)
                                     )
                                 }
@@ -456,13 +448,9 @@ fun ThreadScreen(
                         if (spamExpanded) {
                             items(items = spamThread, key = { "spam_${it.first.id}" }, contentType = { "post" }) { (event, _) ->
                                 val profileData = eventRepo.getProfileData(event.pubkey)
-                                val likeCount = reactionVersion.let { eventRepo.getReactionCount(event.id) }
-                                val replyCount = replyCountVersion.let { eventRepo.getReplyCount(event.id) }
-                                val zapSats = zapVersion.let { eventRepo.getZapSats(event.id) }
                                 val userEmojis = reactionVersion.let { userPubkey?.let { eventRepo.getUserReactionEmojis(event.id, it) } ?: emptySet() }
                                 val reactionDetails = reactionVersion.let { eventRepo.getReactionDetails(event.id) }
                                 val zapDetailsList = zapVersion.let { eventRepo.getZapDetails(event.id) }
-                                val repostCount = repostVersion.let { eventRepo.getRepostCount(event.id) }
                                 val repostPubkeys = repostVersion.let { eventRepo.getReposterPubkeys(event.id) }
                                 val hasUserReposted = repostVersion.let { eventRepo.hasUserReposted(event.id) }
                                 val hasUserZapped = zapVersion.let { eventRepo.hasUserZapped(event.id) }
@@ -483,13 +471,9 @@ fun ThreadScreen(
                                         onRepost = { onRepost(event) },
                                         onQuote = { onQuote(event) },
                                         hasUserReposted = hasUserReposted,
-                                        repostCount = repostCount,
                                         onZap = { onZap(event) },
                                         onZapLongPress = { onZapInstant(event) },
                                         hasUserZapped = hasUserZapped,
-                                        likeCount = likeCount,
-                                        replyCount = replyCount,
-                                        zapSats = zapSats,
                                         isZapAnimating = event.id in zapAnimatingIds,
                                         isZapInProgress = event.id in zapInProgressIds,
                                         eventRepo = eventRepo,
@@ -553,8 +537,7 @@ fun ThreadScreen(
                         },
                         shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        shadowElevation = 4.dp
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -585,7 +568,8 @@ private fun SpamToggle(count: Int, expanded: Boolean, onToggle: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f),
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         onClick = onToggle
     ) {
         Row(
@@ -596,20 +580,20 @@ private fun SpamToggle(count: Int, expanded: Boolean, onToggle: () -> Unit) {
                 if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onErrorContainer
+                tint = MaterialTheme.colorScheme.onSurface
             )
             Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.thread_hidden_spam, count),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             Text(
                 text = if (expanded) stringResource(R.string.thread_tap_to_hide)
                 else stringResource(R.string.thread_tap_to_show),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -626,36 +610,38 @@ private fun ThreadReplyBar(
             .background(MaterialTheme.colorScheme.background)
     ) {
         HorizontalDivider(
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-            thickness = 0.5.dp
+            color = MaterialTheme.colorScheme.outlineVariant,
+            thickness = 1.dp
         )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             Surface(
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = RoundedCornerShape(8.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(enabled = enabled, onClick = onClick)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp)
                 ) {
                     Text(
                         text = "Reply…",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Icon(
-                        imageVector = Icons.Outlined.Edit,
-                        contentDescription = "Reply",
+                        painter = painterResource(R.drawable.ic_satori_pen),
+                        // The text beside it already says Reply.
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }

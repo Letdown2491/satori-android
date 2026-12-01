@@ -1,11 +1,26 @@
 package io.github.letdown2491.satori.ui.screen
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.content.MediaType
+import androidx.compose.foundation.content.ReceiveContentListener
+import androidx.compose.foundation.content.TransferableContent
+import androidx.compose.foundation.content.consume
+import androidx.compose.foundation.content.contentReceiver
+import androidx.compose.foundation.content.hasMediaType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +30,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,49 +40,35 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.outlined.AddReaction
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.CurrencyBitcoin
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.FormatQuote
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.AddReaction
-import androidx.compose.material.icons.outlined.MailOutline
-import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.UnfoldLess
 import androidx.compose.material.icons.outlined.UnfoldMore
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
-import io.github.letdown2491.satori.ui.component.EmojiReactionPopup
-import io.github.letdown2491.satori.ui.component.EmojiShortcodePopup
-import io.github.letdown2491.satori.ui.component.detectEmojiAutocomplete
-import io.github.letdown2491.satori.ui.component.insertEmojiShortcode
-import io.github.letdown2491.satori.ui.component.LightningAnimation
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -76,20 +78,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.FlatNotificationItem
 import io.github.letdown2491.satori.nostr.Nip10
+import io.github.letdown2491.satori.nostr.Nip19
 import io.github.letdown2491.satori.nostr.Nip30
 import io.github.letdown2491.satori.nostr.Nip69
 import io.github.letdown2491.satori.nostr.Nip88
@@ -99,46 +112,32 @@ import io.github.letdown2491.satori.nostr.NotificationType
 import io.github.letdown2491.satori.nostr.ProfileData
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.InterfacePreferences
-import io.github.letdown2491.satori.repo.Nip05Repository
-import io.github.letdown2491.satori.ui.component.GalleryCard
-import io.github.letdown2491.satori.ui.component.isGalleryEvent
-import io.github.letdown2491.satori.ui.component.PostCard
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.content.MediaType
-import androidx.compose.foundation.content.ReceiveContentListener
-import androidx.compose.foundation.content.TransferableContent
-import androidx.compose.foundation.content.consume
-import androidx.compose.foundation.content.contentReceiver
-import androidx.compose.foundation.content.hasMediaType
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.heightIn
-import io.github.letdown2491.satori.nostr.Nip19
 import io.github.letdown2491.satori.repo.MentionCandidate
+import io.github.letdown2491.satori.repo.Nip05Repository
+import io.github.letdown2491.satori.ui.component.BackButton
+import io.github.letdown2491.satori.ui.component.EmojiReactionPopup
+import io.github.letdown2491.satori.ui.component.EmojiShortcodePopup
+import io.github.letdown2491.satori.ui.component.GalleryCard
+import io.github.letdown2491.satori.ui.component.LightningAnimation
+import io.github.letdown2491.satori.ui.component.PostCard
 import io.github.letdown2491.satori.ui.component.ProfilePicture
+import io.github.letdown2491.satori.ui.component.QuoteBlock
+import io.github.letdown2491.satori.ui.component.TextButton
+import io.github.letdown2491.satori.ui.component.TopAppBar
+import io.github.letdown2491.satori.ui.component.detectEmojiAutocomplete
+import io.github.letdown2491.satori.ui.component.insertEmojiShortcode
+import io.github.letdown2491.satori.ui.component.isGalleryEvent
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.theme.authorName
+import io.github.letdown2491.satori.ui.theme.quotedPost
+import io.github.letdown2491.satori.ui.theme.satoriSwitchColors
 import io.github.letdown2491.satori.viewmodel.NotificationFilter
 import io.github.letdown2491.satori.viewmodel.NotificationsViewModel
-import io.github.letdown2491.satori.ui.theme.satoriSwitchColors
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import io.github.letdown2491.satori.R
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -230,21 +229,19 @@ fun NotificationsScreen(
     // Version flows for PostCard cache invalidation
     val reactionVersion = eventRepo?.reactionVersion?.collectAsState()?.value ?: 0
     val zapVersion = eventRepo?.zapVersion?.collectAsState()?.value ?: 0
-    val replyCountVersion = eventRepo?.replyCountVersion?.collectAsState()?.value ?: 0
     val repostVersion = eventRepo?.repostVersion?.collectAsState()?.value ?: 0
     val pollVoteVersion = eventRepo?.pollVoteVersion?.collectAsState()?.value ?: 0
     val followListSize = viewModel.contactRepository?.followList?.collectAsState()?.value?.size ?: 0
 
     val postCardParams = remember(
         eventRepo, userPubkey, profileVersion, reactionVersion, zapVersion,
-        replyCountVersion, repostVersion, followListSize, resolvedEmojis, unicodeEmojis, pollVoteVersion
+        repostVersion, followListSize, resolvedEmojis, unicodeEmojis, pollVoteVersion
     ) {
         NotifPostCardParams(
             eventRepo = eventRepo,
             userPubkey = userPubkey,
             profileVersion = profileVersion,
             reactionVersion = reactionVersion,
-            replyCountVersion = replyCountVersion,
             zapVersion = zapVersion,
             repostVersion = repostVersion,
             followListSize = followListSize,
@@ -311,22 +308,18 @@ fun NotificationsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             stringResource(R.string.nav_notifications),
-                            style = MaterialTheme.typography.titleMedium,
                             maxLines = 1
                         )
                         Text(
                             text = " · 24h",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             softWrap = false
                         )
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
+                    BackButton(onClick = onBack)
                 },
                 actions = {
                     val isExpandedFeed = feedStyle == InterfacePreferences.NotificationFeedStyle.EXPANDED
@@ -358,10 +351,7 @@ fun NotificationsScreen(
                                                  else stringResource(R.string.cd_unmute_notifications)
                         )
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                }
             )
         }
     ) { padding ->
@@ -467,7 +457,6 @@ fun NotificationsScreen(
                         onGroupNotificationClick = onGroupNotificationClick,
                         resolveGroupMessage = resolveGroupMessage
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 0.5.dp)
                 }
             }
         }
@@ -489,15 +478,22 @@ fun NotificationsScreen(
 
 // ── Filter Bottom Sheet ─────────────────────────────────────────────────
 
-private fun NotificationFilter.icon(): androidx.compose.ui.graphics.vector.ImageVector = when (this) {
-    NotificationFilter.REPLIES -> Icons.Outlined.ChatBubbleOutline
-    NotificationFilter.REACTIONS -> Icons.Outlined.FavoriteBorder
-    NotificationFilter.ZAPS -> Icons.Outlined.CurrencyBitcoin
-    NotificationFilter.REPOSTS -> Icons.Outlined.Repeat
-    NotificationFilter.MENTIONS -> Icons.Outlined.AlternateEmail
-    NotificationFilter.VOTES -> Icons.Outlined.BarChart
-    NotificationFilter.DMS -> Icons.Outlined.MailOutline
+@Composable
+private fun NotificationFilter.icon(): Painter = when (this) {
+    NotificationFilter.REPLIES -> painterResource(R.drawable.ic_satori_reply)
+    NotificationFilter.REACTIONS -> painterResource(R.drawable.ic_satori_like)
+    NotificationFilter.ZAPS -> zapIcon()
+    NotificationFilter.REPOSTS -> painterResource(R.drawable.ic_satori_boost)
+    NotificationFilter.MENTIONS -> rememberVectorPainter(Icons.Outlined.AlternateEmail)
+    NotificationFilter.VOTES -> rememberVectorPainter(Icons.Outlined.BarChart)
+    NotificationFilter.DMS -> painterResource(R.drawable.ic_satori_messages)
 }
+
+/** Follows the zap icon setting. */
+@Composable
+private fun zapIcon(): Painter =
+    if (io.github.letdown2491.satori.ui.util.useBoltIcon()) painterResource(R.drawable.ic_satori_zap)
+    else rememberVectorPainter(Icons.Outlined.CurrencyBitcoin)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -518,39 +514,23 @@ private fun NotificationFilterSheet(
             Text(
                 stringResource(R.string.notif_filter_title),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-
             NotificationFilter.entries.forEach { filter ->
                 val enabled = filter in enabledTypes
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onToggleType(filter) }
-                        .padding(horizontal = 24.dp, vertical = 10.dp),
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val iconTint = if (enabled) MaterialTheme.colorScheme.primary
-                                   else MaterialTheme.colorScheme.outline
-                    if (filter == NotificationFilter.ZAPS) {
-                        val useBolt = io.github.letdown2491.satori.ui.util.useBoltIcon()
-                        if (useBolt) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_bolt),
-                                contentDescription = null,
-                                tint = iconTint,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        } else {
-                            Icon(filter.icon(), contentDescription = null, tint = iconTint, modifier = Modifier.size(22.dp))
-                        }
-                    } else {
-                        Icon(filter.icon(), contentDescription = null, tint = iconTint, modifier = Modifier.size(22.dp))
-                    }
+                    Icon(
+                        filter.icon(),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
                     Spacer(Modifier.width(14.dp))
                     Text(
                         stringResource(filter.labelResId),
@@ -567,25 +547,19 @@ private fun NotificationFilterSheet(
                 }
             }
 
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-
             // Chat rooms toggle
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onToggleChatRooms() }
-                    .padding(horizontal = 24.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     Icons.Outlined.Forum,
                     contentDescription = null,
-                    tint = if (chatRoomsEnabled) MaterialTheme.colorScheme.primary
-                           else MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.size(22.dp)
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
                 )
                 Spacer(Modifier.width(14.dp))
                 Text(
@@ -601,11 +575,6 @@ private fun NotificationFilterSheet(
                     colors = satoriSwitchColors()
                 )
             }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
 
             // Enable All / Disable All
             Row(
@@ -667,11 +636,11 @@ private fun ZenNotificationRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Type icon / emoji on the left (with sats below for zaps)
-            NotificationTypeIcon(item, showSats = true)
+            NotificationTypeIcon(item)
             Spacer(Modifier.width(8.dp))
             ProfilePicture(
                 url = profile?.picture,
@@ -685,7 +654,7 @@ private fun ZenNotificationRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = displayName,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.authorName,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -698,22 +667,17 @@ private fun ZenNotificationRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1
                     )
-                    // +N more pill when same-actor zap spam has been folded
+                    // "+N more" when same-actor zap spam has been folded
                     // into this row. Visual signal only — the breakdown of
                     // individual zaps shows up in the expanded section.
                     if (item.type == NotificationType.ZAP && item.mergedZaps.isNotEmpty()) {
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(4.dp))
                         val extra = item.mergedZaps.size
                         Text(
                             text = "+$extra more",
                             style = MaterialTheme.typography.labelSmall,
-                            color = SatoriThemeColors.zapColor,
-                            modifier = Modifier
-                                .background(
-                                    color = SatoriThemeColors.zapColor.copy(alpha = 0.15f),
-                                    shape = RoundedCornerShape(50)
-                                )
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
                         )
                     }
                     if (item.isPrivateReply || item.isPrivateReaction || item.isPrivateZap) {
@@ -722,7 +686,7 @@ private fun ZenNotificationRow(
                             imageVector = Icons.Outlined.VisibilityOff,
                             contentDescription = "Private",
                             modifier = Modifier.size(14.dp),
-                            tint = androidx.compose.ui.graphics.Color(0xFFFF8C00)
+                            tint = SatoriThemeColors.paidColor
                         )
                     }
                 }
@@ -747,7 +711,7 @@ private fun ZenNotificationRow(
                         Text(
                             text = optionLabels.joinToString(", "),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = SatoriThemeColors.linkColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 2.dp)
@@ -767,7 +731,7 @@ private fun ZenNotificationRow(
                         Text(
                             text = "voted: $optionLabel",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = SatoriThemeColors.linkColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 2.dp)
@@ -778,7 +742,7 @@ private fun ZenNotificationRow(
             Spacer(Modifier.width(8.dp))
             Text(
                 text = formatNotifTimestamp(item.timestamp),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -916,14 +880,14 @@ private fun MergedZapsBreakdown(item: FlatNotificationItem) {
         Text(
             text = "${all.size} zaps · ${io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(item.totalZapSats)} sats total",
             style = MaterialTheme.typography.labelMedium,
-            color = SatoriThemeColors.zapColor
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         all.forEach { entry ->
             Row(verticalAlignment = Alignment.Top) {
                 Text(
                     text = "${io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(entry.zapSats)} sats",
                     style = MaterialTheme.typography.labelMedium,
-                    color = SatoriThemeColors.zapColor,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.widthIn(min = 56.dp)
                 )
                 Spacer(Modifier.width(8.dp))
@@ -1009,36 +973,16 @@ private fun GroupChatExpansion(
             }
         }
         // Message content
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant
-        ) {
-            Column(modifier = Modifier.padding(12.dp)) {
+        QuoteBlock {
+            Column {
                 // For replies: show the quoted original message (our message) first
                 if (quotedContent != null) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .width(3.dp)
-                                .height(36.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.primary,
-                                    RoundedCornerShape(2.dp)
-                                )
-                        )
-                        Spacer(Modifier.width(8.dp))
+                    Box(modifier = Modifier.padding(bottom = 8.dp)) {
                         Column {
                             Text(
                                 text = quotedAuthorName ?: "You",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = SatoriThemeColors.linkColor,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
@@ -1054,8 +998,8 @@ private fun GroupChatExpansion(
                 if (messageContent != null) {
                     io.github.letdown2491.satori.ui.component.RichContent(
                         content = messageContent,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.quotedPost,
+                        color = MaterialTheme.colorScheme.onSurface,
                         emojiMap = emojiMap,
                         eventRepo = eventRepo,
                         onProfileClick = onProfileClick,
@@ -1212,21 +1156,14 @@ private fun DmExpansion(
             .padding(bottom = 8.dp)
     ) {
         // Their message bubble — uses RichContent to render image/video URLs
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 68.dp, end = 16.dp)
-        ) {
+        QuoteBlock(modifier = Modifier.padding(start = 56.dp, end = 16.dp)) {
             io.github.letdown2491.satori.ui.component.RichContent(
                 content = item.dmContent ?: "",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.quotedPost,
+                color = MaterialTheme.colorScheme.onSurface,
                 eventRepo = eventRepo,
                 onProfileClick = onProfileClick,
-                onNoteClick = {},
-                modifier = Modifier.padding(12.dp)
+                onNoteClick = {}
             )
         }
 
@@ -1240,7 +1177,7 @@ private fun DmExpansion(
         ) {
             IconButton(
                 onClick = { showEmojiPicker = true },
-                modifier = Modifier.size(36.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 if (sentReactionEmoji != null) {
                     Text(text = sentReactionEmoji!!, fontSize = 16.sp)
@@ -1256,17 +1193,17 @@ private fun DmExpansion(
             Box {
                 IconButton(
                     onClick = { if (!isDmZapInProgress) onDmZap(peerPubkey, rumorId, item.actorPubkey) },
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     if (isDmZapInProgress) {
                         LightningAnimation(modifier = Modifier.size(18.dp))
                     } else {
                         Icon(
-                            painter = androidx.compose.ui.res.painterResource(io.github.letdown2491.satori.R.drawable.ic_bolt),
+                            painter = zapIcon(),
                             contentDescription = "Zap",
                             tint = if (dmZapSats > 0) SatoriThemeColors.zapColor
                                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(15.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
@@ -1285,7 +1222,7 @@ private fun DmExpansion(
                 Text(
                     text = io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(dmZapSats),
                     style = MaterialTheme.typography.labelSmall,
-                    color = SatoriThemeColors.zapColor
+                    color = SatoriThemeColors.zapTextColor
                 )
             }
         }
@@ -1463,15 +1400,6 @@ private fun ReferencedNotePostCard(
     val profile = remember(params.profileVersion, event.pubkey) {
         eventRepo.getProfileData(event.pubkey)
     }
-    val likeCount = remember(params.reactionVersion, event.id) {
-        eventRepo.getReactionCount(event.id)
-    }
-    val replyCount = remember(params.replyCountVersion, event.id) {
-        eventRepo.getReplyCount(event.id)
-    }
-    val zapSats = remember(params.zapVersion, event.id) {
-        eventRepo.getZapSats(event.id)
-    }
     val userEmojis = remember(params.reactionVersion, event.id, params.userPubkey) {
         params.userPubkey?.let { eventRepo.getUserReactionEmojis(event.id, it) } ?: emptySet()
     }
@@ -1480,9 +1408,6 @@ private fun ReferencedNotePostCard(
     }
     val zapDetails = remember(params.zapVersion, event.id) {
         eventRepo.getZapDetails(event.id)
-    }
-    val repostCount = remember(params.repostVersion, event.id) {
-        eventRepo.getRepostCount(event.id)
     }
     val repostPubkeys = remember(params.repostVersion, event.id) {
         eventRepo.getReposterPubkeys(event.id)
@@ -1531,12 +1456,8 @@ private fun ReferencedNotePostCard(
             onRepost = { params.onRepost(event) },
             onQuote = { params.onQuote(event) },
             hasUserReposted = hasUserReposted,
-            repostCount = repostCount,
             onZap = { params.onZap(event) },
             hasUserZapped = hasUserZapped,
-            likeCount = likeCount,
-            replyCount = replyCount,
-            zapSats = zapSats,
             isZapAnimating = params.isZapAnimating(event.id),
             isZapInProgress = params.isZapInProgress(event.id),
             eventRepo = eventRepo,
@@ -1589,13 +1510,9 @@ private fun ReferencedNotePostCard(
             onRepost = { params.onRepost(event) },
             onQuote = { params.onQuote(event) },
             hasUserReposted = hasUserReposted,
-            repostCount = repostCount,
             onZap = { params.onZap(event) },
             onZapLongPress = { params.onZapInstant(event) },
             hasUserZapped = hasUserZapped,
-            likeCount = likeCount,
-            replyCount = replyCount,
-            zapSats = zapSats,
             isZapAnimating = params.isZapAnimating(event.id),
             isZapInProgress = params.isZapInProgress(event.id),
             eventRepo = eventRepo,
@@ -1674,7 +1591,6 @@ private data class NotifPostCardParams(
     val userPubkey: String?,
     val profileVersion: Int,
     val reactionVersion: Int,
-    val replyCountVersion: Int,
     val zapVersion: Int,
     val repostVersion: Int,
     val followListSize: Int = 0,
@@ -1758,15 +1674,14 @@ private fun SentNoteCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 24.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ProfilePicture(url = profile?.picture)
-            Spacer(Modifier.width(10.dp))
+            ProfilePicture(url = profile?.picture, size = 32)
+            Spacer(Modifier.width(8.dp))
             Text(
                 text = displayName,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.authorName,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1848,8 +1763,8 @@ private fun InlineReplyComposer(
             ) {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    tonalElevation = 3.dp,
-                    shadowElevation = 2.dp,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 200.dp)
@@ -1905,8 +1820,7 @@ private fun InlineReplyComposer(
                     photoPickerLauncher.launch(
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
                     )
-                },
-                modifier = Modifier.size(28.dp)
+                }
             ) {
                 Icon(
                     Icons.Outlined.Image,
@@ -1922,9 +1836,10 @@ private fun InlineReplyComposer(
             .onFocusChanged { if (it.isFocused) onFocused() }
             .background(
                 MaterialTheme.colorScheme.surfaceVariant,
-                RoundedCornerShape(20.dp)
+                RoundedCornerShape(8.dp)
             )
-            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+            .padding(horizontal = 12.dp, vertical = 12.dp)
         if (onUploadMedia != null) {
             fieldModifier = fieldModifier.contentReceiver(object : ReceiveContentListener {
                 override fun onReceive(
@@ -1980,26 +1895,21 @@ private fun InlineReplyComposer(
                 }
             }
         )
-        Spacer(Modifier.width(6.dp))
-        Box(
-            modifier = Modifier
-                .size(28.dp)
-                .background(MaterialTheme.colorScheme.primary, CircleShape)
-                .clickable {
-                    val trimmed = textFieldState.text.toString().trim()
-                    if (trimmed.isNotEmpty()) {
-                        onSend(trimmed)
-                        textFieldState.edit { replace(0, length, "") }
-                        onMentionClear?.invoke()
-                    }
-                },
-            contentAlignment = Alignment.Center
+        IconButton(
+            onClick = {
+                val trimmed = textFieldState.text.toString().trim()
+                if (trimmed.isNotEmpty()) {
+                    onSend(trimmed)
+                    textFieldState.edit { replace(0, length, "") }
+                    onMentionClear?.invoke()
+                }
+            }
         ) {
             Icon(
                 Icons.AutoMirrored.Filled.Send,
                 contentDescription = stringResource(R.string.cd_send_reply),
-                modifier = Modifier.size(14.dp),
-                tint = MaterialTheme.colorScheme.onPrimary
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -2045,140 +1955,73 @@ private fun MentionCandidateRow(
     }
 }
 
+/** Gray, because the row already says what happened. Zaps are the exception. */
 @Composable
-private fun NotificationTypeIcon(item: FlatNotificationItem, showSats: Boolean = false) {
-    val iconSize = 28.dp
-    if (item.type == NotificationType.ZAP || item.type == NotificationType.DM_ZAP || item.type == NotificationType.PROFILE_ZAP) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                painter = androidx.compose.ui.res.painterResource(
-                    io.github.letdown2491.satori.R.drawable.ic_bolt
-                ),
-                contentDescription = stringResource(R.string.cd_send_zap),
-                modifier = Modifier.size(iconSize - 4.dp),
-                tint = SatoriThemeColors.zapColor
-            )
-            // Use totalZapSats so the bolt-icon label reflects the combined
-            // amount across every merged duplicate from the same actor on
-            // the same note, not just the primary zap.
-            val displaySats = item.totalZapSats
-            if (showSats && displaySats > 0) {
-                Text(
-                    text = io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(displaySats),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = SatoriThemeColors.zapColor,
-                    maxLines = 1
-                )
+private fun NotificationTypeIcon(item: FlatNotificationItem) {
+    Column(
+        modifier = Modifier.widthIn(min = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        when (item.type) {
+            NotificationType.ZAP, NotificationType.DM_ZAP, NotificationType.PROFILE_ZAP -> {
+                TypeIcon(zapIcon(), stringResource(R.string.filter_zaps), SatoriThemeColors.zapColor)
+                // Includes every zap from this person that was folded into the row.
+                if (item.totalZapSats > 0) {
+                    Text(
+                        text = io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(item.totalZapSats),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1
+                    )
+                }
             }
-        }
-        return
-    }
-    when (item.type) {
-        NotificationType.REACTION -> {
-            if (item.emoji != null) {
-                val shortcode = Nip30.shortcodeRegex.matchEntire(item.emoji)?.groupValues?.get(1)
-                if (item.emojiUrl != null) {
+            NotificationType.REACTION -> {
+                val emoji = item.emoji
+                val shortcode = emoji?.let { Nip30.shortcodeRegex.matchEntire(it)?.groupValues?.get(1) }
+                if (emoji != null && item.emojiUrl != null) {
                     AsyncImage(
                         model = item.emojiUrl,
-                        contentDescription = shortcode ?: item.emoji,
-                        modifier = Modifier.size(iconSize)
+                        contentDescription = shortcode ?: emoji,
+                        modifier = Modifier.size(24.dp)
                     )
+                } else if (emoji == null || emoji == "+" || shortcode != null) {
+                    TypeIcon(painterResource(R.drawable.ic_satori_like), stringResource(R.string.cd_reaction))
                 } else {
-                    val displayEmoji = if (item.emoji == "+") "\u2764\uFE0F" else item.emoji
-                    if (shortcode == null) {
-                        Text(
-                            text = displayEmoji,
-                            fontSize = 22.sp
-                        )
-                    } else {
-                        Icon(
-                            Icons.Outlined.FavoriteBorder,
-                            contentDescription = stringResource(R.string.cd_reaction),
-                            modifier = Modifier.size(iconSize),
-                            tint = MaterialTheme.colorScheme.error
-                        )
-                    }
+                    Text(text = emoji, fontSize = 20.sp, maxLines = 1)
                 }
-            } else {
-                Icon(
-                    Icons.Outlined.FavoriteBorder,
-                    contentDescription = "Reaction",
-                    modifier = Modifier.size(iconSize),
-                    tint = MaterialTheme.colorScheme.error
-                )
             }
-        }
-        NotificationType.ZAP -> { /* handled above */ }
-        NotificationType.REPOST -> {
-            Icon(
-                Icons.Outlined.Repeat,
-                contentDescription = stringResource(R.string.cd_repost),
-                modifier = Modifier.size(iconSize),
-                tint = SatoriThemeColors.repostColor
-            )
-        }
-        NotificationType.REPLY -> {
-            Icon(
-                Icons.Outlined.ChatBubbleOutline,
-                contentDescription = stringResource(R.string.cd_reply),
-                modifier = Modifier.size(iconSize),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
-        NotificationType.QUOTE -> {
-            Icon(
-                Icons.Outlined.FormatQuote,
-                contentDescription = "Quoted",
-                modifier = Modifier.size(iconSize),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
-        NotificationType.MENTION -> {
-            Icon(
-                Icons.Outlined.AlternateEmail,
-                contentDescription = stringResource(R.string.cd_mention),
-                modifier = Modifier.size(iconSize),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
-        NotificationType.DM -> {
-            Icon(
-                Icons.Outlined.MailOutline,
-                contentDescription = "DM",
-                modifier = Modifier.size(iconSize),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
-        NotificationType.DM_REACTION -> {
-            // Show the emoji directly if short enough, otherwise use a heart icon
-            val emoji = item.emoji
-            if (!emoji.isNullOrBlank() && emoji.length <= 4) {
-                androidx.compose.foundation.layout.Box(
-                    modifier = Modifier.size(iconSize),
-                    contentAlignment = androidx.compose.ui.Alignment.Center
-                ) {
-                    Text(emoji, style = MaterialTheme.typography.titleMedium)
+            NotificationType.DM_REACTION -> {
+                // Longer values, such as custom emoji names, don't fit here.
+                val emoji = item.emoji
+                if (!emoji.isNullOrBlank() && emoji.length <= 4) {
+                    Text(text = emoji, fontSize = 20.sp, maxLines = 1)
+                } else {
+                    TypeIcon(painterResource(R.drawable.ic_satori_like), stringResource(R.string.cd_reaction))
                 }
-            } else {
-                Icon(
-                    Icons.Outlined.Favorite,
-                    contentDescription = "DM Reaction",
-                    modifier = Modifier.size(iconSize),
-                    tint = MaterialTheme.colorScheme.primary
-                )
             }
+            NotificationType.REPOST ->
+                TypeIcon(painterResource(R.drawable.ic_satori_boost), stringResource(R.string.cd_repost))
+            NotificationType.REPLY ->
+                TypeIcon(painterResource(R.drawable.ic_satori_reply), stringResource(R.string.cd_reply))
+            NotificationType.QUOTE ->
+                TypeIcon(painterResource(R.drawable.ic_satori_quote), "Quoted")
+            NotificationType.MENTION ->
+                TypeIcon(rememberVectorPainter(Icons.Outlined.AlternateEmail), stringResource(R.string.cd_mention))
+            NotificationType.DM ->
+                TypeIcon(painterResource(R.drawable.ic_satori_messages), stringResource(R.string.filter_dms))
+            NotificationType.VOTE ->
+                TypeIcon(rememberVectorPainter(Icons.Outlined.BarChart), stringResource(R.string.cd_vote))
         }
-        NotificationType.VOTE -> {
-            Icon(
-                Icons.Outlined.BarChart,
-                contentDescription = stringResource(R.string.cd_vote),
-                modifier = Modifier.size(iconSize),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
-        NotificationType.DM_ZAP -> {} // handled by early-return above
-        NotificationType.PROFILE_ZAP -> {} // handled by early-return above
     }
+}
+
+@Composable
+private fun TypeIcon(
+    icon: Painter,
+    label: String,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant
+) {
+    Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp), tint = tint)
 }
 
 private fun actionText(item: FlatNotificationItem): String = when (item.type) {
@@ -2203,100 +2046,69 @@ private fun DailySummaryBar(
     enabledTypes: Set<NotificationFilter> = emptySet(),
     onFilterSelect: (NotificationFilter) -> Unit = {}
 ) {
-    val isFiltered = enabledTypes.size == 1
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier.fillMaxWidth()
+    val stats = listOf(
+        NotificationFilter.REPLIES to summary.replyCount.toString(),
+        NotificationFilter.REACTIONS to summary.reactionCount.toString(),
+        NotificationFilter.ZAPS to
+            io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(summary.zapSats),
+        NotificationFilter.REPOSTS to summary.repostCount.toString(),
+        NotificationFilter.MENTIONS to (summary.mentionCount + summary.quoteCount).toString(),
+        NotificationFilter.DMS to summary.dmCount.toString()
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            SummaryStat(Icons.Outlined.ChatBubbleOutline, summary.replyCount.toString(),
-                active = isFiltered && NotificationFilter.REPLIES in enabledTypes,
-                onClick = { onFilterSelect(NotificationFilter.REPLIES) })
-            SummaryStat(Icons.Outlined.FavoriteBorder, summary.reactionCount.toString(),
-                active = isFiltered && NotificationFilter.REACTIONS in enabledTypes,
-                onClick = { onFilterSelect(NotificationFilter.REACTIONS) })
-            run {
-                val useZapBolt = io.github.letdown2491.satori.ui.util.useBoltIcon()
-                val zapActive = isFiltered && NotificationFilter.ZAPS in enabledTypes
-                val zapLabel = io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(summary.zapSats)
-                if (useZapBolt) {
-                    SummaryStatPainter(painterResource(R.drawable.ic_bolt), zapLabel,
-                        active = zapActive, onClick = { onFilterSelect(NotificationFilter.ZAPS) })
-                } else {
-                    SummaryStat(Icons.Outlined.CurrencyBitcoin, zapLabel,
-                        active = zapActive, onClick = { onFilterSelect(NotificationFilter.ZAPS) })
-                }
-            }
-            SummaryStat(Icons.Outlined.Repeat, summary.repostCount.toString(),
-                active = isFiltered && NotificationFilter.REPOSTS in enabledTypes,
-                onClick = { onFilterSelect(NotificationFilter.REPOSTS) })
-            SummaryStat(Icons.Outlined.AlternateEmail, (summary.mentionCount + summary.quoteCount).toString(),
-                active = isFiltered && NotificationFilter.MENTIONS in enabledTypes,
-                onClick = { onFilterSelect(NotificationFilter.MENTIONS) })
-            SummaryStat(Icons.Outlined.MailOutline, summary.dmCount.toString(),
-                active = isFiltered && NotificationFilter.DMS in enabledTypes,
-                onClick = { onFilterSelect(NotificationFilter.DMS) })
+        stats.forEach { (filter, value) ->
+            SummaryStat(
+                filter = filter,
+                value = value,
+                active = enabledTypes.size == 1 && filter in enabledTypes,
+                onClick = { onFilterSelect(filter) },
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
 
 @Composable
 private fun SummaryStat(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    filter: NotificationFilter,
     value: String,
-    active: Boolean = false,
-    onClick: () -> Unit = {}
+    active: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
-            .then(
-                if (active) Modifier.background(
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    RoundedCornerShape(8.dp)
-                ) else Modifier
-            )
-            .padding(horizontal = 6.dp, vertical = 4.dp)
+    val tint = if (active) MaterialTheme.colorScheme.onBackground
+        else MaterialTheme.colorScheme.onSurfaceVariant
+    Box(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .selectable(selected = active, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp), tint = tint)
-        Spacer(Modifier.width(4.dp))
-        Text(text = value, style = MaterialTheme.typography.bodyLarge, color = tint)
-    }
-}
-
-@Composable
-private fun SummaryStatPainter(
-    icon: androidx.compose.ui.graphics.painter.Painter,
-    value: String,
-    active: Boolean = false,
-    onClick: () -> Unit = {}
-) {
-    val tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
-            .then(
-                if (active) Modifier.background(
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    RoundedCornerShape(8.dp)
-                ) else Modifier
+        Column(
+            modifier = Modifier.padding(vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(
+                filter.icon(),
+                contentDescription = stringResource(filter.labelResId),
+                modifier = Modifier.size(20.dp),
+                tint = tint
             )
-            .padding(horizontal = 6.dp, vertical = 4.dp)
-    ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp), tint = tint)
-        Spacer(Modifier.width(4.dp))
-        Text(text = value, style = MaterialTheme.typography.bodyLarge, color = tint)
+            Text(text = value, style = MaterialTheme.typography.bodySmall, color = tint, maxLines = 1)
+        }
+        if (active) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .size(width = 20.dp, height = 2.dp)
+                    .background(MaterialTheme.colorScheme.primary)
+            )
+        }
     }
 }
 

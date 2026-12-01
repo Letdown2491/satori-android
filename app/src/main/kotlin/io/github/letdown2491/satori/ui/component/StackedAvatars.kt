@@ -176,7 +176,7 @@ fun FollowToggleButton(
             onClick = onClick,
             enabled = enabled,
             modifier = modifier.height(32.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(12.dp),
             contentPadding = ButtonDefaults.ContentPadding
         ) {
             Text("Following", style = MaterialTheme.typography.labelMedium)
@@ -186,7 +186,7 @@ fun FollowToggleButton(
             onClick = onClick,
             enabled = enabled,
             modifier = modifier.height(32.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.filledTonalButtonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary

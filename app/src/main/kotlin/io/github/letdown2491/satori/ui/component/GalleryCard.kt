@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,8 +33,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -42,6 +43,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -52,9 +54,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,25 +64,25 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.painter.BitmapPainter
 import coil3.compose.AsyncImage
-import androidx.compose.material3.CircularProgressIndicator
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.Nip13
 import io.github.letdown2491.satori.nostr.Nip19
@@ -94,11 +96,13 @@ import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.Nip05Repository
 import io.github.letdown2491.satori.repo.Nip05Status
 import io.github.letdown2491.satori.repo.ZapDetail
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.theme.authorName
 import io.github.letdown2491.satori.util.MediaDownloader
-import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 private val GALLERY_KINDS = setOf(20, 21, 22)
 
@@ -118,12 +122,8 @@ fun GalleryCard(
     onRepost: () -> Unit = {},
     onQuote: () -> Unit = {},
     hasUserReposted: Boolean = false,
-    repostCount: Int = 0,
     onZap: () -> Unit = {},
     hasUserZapped: Boolean = false,
-    likeCount: Int = 0,
-    replyCount: Int = 0,
-    zapSats: Long = 0,
     isZapAnimating: Boolean = false,
     isZapInProgress: Boolean = false,
     eventRepo: EventRepository? = null,
@@ -153,8 +153,10 @@ fun GalleryCard(
     onDelete: () -> Unit = {},
     quoteDepth: Int = 0,
     modifier: Modifier = Modifier,
-    showDivider: Boolean = true
+    showDivider: Boolean = false,
+    avatarSize: Int = 32
 ) {
+    val isQuote = quoteDepth > 0
     val title = remember(event.id) {
         Nip68.getTitle(event) ?: Nip71.getTitle(event)
     }
@@ -188,12 +190,8 @@ fun GalleryCard(
             onRepost = onRepost,
             onQuote = onQuote,
             hasUserReposted = hasUserReposted,
-            repostCount = repostCount,
             onZap = onZap,
             hasUserZapped = hasUserZapped,
-            likeCount = likeCount,
-            replyCount = replyCount,
-            zapSats = zapSats,
             isZapAnimating = isZapAnimating,
             isZapInProgress = isZapInProgress,
             eventRepo = eventRepo,
@@ -222,7 +220,8 @@ fun GalleryCard(
             onDelete = onDelete,
             quoteDepth = quoteDepth,
             modifier = modifier,
-            showDivider = showDivider
+            showDivider = showDivider,
+            avatarSize = avatarSize
         )
         return
     }
@@ -248,7 +247,7 @@ fun GalleryCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onNoteClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .then(if (isQuote) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
     ) {
         // Repost banner — matches PostCard exactly
         if (repostPubkeys.isNotEmpty()) {
@@ -259,16 +258,15 @@ fun GalleryCard(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             ) {
                 Icon(
-                    Icons.Outlined.Repeat,
+                    painterResource(R.drawable.ic_satori_boost),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(18.dp)
                 )
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(8.dp))
 
                 // Overlapping avatars
                 Box(modifier = Modifier.height(20.dp).width((displayPubkeys.size * 14 + 6 + 4).dp)) {
@@ -307,26 +305,33 @@ fun GalleryCard(
                     Text(
                         text = " \u00B7 $formattedRepostTime",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         }
 
         // Author header — matches PostCard exactly
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ProfilePicture(
-                url = profile?.picture,
-                showFollowBadge = isFollowingAuthor && !isOwnEvent,
-                onClick = onProfileClick,
-                onLongPress = if (!isOwnEvent) onFollowAuthor else null
-            )
-            Spacer(Modifier.width(10.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = if (isQuote) Modifier else Modifier.heightIn(min = 48.dp)
+        ) {
+            if (!isQuote) {
+                ProfilePicture(
+                    url = profile?.picture,
+                    size = avatarSize,
+                    showFollowBadge = isFollowingAuthor && !isOwnEvent,
+                    onClick = onProfileClick,
+                    onLongPress = if (!isOwnEvent) onFollowAuthor else null
+                )
+                Spacer(Modifier.width(8.dp))
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = displayName,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = if (isQuote) MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium)
+                            else MaterialTheme.typography.authorName,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -348,36 +353,36 @@ fun GalleryCard(
             }
             Text(
                 text = timestamp,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             val powBits = remember(event.id) { Nip13.verifyDifficulty(event) }
             if (powBits >= 16) {
                 Spacer(Modifier.width(4.dp))
                 Surface(
                     shape = RoundedCornerShape(4.dp),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                    color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Text(
                         text = stringResource(R.string.post_pow_x, powBits),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = SatoriThemeColors.linkColor,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                     )
                 }
             }
-            Box {
+            if (!isQuote) Box(modifier = Modifier.bleed(end = 15.dp)) {
                 var menuExpanded by remember { mutableStateOf(false) }
                 val context = LocalContext.current
                 val clipboardManager = LocalClipboardManager.current
                 IconButton(
                     onClick = { menuExpanded = true },
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         Icons.Default.MoreVert,
                         contentDescription = stringResource(R.string.cd_more_options),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -499,7 +504,7 @@ fun GalleryCard(
                     Text(
                         "Tap to reveal",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -641,7 +646,10 @@ fun GalleryCard(
         Spacer(Modifier.height(4.dp))
 
         // Action bar with expand/collapse
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (!isQuote) Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.bleed(start = ActionBarInset, end = ActionBarInset).fillMaxWidth()
+        ) {
             ActionBar(
                 onReply = onReply,
                 onReact = onReact,
@@ -649,14 +657,10 @@ fun GalleryCard(
                 onRepost = onRepost,
                 onQuote = onQuote,
                 hasUserReposted = hasUserReposted,
-                repostCount = repostCount,
                 onZap = onZap,
                 hasUserZapped = hasUserZapped,
                 onAddToList = onAddToList,
                 isInList = isInList,
-                likeCount = likeCount,
-                replyCount = replyCount,
-                zapSats = zapSats,
                 isZapAnimating = isZapAnimating,
                 isZapInProgress = isZapInProgress,
                 reactionEmojiUrls = reactionEmojiUrls,
@@ -671,8 +675,9 @@ fun GalleryCard(
                 contentDescription = if (expandedDetails) stringResource(R.string.cd_collapse) else stringResource(R.string.cd_expand),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
-                    .size(20.dp)
-                    .clickable { expandedDetails = !expandedDetails }
+                    .clickable(role = Role.Button) { expandedDetails = !expandedDetails }
+                    .size(48.dp)
+                    .padding(14.dp)
             )
         }
         AnimatedVisibility(
@@ -708,8 +713,9 @@ fun GalleryCard(
 
     if (showDivider) {
         HorizontalDivider(
-            thickness = 0.5.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            thickness = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
         )
     }
 
@@ -833,7 +839,7 @@ fun FullScreenGalleryViewer(
 
                 // Page counter
                 if (chromeVisible) Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = Color.Black.copy(alpha = 0.5f),
                     modifier = Modifier
                         .align(Alignment.TopCenter)

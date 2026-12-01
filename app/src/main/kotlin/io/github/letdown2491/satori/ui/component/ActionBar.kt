@@ -8,31 +8,22 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Reply
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CurrencyBitcoin
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.ModeComment
-import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,30 +31,35 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.letdown2491.satori.R
-import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
-import io.github.letdown2491.satori.ui.util.AmountFormatter
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import androidx.compose.ui.graphics.drawscope.translate
 import coil3.compose.AsyncImage
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.Nip30
-import androidx.compose.ui.platform.LocalDensity
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import kotlin.math.sin
 
-@OptIn(ExperimentalFoundationApi::class)
+/**
+ * The buttons under a post: Reply, React, Zap, Repost, Quote and Add to List.
+ * Counts aren't shown here. The post's details list the reactions, zaps and reposts.
+ *
+ * Buttons are 48dp wide, or share the width equally when there isn't enough room.
+ */
 @Composable
 fun ActionBar(
     onReply: () -> Unit,
@@ -77,10 +73,6 @@ fun ActionBar(
     hasUserZapped: Boolean = false,
     onAddToList: () -> Unit = {},
     isInList: Boolean = false,
-    likeCount: Int = 0,
-    repostCount: Int = 0,
-    replyCount: Int = 0,
-    zapSats: Long = 0,
     isZapAnimating: Boolean = false,
     isZapInProgress: Boolean = false,
     reactionEmojiUrls: Map<String, String> = emptyMap(),
@@ -92,67 +84,35 @@ fun ActionBar(
     onZapDisabledTap: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
     val useZapBoltIcon = io.github.letdown2491.satori.ui.util.useBoltIcon()
     var showEmojiPicker by remember { mutableStateOf(false) }
     var showRepostMenu by remember { mutableStateOf(false) }
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onReply) {
-            Icon(
-                Icons.Outlined.ModeComment,
-                contentDescription = stringResource(R.string.cd_reply),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
-            )
+        ActionButton(onClick = onReply) {
+            ActionIcon(R.drawable.ic_satori_reply, stringResource(R.string.cd_reply), muted)
         }
-        // Hide the count when zero — matches iOS minimalistic action bar
-        // where empty metrics drop entirely instead of showing "0".
-        if (replyCount > 0) {
-            Text(
-                text = replyCount.toString(),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1
-            )
-        }
-        // React + Zap are available on private replies as gift-wrapped/DIP-03 actions.
-        // Repost / Quote stay hidden on private replies because those events would
-        // publicly attach an e-tag pointing at the encrypted rumor id.
-        Spacer(Modifier.width(8.dp))
-        Box {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(48.dp)
-                    .combinedClickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = androidx.compose.material3.ripple(bounded = false, radius = 24.dp),
-                        onClick = { showEmojiPicker = true },
-                        onLongClick = { onReact("") }
-                    )
-            ) {
-                val displayEmoji = userReactionEmojis.firstOrNull()
-                val displayEmojiUrl = displayEmoji?.let { reactionEmojiUrls[it] ?: resolvedEmojis[it.removeSurrounding(":")] }
-                if (displayEmoji != null && displayEmojiUrl != null) {
-                    AsyncImage(
-                        model = displayEmojiUrl,
-                        contentDescription = displayEmoji,
-                        modifier = Modifier.size(20.dp)
-                    )
-                } else if (displayEmoji != null) {
-                    Text(
-                        text = displayEmoji,
-                        fontSize = 20.sp
-                    )
-                } else {
-                    Icon(
-                        Icons.Outlined.FavoriteBorder,
-                        contentDescription = stringResource(R.string.cd_react),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+        ActionButton(
+            onClick = { showEmojiPicker = true },
+            onLongClick = { onReact("") }
+        ) {
+            val displayEmoji = userReactionEmojis.firstOrNull()
+            val displayEmojiUrl = displayEmoji?.let { reactionEmojiUrls[it] ?: resolvedEmojis[it.removeSurrounding(":")] }
+            if (displayEmoji != null && displayEmojiUrl != null) {
+                AsyncImage(
+                    model = displayEmojiUrl,
+                    contentDescription = displayEmoji,
+                    modifier = Modifier.size(20.dp)
+                )
+            } else if (displayEmoji != null && displayEmoji !in HEART_REACTIONS) {
+                Text(text = displayEmoji, fontSize = 18.sp)
+            } else {
+                ActionIcon(
+                    R.drawable.ic_satori_like,
+                    stringResource(R.string.cd_react),
+                    if (displayEmoji != null) MaterialTheme.colorScheme.primary else muted
+                )
             }
             if (showEmojiPicker) {
                 EmojiReactionPopup(
@@ -166,113 +126,49 @@ fun ActionBar(
                 )
             }
         }
-        if (likeCount > 0) {
-            Text(
-                text = likeCount.toString(),
-                style = MaterialTheme.typography.labelSmall,
-                color = if (userReactionEmojis.isNotEmpty()) SatoriThemeColors.zapColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1
-            )
-        }
-        if (!isPrivate) {
-            Spacer(Modifier.width(8.dp))
-            Box {
-                IconButton(onClick = { showRepostMenu = true }) {
-                    Icon(
-                        Icons.Outlined.Repeat,
-                        contentDescription = stringResource(R.string.cd_repost),
-                        tint = if (hasUserReposted) SatoriThemeColors.repostColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
-                    )
+        // Pin a fired-flag so the tap handler doesn't also fire when the
+        // long press completes.
+        val longPressFired = remember { mutableStateOf(false) }
+        val haptics = LocalHapticFeedback.current
+        ActionButton(
+            enabled = !isZapInProgress,
+            onClick = {
+                if (longPressFired.value) {
+                    longPressFired.value = false
+                } else if (zapEnabled) {
+                    onZap()
+                } else {
+                    onZapDisabledTap()
                 }
-                if (showRepostMenu) {
-                    RepostPopup(
-                        hasUserReposted = hasUserReposted,
-                        onRepost = {
-                            onRepost()
-                            showRepostMenu = false
-                        },
-                        onQuote = {
-                            onQuote()
-                            showRepostMenu = false
-                        },
-                        onDismiss = { showRepostMenu = false }
-                    )
+            },
+            onLongClick = if (zapEnabled && onZapLongPress != null) {
+                {
+                    longPressFired.value = true
+                    // Confirms the long press before the zap is sent, so the
+                    // user knows they can lift their finger.
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onZapLongPress()
                 }
+            } else null
+        ) {
+            val zapTint = when {
+                !zapEnabled -> muted.copy(alpha = 0.35f)
+                hasUserZapped -> SatoriThemeColors.zapColor
+                else -> muted
             }
-            if (repostCount > 0) {
-                Text(
-                    text = repostCount.toString(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (hasUserReposted) SatoriThemeColors.repostColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
+            if (isZapInProgress) {
+                LightningAnimation(modifier = Modifier.size(width = 14.dp, height = 22.dp))
+            } else if (useZapBoltIcon) {
+                ActionIcon(R.drawable.ic_satori_zap, stringResource(R.string.cd_zaps), zapTint)
+            } else {
+                Icon(
+                    Icons.Outlined.CurrencyBitcoin,
+                    contentDescription = stringResource(R.string.cd_zaps),
+                    tint = zapTint,
+                    modifier = Modifier.size(20.dp)
                 )
             }
-        }
-        Spacer(Modifier.width(8.dp))
-        Box {
-            val zapClickable = !isZapInProgress
-            // combinedClickable lets the zap glyph distinguish tap
-            // (open composer) from long-press (fire instant zap when
-            // enabled). Pin a fired-flag so the tap handler doesn't
-            // also fire when the long-press completes — Compose, like
-            // SwiftUI, fires both onClick AND onLongClick on release.
-            val longPressFired = remember { androidx.compose.runtime.mutableStateOf(false) }
-            val haptics = LocalHapticFeedback.current
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(48.dp)
-                    .combinedClickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = androidx.compose.material3.ripple(bounded = false, radius = 24.dp),
-                        enabled = zapClickable,
-                        onClick = {
-                            if (longPressFired.value) {
-                                longPressFired.value = false
-                            } else if (zapEnabled) {
-                                onZap()
-                            } else {
-                                onZapDisabledTap()
-                            }
-                        },
-                        onLongClick = if (zapEnabled && onZapLongPress != null) {
-                            {
-                                longPressFired.value = true
-                                // Confirms the long-press registered before
-                                // the zap network round-trip kicks off, so
-                                // the user can lift their finger knowing
-                                // the instant zap is on the way.
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onZapLongPress()
-                            }
-                        } else null
-                    )
-            ) {
-                val zapTint = when {
-                    !zapEnabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
-                    hasUserZapped -> SatoriThemeColors.zapColor
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                }
-                if (isZapInProgress) {
-                    LightningAnimation(modifier = Modifier.size(width = 14.dp, height = 22.dp))
-                } else if (useZapBoltIcon) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_bolt),
-                        contentDescription = stringResource(R.string.cd_zaps),
-                        tint = zapTint,
-                        modifier = Modifier.size(18.dp)
-                    )
-                } else {
-                    Icon(
-                        Icons.Outlined.CurrencyBitcoin,
-                        contentDescription = stringResource(R.string.cd_zaps),
-                        tint = zapTint,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-            }
-            // Lightning burst — zero layout footprint, draws above the icon
+            // Takes no layout space and draws above the icon.
             Box(
                 modifier = Modifier
                     .matchParentSize()
@@ -284,25 +180,80 @@ fun ActionBar(
                 )
             }
         }
-        if (!isZapInProgress && zapSats > 0) {
-            Text(
-                text = AmountFormatter.formatShort(zapSats),
-                style = MaterialTheme.typography.labelSmall,
-                color = if (hasUserZapped) SatoriThemeColors.zapColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+        // Reposting or quoting a private reply would publish the ID of the
+        // encrypted message. Reactions and zaps to private replies stay private.
+        if (!isPrivate) {
+            ActionButton(onClick = { showRepostMenu = true }) {
+                ActionIcon(
+                    R.drawable.ic_satori_boost,
+                    stringResource(R.string.cd_repost),
+                    if (hasUserReposted) SatoriThemeColors.repostedColor else muted
+                )
+                // Reposting is public, so it takes a second tap.
+                if (showRepostMenu) {
+                    RepostPopup(
+                        hasUserReposted = hasUserReposted,
+                        onRepost = {
+                            onRepost()
+                            showRepostMenu = false
+                        },
+                        onDismiss = { showRepostMenu = false }
+                    )
+                }
+            }
+            ActionButton(onClick = onQuote) {
+                ActionIcon(R.drawable.ic_satori_quote, stringResource(R.string.title_quote), muted)
+            }
         }
-        Spacer(Modifier.width(8.dp))
-        IconButton(onClick = onAddToList) {
-            Icon(
-                if (isInList) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                contentDescription = stringResource(R.string.cd_add_to_list),
-                tint = if (isInList) SatoriThemeColors.bookmarkColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
+        ActionButton(onClick = onAddToList) {
+            ActionIcon(
+                R.drawable.ic_satori_bookmark,
+                stringResource(R.string.cd_add_to_list),
+                if (isInList) SatoriThemeColors.bookmarkColor else muted
             )
         }
     }
+}
+
+/** Aligns the first icon with the post text, since each icon is centered in a wider button. */
+internal val ActionBarInset = 14.dp
+
+/** A plain like, or a heart emoji. Both show as a colored heart icon. */
+private val HEART_REACTIONS = setOf("+", "\u2764", "\u2764\uFE0F")
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun RowScope.ActionButton(
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .weight(1f, fill = false)
+            .size(48.dp)
+            .combinedClickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = androidx.compose.material3.ripple(bounded = false, radius = 24.dp),
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
+        content = content
+    )
+}
+
+@Composable
+private fun ActionIcon(iconRes: Int, label: String, tint: Color) {
+    Icon(
+        painter = painterResource(iconRes),
+        contentDescription = label,
+        tint = tint,
+        modifier = Modifier.size(20.dp)
+    )
 }
 
 @Composable
@@ -393,7 +344,6 @@ internal fun icBoltPath(w: Float, h: Float, scale: Float = 1f): Path {
 private fun RepostPopup(
     hasUserReposted: Boolean,
     onRepost: () -> Unit,
-    onQuote: () -> Unit,
     onDismiss: () -> Unit
 ) {
     Popup(
@@ -402,10 +352,9 @@ private fun RepostPopup(
         properties = PopupProperties(focusable = true)
     ) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surfaceVariant,
-            shadowElevation = 8.dp,
-            tonalElevation = 4.dp
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Row(modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
                 TextButton(onClick = onRepost) {
@@ -414,9 +363,6 @@ private fun RepostPopup(
                             if (hasUserReposted) R.string.btn_undo_repost else R.string.btn_retweet
                         )
                     )
-                }
-                TextButton(onClick = onQuote) {
-                    Text(stringResource(R.string.title_quote))
                 }
             }
         }

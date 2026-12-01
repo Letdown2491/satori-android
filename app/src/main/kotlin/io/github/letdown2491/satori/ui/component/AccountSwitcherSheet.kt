@@ -147,7 +147,6 @@ fun AccountSwitcherSheet(
                             IconButton(
                                 onClick = { onMoveAccount(account.pubkeyHex, -1) },
                                 enabled = index > 0,
-                                modifier = Modifier.size(32.dp),
                             ) {
                                 Icon(
                                     Icons.Filled.KeyboardArrowUp,
@@ -160,7 +159,6 @@ fun AccountSwitcherSheet(
                             IconButton(
                                 onClick = { onMoveAccount(account.pubkeyHex, 1) },
                                 enabled = index < accounts.size - 1,
-                                modifier = Modifier.size(32.dp),
                             ) {
                                 Icon(
                                     Icons.Filled.KeyboardArrowDown,

@@ -2,58 +2,48 @@ package io.github.letdown2491.satori.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Forum
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.CurrencyBitcoin
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.Routes
 
 enum class BottomTab(
     val route: String,
     val labelResId: Int,
-    val selectedIcon: ImageVector?,
-    val unselectedIcon: ImageVector?,
-    val selectedIconRes: Int? = null,
-    val unselectedIconRes: Int? = null
+    val iconRes: Int
 ) {
-    HOME(Routes.FEED, R.string.nav_home, Icons.Filled.Home, Icons.Outlined.Home),
-    WALLET(Routes.WALLET, R.string.nav_wallet, null, null, R.drawable.ic_wallet, R.drawable.ic_wallet_outlined),
-    SEARCH(Routes.SEARCH, R.string.nav_search, Icons.Filled.Search, Icons.Outlined.Search),
-    MESSAGES(Routes.DM_LIST, R.string.nav_messages, Icons.Filled.Forum, Icons.Outlined.Forum),
-    NOTIFICATIONS(Routes.NOTIFICATIONS, R.string.nav_notifications, Icons.Filled.Notifications, Icons.Outlined.Notifications)
+    HOME(Routes.FEED, R.string.nav_home, R.drawable.ic_satori_home),
+    WALLET(Routes.WALLET, R.string.nav_wallet, R.drawable.ic_satori_wallet),
+    SEARCH(Routes.SEARCH, R.string.nav_search, R.drawable.ic_satori_search),
+    MESSAGES(Routes.DM_LIST, R.string.nav_messages, R.drawable.ic_satori_messages),
+    NOTIFICATIONS(Routes.NOTIFICATIONS, R.string.nav_notifications, R.drawable.ic_satori_notifications)
 }
 
+/** Icon tabs. A short accent line marks the current tab, and a dot marks new items. */
 @Composable
 fun SatoriBottomBar(
     currentRoute: String?,
@@ -66,96 +56,78 @@ fun SatoriBottomBar(
     hiddenTabs: Set<BottomTab> = emptySet(),
     onTabSelected: (BottomTab) -> Unit
 ) {
-    Column {
-        HorizontalDivider(
-            thickness = 0.5.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-        )
-        NavigationBar(
-            // Match the body color (background) instead of Material's
-            // default surface tone — iOS uses one near-black across body
-            // + chrome and reserves the lighter "surface" for elevated
-            // controls (pills, cards).
-            containerColor = MaterialTheme.colorScheme.background,
-            // Compact the chrome: reserve the gesture inset via
-            // `windowInsetsPadding` (resolved at layout time, so no
-            // first-frame snap) and clamp the content area to 56dp
-            // (was Material's default 80dp). Pass `WindowInsets(0)` to
-            // disable NavigationBar's internal inset handling so we
-            // don't double-pad.
+    val useBolt = io.github.letdown2491.satori.ui.util.useBoltIcon()
+    Column(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
+        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        Row(
             modifier = Modifier
+                .fillMaxWidth()
+                // Applied during layout, so the bar doesn't jump on the first frame.
                 .windowInsetsPadding(NavigationBarDefaults.windowInsets)
-                .height(56.dp),
-            windowInsets = WindowInsets(0)
+                .height(56.dp)
+                .selectableGroup()
         ) {
-        BottomTab.entries.forEach { tab ->
-            if (tab in hiddenTabs) return@forEach
-            val selected = currentRoute == tab.route
-            val hasUnread = when (tab) {
-                BottomTab.HOME -> hasUnreadHome
-                BottomTab.WALLET -> false
-                BottomTab.SEARCH -> false
-                BottomTab.MESSAGES -> hasUnreadMessages
-                BottomTab.NOTIFICATIONS -> hasUnreadNotifications
-            }
+            BottomTab.entries.forEach { tab ->
+                if (tab in hiddenTabs) return@forEach
+                val selected = currentRoute == tab.route
+                val hasUnread = when (tab) {
+                    BottomTab.HOME -> hasUnreadHome
+                    BottomTab.WALLET -> false
+                    BottomTab.SEARCH -> false
+                    BottomTab.MESSAGES -> hasUnreadMessages
+                    BottomTab.NOTIFICATIONS -> hasUnreadNotifications
+                }
+                val tint = if (selected) MaterialTheme.colorScheme.onBackground
+                    else MaterialTheme.colorScheme.onSurfaceVariant
 
-            NavigationBarItem(
-                selected = selected,
-                onClick = { onTabSelected(tab) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    // Drop the active-pill indicator — the orange tint on
-                    // the selected icon is enough signal (matches iOS).
-                    indicatorColor = Color.Transparent
-                ),
-                icon = {
-                    val useBolt = io.github.letdown2491.satori.ui.util.useBoltIcon()
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .selectable(
+                            selected = selected,
+                            role = Role.Tab,
+                            onClick = { onTabSelected(tab) }
+                        )
+                ) {
+                    if (selected) {
+                        Box(
+                            Modifier
+                                .align(Alignment.TopCenter)
+                                .size(width = 20.dp, height = 2.dp)
+                                .background(MaterialTheme.colorScheme.primary)
+                        )
+                    }
                     Box(
                         modifier = Modifier.requiredSize(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        val zapTint = if (selected) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant
-                        if (tab == BottomTab.NOTIFICATIONS && isZapAnimating && useBolt) {
+                        val label = stringResource(tab.labelResId)
+                        if (tab == BottomTab.NOTIFICATIONS && isZapAnimating && !useBolt) {
                             Icon(
-                                painter = painterResource(R.drawable.ic_bolt),
-                                contentDescription = stringResource(tab.labelResId),
-                                tint = zapTint
-                            )
-                        } else if (tab.selectedIconRes != null && tab.unselectedIconRes != null) {
-                            // Drawable-backed tabs (wallet) — solid when selected,
-                            // outlined when not.
-                            val iconRes = if (selected) tab.selectedIconRes else tab.unselectedIconRes
-                            Icon(
-                                painter = painterResource(iconRes),
-                                contentDescription = stringResource(tab.labelResId),
-                                tint = zapTint
+                                imageVector = Icons.Outlined.CurrencyBitcoin,
+                                contentDescription = label,
+                                tint = tint,
+                                modifier = Modifier.size(23.dp)
                             )
                         } else {
-                            val icon = if (tab == BottomTab.NOTIFICATIONS && isZapAnimating)
-                                Icons.Outlined.CurrencyBitcoin
-                            else if (selected) tab.selectedIcon!!
-                            else tab.unselectedIcon!!
+                            val iconRes = if (tab == BottomTab.NOTIFICATIONS && isZapAnimating)
+                                R.drawable.ic_satori_zap else tab.iconRes
                             Icon(
-                                imageVector = icon,
-                                contentDescription = stringResource(tab.labelResId),
-                                tint = zapTint
+                                painter = painterResource(iconRes),
+                                contentDescription = label,
+                                tint = tint,
+                                modifier = Modifier.size(23.dp)
                             )
                         }
                         if (hasUnread) {
-                            // Notification dot uses iOS-standard badge red
-                            // (#FF3B30) instead of the primary accent so it
-                            // reads as "alert" rather than "branded highlight."
                             Box(
                                 modifier = Modifier
-                                    .size(8.dp)
+                                    .size(6.dp)
                                     .align(Alignment.TopEnd)
-                                    .offset(x = 2.dp, y = (-2).dp)
-                                    .background(
-                                        color = Color(0xFFFF3B30),
-                                        shape = CircleShape
-                                    )
+                                    .offset(x = 3.dp, y = (-2).dp)
+                                    .background(MaterialTheme.colorScheme.primary, CircleShape)
                             )
                         }
                         if (tab == BottomTab.NOTIFICATIONS) {
@@ -187,10 +159,8 @@ fun SatoriBottomBar(
                             )
                         }
                     }
-                },
-                label = null
-            )
+                }
+            }
         }
-    }
     }
 }

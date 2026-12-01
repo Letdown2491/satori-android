@@ -70,7 +70,6 @@
     <string name="compose_quote">引用</string>
     <string name="compose_placeholder">今何を考えていますか？</string>
     <string name="compose_switch_to_text">テキストに変換</string>
-    <string name="compose_switch_to_gallery">ギャラリーに変換</string>
     <string name="compose_gallery_mode">ギャラリー投稿</string>
     <string name="compose_gallery_placeholder">ギャラリー投稿の説明を追加…</string>
     <string name="compose_gallery_tap_to_add">写真または動画を追加するにはタップ</string>
@@ -120,7 +119,6 @@
     <string name="btn_edit">編集</string>
     <string name="btn_add_preset">プリセットを追加</string>
     <string name="btn_paste">貼り付け</string>
-    <string name="btn_back">戻る</string>
     <string name="btn_clear">クリア</string>
     <string name="btn_load_more">もっと読み込む</string>
     <string name="btn_try_anyway">とにかく試す</string>
@@ -384,10 +382,10 @@
     <string name="onboarding_welcome_back">おかえりなさい</string>
     <string name="onboarding_lets_get_set_up">アカウントを設定しましょう</string>
     <string name="onboarding_your_network_relays">あなたのネットワーク、あなたのリレー</string>
-    <string name="onboarding_network_description">Satoriは友達が実際に使っているリレーを発見し、直接それに接続します。これにより、より 빠른配信と投稿の見逃しが少なくなります— центрарサーバー的必要がありません。</string>
+    <string name="onboarding_network_description">Satoriは友達が実際に使っているリレーを発見し、直接それに接続します。これにより、より 빠른配信と投稿の見逃しが少なくなります, центрарサーバー的必要がありません。</string>
     <string name="onboarding_quick_follow">クイックフォロー</string>
     <string name="onboarding_long_press_hint">プロフィール写真をロングプレスするとフォロー/フォロー解除できます</string>
-    <string name="onboarding_try_it">試してみよう— 上記の画像をロングプレス</string>
+    <string name="onboarding_try_it">試してみよう: 上記の画像をロングプレス</string>
     <string name="onboarding_lightning_wallet_info">SatoriはNostr Wallet Connectでサップをサポートします。ウォレット画面からいつでも設定できます。</string>
     <string name="onboarding_setting_things_up">設定中</string>
     <string name="onboarding_youre_all_set">準備完了！</string>
@@ -439,7 +437,9 @@
     <string name="settings_new_notes_button">新規ノートボタン</string>
     <string name="settings_hide_new_notes_button">新規ノートボタンを非表示</string>
     <string name="settings_hide_new_notes_description">新しいノート到着時に表示されるフローティングボタンを非表示</string>
-    <string name="new_notes_button">%d件の新しいノート</string>
+    <plurals name="new_notes_button">
+        <item quantity="other">%d件の新しいノート</item>
+    </plurals>
     <string name="new_notes_hide_temporary">アプリ再起動まで非表示</string>
     <string name="new_notes_hide_forever">永久に非表示</string>
     <string name="broadcast_mining">PoW採掘中 (%dk)…</string>
@@ -606,7 +606,6 @@
     <string name="splash_log_in">ログイン</string>
     <string name="online_now">オンライン中</string>
     <string name="online_in_network">ネットワーク内で%d人がオンライン</string>
-    <string name="cd_satori_logo">Satoriロゴ</string>
 
     <!-- NIP-29 Chat Rooms -->
     <string name="tab_direct_messages">ダイレクトメッセージ</string>
@@ -705,7 +704,6 @@
     <string name="cd_mention">メンション</string>
     <string name="cd_vote">投票</string>
     <string name="cd_send_reply">返信を送信</string>
-    <string name="cd_send_zap">サップを送信</string>
     <string name="cd_show_balance">残高を表示</string>
     <string name="cd_hide_balance">残高を非表示</string>
     <string name="onboarding_followed">フォローしました！</string>
@@ -845,4 +843,5 @@
     <string name="save_kept_changing">保存されませんでした。同時に別の場所で変更されました。もう一度お試しください。</string>
     <string name="save_unconfirmed">変更を確認したリレーがありません。再試行する前に変更を確認してください。</string>
     <string name="save_failed">保存されませんでした。問題が発生しました。</string>
+    <string name="btn_read_article">読む</string>
 </resources>

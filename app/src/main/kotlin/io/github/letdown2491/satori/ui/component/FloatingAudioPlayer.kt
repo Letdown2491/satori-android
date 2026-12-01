@@ -49,6 +49,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 
 @Composable
 fun FloatingAudioPlayer(modifier: Modifier = Modifier) {
@@ -69,11 +70,10 @@ private fun FloatingAudioPlayerContent(state: AudioPlaybackState) {
     var expanded by remember { mutableStateOf(false) }
 
     Surface(
-        tonalElevation = 4.dp,
-        shadowElevation = 8.dp,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier
@@ -248,10 +248,10 @@ private fun ExpandedControls(state: AudioPlaybackState) {
             Text(
                 text = formatSpeed(state.speed),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = SatoriThemeColors.linkColor,
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                    .background(MaterialTheme.colorScheme.outline)
                     .clickable { AudioPlayerController.cycleSpeed() }
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             )

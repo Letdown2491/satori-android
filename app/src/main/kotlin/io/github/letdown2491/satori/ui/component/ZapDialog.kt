@@ -1,11 +1,9 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.selection.LocalTextSelectionColors
-import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,21 +18,21 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -43,20 +41,22 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,14 +65,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -82,13 +82,12 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
-import kotlinx.coroutines.delay
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import coil3.compose.AsyncImage
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.NipA3
 import io.github.letdown2491.satori.nostr.ProfileData
@@ -96,6 +95,7 @@ import io.github.letdown2491.satori.repo.ZapPreferences
 import io.github.letdown2491.satori.repo.ZapPreset
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.util.AmountFormatter
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -376,7 +376,7 @@ fun ZapDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 val heroStyle = TextStyle(
-                    color = accent,
+                    color = SatoriThemeColors.zapTextColor,
                     fontSize = 56.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -415,7 +415,7 @@ fun ZapDialog(
                                 if (customAmountTfv.text.isEmpty()) {
                                     Text(
                                         "0",
-                                        style = heroStyle.copy(color = accent.copy(alpha = 0.35f))
+                                        style = heroStyle.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     )
                                 }
                                 inner()
@@ -425,7 +425,7 @@ fun ZapDialog(
                 }
                 Text(
                     "sats",
-                    color = accent.copy(alpha = 0.75f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.titleSmall
                 )
             }
@@ -510,7 +510,7 @@ fun ZapDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             val (icon, label, helper) = when {
-                                isPrivate -> Triple(Icons.Filled.Lock, "Private", "Recipient only — sent via DM-relay route.")
+                                isPrivate -> Triple(Icons.Filled.Lock, "Private", "Only the recipient can see it. Sent through DM relays.")
                                 isAnonymous -> Triple(Icons.Outlined.VisibilityOff, "Anonymous", "Recipient won't see your identity.")
                                 else -> Triple(Icons.Outlined.Visibility, "Public", null)
                             }
@@ -610,7 +610,7 @@ fun ZapDialog(
                                 interfacePrefs.setQuickZapEnabled(it)
                             },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                 checkedTrackColor = accent,
                                 uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 uncheckedTrackColor = MaterialTheme.colorScheme.surface
@@ -621,8 +621,8 @@ fun ZapDialog(
                         val instantSats = interfacePrefs.getQuickZapAmountSats()
                         val instantMsg = interfacePrefs.getQuickZapMessage()
                         HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.18f),
-                            thickness = 0.5.dp
+                            color = MaterialTheme.colorScheme.outline,
+                            thickness = 1.dp
                         )
                         Column(
                             modifier = Modifier
@@ -638,7 +638,7 @@ fun ZapDialog(
                                     "%,d sats".format(instantSats),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = accent
+                                    color = SatoriThemeColors.zapTextColor
                                 )
                                 if (instantMsg.isNotBlank()) {
                                     Text(
@@ -658,7 +658,7 @@ fun ZapDialog(
                             Text(
                                 "configure in Presets",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -719,11 +719,12 @@ fun ZapDialog(
                     enabled = effectiveAmount > 0 && !overHardCap,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .wrapContentWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = accent,
-                        contentColor = Color.White,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                         disabledContainerColor = accent.copy(alpha = 0.35f)
                     )
                 ) {
@@ -807,9 +808,9 @@ private fun PaymentTargetsOnlyDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(14.dp),
             color = SatoriThemeColors.backgroundColor,
-            tonalElevation = 8.dp
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -920,7 +921,7 @@ private fun PillButton(
     text: String,
     onClick: () -> Unit,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    borderColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+    borderColor: Color = MaterialTheme.colorScheme.outline
 ) {
     Surface(
         modifier = Modifier.clickable(onClick = onClick),
@@ -954,7 +955,7 @@ private fun PresetPill(
             label,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp)
         )
     }
@@ -984,7 +985,7 @@ private fun CustomPlusPill(
                 label,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
+                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
             )
             if (showPlus) {
                 Spacer(Modifier.width(6.dp))
@@ -992,14 +993,14 @@ private fun CustomPlusPill(
                     modifier = Modifier
                         .size(22.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.18f))
+                        .border(1.dp, MaterialTheme.colorScheme.onPrimary, CircleShape)
                         .clickable(onClick = onPlusClick),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Filled.Add,
                         contentDescription = "Save as preset",
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(14.dp)
                     )
                 }
@@ -1176,7 +1177,7 @@ private fun EditPresetsSheet(
                         checked = instantEnabled,
                         onCheckedChange = { instantEnabled = it },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                             checkedTrackColor = accent,
                             uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             uncheckedTrackColor = MaterialTheme.colorScheme.surface
@@ -1187,15 +1188,15 @@ private fun EditPresetsSheet(
             Spacer(Modifier.height(12.dp))
 
             Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Column {
                     rows.forEachIndexed { idx, row ->
                         if (idx > 0) {
                             HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.18f),
-                                thickness = 0.5.dp,
+                                color = MaterialTheme.colorScheme.outline,
+                                thickness = 1.dp,
                                 modifier = Modifier.padding(start = 14.dp)
                             )
                         }
@@ -1218,20 +1219,20 @@ private fun EditPresetsSheet(
                             enableDismissFromStartToEnd = false,
                             enableDismissFromEndToStart = true,
                             backgroundContent = {
-                                // Trailing-swipe affordance — solid iOS-red
+                                // Trailing-swipe affordance: solid error-color
                                 // panel with a trailing delete glyph. Sized
                                 // to fillMaxSize so the panel spans the full
                                 // row height and reaches the trailing edge.
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .background(Color(0xFFFF3B30)),
+                                        .background(MaterialTheme.colorScheme.error),
                                     contentAlignment = Alignment.CenterEnd
                                 ) {
                                     Icon(
                                         Icons.Filled.Delete,
                                         contentDescription = "Delete preset",
-                                        tint = Color.White,
+                                        tint = MaterialTheme.colorScheme.onError,
                                         modifier = Modifier.padding(end = 24.dp)
                                     )
                                 }
@@ -1322,8 +1323,8 @@ private fun EditPresetsSheet(
 
                     if (rows.isNotEmpty()) {
                         HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.18f),
-                            thickness = 0.5.dp,
+                            color = MaterialTheme.colorScheme.outline,
+                            thickness = 1.dp,
                             modifier = Modifier.padding(start = 14.dp)
                         )
                     }
@@ -1348,7 +1349,7 @@ private fun EditPresetsSheet(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             "Add preset",
-                            color = if (hasBlankRow) accent.copy(alpha = 0.35f) else accent,
+                            color = if (hasBlankRow) MaterialTheme.colorScheme.onSurfaceVariant else SatoriThemeColors.zapTextColor,
                             fontWeight = FontWeight.SemiBold
                         )
                     }

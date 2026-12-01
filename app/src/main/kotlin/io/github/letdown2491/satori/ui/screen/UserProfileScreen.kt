@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.component.BackButton
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,7 +35,6 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PersonRemove
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -59,16 +60,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import io.github.letdown2491.satori.ui.component.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
-import androidx.compose.material3.ScrollableTabRow
-import androidx.compose.material3.TabRow
+import io.github.letdown2491.satori.ui.component.Tab
+import io.github.letdown2491.satori.ui.component.ScrollableTabRow
+import io.github.letdown2491.satori.ui.component.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
+import io.github.letdown2491.satori.ui.component.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -229,7 +229,6 @@ fun UserProfileScreen(
 
     val nip05Version by nip05Repo?.version?.collectAsState() ?: remember { mutableIntStateOf(0) }
     val reactionVersion by eventRepo?.reactionVersion?.collectAsState() ?: remember { mutableIntStateOf(0) }
-    val replyCountVersion by eventRepo?.replyCountVersion?.collectAsState() ?: remember { mutableIntStateOf(0) }
     val repostVersion by eventRepo?.repostVersion?.collectAsState() ?: remember { mutableIntStateOf(0) }
     val zapVersion by eventRepo?.zapVersion?.collectAsState() ?: remember { mutableIntStateOf(0) }
     val relaySourceVersion by eventRepo?.relaySourceVersion?.collectAsState() ?: remember { mutableIntStateOf(0) }
@@ -449,9 +448,7 @@ fun UserProfileScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                    }
+                    BackButton(onClick = onBack)
                 },
                 actions = {
                     val context = LocalContext.current
@@ -524,10 +521,7 @@ fun UserProfileScreen(
                             }
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                }
             )
         }
     ) { padding ->
@@ -644,7 +638,6 @@ fun UserProfileScreen(
                 // doesn't stack two distinct grey tiers — matches iOS.
                 ScrollableTabRow(
                     selectedTabIndex = selectedTab,
-                    containerColor = MaterialTheme.colorScheme.background,
                     edgePadding = 16.dp
                 ) {
                     tabTitles.forEachIndexed { index, title ->
@@ -740,10 +733,6 @@ fun UserProfileScreen(
                                 )
                                 return@items
                             }
-                            val likeCount = reactionVersion.let { eventRepo?.getReactionCount(event.id) ?: 0 }
-                            val replyCount = replyCountVersion.let { eventRepo?.getReplyCount(event.id) ?: 0 }
-                            val repostCount = repostVersion.let { eventRepo?.getRepostCount(event.id) ?: 0 }
-                            val zapSats = zapVersion.let { eventRepo?.getZapSats(event.id) ?: 0L }
                             val userEmojis = reactionVersion.let { userPubkey?.let { eventRepo?.getUserReactionEmojis(event.id, it) } ?: emptySet() }
                             val reactionDetails = remember(reactionVersion, event.id) {
                                 eventRepo?.getReactionDetails(event.id) ?: emptyMap()
@@ -796,10 +785,6 @@ fun UserProfileScreen(
                                 onZap = { zapTargetEvent = event },
                                 onZapLongPress = { onZapInstant?.invoke(event) ?: run { zapTargetEvent = event } },
                                 hasUserZapped = hasUserZapped,
-                                likeCount = likeCount,
-                                replyCount = replyCount,
-                                repostCount = repostCount,
-                                zapSats = zapSats,
                                 isZapAnimating = event.id in zapAnimatingIds,
                                 isZapInProgress = event.id in zapInProgressIds,
                                 eventRepo = eventRepo,
@@ -915,10 +900,6 @@ fun UserProfileScreen(
                         item { EmptyTabContent(stringResource(R.string.profile_no_replies)) }
                     } else {
                         items(items = replies, key = { it.id }) { event ->
-                            val likeCount = reactionVersion.let { eventRepo?.getReactionCount(event.id) ?: 0 }
-                            val replyCount = replyCountVersion.let { eventRepo?.getReplyCount(event.id) ?: 0 }
-                            val repostCount2 = repostVersion.let { eventRepo?.getRepostCount(event.id) ?: 0 }
-                            val zapSats = zapVersion.let { eventRepo?.getZapSats(event.id) ?: 0L }
                             val userEmojis = reactionVersion.let { userPubkey?.let { eventRepo?.getUserReactionEmojis(event.id, it) } ?: emptySet() }
                             val reactionDetails = remember(reactionVersion, event.id) {
                                 eventRepo?.getReactionDetails(event.id) ?: emptyMap()
@@ -967,10 +948,6 @@ fun UserProfileScreen(
                                 onZap = { zapTargetEvent = event },
                                 onZapLongPress = { onZapInstant?.invoke(event) ?: run { zapTargetEvent = event } },
                                 hasUserZapped = hasUserZapped2,
-                                likeCount = likeCount,
-                                replyCount = replyCount,
-                                repostCount = repostCount2,
-                                zapSats = zapSats,
                                 isZapAnimating = event.id in zapAnimatingIds,
                                 isZapInProgress = event.id in zapInProgressIds,
                                 eventRepo = eventRepo,
@@ -1199,7 +1176,7 @@ private fun ProfileHeader(
                             onClick = onSendDm,
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.size(40.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Filled.Send,
@@ -1221,14 +1198,14 @@ private fun ProfileHeader(
                                 Icon(
                                     painter = painterResource(R.drawable.ic_bolt),
                                     contentDescription = stringResource(R.string.profile_pay_zap),
-                                    tint = Color(0xFFFFC107),
+                                    tint = SatoriThemeColors.zapColor,
                                     modifier = Modifier.padding(11.dp)
                                 )
                             } else {
                                 Icon(
                                     Icons.Outlined.CurrencyBitcoin,
                                     contentDescription = stringResource(R.string.profile_pay_zap),
-                                    tint = Color(0xFFFFC107),
+                                    tint = SatoriThemeColors.zapColor,
                                     modifier = Modifier.padding(10.dp)
                                 )
                             }
@@ -1239,13 +1216,13 @@ private fun ProfileHeader(
                         onClick = onToggleFollow,
                         shape = CircleShape,
                         color = if (isFollowing) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(40.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = if (isFollowing) Icons.Default.PersonRemove else Icons.Default.PersonAdd,
                             contentDescription = if (isFollowing) "Unfollow" else "Follow",
                             tint = if (isFollowing) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.padding(9.dp)
+                            modifier = Modifier.padding(13.dp)
                         )
                     }
                     // Mute circle button
@@ -1254,13 +1231,13 @@ private fun ProfileHeader(
                             onClick = { if (isBlocked) onUnmuteUser?.invoke() else onMuteUser?.invoke() },
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.size(40.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
                                 imageVector = if (isBlocked) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
                                 contentDescription = if (isBlocked) "Unmute" else "Mute",
                                 tint = if (isBlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(9.dp)
+                                modifier = Modifier.padding(13.dp)
                             )
                         }
                     }
@@ -1296,8 +1273,7 @@ private fun ProfileHeader(
             Nip05Badge(
                 nip05 = nip05,
                 pubkey = pubkey,
-                nip05Repo = nip05Repo,
-                verifiedTint = Color(0xFFFF8C00)
+                nip05Repo = nip05Repo
             )
         }
 
@@ -1328,7 +1304,7 @@ private fun ProfileHeader(
                     Text(
                         "Read more",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        color = SatoriThemeColors.linkColor
                     )
                 }
             } else {
@@ -1350,7 +1326,7 @@ private fun ProfileHeader(
                         Text(
                             "Show less",
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
+                            color = SatoriThemeColors.linkColor
                         )
                     }
                 }
@@ -1385,14 +1361,14 @@ private fun ProfileHeader(
                         Icon(
                             painter = painterResource(R.drawable.ic_bolt),
                             contentDescription = null,
-                            tint = Color(0xFFFFC107),
+                            tint = SatoriThemeColors.zapColor,
                             modifier = Modifier.size(18.dp)
                         )
                     } else {
                         Icon(
                             Icons.Outlined.CurrencyBitcoin,
                             contentDescription = null,
-                            tint = Color(0xFFFFC107),
+                            tint = SatoriThemeColors.zapColor,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -1431,7 +1407,7 @@ private fun ProfileHeader(
                     io.github.letdown2491.satori.ui.component.PaymentTargetGlyph(
                         type = target.type,
                         size = 16.dp,
-                        tint = Color(0xFFFFC107)
+                        tint = SatoriThemeColors.zapColor
                     )
                 }
                 Spacer(Modifier.width(8.dp))
@@ -1468,7 +1444,7 @@ private fun ProfileHeader(
                         io.github.letdown2491.satori.ui.component.PaymentTargetGlyph(
                             type = target.type,
                             size = 16.dp,
-                            tint = Color(0xFFFFC107)
+                            tint = SatoriThemeColors.zapColor
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
@@ -1775,7 +1751,7 @@ private fun AddToListDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    androidx.compose.material3.OutlinedTextField(
+                    io.github.letdown2491.satori.ui.component.OutlinedTextField(
                         value = newListName,
                         onValueChange = { newListName = it },
                         placeholder = { Text("New list name") },
@@ -2029,7 +2005,7 @@ private fun ProfileArticleCard(
                         text = java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.US)
                             .format(java.util.Date(publishedAt * 1000)),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp)
                     )
                 }

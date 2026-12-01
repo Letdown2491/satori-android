@@ -1,32 +1,40 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.graphics.Color
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -35,23 +43,32 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.CurrencyBitcoin
+import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.HowToVote
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,14 +76,12 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -75,62 +90,56 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.FollowSet
 import io.github.letdown2491.satori.nostr.Nip10
 import io.github.letdown2491.satori.nostr.Nip69
 import io.github.letdown2491.satori.nostr.NostrEvent
-import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.nostr.RelaySet
+import io.github.letdown2491.satori.relay.BroadcastState
+import io.github.letdown2491.satori.relay.ScoredRelay
 import io.github.letdown2491.satori.relay.TorManager
-import io.github.letdown2491.satori.ui.component.NoteActions
+import io.github.letdown2491.satori.repo.AccountInfo
+import io.github.letdown2491.satori.repo.RelayInfoRepository
+import io.github.letdown2491.satori.ui.component.ActionBarInset
+import io.github.letdown2491.satori.ui.component.ActionFab
 import io.github.letdown2491.satori.ui.component.EmojiLibrarySheet
-import io.github.letdown2491.satori.ui.component.pendingEmojiReactCallback
 import io.github.letdown2491.satori.ui.component.GalleryCard
-import io.github.letdown2491.satori.ui.component.isGalleryEvent
+import io.github.letdown2491.satori.ui.component.NoteActions
 import io.github.letdown2491.satori.ui.component.PostCard
 import io.github.letdown2491.satori.ui.component.ProfilePicture
 import io.github.letdown2491.satori.ui.component.RelayIcon
 import io.github.letdown2491.satori.ui.component.SatoriDrawerContent
+import io.github.letdown2491.satori.ui.component.TextButton
 import io.github.letdown2491.satori.ui.component.ZapDialog
-import io.github.letdown2491.satori.repo.RelayInfoRepository
-import io.github.letdown2491.satori.relay.ScoredRelay
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import io.github.letdown2491.satori.nostr.RelaySet
-import io.github.letdown2491.satori.relay.BroadcastState
+import io.github.letdown2491.satori.ui.component.bleed
+import io.github.letdown2491.satori.ui.component.isGalleryEvent
+import io.github.letdown2491.satori.ui.component.pendingEmojiReactCallback
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.theme.articleTitle
+import io.github.letdown2491.satori.ui.theme.authorName
 import io.github.letdown2491.satori.viewmodel.FeedContentFilter
 import io.github.letdown2491.satori.viewmodel.FeedType
 import io.github.letdown2491.satori.viewmodel.FeedViewModel
 import io.github.letdown2491.satori.viewmodel.InitLoadingState
 import io.github.letdown2491.satori.viewmodel.PowStatus
 import io.github.letdown2491.satori.viewmodel.RelayFeedStatus
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.layout.navigationBarsPadding
-import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.automirrored.outlined.Article
-import androidx.compose.material.icons.outlined.CurrencyBitcoin
-import androidx.compose.material.icons.outlined.Dashboard
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.HowToVote
-import androidx.compose.material.icons.outlined.Photo
-import androidx.compose.material.icons.outlined.Hub
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextOverflow
-import io.github.letdown2491.satori.repo.AccountInfo
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -829,11 +838,13 @@ fun FeedScreen(
                                 Box {
                                     Surface(
                                         onClick = { showFeedTypeDropdown = true },
-                                        shape = RoundedCornerShape(20.dp),
-                                        color = MaterialTheme.colorScheme.surfaceVariant
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = androidx.compose.ui.graphics.Color.Transparent
                                     ) {
                                         Row(
-                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                                            modifier = Modifier
+                                                .height(48.dp)
+                                                .padding(horizontal = 4.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             val feedLabel = when (feedType) {
@@ -852,13 +863,14 @@ fun FeedScreen(
                                                 style = MaterialTheme.typography.titleSmall,
                                                 maxLines = 1,
                                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                                modifier = Modifier.widthIn(max = 140.dp)
+                                                modifier = Modifier.weight(1f, fill = false).widthIn(max = 140.dp)
                                             )
                                             Spacer(Modifier.width(4.dp))
                                             Icon(
-                                                Icons.Default.ArrowDropDown,
+                                                painterResource(R.drawable.ic_satori_chevron_down),
                                                 contentDescription = "Change feed",
-                                                modifier = Modifier.size(20.dp)
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(14.dp)
                                             )
                                         }
                                     }
@@ -950,7 +962,7 @@ fun FeedScreen(
                                     }
                                     viewModel.setFeedContentFilter(next)
                                 },
-                                modifier = Modifier.size(36.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 val (icon, tint) = when (contentFilter) {
                                     // GridView = 2x2 of equal squares (matches iOS).
@@ -968,11 +980,11 @@ fun FeedScreen(
                         if (onlinePubkeys.isNotEmpty()) {
                             Surface(
                                 onClick = { showOnlineSheet = true },
-                                shape = RoundedCornerShape(16.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant
+                                shape = RoundedCornerShape(8.dp),
+                                color = androidx.compose.ui.graphics.Color.Transparent
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    modifier = Modifier.height(48.dp).padding(horizontal = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
@@ -989,16 +1001,15 @@ fun FeedScreen(
                                     )
                                 }
                             }
-                            Spacer(Modifier.width(4.dp))
                         }
                         Box {
                             Surface(
                                 onClick = { showRelayDropdown = true },
-                                shape = RoundedCornerShape(16.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant
+                                shape = RoundedCornerShape(8.dp),
+                                color = androidx.compose.ui.graphics.Color.Transparent
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    modifier = Modifier.height(48.dp).padding(horizontal = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
@@ -1008,7 +1019,7 @@ fun FeedScreen(
                                         tint = if (connectedCount > 0)
                                             SatoriThemeColors.repostColor
                                         else
-                                            androidx.compose.ui.graphics.Color(0xFFFF5252)
+                                            MaterialTheme.colorScheme.error
                                     )
                                     Spacer(Modifier.width(4.dp))
                                     Text(
@@ -1070,13 +1081,11 @@ fun FeedScreen(
                     ),
                     label = "fabAlpha"
                 )
-                FloatingActionButton(
+                ActionFab(
                     onClick = onCompose,
-                    shape = CircleShape,
-                    containerColor = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.graphicsLayer { alpha = fabAlpha }
                 ) {
-                    Icon(Icons.Default.Edit, contentDescription = "New post")
+                    Icon(painterResource(R.drawable.ic_satori_pen), contentDescription = "New post")
                 }
             }
         ) { padding ->
@@ -1189,11 +1198,10 @@ fun FeedScreen(
                         ) {
                             if (anonMode != null) {
                                 item(key = "anon-banner", contentType = "anon-banner") {
-                                    val anonGreen = androidx.compose.ui.graphics.Color(0xFF00C853)
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .background(anonGreen.copy(alpha = 0.12f))
+                                            .background(MaterialTheme.colorScheme.surfaceVariant)
                                             .clickable { onExitAnonMode() }
                                             .padding(horizontal = 16.dp, vertical = 10.dp),
                                         verticalAlignment = Alignment.CenterVertically
@@ -1204,11 +1212,11 @@ fun FeedScreen(
                                             Text(
                                                 text = "Anon Mode",
                                                 style = MaterialTheme.typography.labelMedium,
-                                                color = anonGreen
+                                                color = MaterialTheme.colorScheme.onSurface
                                             )
                                             val anonName = anonMode?.name ?: ""
                                             Text(
-                                                text = "Posting as $anonName — tap to exit",
+                                                text = "Posting as $anonName. Tap to exit.",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -1216,7 +1224,7 @@ fun FeedScreen(
                                         TextButton(onClick = {
                                             onExitAnonMode()
                                         }) {
-                                            Text("Exit", color = anonGreen)
+                                            Text("Exit", color = MaterialTheme.colorScheme.onSurface)
                                         }
                                     }
                                 }
@@ -1414,15 +1422,6 @@ private fun FeedItem(
     val profileData = remember(viewModel, profileVersion, event.pubkey) {
         viewModel.eventRepo.getProfileData(event.pubkey)
     }
-    val likeCount = remember(viewModel, engagement, event.id) {
-        viewModel.eventRepo.getReactionCount(event.id)
-    }
-    val replyCount = remember(viewModel, engagement, event.id) {
-        viewModel.eventRepo.getReplyCount(event.id)
-    }
-    val zapSats = remember(viewModel, engagement, event.id) {
-        viewModel.eventRepo.getZapSats(event.id)
-    }
     val userEmojis = remember(viewModel, engagement, event.id, userPubkey) {
         userPubkey?.let { viewModel.eventRepo.getUserReactionEmojis(event.id, it) } ?: emptySet()
     }
@@ -1442,9 +1441,6 @@ private fun FeedItem(
     }
     val zapDetails = remember(viewModel, zapRevision, event.id) {
         viewModel.eventRepo.getZapDetails(event.id)
-    }
-    val repostCount = remember(viewModel, engagement, event.id) {
-        viewModel.eventRepo.getRepostCount(event.id)
     }
     val repostPubkeys = remember(viewModel, engagement, event.id) {
         viewModel.eventRepo.getReposterPubkeys(event.id)
@@ -1500,12 +1496,8 @@ private fun FeedItem(
             onRepost = onRepost,
             onQuote = onQuote,
             hasUserReposted = hasUserReposted,
-            repostCount = repostCount,
             onZap = onZap,
             hasUserZapped = hasUserZapped,
-            likeCount = likeCount,
-            replyCount = replyCount,
-            zapSats = zapSats,
             isZapAnimating = isZapAnimating,
             isZapInProgress = isZapInProgress,
             eventRepo = viewModel.eventRepo,
@@ -1547,13 +1539,9 @@ private fun FeedItem(
             onRepost = onRepost,
             onQuote = onQuote,
             hasUserReposted = hasUserReposted,
-            repostCount = repostCount,
             onZap = onZap,
             onZapLongPress = onZapLongPress,
             hasUserZapped = hasUserZapped,
-            likeCount = likeCount,
-            replyCount = replyCount,
-            zapSats = zapSats,
             isZapAnimating = isZapAnimating,
             isZapInProgress = isZapInProgress,
             eventRepo = viewModel.eventRepo,
@@ -1629,13 +1617,9 @@ private fun FeedArticleItem(
     val profileData = remember(viewModel, profileVersion, event.pubkey) {
         viewModel.eventRepo.getProfileData(event.pubkey)
     }
-    val likeCount = remember(viewModel, engagement, event.id) { viewModel.eventRepo.getReactionCount(event.id) }
-    val replyCount = remember(viewModel, engagement, event.id) { viewModel.eventRepo.getReplyCount(event.id) }
-    val zapSats = remember(viewModel, engagement, event.id) { viewModel.eventRepo.getZapSats(event.id) }
     val userEmojis = remember(viewModel, engagement, event.id, userPubkey) {
         userPubkey?.let { viewModel.eventRepo.getUserReactionEmojis(event.id, it) } ?: emptySet()
     }
-    val repostCount = remember(viewModel, engagement, event.id) { viewModel.eventRepo.getRepostCount(event.id) }
     val hasUserReposted = remember(viewModel, engagement, event.id, userPubkey) { viewModel.eventRepo.hasUserReposted(event.id) }
     val hasUserZapped = remember(viewModel, engagement, event.id, userPubkey) { viewModel.eventRepo.hasUserZapped(event.id) }
     val resolvedEmojis by viewModel.customEmojiRepo.resolvedEmojis.collectAsState()
@@ -1647,18 +1631,15 @@ private fun FeedArticleItem(
     val displayName = profileData?.displayString
         ?: "${event.pubkey.take(8)}...${event.pubkey.takeLast(4)}"
 
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp)
             .then(
                 if (onArticleClick != null) Modifier.clickable { onArticleClick(30023, event.pubkey, dTag) }
                 else Modifier
             )
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)
     ) {
-        Column {
             if (image != null) {
                 coil3.compose.AsyncImage(
                     model = image,
@@ -1667,10 +1648,11 @@ private fun FeedArticleItem(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 180.dp)
-                        .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                        .clip(RoundedCornerShape(10.dp))
                 )
+                Spacer(Modifier.height(12.dp))
             }
-            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Column {
                 // Author row
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -1678,14 +1660,14 @@ private fun FeedArticleItem(
                 ) {
                     ProfilePicture(
                         url = profileData?.picture,
-                        size = 28,
+                        size = 32,
                         modifier = Modifier.clickable { onProfileClick(event.pubkey) }
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = displayName,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.authorName,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         modifier = Modifier
                             .weight(1f)
@@ -1694,42 +1676,42 @@ private fun FeedArticleItem(
                     val timestamp = publishedAt ?: event.created_at
                     Text(
                         text = formatFeedArticleTimestamp(timestamp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                // Article badge + title
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.padding(end = 8.dp)
-                    ) {
-                        Text(
-                            text = "ARTICLE",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
-                    Text(
-                        text = title ?: "Untitled Article",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                Text(
+                    text = title ?: "Untitled Article",
+                    style = MaterialTheme.typography.articleTitle,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 3,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
                 if (!summary.isNullOrBlank()) {
                     Text(
                         text = summary,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 3,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 4.dp)
                     )
+                }
+                if (onArticleClick != null) {
+                    Box(
+                        contentAlignment = Alignment.CenterStart,
+                        modifier = Modifier
+                            .clickable(role = Role.Button) { onArticleClick(30023, event.pubkey, dTag) }
+                            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.btn_read_article),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Normal,
+                            textDecoration = TextDecoration.Underline,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             }
             // Action bar
@@ -1744,19 +1726,14 @@ private fun FeedArticleItem(
                 hasUserZapped = hasUserZapped,
                 onAddToList = onAddToList,
                 isInList = isInList,
-                likeCount = likeCount,
-                repostCount = repostCount,
-                replyCount = replyCount,
-                zapSats = zapSats,
                 isZapAnimating = isZapAnimating,
                 isZapInProgress = isZapInProgress,
                 reactionEmojiUrls = eventReactionEmojiUrls,
                 resolvedEmojis = resolvedEmojis,
                 unicodeEmojis = unicodeEmojis,
                 onOpenEmojiLibrary = onOpenEmojiLibrary,
-                modifier = Modifier.padding(horizontal = 4.dp)
+                modifier = Modifier.bleed(start = ActionBarInset, end = ActionBarInset).fillMaxWidth()
             )
-        }
     }
 }
 
@@ -1789,7 +1766,7 @@ private fun RelayPickerDialog(
         text = {
             Column {
                 // URL bar
-                androidx.compose.material3.OutlinedTextField(
+                io.github.letdown2491.satori.ui.component.OutlinedTextField(
                     value = urlInput,
                     onValueChange = {
                         urlInput = it
@@ -1892,7 +1869,7 @@ private fun RelayPickerDialog(
                                 stringResource(R.string.tab_favorites),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = SatoriThemeColors.linkColor,
                                 modifier = Modifier.padding(bottom = 4.dp)
                             )
                         }
@@ -1933,18 +1910,18 @@ private fun RelayPickerDialog(
                                 stringResource(R.string.tab_relay_sets),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = SatoriThemeColors.linkColor,
                                 modifier = Modifier.weight(1f)
                             )
                             Surface(
                                 onClick = { showCreateSet = !showCreateSet },
                                 shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                                color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Text(
                                     stringResource(R.string.btn_new_set),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = SatoriThemeColors.linkColor,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
@@ -1956,7 +1933,7 @@ private fun RelayPickerDialog(
                                 modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                androidx.compose.material3.OutlinedTextField(
+                                io.github.letdown2491.satori.ui.component.OutlinedTextField(
                                     value = newSetName,
                                     onValueChange = { newSetName = it },
                                     placeholder = { Text(stringResource(R.string.placeholder_set_name)) },
@@ -2024,13 +2001,13 @@ private fun RelayPickerDialog(
                                 Surface(
                                     onClick = { onSelectRelaySet(relaySet) },
                                     shape = RoundedCornerShape(8.dp),
-                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 2.dp, bottom = 2.dp)
                                 ) {
                                     Text(
                                         stringResource(R.string.tab_combined_feed),
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary,
+                                        color = SatoriThemeColors.linkColor,
                                         fontWeight = FontWeight.Medium,
                                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                                     )
@@ -2073,7 +2050,7 @@ private fun RelayPickerDialog(
                                 stringResource(R.string.tab_all_relays),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = SatoriThemeColors.linkColor,
                                 modifier = Modifier.padding(bottom = 4.dp)
                             )
                         }
@@ -2146,8 +2123,8 @@ private fun ListPickerDialog(
                         Surface(
                             onClick = { onSelect(list) },
                             color = if (selectedList?.dTag == list.dTag)
-                                MaterialTheme.colorScheme.primaryContainer
-                            else MaterialTheme.colorScheme.surface,
+                                MaterialTheme.colorScheme.outline
+                            else Color.Transparent,
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
                         ) {
@@ -2174,7 +2151,7 @@ private fun ListPickerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    androidx.compose.material3.OutlinedTextField(
+                    io.github.letdown2491.satori.ui.component.OutlinedTextField(
                         value = newListName,
                         onValueChange = { newListName = it },
                         placeholder = { Text("New list name") },
@@ -2285,7 +2262,7 @@ private fun HashtagPickerDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                             ) {
-                                androidx.compose.material3.OutlinedTextField(
+                                io.github.letdown2491.satori.ui.component.OutlinedTextField(
                                     value = renameText,
                                     onValueChange = { renameText = it },
                                     singleLine = true,
@@ -2372,7 +2349,7 @@ private fun HashtagPickerDialog(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.fillMaxWidth().padding(start = 8.dp, bottom = 4.dp)
                                 ) {
-                                    androidx.compose.material3.OutlinedTextField(
+                                    io.github.letdown2491.satori.ui.component.OutlinedTextField(
                                         value = newHashtagText,
                                         onValueChange = { input ->
                                             newHashtagText = input.removePrefix("#").filter { c -> c.isLetterOrDigit() || c == '_' }
@@ -2411,7 +2388,7 @@ private fun HashtagPickerDialog(
                                 ) {
                                     set.hashtags.sorted().forEach { tag ->
                                         Surface(
-                                            shape = RoundedCornerShape(16.dp),
+                                            shape = RoundedCornerShape(12.dp),
                                             color = MaterialTheme.colorScheme.surfaceVariant,
                                             modifier = Modifier.combinedClickable(
                                                 onClick = { onSelectHashtag(tag) },
@@ -2421,7 +2398,7 @@ private fun HashtagPickerDialog(
                                             Text(
                                                 "#$tag",
                                                 style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.primary,
+                                                color = SatoriThemeColors.linkColor,
                                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                                             )
                                         }
@@ -2440,7 +2417,7 @@ private fun HashtagPickerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    androidx.compose.material3.OutlinedTextField(
+                    io.github.letdown2491.satori.ui.component.OutlinedTextField(
                         value = newSetName,
                         onValueChange = { newSetName = it },
                         placeholder = { Text(stringResource(R.string.placeholder_new_set_name)) },
@@ -2605,7 +2582,6 @@ private fun NewNotesButton(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                shadowElevation = 4.dp,
                 modifier = Modifier.combinedClickable(
                     onClick = onClick,
                     onLongClick = { showMenu = true }
@@ -2622,7 +2598,7 @@ private fun NewNotesButton(
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        stringResource(R.string.new_notes_button, count),
+                        androidx.compose.ui.res.pluralStringResource(R.plurals.new_notes_button, count, count),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -2675,7 +2651,7 @@ private fun RelayFeedBar(
         is RelayFeedStatus.Streaming -> SatoriThemeColors.repostColor
         is RelayFeedStatus.Connecting, is RelayFeedStatus.Subscribing -> SatoriThemeColors.paidColor
         is RelayFeedStatus.Disconnected, is RelayFeedStatus.ConnectionFailed,
-        is RelayFeedStatus.TimedOut -> androidx.compose.ui.graphics.Color(0xFFFF5252)
+        is RelayFeedStatus.TimedOut -> MaterialTheme.colorScheme.error
         is RelayFeedStatus.RateLimited, is RelayFeedStatus.BadRelay,
         is RelayFeedStatus.Cooldown -> SatoriThemeColors.zapColor
         else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -2731,7 +2707,7 @@ private fun RelayFeedBar(
                 // Favorite star
                 Surface(
                     onClick = onToggleFavorite,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = androidx.compose.ui.graphics.Color.Transparent
                 ) {
                     Text(
@@ -2746,7 +2722,7 @@ private fun RelayFeedBar(
                 // Add to set pill
                 Surface(
                     onClick = { showSetPicker = true },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Text(
@@ -2760,7 +2736,7 @@ private fun RelayFeedBar(
                 // Details pill
                 Surface(
                     onClick = onViewDetails,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Text(
@@ -2771,7 +2747,7 @@ private fun RelayFeedBar(
                     )
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
         }
     }
 
@@ -2806,7 +2782,7 @@ private fun RelayFeedBar(
                                         Text(
                                             "\u2713",
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.primary
+                                            color = SatoriThemeColors.linkColor
                                         )
                                     }
                                 }
@@ -2814,10 +2790,10 @@ private fun RelayFeedBar(
                         }
                         HorizontalDivider(
                             modifier = Modifier.padding(vertical = 8.dp),
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                            color = MaterialTheme.colorScheme.outline
                         )
                     }
-                    androidx.compose.material3.OutlinedTextField(
+                    io.github.letdown2491.satori.ui.component.OutlinedTextField(
                         value = newSetName,
                         onValueChange = { newSetName = it },
                         placeholder = { Text(stringResource(R.string.placeholder_new_set_name)) },
@@ -2854,7 +2830,7 @@ private fun RelaySetFeedBar(
         is RelayFeedStatus.Streaming -> SatoriThemeColors.repostColor
         is RelayFeedStatus.Connecting, is RelayFeedStatus.Subscribing -> SatoriThemeColors.paidColor
         is RelayFeedStatus.Disconnected, is RelayFeedStatus.ConnectionFailed,
-        is RelayFeedStatus.TimedOut -> androidx.compose.ui.graphics.Color(0xFFFF5252)
+        is RelayFeedStatus.TimedOut -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
@@ -2892,7 +2868,7 @@ private fun RelaySetFeedBar(
                     )
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
         }
     }
 }
@@ -3040,7 +3016,7 @@ fun BroadcastStatusBar(
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surfaceContainer,
-            shadowElevation = 2.dp
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),

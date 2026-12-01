@@ -117,7 +117,7 @@ class Relay(
                     _connectionErrors.tryEmit(ConsoleLogEntry(
                         relayUrl = config.url,
                         type = ConsoleLogType.CONN_FAILURE,
-                        message = "Too many reconnect attempts — cooling off for ${BACKOFF_COOLDOWN_MS / 1000 / 60} min"
+                        message = "Too many reconnect attempts. Cooling off for ${BACKOFF_COOLDOWN_MS / 1000 / 60} min"
                     ))
                     return
                 }

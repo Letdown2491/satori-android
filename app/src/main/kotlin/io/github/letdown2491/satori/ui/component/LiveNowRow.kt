@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -34,27 +33,14 @@ fun LiveNowRow(
     onStreamClick: (hostPubkey: String, dTag: String, relayHint: String?) -> Unit
 ) {
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 12.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(top = 10.dp, bottom = 6.dp)
     ) {
         // LIVE badge as the first item in the row
         item(key = "live-badge") {
-            Surface(
-                shape = RoundedCornerShape(6.dp),
-                color = Color(0xFFE53935)
-            ) {
-                Text(
-                    text = "LIVE",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp
-                    ),
-                    color = Color.White,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                )
-            }
+            LiveBadge()
         }
 
         items(streams, key = { it.aTagValue }) { stream ->
@@ -83,8 +69,8 @@ private fun LiveNowPill(
     val chatterCount = stream.chatters.size
 
     Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.background,
         modifier = Modifier
             .height(48.dp)
             .clickable(onClick = onClick)
@@ -94,7 +80,7 @@ private fun LiveNowPill(
             modifier = Modifier.padding(start = 4.dp, end = 14.dp, top = 4.dp, bottom = 4.dp)
         ) {
             // Streamer avatar
-            ProfilePicture(url = hostProfile?.picture, size = 40, onClick = null)
+            ProfilePicture(url = hostProfile?.picture, size = 32, onClick = null)
             Spacer(Modifier.width(10.dp))
             // Title
             Text(

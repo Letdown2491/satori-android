@@ -71,7 +71,7 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
             input.startsWith("npub1") -> loginWithNpub(input)
             input.length == 64 && input.all { it in '0'..'9' || it in 'a'..'f' } -> loginWithPubkeyHex(input)
             else -> {
-                _error.value = "Invalid key format — enter an nsec or npub"
+                _error.value = "Invalid key format. Enter an nsec or npub"
                 false
             }
         }

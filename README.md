@@ -76,3 +76,5 @@ To build Satori or contribute code, see [CONTRIBUTING.md](CONTRIBUTING.md). For 
 ## License
 
 Satori is available under the [MIT License](LICENSE). It's based on Dark Wisp and Wisp, and the original copyright notice is kept in the license.
+
+The Inter and Source Serif 4 fonts use the SIL Open Font License 1.1. Their licenses are in [`app/src/main/assets/licenses`](app/src/main/assets/licenses) and included in the app.

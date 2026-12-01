@@ -1,5 +1,8 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.foundation.layout.wrapContentWidth
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.component.BackButton
 import android.widget.Toast
 import kotlinx.coroutines.launch
 
@@ -16,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material3.Button
@@ -32,12 +34,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import io.github.letdown2491.satori.ui.component.OutlinedButton
+import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import io.github.letdown2491.satori.ui.component.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -97,16 +98,8 @@ fun PaymentTargetsScreen(
             TopAppBar(
                 title = { Text("Payment Targets") },
                 navigationIcon = {
-                    IconButton(onClick = { if (scanning) scanning = false else onBack() }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                    BackButton(onClick = { if (scanning) scanning = false else onBack() })
+                }
             )
         }
     ) { padding ->
@@ -324,7 +317,7 @@ fun PaymentTargetsScreen(
                         text = {
                             Text(
                                 "Custom\u2026",
-                                color = MaterialTheme.colorScheme.primary
+                                color = SatoriThemeColors.linkColor
                             )
                         },
                         onClick = {
@@ -397,7 +390,7 @@ fun PaymentTargetsScreen(
                     }
                 },
                 enabled = isDirty && !publishing,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().wrapContentWidth()
             ) {
                 if (publishing) {
                     CircularProgressIndicator(

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -28,7 +29,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +42,7 @@ import io.github.letdown2491.satori.nostr.ProfileData
 import io.github.letdown2491.satori.ui.component.FollowToggleButton
 import io.github.letdown2491.satori.ui.component.ProfilePicture
 import io.github.letdown2491.satori.ui.component.StackedAvatars
+import io.github.letdown2491.satori.ui.component.TextButton
 import io.github.letdown2491.satori.viewmodel.OnboardingViewModel
 import io.github.letdown2491.satori.viewmodel.SectionType
 import io.github.letdown2491.satori.viewmodel.SuggestionSection
@@ -134,7 +135,7 @@ fun OnboardingSuggestionsScreen(
             Button(
                 onClick = onContinue,
                 enabled = enabled && !saving,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().wrapContentWidth(),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 if (saving) {
@@ -202,7 +203,7 @@ private fun CreatorCards(
             Card(
                 modifier = Modifier.weight(1f),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -271,7 +272,7 @@ private fun ActiveNowSection(
             FilledTonalButton(
                 onClick = onToggleFollowAll,
                 enabled = enabled,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(12.dp),
                 colors = if (allSelected) ButtonDefaults.filledTonalButtonColors()
                 else ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.primary,

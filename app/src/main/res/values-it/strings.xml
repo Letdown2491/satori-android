@@ -70,7 +70,6 @@
     <string name="compose_quote">Cita</string>
     <string name="compose_placeholder">Cosa hai in mente?</string>
     <string name="compose_switch_to_text">Passa a Testo</string>
-    <string name="compose_switch_to_gallery">Passa a Galleria</string>
     <string name="compose_gallery_mode">Post Galleria</string>
     <string name="compose_gallery_placeholder">Aggiungi una descrizione per il tuo post galleria…</string>
     <string name="compose_gallery_tap_to_add">Tocca per aggiungere foto o video</string>
@@ -120,7 +119,6 @@
     <string name="btn_edit">Modifica</string>
     <string name="btn_add_preset">Aggiungi preimpostato</string>
     <string name="btn_paste">Incolla</string>
-    <string name="btn_back">Indietro</string>
     <string name="btn_clear">Cancella</string>
     <string name="btn_load_more">Carica altro</string>
     <string name="btn_try_anyway">Prova comunque</string>
@@ -384,10 +382,10 @@
     <string name="onboarding_welcome_back">Bentornato</string>
     <string name="onboarding_lets_get_set_up">Configuriamo il tuo account</string>
     <string name="onboarding_your_network_relays">La tua rete, i tuoi relay</string>
-    <string name="onboarding_network_description">Satori scopre quali relay usano i tuoi amici e si connette direttamente a questi relay. Questo significa consegne più veloci e meno post persi — nessun server centrale necessario.</string>
+    <string name="onboarding_network_description">Satori scopre quali relay usano i tuoi amici e si connette direttamente a questi relay. Questo significa consegne più veloci e meno post persi, nessun server centrale necessario.</string>
     <string name="onboarding_quick_follow">Segui rapidamente</string>
     <string name="onboarding_long_press_hint">Tieni premuta qualsiasi foto profilo per seguire o smettere di seguire</string>
-    <string name="onboarding_try_it">Prova — tieni premuta l\'immagine sopra</string>
+    <string name="onboarding_try_it">Prova: tieni premuta l\'immagine sopra</string>
     <string name="onboarding_lightning_wallet_info">Satori supporta zap con Nostr Wallet Connect. Puoi configurarlo in qualsiasi momento dalla schermata Portafoglio.</string>
     <string name="onboarding_setting_things_up">Configurazione in corso</string>
     <string name="onboarding_youre_all_set">Tutto pronto!</string>
@@ -439,7 +437,11 @@
     <string name="settings_new_notes_button">Pulsante Nuove Note</string>
     <string name="settings_hide_new_notes_button">Nascondi pulsante nuove note</string>
     <string name="settings_hide_new_notes_description">Nascondi il pulsante flottante che appare quando arrivano nuove note</string>
-    <string name="new_notes_button">%d nuove note</string>
+    <plurals name="new_notes_button">
+        <item quantity="one">%d nuova nota</item>
+        <item quantity="many">%d nuove note</item>
+        <item quantity="other">%d nuove note</item>
+    </plurals>
     <string name="new_notes_hide_temporary">Nascondi fino al riavvio dell\'app</string>
     <string name="new_notes_hide_forever">Nascondi per sempre</string>
     <string name="broadcast_mining">Mining PoW (%dk)…</string>
@@ -606,7 +608,6 @@
     <string name="splash_log_in">Accedi</string>
     <string name="online_now">Online ora</string>
     <string name="online_in_network">%d online nella tua rete</string>
-    <string name="cd_satori_logo">Logo Satori</string>
 
     <!-- NIP-29 Chat Rooms -->
     <string name="tab_direct_messages">Messaggi diretti</string>
@@ -706,7 +707,6 @@
     <string name="cd_mention">Menzione</string>
     <string name="cd_vote">Voto</string>
     <string name="cd_send_reply">Invia risposta</string>
-    <string name="cd_send_zap">Invia zap</string>
     <string name="cd_show_balance">Mostra saldo</string>
     <string name="cd_hide_balance">Nascondi saldo</string>
     <string name="onboarding_followed">Ora segui!</string>
@@ -849,4 +849,5 @@
     <string name="save_kept_changing">Non salvato. Nello stesso momento è stata fatta una modifica altrove. Riprova.</string>
     <string name="save_unconfirmed">Nessun relay ha confermato la modifica. Controllala prima di riprovare.</string>
     <string name="save_failed">Non salvato. Qualcosa è andato storto.</string>
+    <string name="btn_read_article">Leggi</string>
 </resources>

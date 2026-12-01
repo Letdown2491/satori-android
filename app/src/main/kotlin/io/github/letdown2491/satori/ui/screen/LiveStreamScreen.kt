@@ -33,7 +33,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -50,8 +49,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -84,17 +81,21 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.Nip19
+import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.nostr.hexToByteArray
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.LiveChatMessage
-import io.github.letdown2491.satori.nostr.NostrEvent
+import io.github.letdown2491.satori.ui.component.BackButton
 import io.github.letdown2491.satori.ui.component.EmojiReactionPopup
-import io.github.letdown2491.satori.ui.component.updateKeepScreenOn
 import io.github.letdown2491.satori.ui.component.InlineVideoPlayerWithFullscreen
+import io.github.letdown2491.satori.ui.component.LiveBadge
 import io.github.letdown2491.satori.ui.component.MediaMeta
 import io.github.letdown2491.satori.ui.component.ProfilePicture
 import io.github.letdown2491.satori.ui.component.RichContent
+import io.github.letdown2491.satori.ui.component.TopAppBar
+import io.github.letdown2491.satori.ui.component.updateKeepScreenOn
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.viewmodel.LiveStreamViewModel
 import kotlinx.coroutines.launch
 
@@ -156,13 +157,8 @@ fun LiveStreamScreen(
                 )
             },
             navigationIcon = {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                }
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.background
-            )
+                BackButton(onClick = onBack)
+            }
         )
 
         // Video player or thumbnail
@@ -337,7 +333,7 @@ fun LiveStreamScreen(
                             Text(
                                 text = "Chat...",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         innerTextField()
@@ -387,18 +383,7 @@ private fun StreamInfoBar(
             .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
         if (status == "live") {
-            Surface(
-                shape = RoundedCornerShape(4.dp),
-                color = Color(0xFFE53935),
-                modifier = Modifier.padding(end = 8.dp)
-            ) {
-                Text(
-                    text = "LIVE",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color.White,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                )
-            }
+            LiveBadge(Modifier.padding(end = 8.dp))
         }
         ProfilePicture(
             url = profile?.picture,
@@ -431,7 +416,7 @@ private fun StreamInfoBar(
                     text = formatZapSats(streamZapTotal),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = zapColor
+                    color = io.github.letdown2491.satori.ui.theme.SatoriThemeColors.zapTextColor
                 )
             }
         }
@@ -443,7 +428,7 @@ private fun StreamInfoBar(
                     shape = RoundedCornerShape(20.dp),
                     color = when {
                         isZapInProgress -> zapColor.copy(alpha = 0.5f)
-                        isZapAnimating -> Color(0xFF4CAF50)
+                        isZapAnimating -> SatoriThemeColors.repostColor
                         else -> zapColor
                     }
                 ) {
@@ -455,14 +440,14 @@ private fun StreamInfoBar(
                             CircularProgressIndicator(
                                 modifier = Modifier.size(14.dp),
                                 strokeWidth = 2.dp,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onPrimary
                             )
                         } else {
                             Icon(
                                 Icons.Filled.Bolt,
                                 contentDescription = "Zap this stream",
                                 modifier = Modifier.size(16.dp),
-                                tint = Color.White
+                                tint = MaterialTheme.colorScheme.onPrimary
                             )
                         }
                         Spacer(Modifier.width(4.dp))
@@ -474,7 +459,7 @@ private fun StreamInfoBar(
                             },
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 }
@@ -505,8 +490,8 @@ private fun ZapAnnouncementBubble(
 
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = zapColor.copy(alpha = 0.1f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, zapColor.copy(alpha = 0.3f)),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
@@ -548,7 +533,7 @@ private fun ZapAnnouncementBubble(
                         text = formatZapSats(message.zapAmountSats),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = zapColor
+                        color = io.github.letdown2491.satori.ui.theme.SatoriThemeColors.zapTextColor
                     )
                     Text(
                         text = " sats",
@@ -684,7 +669,7 @@ private fun LiveChatBubble(
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     Spacer(Modifier.width(6.dp))
-                    val iconTint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    val iconTint = MaterialTheme.colorScheme.onSurfaceVariant
                     // Reply
                     Icon(
                         Icons.Outlined.ChatBubbleOutline,
@@ -755,7 +740,7 @@ private fun LiveChatBubble(
                                 text = formatZapSats(zapSats),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontSize = 10.sp,
-                                color = io.github.letdown2491.satori.ui.theme.SatoriThemeColors.zapColor
+                                color = io.github.letdown2491.satori.ui.theme.SatoriThemeColors.zapTextColor
                             )
                         }
                     }
@@ -779,7 +764,7 @@ private fun LiveChatBubble(
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
                             .clip(RoundedCornerShape(6.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Box(
@@ -796,7 +781,7 @@ private fun LiveChatBubble(
                             Text(
                                 text = replyName,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = SatoriThemeColors.linkColor,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
@@ -831,8 +816,8 @@ private fun LiveChatBubble(
                             val shortcode = if (emoji.startsWith(":") && emoji.endsWith(":")) emoji.removeSurrounding(":") else null
                             val emojiUrl = shortcode?.let { resolvedEmojis[it] }
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = if (isMe) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (isMe) MaterialTheme.colorScheme.outline
                                         else MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.clickable { onReact(message.id, message.senderPubkey, emoji) }
                             ) {
@@ -888,7 +873,7 @@ private fun LiveChatBubble(
                     Icon(
                         Icons.Default.MoreVert,
                         contentDescription = stringResource(R.string.cd_more_options),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
                 }

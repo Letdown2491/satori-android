@@ -70,7 +70,6 @@
     <string name="compose_quote">Citer</string>
     <string name="compose_placeholder">À quoi pensez-vous ?</string>
     <string name="compose_switch_to_text">Passer en Texte</string>
-    <string name="compose_switch_to_gallery">Passer en Galerie</string>
     <string name="compose_gallery_mode">Publication Galerie</string>
     <string name="compose_gallery_placeholder">Ajoutez une description à votre publication galerie…</string>
     <string name="compose_gallery_tap_to_add">Appuyez pour ajouter des photos ou vidéos</string>
@@ -120,7 +119,6 @@
     <string name="btn_edit">Modifier</string>
     <string name="btn_add_preset">Ajouter un préréglage</string>
     <string name="btn_paste">Coller</string>
-    <string name="btn_back">Retour</string>
     <string name="btn_clear">Effacer</string>
     <string name="btn_load_more">Charger plus</string>
     <string name="btn_try_anyway">Essayer quand même</string>
@@ -384,10 +382,10 @@
     <string name="onboarding_welcome_back">Bon retour</string>
     <string name="onboarding_lets_get_set_up">Paramons votre compte</string>
     <string name="onboarding_your_network_relays">Votre réseau, vos relais</string>
-    <string name="onboarding_network_description">Satori découvre quels relais vos amis utilisent réellement, puis se connecte directement à ces relais. Cela signifie une livraison plus rapide et moins de posts manqués — aucun serveur central nécessaire.</string>
+    <string name="onboarding_network_description">Satori découvre quels relais vos amis utilisent réellement, puis se connecte directement à ces relais. Cela signifie une livraison plus rapide et moins de posts manqués, aucun serveur central nécessaire.</string>
     <string name="onboarding_quick_follow">Suivi rapide</string>
     <string name="onboarding_long_press_hint">Appuyez longuement sur n\'importe quelle photo de profil pour suivre ou ne plus suivre</string>
-    <string name="onboarding_try_it">Essayez — appuyez longuement sur l\'image ci-dessus</string>
+    <string name="onboarding_try_it">Essayez: appuyez longuement sur l\'image ci-dessus</string>
     <string name="onboarding_lightning_wallet_info">Satori prend en charge les zaps avec Nostr Wallet Connect. Vous pouvez le configurer à tout moment depuis l\'écran Portefeuille.</string>
     <string name="onboarding_setting_things_up">Configuration en cours</string>
     <string name="onboarding_youre_all_set">Vous êtes prêt !</string>
@@ -439,7 +437,11 @@
     <string name="settings_new_notes_button">Bouton Nouvelles Notes</string>
     <string name="settings_hide_new_notes_button">Masquer le bouton nouvelles notes</string>
     <string name="settings_hide_new_notes_description">Masquer le bouton flottant qui apparaît quand de nouvelles notes arrivent</string>
-    <string name="new_notes_button">%d nouvelles notes</string>
+    <plurals name="new_notes_button">
+        <item quantity="one">%d nouvelle note</item>
+        <item quantity="many">%d nouvelles notes</item>
+        <item quantity="other">%d nouvelles notes</item>
+    </plurals>
     <string name="new_notes_hide_temporary">Masquer jusqu\'au redémarrage de l\'app</string>
     <string name="new_notes_hide_forever">Masquer pour toujours</string>
     <string name="broadcast_mining">Minage PoW (%dk)…</string>
@@ -606,7 +608,6 @@
     <string name="splash_log_in">Se connecter</string>
     <string name="online_now">En ligne maintenant</string>
     <string name="online_in_network">%d en ligne dans votre réseau</string>
-    <string name="cd_satori_logo">Logo Satori</string>
 
     <!-- NIP-29 Chat Rooms -->
     <string name="tab_direct_messages">Messages directs</string>
@@ -706,7 +707,6 @@
     <string name="cd_mention">Mention</string>
     <string name="cd_vote">Vote</string>
     <string name="cd_send_reply">Envoyer la réponse</string>
-    <string name="cd_send_zap">Envoyer un zap</string>
     <string name="cd_show_balance">Afficher le solde</string>
     <string name="cd_hide_balance">Masquer le solde</string>
     <string name="onboarding_followed">Suivi !</string>
@@ -848,4 +848,5 @@
     <string name="save_kept_changing">Non enregistré. Une autre modification a été faite ailleurs en même temps. Réessayez.</string>
     <string name="save_unconfirmed">Aucun relais n\'a confirmé la modification. Vérifiez-la avant de réessayer.</string>
     <string name="save_failed">Non enregistré. Une erreur s\'est produite.</string>
+    <string name="btn_read_article">Lire</string>
 </resources>

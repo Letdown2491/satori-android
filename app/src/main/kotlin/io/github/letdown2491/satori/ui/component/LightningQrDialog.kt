@@ -51,7 +51,7 @@ fun LightningQrDialog(lud16: String, onDismiss: () -> Unit) {
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface,
             modifier = Modifier
                 .fillMaxWidth()
@@ -75,7 +75,7 @@ fun LightningQrDialog(lud16: String, onDismiss: () -> Unit) {
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(256.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .background(androidx.compose.ui.graphics.Color.White)
                         .padding(8.dp)
                 ) {

@@ -70,7 +70,6 @@
     <string name="compose_quote">인용</string>
     <string name="compose_placeholder">무슨 생각을 하고 있나요?</string>
     <string name="compose_switch_to_text">텍스트로 전환</string>
-    <string name="compose_switch_to_gallery">갤러리로 전환</string>
     <string name="compose_gallery_mode">갤러리 게시물</string>
     <string name="compose_gallery_placeholder">갤러리 게시물에 설명 추가…</string>
     <string name="compose_gallery_tap_to_add">사진 또는 비디오를 추가하려면 탭하세요</string>
@@ -120,7 +119,6 @@
     <string name="btn_edit">편집</string>
     <string name="btn_add_preset">프리셋 추가</string>
     <string name="btn_paste">붙여넣기</string>
-    <string name="btn_back">뒤로</string>
     <string name="btn_clear">지우기</string>
     <string name="btn_load_more">더 보기</string>
     <string name="btn_try_anyway">그래도 시도</string>
@@ -384,10 +382,10 @@
     <string name="onboarding_welcome_back">다시 오신 것을 환영합니다</string>
     <string name="onboarding_lets_get_set_up">계정을 설정해 드릴게요</string>
     <string name="onboarding_your_network_relays">당신의 네트워크, 당신의 릴레이</string>
-    <string name="onboarding_network_description">Satori는 친구들이 실제로 사용하는 릴레이를 발견하고 직접 연결합니다. 이를 통해 더 빠른 전달과 누락된 게시물 감소—중앙 서버 불필요.</string>
+    <string name="onboarding_network_description">Satori는 친구들이 실제로 사용하는 릴레이를 발견하고 직접 연결합니다. 이를 통해 더 빠른 전달과 누락된 게시물 감소, 중앙 서버 불필요.</string>
     <string name="onboarding_quick_follow">빠른 팔로우</string>
     <string name="onboarding_long_press_hint">프로필 사진을 길게 누르면 팔로우/언팔로우 가능</string>
-    <string name="onboarding_try_it">사용해보세요— 위 사진을 길게 누르세요</string>
+    <string name="onboarding_try_it">사용해보세요: 위 사진을 길게 누르세요</string>
     <string name="onboarding_lightning_wallet_info">Satori는 Nostr Wallet Connect를 통한 잽을 지원합니다. 지갑 화면에서 언제든지 설정할 수 있습니다.</string>
     <string name="onboarding_setting_things_up">설정 중</string>
     <string name="onboarding_youre_all_set">준비 완료!</string>
@@ -439,7 +437,9 @@
     <string name="settings_new_notes_button">새 노트 버튼</string>
     <string name="settings_hide_new_notes_button">새 노트 버튼 숨기기</string>
     <string name="settings_hide_new_notes_description">새 노트가 도착했을 때 나타나는 플로팅 버튼 숨기기</string>
-    <string name="new_notes_button">%d개의 새 노트</string>
+    <plurals name="new_notes_button">
+        <item quantity="other">%d개의 새 노트</item>
+    </plurals>
     <string name="new_notes_hide_temporary">앱 재시작 시까지 숨기기</string>
     <string name="new_notes_hide_forever">영구 숨기기</string>
     <string name="broadcast_mining">PoW 채굴 중 (%dk)…</string>
@@ -606,7 +606,6 @@
     <string name="splash_log_in">로그인</string>
     <string name="online_now">현재 온라인</string>
     <string name="online_in_network">네트워크에서 %d명 온라인</string>
-    <string name="cd_satori_logo">Satori 로고</string>
 
     <!-- NIP-29 Chat Rooms -->
     <string name="tab_direct_messages">다이렉트 메시지</string>
@@ -706,7 +705,6 @@
     <string name="cd_mention">멘션</string>
     <string name="cd_vote">투표</string>
     <string name="cd_send_reply">답글 보내기</string>
-    <string name="cd_send_zap">잽 보내기</string>
     <string name="cd_show_balance">잔액 표시</string>
     <string name="cd_hide_balance">잔액 숨기기</string>
     <string name="onboarding_followed">팔로우했습니다!</string>
@@ -848,4 +846,5 @@
     <string name="save_kept_changing">저장되지 않았습니다. 동시에 다른 곳에서 변경되었습니다. 다시 시도하세요.</string>
     <string name="save_unconfirmed">변경 사항을 확인한 릴레이가 없습니다. 다시 시도하기 전에 변경 사항을 확인하세요.</string>
     <string name="save_failed">저장되지 않았습니다. 문제가 발생했습니다.</string>
+    <string name="btn_read_article">읽기</string>
 </resources>

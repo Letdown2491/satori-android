@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.viewmodel.thread.ThreadItem
 
 /**
@@ -33,7 +34,7 @@ fun CollapsedRepliesRow(
     modifier: Modifier = Modifier
 ) {
     val indent = threadIndentDp(item.depth)
-    val lineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val lineColor = MaterialTheme.colorScheme.outlineVariant
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -52,7 +53,7 @@ fun CollapsedRepliesRow(
         Text(
             text = pluralStringResource(R.plurals.thread_continue, item.hiddenCount, item.hiddenCount),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary
+            color = SatoriThemeColors.linkColor
         )
     }
 }
