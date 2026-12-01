@@ -11,10 +11,14 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first for build commands, code layout an
 
 ## How it works
 
-- **Data:** most state is in memory. ObjectBox saves selected events, decrypted DMs and group data. Settings use SharedPreferences. Private keys and NWC connections use EncryptedSharedPreferences.
+- **Data:** most state is in memory. ObjectBox saves selected events, decrypted DMs and group data. Settings use SharedPreferences. Private keys, bunker connections and NWC connections use EncryptedSharedPreferences.
 - **Relays:** `RelayPool` manages connections and has separate limits for regular, DM and temporary relays. `OutboxRouter` chooses relays using NIP-65. `RelayScoreBoard` compares relays by author coverage.
 - **Events:** `EventRouter` handles incoming events. Don't make it wait for a signer, because the user may take a while to respond.
-- **Signing:** `LocalSigner` uses a key saved on the phone. `RemoteSigner` uses a NIP-55 app, first in the background through ContentResolver, then by opening the app through `SignerIntentBridge`. Check every signer reply before using it.
+- **Signing:** `LocalSigner` uses a key saved on the phone. `RemoteSigner` uses a NIP-55 app, first in the background through ContentResolver, then by opening the app through `SignerIntentBridge`. `BunkerSigner` uses a NIP-46 remote signer. Check every signer reply before using it.
+- **Bunkers:** `BunkerClient` matches replies to requests, and `BunkerRelays` manages its own relay connections, separate from `RelayPool`. They only use the connection's own key. Never save or log the link's secret. See `.claude/nips/46-remote-signing.md`.
+- **Accounts:** a switch stops `FeedViewModel.accountWork` and waits for it to finish before changing keys. If a signer may reply late, call `ensureActive()` before sending or saving anything.
+- **New post:** `PostPublisher` handles publishing, the undo countdown and which post is on screen. `ComposeViewModel` copies everything a post needs when Publish is tapped.
+- **Feed filters:** posts loaded by one filter don't appear in another until it has loaded back to the same date. See `FeedGaps.kt`.
 - **Edits:** `ReplaceableEventEditor` gets the newest event from enough relays, applies the edit, signs it, then checks for newer changes before publishing. Use `RelayPool.publishNow()` there, not `send()`, because `send()` can queue an event and publish it later.
 - **Encryption:** secp256k1 signs events. NIP-44 uses ECDH, HKDF, ChaCha20 and HMAC-SHA256.
 

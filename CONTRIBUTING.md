@@ -45,7 +45,12 @@ The code is in `app/src/main/kotlin/io/github/letdown2491/satori/`.
 - Use `StateFlow` for UI state and `SharedFlow` for relay events.
 - Put protocol code in the matching `nostr/NipXX.kt` file, and keep UI code out of it.
 - Use `Dispatchers.Default` for CPU-heavy work and `Dispatchers.IO` for network and disk work.
-- Use `NostrSigner` for anything the user signs, encrypts or decrypts, so it works with signer apps. Handle declined requests.
+- Use `NostrSigner` for anything the user signs, encrypts or decrypts, so it works with signer apps and bunkers. Handle declined requests and `SignerUnavailableException`.
+- **Use the right key.** In anonymous mode, the current key isn't the account's:
+  - To sign, decrypt or request data from relays, use `keyRepo.identity` or `FeedViewModel.getUserPubkey()`.
+  - To open the account's saved data, use `keyRepo.getPubkeyHex()`.
+- Use `FeedViewModel.accountWork` or `ReplaceableEventSaver` for work that sends or saves something for an account, so it stops when the account changes. Let `CancellationException` through.
+- Never save decrypted private posts with `EventPersistence`. All accounts share that database.
 - **Edit published profiles, relays and lists with `ReplaceableEventEditor`**, usually through `ReplaceableEventSaver`. Change only what the user edited. Never rebuild a list from what's on screen or saved on the phone, because that can erase data. Status, drafts, the NWC backup and anonymous profiles are the only exceptions, because each replaces its whole content by design.
 - Never bulk-delete kind 30078 events. Other apps use them too. Satori's wallet backup uses the d-tag `nwc-wallet-backup`.
 
@@ -55,4 +60,4 @@ The code is in `app/src/main/kotlin/io/github/letdown2491/satori/`.
 2. Make one focused change. Add tests if it changes behavior, and update the docs and changelog if needed.
 3. Run the tests and lint. Try app changes on a device, using a **throwaway account** for anything that signs or publishes.
 4. Use a short commit message, such as `fix: handle relay timeout`.
-5. Open a pull request against `main`. Explain what changed, why and how you tested it.
+5. Open a pull request against `main`. Explain what changed, why and how you tested it. GitHub builds the app and runs lint, unless you only changed documentation. It doesn't run the unit tests.

@@ -1,20 +1,34 @@
-# Satori for Android
+<p align="center">
+  <img src="app/src/main/ic_launcher-playstore.png" width="96" alt="">
+</p>
 
-Satori is a [Nostr](https://nostr.com) app for Android. It reads posts from the relays people publish to, and sends replies to the relays they read.
+<h1 align="center">Satori for Android</h1>
 
-Satori continues [Dark Wisp](https://github.com/barrydeen/dark-wisp-android), which is no longer maintained. There's also [Satori for desktop](https://github.com/Letdown2491/satori-desktop).
+<p align="center"><strong>Nostr, with clarity.</strong></p>
+
+Satori is a calm, open-source [Nostr](https://nostr.com) app for Android. Like and repost counts stay out of the way until you ask for them, spam is filtered on your phone, and your private key can stay in a signer app or bunker. It's also on [desktop](https://github.com/Letdown2491/satori-desktop).
+
+<p align="center">
+  <img src="docs/screenshots/timeline.png" width="19%" alt="The Home feed, with the New post button in the center of the bottom bar">
+  <img src="docs/screenshots/start.png" width="19%" alt="Satori's start screen">
+  <img src="docs/screenshots/login.png" width="19%" alt="The sign-in page, with a field for an npub or bunker link and a button to sign in with a signer app">
+  <img src="docs/screenshots/relays.png" width="19%" alt="The Your network, your relays setup screen">
+  <img src="docs/screenshots/wallet.png" width="19%" alt="The Nostr Wallet Connect screen, where you connect or restore a wallet">
+</p>
 
 > **Early development:** there are no Satori releases yet. To try it, [build it yourself](CONTRIBUTING.md#build-the-app).
 
 ## Features
 
 - **Posts:** notes, replies, reposts, reactions, custom emoji, polls, pictures, videos and drafts. You can also read articles and watch live streams.
-- **Feeds:** follows, lists, hashtags and relays. You can also search for people and posts.
+- **Relays:** Satori reads posts from the relays people publish to, and sends replies to the relays they read.
+- **Feeds:** follows, lists, hashtags and relays. On Home, you can show only notes, articles, photos, videos or polls, except in relay feeds. You can also search for people and posts.
 - **Messages:** private messages (NIP-17) and group chats (NIP-29).
 - **Zaps:** connect your own Lightning wallet with Nostr Wallet Connect (NWC). Satori doesn't include a wallet.
 - **Filtering:** mute people and words, block relays, and filter spam on your phone. You can also limit what you see to your wider social network.
 - **Media:** upload to the Blossom servers you choose.
 - **Accounts:** switch between several accounts, or post from a temporary anonymous one.
+- **Appearance:** light and dark colors, and a choice of themes. Satori is available in 11 languages.
 
 ## Getting started
 
@@ -25,9 +39,11 @@ Choose how to sign in:
 | Option | What happens |
 |---|---|
 | **Signer app (recommended)** | A NIP-55 signer such as [Amber](https://github.com/greenart7c3/Amber) keeps your private key. Satori asks it to sign and decrypt. |
-| **Private key (`nsec`)** | Satori stores your key, encrypted, on your phone. |
+| **Bunker link (`bunker://`)** | A NIP-46 remote signer, or bunker, keeps your private key and signs over relays. Paste the link it gives you. Links often work only once. |
 | **Public key (`npub`)** | Read-only. You can browse, but not post or react. |
-| **New account** | Satori creates a key. Back it up, because **nobody can recover it for you**. |
+| **New account** | Satori creates a private key (`nsec`) and stores it, encrypted, on your phone. Back it up, because **nobody can recover it for you**. |
+
+**You can't sign in with an `nsec`.** Logging out deletes the key saved on your phone. Before you log out of an account you created in Satori, add its key to a signer app or bunker so you can sign in again. You can copy the key from **Keys** in the menu.
 
 ## Privacy and safety
 
@@ -35,12 +51,16 @@ Choose how to sign in:
 - **Private messages:** messages are encrypted when sent. Set your DM relays in relay settings so people know where to send messages.
 - **Group chats:** messages aren't end-to-end encrypted, so the group's relay can read them.
 - **Relay sign-in:** some relays ask you to prove who you are. Satori can answer your own relays automatically. It asks the first time another relay it uses for private messages or group chats needs this.
+- **Bunkers:** requests are encrypted, and each connection uses its own key. Satori saves that key encrypted and deletes it when you log out. It never saves the link's secret. If your bunker needs approval on a web page, Satori asks before opening it. That page opens in your browser, so it doesn't use Satori's Tor connection.
 - **Tor:** a built-in Tor option is available in the menu and before you sign in.
-- **Anonymous mode:** Satori posts with a new temporary key. Relays can still see your IP address.
+- **Anonymous mode:** Satori uses a new temporary key, and your account's relay, media server and payment address settings are hidden. Relays can still see your IP address. Satori doesn't use your connected wallet, so you can't send zaps from it.
 - **Wallet backup:** Satori encrypts your NWC connection and saves it to your relays so you can restore it later. Anyone with your private key can decrypt it, so set a spending limit in your wallet.
 - **Crash reports:** these stay on your phone unless you copy and share them.
 
 ## Supported NIPs
+
+<details>
+<summary>Show all supported NIPs</summary>
 
 | NIP | Used for |
 |---|---|
@@ -56,6 +76,7 @@ Choose how to sign in:
 | 29 | Group chats |
 | 30 | Custom emoji |
 | 37 | Drafts |
+| 46 | Remote signers (bunkers) |
 | 47, 57 | Wallet connections and zaps |
 | 53 | Live streams and their chat |
 | 55 | Android signer apps |
@@ -67,14 +88,16 @@ Choose how to sign in:
 
 NIP-04 is only used for compatibility with some wallets and for private zaps. Satori doesn't support NIP-04 messages. It also supports Blossom media servers.
 
+</details>
+
 ## Help and contributing
 
-[Report a bug or suggest a feature](https://github.com/Letdown2491/satori-android/issues). For bugs, include your phone model, Android version and the steps that cause the problem. **Never share your `nsec` or wallet connection string.** Check crash logs for personal details before posting them.
+[Report a bug or suggest a feature](https://github.com/Letdown2491/satori-android/issues). For bugs, include your phone model, Android version and the steps that cause the problem. **Never share your `nsec`, bunker link or wallet connection string.** Check crash logs for personal details before posting them.
 
 To build Satori or contribute code, see [CONTRIBUTING.md](CONTRIBUTING.md). For recent changes, see the [changelog](CHANGELOG.md).
 
 ## License
 
-Satori is available under the [MIT License](LICENSE). It's based on Dark Wisp and Wisp, and the original copyright notice is kept in the license.
+Satori is available under the [MIT License](LICENSE). It continues [Dark Wisp](https://github.com/barrydeen/dark-wisp-android), which is no longer maintained and was based on Wisp. The original copyright notice is kept in the license.
 
 The Inter and Source Serif 4 fonts use the SIL Open Font License 1.1. Their licenses are in [`app/src/main/assets/licenses`](app/src/main/assets/licenses) and included in the app.

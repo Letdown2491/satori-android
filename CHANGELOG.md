@@ -15,12 +15,25 @@ The first version since Satori took over from Dark Wisp.
 - The original developer's relays (`relay.wisp.talk` and `news.utxo.one`), their account and the News section from onboarding. Group chats still use `chat.wisp.talk` as their default relay.
 - Everything that used `nostrarchives.com`: Trending feeds and trending posts in For You, live user counts, post scheduling, its indexer relay, and sorting profiles by likes, reposts, zaps or replies. A saved Trending feed opens as For You. **Before updating, cancel any scheduled posts you don't want published**: this version cannot show or cancel them. Drafts are unaffected.
 
+- Signing in with a private key (`nsec`). Use a signer app or a bunker link instead. Accounts already signed in this way still work, and you can still create new ones. **If you log out, you can't sign in again with your `nsec`, so first back it up and add it to a signer app or bunker.**
+- The online count on Home.
+- A hidden test crash in the side menu.
+
+### Added
+- Sign in with a remote signer by pasting its `bunker://` link (NIP-46). Satori tells the signer its name, website and icon, switches relays when the signer asks, and can open its approval page after checking with you. Logging out ends the connection.
+- Articles now have their own option in the Home feed filter.
+- Support for NIP-44 messages of 64 KB or more, up to 1 MB. Relays may have lower limits.
+
 ### Changed
+- The Home feed filter is now a dropdown: Everything, Notes, Articles, Photos, Videos and Polls. Photos and videos are now separate. Notes includes quotes and reposted notes, but no longer includes articles. Articles, Photos, Videos and Polls also load older posts when you choose them. The filter is hidden on relay feeds, where it never worked.
+- Going back during the undo countdown now stops the post and keeps your text. Go back again to leave. If a post fails after you leave the page, you'll see a message.
 - Renamed the app to Satori, with the same icon as Satori for desktop. The launch, sign-in and other app screens use it too. Posts, zaps and wallet backups now use `Satori` as the client name. The new tagline is "Nostr, with clarity."
 - Redesigned the app to match Satori for desktop:
   - The new Satori theme, with light and dark colors, is now the default. Themes and accent colors you've already chosen are kept, and the other themes are still available.
   - Text uses Inter, and article titles use Source Serif 4. Both fonts come with the app, so nothing is downloaded.
   - The bottom tabs and post buttons have new icons. Zaps use a bolt unless you chose the Bitcoin icon.
+  - The bottom tabs are now Home, Search, Notifications and Messages, with a New post button in the center. It replaces the floating button on Home, always starts a new post, and the tabs are hidden while you write.
+  - Wallet has moved from the bottom tabs to the side menu, including for watch-only accounts. It's hidden there in anonymous mode.
   - Feeds have more space and no lines between posts. Replies can show a line from the original post, unless the post or its thread is muted, or it has a content warning.
   - Counts are no longer shown under posts. Where available, tap the arrow next to the buttons to see reactions, zaps and reposts. Quote now has its own button.
   - Quotes show only the name, time and content. Tap one to open the post and use its buttons.
@@ -46,6 +59,12 @@ The first version since Satori took over from Dark Wisp.
 - Quotes inside other quotes, and quotes without post buttons, now hide posts with content warnings until you tap to show them.
 - Uploads now follow the Blossom rules for signing in to media servers, with no exceptions for individual servers. Servers that don't follow them may reject uploads. If an upload fails, the error shows each server and what went wrong.
 - The app no longer crashes when a message has several images to swipe through. This applies to direct messages and group chats, including messages that quote a gallery post.
+- Wallet now opens on its main page and has a back button there. The phone's Back button goes back through Wallet's pages before leaving it.
+- Starting a new post while another is publishing no longer erases your text, changes its settings or closes the wrong screen.
+- With proof of work on, a quick reply from Notifications no longer cancels a post that's still being worked on. Posts now wait their turn, and Cancel only stops the one in progress.
+- Group chats now load after you add an account by creating a new one. Before, you had to restart the app.
+- Drafts no longer show the previous account's drafts after you switch accounts.
+- With one filter selected, loading older posts no longer makes other filters skip posts.
 - When there's only one new note, the button now says "1 new note".
 - Added missing translations in all 10 languages, including the new account and private key warnings.
 
@@ -60,9 +79,16 @@ The first version since Satori took over from Dark Wisp.
 - Declining a request no longer crashes list saves, deletions, status updates, zaps or replies from Notifications. Declining to decrypt a DM stops further DM requests until you open your DMs again.
 - Anonymous mode no longer deletes or replaces your account's saved DMs, follows, mutes and other lists. Lists and groups from an anonymous session are kept only in memory and are gone when it ends. Satori now stops your account's work before entering or leaving anonymous mode, and signing out during a session still clears your account's data.
 - Switching accounts stops DM decryption first. A request left open in a signer app can no longer add one account's messages to another, and declining a request no longer pauses decryption for your other accounts. DMs you send while switching stay out of the other account too.
+- Your connected wallet is disconnected in anonymous mode, so it can't be used for zaps or invoices. Wallet services could see those payments before.
+- Anonymous mode now uses its temporary key, instead of your account's, for requests such as feeds, DMs, notifications, groups and profiles. It uses default relays and doesn't use your saved media servers. Relays, Media servers and Payment addresses are hidden because they could publish your account's settings under the temporary key.
+- Switching accounts now stops posts, private replies, and messages and reactions sent from Notifications. It also stops profile, relay and media server saves, and draft changes. Nothing that's still waiting for a signer is sent or added to the next account.
+- Private replies and reactions are no longer saved in storage shared by all your accounts. Ones saved by older versions are ignored. They load again from your relays.
 - DMs are refused if the sender named inside isn't the one who sealed them.
 - Pressing Back during new account setup now asks first, and only removes that account. It used to erase every saved account and key.
-- Signing in with a signer app or npub now asks before deleting that account's saved private key, and lets you copy the key first.
+- Pasting an `nsec` on the sign-in page is now blocked, as it is elsewhere in the app.
+- The log out message and Keys page now explain how to keep access to an account whose key is saved on the phone. Accounts that use a signer or are read-only no longer get the log out warning about backing up a key.
+- If a bunker can't be reached or doesn't reply, encrypted DMs stay in the queue until you open your DMs again.
+- Signing in with a signer app, bunker or npub now asks before deleting that account's saved private key, and lets you copy the key first.
 - Phones with a screen lock now always ask for it before showing or copying a private key. Some older Android versions didn't.
 - Profile picture downloads, audio and media control artwork now use Tor when it's on. They used to connect directly.
 - If a profile picture download fails, the app keeps the old picture and tries again later.

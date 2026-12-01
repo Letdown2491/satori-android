@@ -19,6 +19,7 @@ Short notes for developers. For exact rules, check the [official NIPs](https://g
 | 25 | [25-reactions.md](25-reactions.md) | Reactions |
 | 42 | [42-authentication.md](42-authentication.md) | Relay sign-in |
 | 44 | [44-versioned-encryption.md](44-versioned-encryption.md) | Encryption |
+| 46 | [46-remote-signing.md](46-remote-signing.md) | Remote signers (bunkers) |
 | 51 | [51-lists.md](51-lists.md) | Lists and sets |
 | 57 | [57-zaps.md](57-zaps.md) | Zaps |
 | 65 | [65-relay-list-metadata.md](65-relay-list-metadata.md) | Relay lists |
@@ -43,6 +44,7 @@ Short notes for developers. For exact rules, check the [official NIPs](https://g
 | 10001 | Pin List | 51 | Replaceable | Parameterized |
 | 10002 | Relay List | 65 | Replaceable | Outbox model relays |
 | 22242 | Auth | 42 | Regular | Challenge-response |
+| 24133 | Remote signing | 46 | Ephemeral | Encrypted requests and replies |
 | 30000+ | Categorized lists | 51 | Param. replaceable | d-tag = category name |
 
 ## Kind Ranges (NIP-01)

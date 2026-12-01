@@ -19,6 +19,7 @@ fetching specs from the web.
 .claude/nips/25-reactions.md        # Kind 7 reactions
 .claude/nips/42-authentication.md   # Kind 22242 challenge-response
 .claude/nips/44-versioned-encryption.md  # XChaCha20 + HMAC encryption
+.claude/nips/46-remote-signing.md       # Remote signers (bunkers)
 .claude/nips/51-lists.md            # Kinds 10000-30030 lists
 .claude/nips/57-zaps.md             # Lightning zaps (kinds 9734/9735)
 .claude/nips/65-relay-list-metadata.md   # Kind 10002, outbox model

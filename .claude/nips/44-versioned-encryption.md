@@ -61,11 +61,12 @@ Actually, the exact split:
 
 Messages are padded to hide their exact length:
 - Minimum padded size: 32 bytes
-- Maximum padded size: 65535 bytes
+- Maximum message size in the NIP: 4,294,967,295 bytes. Satori's limit is 1 MiB.
 - Padding calculates the next power of 2 boundary with step increments
-- Format: `[2-byte big-endian length][plaintext][zero padding]`
+- Under 65536 bytes: `[2-byte big-endian length][plaintext][zero padding]`
+- 65536 bytes or more: `[2 zero bytes][4-byte big-endian length][plaintext][zero padding]`
 
-The 2-byte length prefix stores the actual message length (max 65535).
+The length is the size of the message before padding. Refuse the longer prefix for messages under 65536 bytes.
 
 ## Conversation Key Caching
 
@@ -87,5 +88,5 @@ Cache it per `(my_privkey, their_pubkey)` pair to avoid repeated ECDH.
 - The conversation key is symmetric - same key for both directions
 - Nonce MUST be random for each message (never reuse)
 - Don't confuse with NIP-04 encryption (AES-CBC, deprecated)
-- Maximum message size is 65535 bytes (2-byte length prefix limit)
+- Check the payload size before decoding it
 - Test against NIP-44 test vectors before shipping
