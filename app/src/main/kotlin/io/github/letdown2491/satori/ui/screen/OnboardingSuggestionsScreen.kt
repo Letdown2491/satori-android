@@ -87,10 +87,8 @@ fun OnboardingSuggestionsScreen(
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                if (io.github.letdown2491.satori.BuildConfig.DEBUG) {
                 TextButton(onClick = onSkip, enabled = !saving) {
                     Text(stringResource(R.string.btn_skip), style = MaterialTheme.typography.labelLarge)
-                }
                 }
             }
             Spacer(Modifier.height(8.dp))

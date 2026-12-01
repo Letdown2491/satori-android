@@ -30,6 +30,7 @@ The first version since Satori took over from Dark Wisp.
 - Removed unused wallet backup code that would have overwritten other apps' kind 30078 data. No button called it. Deleting an NWC backup only affects `nwc-wallet-backup`.
 - Fixed a freeze that could happen if one relay returned a server error while another was signing in. It was most likely during startup or sign-in.
 - New account setup now shows when your follows are being saved, and extra taps no longer start another save. If saving fails, you can try again.
+- You can now skip following suggested accounts during new account setup, even if your follow list can't be saved. Skipping doesn't publish a follow list.
 - On Android 8, crash logs no longer use a feature that needs Android 9, and animated images use a compatible decoder.
 - Added missing translations in all 10 languages, including the new account and private key warnings.
 
