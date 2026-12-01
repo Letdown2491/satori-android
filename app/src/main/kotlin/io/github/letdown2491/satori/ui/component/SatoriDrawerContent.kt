@@ -135,7 +135,6 @@ fun SatoriDrawerContent(
     // the balance is unknown (never fetched / connecting / errored).
     walletConfigured: Boolean = false,
     walletBalanceMsats: Long? = null,
-    isWatchOnly: Boolean = false,
 ) {
     ModalDrawerSheet(
         drawerContainerColor = MaterialTheme.colorScheme.surface,
@@ -456,9 +455,10 @@ fun SatoriDrawerContent(
 
         // Mini-wallet stripe — replaces the plain Wallet menu row with a
         // live-balance card (hide/show toggle sharing the dashboard's
-        // per-pubkey hidden state, or a "Set up wallet" CTA). Skipped for
-        // watch-only accounts, mirroring wisp-ios #474.
-        if (!isWatchOnly) {
+        // per-pubkey hidden state, or a "Set up wallet" CTA). Watch-only
+        // accounts need it too, because Wallet isn't in the footer. It's
+        // hidden in anonymous mode.
+        if (!anonModeActive) {
             DrawerMiniWalletRow(
                 pubkey = pubkey,
                 walletConfigured = walletConfigured,
@@ -750,7 +750,7 @@ fun SatoriDrawerContent(
  * Shows the active wallet's balance (compacted to "1.2M"-style once the
  * grouped number gets long), a hide/show toggle that shares the wallet
  * dashboard's per-pubkey hidden state, and a "Set up wallet" call-to-action
- * when no wallet is configured. Tapping the stripe opens the wallet tab.
+ * when no wallet is configured. Tapping the stripe opens Wallet.
  * Port of wisp-ios #474 (SidebarMiniWalletView).
  */
 @Composable

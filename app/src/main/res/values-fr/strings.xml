@@ -2,7 +2,6 @@
 <resources>
     <!-- Navigation -->
     <string name="nav_home">Accueil</string>
-    <string name="nav_wallet">Portefeuille</string>
     <string name="nav_search">Rechercher</string>
     <string name="nav_messages">Messages</string>
     <string name="nav_notifications">Notifications</string>

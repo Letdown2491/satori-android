@@ -1,6 +1,7 @@
 package io.github.letdown2491.satori.ui.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -37,13 +38,15 @@ enum class BottomTab(
     val iconRes: Int
 ) {
     HOME(Routes.FEED, R.string.nav_home, R.drawable.ic_satori_home),
-    WALLET(Routes.WALLET, R.string.nav_wallet, R.drawable.ic_satori_wallet),
     SEARCH(Routes.SEARCH, R.string.nav_search, R.drawable.ic_satori_search),
-    MESSAGES(Routes.DM_LIST, R.string.nav_messages, R.drawable.ic_satori_messages),
-    NOTIFICATIONS(Routes.NOTIFICATIONS, R.string.nav_notifications, R.drawable.ic_satori_notifications)
+    NOTIFICATIONS(Routes.NOTIFICATIONS, R.string.nav_notifications, R.drawable.ic_satori_notifications),
+    MESSAGES(Routes.DM_LIST, R.string.nav_messages, R.drawable.ic_satori_messages)
 }
 
-/** Icon tabs. A short accent line marks the current tab, and a dot marks new items. */
+/**
+ * Icon tabs with a New post button in the center. A short accent line marks the
+ * current tab, and a dot marks new items. New post is a button, so it's never selected.
+ */
 @Composable
 fun SatoriBottomBar(
     currentRoute: String?,
@@ -53,8 +56,8 @@ fun SatoriBottomBar(
     isZapAnimating: Boolean = false,
     isReplyAnimating: Boolean = false,
     notifSoundEnabled: Boolean = true,
-    hiddenTabs: Set<BottomTab> = emptySet(),
-    onTabSelected: (BottomTab) -> Unit
+    onTabSelected: (BottomTab) -> Unit,
+    onNewPost: () -> Unit
 ) {
     val useBolt = io.github.letdown2491.satori.ui.util.useBoltIcon()
     Column(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
@@ -68,11 +71,25 @@ fun SatoriBottomBar(
                 .selectableGroup()
         ) {
             BottomTab.entries.forEach { tab ->
-                if (tab in hiddenTabs) return@forEach
+                if (tab == BottomTab.NOTIFICATIONS) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable(role = Role.Button, onClick = onNewPost)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_satori_pen),
+                            contentDescription = stringResource(R.string.cd_new_post),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(25.dp)
+                        )
+                    }
+                }
                 val selected = currentRoute == tab.route
                 val hasUnread = when (tab) {
                     BottomTab.HOME -> hasUnreadHome
-                    BottomTab.WALLET -> false
                     BottomTab.SEARCH -> false
                     BottomTab.MESSAGES -> hasUnreadMessages
                     BottomTab.NOTIFICATIONS -> hasUnreadNotifications

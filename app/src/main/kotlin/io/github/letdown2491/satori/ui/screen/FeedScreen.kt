@@ -118,7 +118,6 @@ import io.github.letdown2491.satori.relay.TorManager
 import io.github.letdown2491.satori.repo.AccountInfo
 import io.github.letdown2491.satori.repo.RelayInfoRepository
 import io.github.letdown2491.satori.ui.component.ActionBarInset
-import io.github.letdown2491.satori.ui.component.ActionFab
 import io.github.letdown2491.satori.ui.component.EmojiLibrarySheet
 import io.github.letdown2491.satori.ui.component.GalleryCard
 import io.github.letdown2491.satori.ui.component.NoteActions
@@ -152,7 +151,6 @@ fun FeedScreen(
     viewModel: FeedViewModel,
     isDarkTheme: Boolean = true,
     onToggleTheme: () -> Unit = {},
-    onCompose: () -> Unit,
     onReply: (NostrEvent) -> Unit,
     onRelays: () -> Unit,
     onProfileEdit: () -> Unit = {},
@@ -273,10 +271,6 @@ fun FeedScreen(
         userPubkey?.let { viewModel.eventRepo.getProfileData(it) }
     }
 
-    // Watch-only accounts can't run a wallet — hide the mini-wallet widget
-    // and skip its refresh, mirroring wisp-ios #474.
-    val isWatchOnly = remember(userPubkey) { viewModel.keyRepo.isReadOnly() }
-
     // Bring the configured wallet up (and refresh its balance) when the
     // drawer opens, so the mini-wallet's figure is live rather than only
     // as fresh as the last wallet-tab visit. Keyed off targetValue, which
@@ -287,8 +281,9 @@ fun FeedScreen(
     val drawerOpening by remember {
         derivedStateOf { drawerState.targetValue == DrawerValue.Open }
     }
+    // Wallet is hidden in anonymous mode, so it isn't refreshed there.
     LaunchedEffect(drawerOpening) {
-        if (drawerOpening && !isWatchOnly) onWalletRefresh()
+        if (drawerOpening && anonMode == null) onWalletRefresh()
     }
 
     val newNoteCount by viewModel.newNoteCount.collectAsState()
@@ -809,7 +804,6 @@ fun FeedScreen(
                 },
                 walletConfigured = walletConfigured,
                 walletBalanceMsats = walletBalanceMsats,
-                isWatchOnly = isWatchOnly,
                 userStatus = statusVersion.let { userPubkey?.let { viewModel.eventRepo.getUserStatus(it) } },
                 onUpdateStatus = { status ->
                     viewModel.publishUserStatus(status)
@@ -1072,22 +1066,6 @@ fun FeedScreen(
                     }
                 )
             },
-            floatingActionButton = {
-                val isScrolling = listState.isScrollInProgress
-                val fabAlpha by animateFloatAsState(
-                    targetValue = if (isScrolling) 0.3f else 1f,
-                    animationSpec = tween(
-                        durationMillis = if (isScrolling) 150 else 400
-                    ),
-                    label = "fabAlpha"
-                )
-                ActionFab(
-                    onClick = onCompose,
-                    modifier = Modifier.graphicsLayer { alpha = fabAlpha }
-                ) {
-                    Icon(painterResource(R.drawable.ic_satori_pen), contentDescription = "New post")
-                }
-            }
         ) { padding ->
             Column(
                 modifier = Modifier

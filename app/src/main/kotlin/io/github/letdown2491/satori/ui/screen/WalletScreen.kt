@@ -9,6 +9,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -42,6 +43,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -103,6 +105,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import io.github.letdown2491.satori.ui.component.BackButton
 import io.github.letdown2491.satori.ui.component.OutlinedButton
 import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -201,14 +204,17 @@ fun WalletScreen(
         viewModel.refreshState()
     }
 
-    // Hide the wallet app bar on the Home dashboard — the bottom-nav wallet
-    // tab is the entry point, and the dashboard's own top row (brand logo +
-    // refresh + settings) plays the role of the toolbar. The mode picker
-    // and the wallet-setup sub-screens (NWC)
-    // render their own top-right Close pill instead of an
-    // app bar to match iOS — leaves more headroom for the centered logo
-    // + title layout.
-    val hideAppBar = currentPage is WalletPage.Home ||
+    // Until a wallet is connected, every page except NWC setup shows the mode picker.
+    val showsModePicker = walletState !is WalletState.Connected && currentPage !is WalletPage.NwcSetup
+    val goBack: () -> Unit = {
+        if (showsModePicker || !viewModel.navigateBack()) onBack()
+    }
+    // Back goes through Wallet's own pages before leaving it.
+    BackHandler(enabled = !showsModePicker && currentPage !is WalletPage.Home, onBack = goBack)
+
+    // The main page has Back in its own top row, and NWC setup has a Close
+    // button. The mode picker uses the app bar.
+    val hideAppBar = !showsModePicker && (currentPage is WalletPage.Home ||
         currentPage is WalletPage.Transactions ||
         currentPage is WalletPage.ModeSelection ||
         currentPage is WalletPage.NwcSetup ||
@@ -219,7 +225,7 @@ fun WalletScreen(
         currentPage is WalletPage.SendResult ||
         currentPage is WalletPage.ReceiveAmount ||
         currentPage is WalletPage.ReceiveInvoice ||
-        currentPage is WalletPage.ReceiveSuccess
+        currentPage is WalletPage.ReceiveSuccess)
 
     // Send and Receive each render as a full-screen bottom sheet over the
     // Home dashboard, matching the Transactions sheet treatment.
@@ -239,13 +245,7 @@ fun WalletScreen(
                 TopAppBar(
                     title = { Text(stringResource(R.string.title_wallet)) },
                     navigationIcon = {
-                        IconButton(onClick = {
-                            if (!viewModel.navigateBack()) {
-                                onBack()
-                            }
-                        }) {
-                            Icon(painterResource(R.drawable.ic_satori_back), contentDescription = stringResource(R.string.cd_back))
-                        }
+                        BackButton(onClick = goBack)
                     }
                 )
             }
@@ -309,6 +309,7 @@ fun WalletScreen(
                         }
                         val profileKey = viewModel.profileRefreshKey.collectAsState().value
                         WalletHomeContent(
+                            onBack = onBack,
                             balanceMsats = balanceMsats,
                             balanceUnit = viewModel.balanceUnit.collectAsState().value,
                             onSend = { viewModel.navigateTo(WalletPage.SendInput) },
@@ -344,6 +345,7 @@ fun WalletScreen(
                         // Home stays visible behind the send bottom sheet.
                         val profileKey = viewModel.profileRefreshKey.collectAsState().value
                         WalletHomeContent(
+                            onBack = onBack,
                             balanceMsats = balanceMsats,
                             balanceUnit = viewModel.balanceUnit.collectAsState().value,
                             onSend = {},
@@ -368,6 +370,7 @@ fun WalletScreen(
                         // Home stays visible behind the receive bottom sheet.
                         val profileKey = viewModel.profileRefreshKey.collectAsState().value
                         WalletHomeContent(
+                            onBack = onBack,
                             balanceMsats = balanceMsats,
                             balanceUnit = viewModel.balanceUnit.collectAsState().value,
                             onSend = { viewModel.navigateTo(WalletPage.SendInput) },
@@ -390,6 +393,7 @@ fun WalletScreen(
                         // Home stays visible behind the transactions bottom sheet.
                         val profileKey = viewModel.profileRefreshKey.collectAsState().value
                         WalletHomeContent(
+                            onBack = onBack,
                             balanceMsats = balanceMsats,
                             balanceUnit = viewModel.balanceUnit.collectAsState().value,
                             onSend = { viewModel.navigateTo(WalletPage.SendInput) },
@@ -433,6 +437,7 @@ fun WalletScreen(
                         // ModeSelection, NwcSetup: shouldn't appear while connected
                         val profileKey = viewModel.profileRefreshKey.collectAsState().value
                         WalletHomeContent(
+                            onBack = onBack,
                             balanceMsats = balanceMsats,
                             balanceUnit = viewModel.balanceUnit.collectAsState().value,
                             onSend = { viewModel.navigateTo(WalletPage.SendInput) },
@@ -997,6 +1002,7 @@ private fun WalletConnectionContent(
 
 @Composable
 private fun WalletHomeContent(
+    onBack: () -> Unit,
     balanceMsats: Long,
     balanceUnit: BalanceUnit = BalanceUnit.BITCOIN,
     onSend: () -> Unit,
@@ -1040,7 +1046,9 @@ private fun WalletHomeContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box {
+            // Lines the arrow up with the 16dp page edge.
+            BackButton(onClick = onBack, modifier = Modifier.offset(x = (-12).dp))
+            Box(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Native NWC brand colors — no colorFilter so the
                     // baked-in palette renders.

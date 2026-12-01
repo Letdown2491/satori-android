@@ -2,7 +2,6 @@
 <resources>
     <!-- Navigation -->
     <string name="nav_home">ホーム</string>
-    <string name="nav_wallet">ウォレット</string>
     <string name="nav_search">検索</string>
     <string name="nav_messages">メッセージ</string>
     <string name="nav_notifications">通知</string>

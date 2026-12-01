@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import io.github.letdown2491.satori.ui.screen.BroadcastStatusBar
@@ -16,6 +18,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -325,6 +328,14 @@ fun SatoriNavHost(
 
     var replyTarget by remember { mutableStateOf<NostrEvent?>(null) }
     var quoteTarget by remember { mutableStateOf<NostrEvent?>(null) }
+    // Counts New post screens still on screen, including one that's closing.
+    var visibleComposeScreens by remember { mutableIntStateOf(0) }
+
+    // Always open Wallet on its main page, not the page it was left on.
+    val openWallet: () -> Unit = {
+        walletViewModel.navigateHome()
+        navController.navigate(Routes.WALLET) { launchSingleTop = true }
+    }
     var scrollToTopTrigger by remember { mutableStateOf(0) }
     var addToListEventId by remember { mutableStateOf<String?>(null) }
 
@@ -485,7 +496,7 @@ fun SatoriNavHost(
     val currentRoute = navBackStackEntry?.destination?.route
 
     val nonAppRoutes = setOf(Routes.SPLASH, Routes.AUTH, Routes.LOADING, Routes.ONBOARDING_PROFILE, Routes.ONBOARDING_SUGGESTIONS, Routes.ONBOARDING_TOPICS, Routes.ONBOARDING_FIRST_POST, Routes.EXISTING_USER_ONBOARDING)
-    val hideBottomBarRoutes = nonAppRoutes + Routes.DM_CONVERSATION + Routes.DM_CONVERSATION_GROUP + Routes.CONTACT_PICKER + Routes.GROUP_ROOM + Routes.GROUP_DETAIL + Routes.LIVE_STREAM
+    val hideBottomBarRoutes = nonAppRoutes + Routes.DM_CONVERSATION + Routes.DM_CONVERSATION_GROUP + Routes.CONTACT_PICKER + Routes.GROUP_ROOM + Routes.GROUP_DETAIL + Routes.LIVE_STREAM + Routes.COMPOSE
     val socialGraphDiscoveryState by feedViewModel.extendedNetworkRepo.discoveryState.collectAsState()
     val socialGraphComputing = currentRoute == Routes.SOCIAL_GRAPH && (
         socialGraphDiscoveryState is io.github.letdown2491.satori.repo.DiscoveryState.FetchingFollowLists ||
@@ -681,7 +692,8 @@ fun SatoriNavHost(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             Column {
-                FloatingAudioPlayer()
+                // Without the footer, the player has to stay above the system navigation bar.
+                FloatingAudioPlayer(if (showBottomBar) Modifier else Modifier.navigationBarsPadding())
                 if (showBottomBar) {
                     SatoriBottomBar(
                         currentRoute = currentRoute,
@@ -691,17 +703,26 @@ fun SatoriNavHost(
                         isZapAnimating = isZapAnimating,
                         isReplyAnimating = isReplyAnimating,
                         notifSoundEnabled = notifSoundEnabled,
-                        hiddenTabs = if (anonMode != null) setOf(BottomTab.WALLET) else emptySet(),
                         onTabSelected = { tab ->
                             if (currentRoute == tab.route) {
                                 scrollToTopTrigger++
                             } else {
-                                if (tab == BottomTab.WALLET) walletViewModel.navigateHome()
                                 navController.navigate(tab.route) {
                                     popUpTo(Routes.FEED) { inclusive = false }
                                     launchSingleTop = true
                                 }
                             }
+                        },
+                        onNewPost = {
+                            // A closing New post screen hasn't saved its draft yet,
+                            // so save it before clearing the text.
+                            if (visibleComposeScreens > 0) {
+                                composeViewModel.saveDraft(feedViewModel.relayPool, replyTarget, activeSigner)
+                            }
+                            replyTarget = null
+                            quoteTarget = null
+                            composeViewModel.clear()
+                            navController.navigate(Routes.COMPOSE) { launchSingleTop = true }
                         }
                     )
                 }
@@ -716,7 +737,13 @@ fun SatoriNavHost(
     var pipFullScreenPlayer by remember { mutableStateOf<ExoPlayer?>(null) }
     var pipFullScreenAspectRatio by remember { mutableStateOf(16f / 9f) }
 
-    Box(modifier = Modifier.padding(innerPadding)) {
+    Box(
+        modifier = Modifier
+            .padding(innerPadding)
+            // Without the footer, this padding is only the audio player's. Mark it as
+            // used so screens don't add the navigation bar or keyboard space twice.
+            .then(if (showBottomBar) Modifier else Modifier.consumeWindowInsets(innerPadding))
+    ) {
     NavHost(
         navController = navController,
         startDestination = startDestination
@@ -841,12 +868,6 @@ fun SatoriNavHost(
                 isDarkTheme = isDarkTheme,
                 onToggleTheme = onToggleTheme,
                 scrollToTopTrigger = scrollToTopTrigger,
-                onCompose = {
-                    replyTarget = null
-                    quoteTarget = null
-                    composeViewModel.clear()
-                    navController.navigate(Routes.COMPOSE)
-                },
                 onReply = { event ->
                     replyTarget = event
                     quoteTarget = null
@@ -938,9 +959,7 @@ fun SatoriNavHost(
                 onMediaServers = {
                     navController.navigate(Routes.BLOSSOM_SERVERS)
                 },
-                onWallet = {
-                    navController.navigate(Routes.WALLET)
-                },
+                onWallet = openWallet,
                 onLists = {
                     navController.navigate(Routes.LISTS_HUB)
                 },
@@ -1023,7 +1042,9 @@ fun SatoriNavHost(
             }
             // Auto-save draft when leaving compose screen (back button, navigation, etc.)
             DisposableEffect(Unit) {
+                visibleComposeScreens++
                 onDispose {
+                    visibleComposeScreens--
                     if (composeViewModel.content.value.text.isNotBlank()) {
                         composeViewModel.saveDraft(feedViewModel.relayPool, replyTarget, activeSigner)
                     }
@@ -1231,7 +1252,7 @@ fun SatoriNavHost(
                 zapPrefs = feedViewModel.zapPrefs,
                 userPubkey = feedViewModel.getUserPubkey(),
                 isWalletConnected = feedViewModel.activeWalletProvider.hasConnection(),
-                onWallet = { navController.navigate(Routes.WALLET) },
+                onWallet = openWallet,
                 zapSuccess = feedViewModel.zapSuccess,
                 zapError = feedViewModel.zapError,
                 zapInProgressIds = profileZapInProgress,
@@ -1344,7 +1365,7 @@ fun SatoriNavHost(
                         searchZapTarget = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
                     },
-                    onGoToWallet = { navController.navigate(Routes.WALLET) },
+                    onGoToWallet = openWallet,
                     zapPrefsRepo = feedViewModel.zapPrefs,
                     canPrivateZap = feedViewModel.hasLocalKeypair && userHasDmRelays && recipientHasDmRelays,
                     recipientPubkey = searchZapTarget?.pubkey,
@@ -1519,7 +1540,7 @@ fun SatoriNavHost(
                 socialActionManager = feedViewModel.socialActions,
                 fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
                 isWalletConnected = feedViewModel.activeWalletProvider.hasConnection(),
-                onGoToWallet = { navController.navigate(Routes.WALLET) },
+                onGoToWallet = openWallet,
                 zapPrefs = feedViewModel.zapPrefs,
                 noteActions = remember {
                     io.github.letdown2491.satori.ui.component.NoteActions(
@@ -1609,7 +1630,7 @@ fun SatoriNavHost(
                 socialActionManager = feedViewModel.socialActions,
                 fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
                 isWalletConnected = feedViewModel.activeWalletProvider.hasConnection(),
-                onGoToWallet = { navController.navigate(Routes.WALLET) },
+                onGoToWallet = openWallet,
                 zapPrefs = feedViewModel.zapPrefs,
                 noteActions = remember {
                     io.github.letdown2491.satori.ui.component.NoteActions(
@@ -1732,7 +1753,7 @@ fun SatoriNavHost(
                         groupRoomZapInitialSats = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
                     },
-                    onGoToWallet = { navController.navigate(Routes.WALLET) },
+                    onGoToWallet = openWallet,
                     zapPrefsRepo = feedViewModel.zapPrefs,
                     canPrivateZap = feedViewModel.hasLocalKeypair && feedViewModel.relayPool.hasDmRelays() && recipientHasDmRelays,
                     initialSatsHint = groupRoomZapInitialSats,
@@ -2015,7 +2036,7 @@ fun SatoriNavHost(
                         threadZapTarget = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
                     },
-                    onGoToWallet = { navController.navigate(Routes.WALLET) },
+                    onGoToWallet = openWallet,
                     zapPrefsRepo = feedViewModel.zapPrefs,
                     canPrivateZap = feedViewModel.hasLocalKeypair && threadUserHasDmRelays && threadRecipientHasDmRelays,
                     forcePrivate = threadZapTarget?.id?.let { feedViewModel.eventRepo.isPrivate(it) } == true,
@@ -2198,7 +2219,7 @@ fun SatoriNavHost(
                         hashtagZapTarget = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
                     },
-                    onGoToWallet = { navController.navigate(Routes.WALLET) },
+                    onGoToWallet = openWallet,
                     zapPrefsRepo = feedViewModel.zapPrefs,
                     canPrivateZap = feedViewModel.hasLocalKeypair && hashtagUserHasDmRelays && hashtagRecipientHasDmRelays,
                     recipientPubkey = hashtagZapTarget?.pubkey,
@@ -2362,7 +2383,7 @@ fun SatoriNavHost(
                         setFeedZapTarget = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
                     },
-                    onGoToWallet = { navController.navigate(Routes.WALLET) },
+                    onGoToWallet = openWallet,
                     zapPrefsRepo = feedViewModel.zapPrefs,
                     canPrivateZap = feedViewModel.hasLocalKeypair && setFeedUserHasDmRelays && setFeedRecipientHasDmRelays,
                     recipientPubkey = setFeedZapTarget?.pubkey,
@@ -2540,7 +2561,7 @@ fun SatoriNavHost(
                         articleZapTarget = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
                     },
-                    onGoToWallet = { navController.navigate(Routes.WALLET) },
+                    onGoToWallet = openWallet,
                     zapPrefsRepo = feedViewModel.zapPrefs,
                     canPrivateZap = feedViewModel.hasLocalKeypair && articleUserHasDmRelays && articleRecipientHasDmRelays,
                     recipientPubkey = articleZapTarget?.pubkey,
@@ -2767,7 +2788,7 @@ fun SatoriNavHost(
                             recipientOverride = recipientPubkey,
                             eventATag = aTag)
                     },
-                    onGoToWallet = { navController.navigate(Routes.WALLET) },
+                    onGoToWallet = openWallet,
                     zapPrefsRepo = feedViewModel.zapPrefs,
                     // DIP-03 needs a concrete note id for the ephemeral key
                     // derivation; live-stream zaps target an addressable event
@@ -3372,7 +3393,7 @@ fun SatoriNavHost(
                         notifZapTarget = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
                     },
-                    onGoToWallet = { navController.navigate(Routes.WALLET) },
+                    onGoToWallet = openWallet,
                     zapPrefsRepo = feedViewModel.zapPrefs,
                     canPrivateZap = feedViewModel.hasLocalKeypair && notifUserHasDmRelays && notifRecipientHasDmRelays,
                     forcePrivate = notifZapTarget?.id?.let { feedViewModel.eventRepo.isPrivate(it) } == true,
@@ -3397,7 +3418,7 @@ fun SatoriNavHost(
                             rumorId = target.rumorId.ifEmpty { null }
                         )
                     },
-                    onGoToWallet = { navController.navigate(Routes.WALLET) },
+                    onGoToWallet = openWallet,
                     zapPrefsRepo = feedViewModel.zapPrefs,
                     recipientPubkey = notifDmZapTarget?.senderPubkey,
                     recipientHasLud16 = notifDmZapTarget?.senderPubkey
