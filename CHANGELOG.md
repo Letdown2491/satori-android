@@ -28,6 +28,7 @@ The first version since Satori took over from Dark Wisp.
 ### Fixed
 - Editing a profile keeps fields the app does not edit, such as `website`.
 - Removed unused wallet backup code that would have overwritten other apps' kind 30078 data. No button called it. Deleting an NWC backup only affects `nwc-wallet-backup`.
+- Fixed a freeze that could happen if one relay returned a server error while another was signing in. It was most likely during startup or sign-in.
 
 ### Account safety
 - Saving a list, your profile or your relays now starts from the newest published version and changes only what you edited. Entries the app doesn't understand are kept, and private entries stay private.

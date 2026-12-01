@@ -1034,17 +1034,19 @@ class StartupCoordinator(
     private fun getExcludedRelayUrls(): Set<String> =
         relayPool.getBlockedUrls() + healthTracker.getBadRelays()
 
-    fun recomputeAndMergeRelays() {
+    /** Keeps relay rebuilds from overlapping when several relays fail at once. */
+    private val relayRebuildLock = Any()
+
+    fun recomputeAndMergeRelays() = synchronized(relayRebuildLock) {
         relayScoreBoard.recompute(excludeRelays = getExcludedRelayUrls())
-        if (!relayScoreBoard.hasScoredRelays()) return
-        rebuildRelayPool()
+        if (relayScoreBoard.hasScoredRelays()) rebuildRelayPool()
     }
 
     /**
      * Rebuild the persistent relay pool from pinned + scored + extended network relays.
      * Extended relays are always included so feed type switching is a cheap local filter.
      */
-    fun rebuildRelayPool() {
+    fun rebuildRelayPool() = synchronized(relayRebuildLock) {
         val pinnedRelays = keyRepo.getRelays()
         val pinnedUrls = pinnedRelays.map { it.url }.toSet()
         relayPool.setPinnedRelays(pinnedUrls)

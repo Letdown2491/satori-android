@@ -68,7 +68,11 @@ class RelayHealthTracker(
      *  transient 5xx URLs can never accumulate without limit. */
     private val badRelays = BoundedExpiryCache<String, String>(capacity = 128, ttlMillis = BAD_RELAY_EXPIRY_MS)
 
-    var onBadRelaysChanged: (() -> Unit)? = null
+    /**
+     * Never call this while holding this object's lock. It rebuilds the relay pool, which takes
+     * other locks. Threads holding those locks may be waiting for this one to record traffic.
+     */
+    @Volatile var onBadRelaysChanged: (() -> Unit)? = null
 
     init {
         loadFromPrefs()
@@ -123,13 +127,14 @@ class RelayHealthTracker(
     /**
      * Mark a relay bad immediately due to a 5xx server error.
      */
-    @Synchronized
     fun onServerError(url: String, httpCode: Int) {
-        val now = System.currentTimeMillis()
-        if (badRelays.contains(url, now)) return
-        badRelays.add(url, "Server error HTTP $httpCode", now)
+        synchronized(this) {
+            val now = System.currentTimeMillis()
+            if (badRelays.contains(url, now)) return
+            badRelays.add(url, "Server error HTTP $httpCode", now)
+            saveToPrefs()
+        }
         onBadRelaysChanged?.invoke()
-        saveToPrefs()
         Log.w(TAG, "Relay marked BAD: $url (HTTP $httpCode)")
     }
 
