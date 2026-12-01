@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +25,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,9 +54,13 @@ fun OnboardingSuggestionsScreen(
     onToggleFollowAll: (SectionType) -> Unit,
     onTogglePubkey: (String) -> Unit,
     totalSelected: Int,
+    saving: Boolean,
     onContinue: () -> Unit,
     onSkip: () -> Unit = {}
 ) {
+    // Leaving now would cancel the save partway through
+    BackHandler(enabled = saving) {}
+
     // Ask for 5 accounts, or every suggestion if fewer load, so sign-up can't get stuck.
     val requiredCount = if (activeNow.isLoading) 5 else {
         (activeNow.profiles.map { it.pubkey } + OnboardingViewModel.CREATOR_PUBKEYS)
@@ -81,7 +88,7 @@ fun OnboardingSuggestionsScreen(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 if (io.github.letdown2491.satori.BuildConfig.DEBUG) {
-                TextButton(onClick = onSkip) {
+                TextButton(onClick = onSkip, enabled = !saving) {
                     Text(stringResource(R.string.btn_skip), style = MaterialTheme.typography.labelLarge)
                 }
                 }
@@ -99,6 +106,7 @@ fun OnboardingSuggestionsScreen(
             CreatorsSection(
                 section = creators,
                 selectedPubkeys = selectedPubkeys,
+                enabled = !saving,
                 onTogglePubkey = onTogglePubkey
             )
 
@@ -108,6 +116,7 @@ fun OnboardingSuggestionsScreen(
             ActiveNowSection(
                 section = activeNow,
                 selectedPubkeys = selectedPubkeys,
+                enabled = !saving,
                 onToggleFollowAll = { onToggleFollowAll(SectionType.ACTIVE_NOW) },
                 onTogglePubkey = onTogglePubkey
             )
@@ -126,12 +135,21 @@ fun OnboardingSuggestionsScreen(
             val enabled = totalSelected >= requiredCount
             Button(
                 onClick = onContinue,
-                enabled = enabled,
+                enabled = enabled && !saving,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             ) {
+                if (saving) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp,
+                        color = LocalContentColor.current
+                    )
+                    Spacer(Modifier.width(10.dp))
+                }
                 Text(
-                    if (enabled) "Follow $totalSelected account${if (totalSelected == 1) "" else "s"}" else "Select at least $requiredCount ($totalSelected/$requiredCount)",
+                    if (saving) stringResource(R.string.onboarding_publishing)
+                    else if (enabled) "Follow $totalSelected account${if (totalSelected == 1) "" else "s"}" else "Select at least $requiredCount ($totalSelected/$requiredCount)",
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -143,6 +161,7 @@ fun OnboardingSuggestionsScreen(
 private fun CreatorsSection(
     section: SuggestionSection,
     selectedPubkeys: Set<String>,
+    enabled: Boolean,
     onTogglePubkey: (String) -> Unit
 ) {
     Text(
@@ -158,9 +177,9 @@ private fun CreatorsSection(
         }
     } else if (section.profiles.isEmpty()) {
         // Show cards without profile data
-        CreatorCards(profiles = emptyList(), selectedPubkeys = selectedPubkeys, onTogglePubkey = onTogglePubkey)
+        CreatorCards(profiles = emptyList(), selectedPubkeys = selectedPubkeys, enabled = enabled, onTogglePubkey = onTogglePubkey)
     } else {
-        CreatorCards(profiles = section.profiles, selectedPubkeys = selectedPubkeys, onTogglePubkey = onTogglePubkey)
+        CreatorCards(profiles = section.profiles, selectedPubkeys = selectedPubkeys, enabled = enabled, onTogglePubkey = onTogglePubkey)
     }
 }
 
@@ -168,6 +187,7 @@ private fun CreatorsSection(
 private fun CreatorCards(
     profiles: List<ProfileData>,
     selectedPubkeys: Set<String>,
+    enabled: Boolean,
     onTogglePubkey: (String) -> Unit
 ) {
     val creatorDescriptions = mapOf(
@@ -213,6 +233,7 @@ private fun CreatorCards(
                     Spacer(Modifier.height(8.dp))
                     FollowToggleButton(
                         isSelected = isSelected,
+                        enabled = enabled,
                         onClick = { onTogglePubkey(pubkey) }
                     )
                 }
@@ -225,6 +246,7 @@ private fun CreatorCards(
 private fun ActiveNowSection(
     section: SuggestionSection,
     selectedPubkeys: Set<String>,
+    enabled: Boolean,
     onToggleFollowAll: () -> Unit,
     onTogglePubkey: (String) -> Unit
 ) {
@@ -250,6 +272,7 @@ private fun ActiveNowSection(
             val allSelected = section.profiles.all { it.pubkey in selectedPubkeys }
             FilledTonalButton(
                 onClick = onToggleFollowAll,
+                enabled = enabled,
                 shape = RoundedCornerShape(16.dp),
                 colors = if (allSelected) ButtonDefaults.filledTonalButtonColors()
                 else ButtonDefaults.filledTonalButtonColors(
@@ -283,6 +306,7 @@ private fun ActiveNowSection(
         StackedAvatars(
             profiles = section.profiles,
             selectedPubkeys = selectedPubkeys,
+            enabled = enabled,
             onTogglePubkey = onTogglePubkey
         )
     }

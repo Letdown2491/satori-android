@@ -88,6 +88,8 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
     private val _selectedPubkeys = MutableStateFlow<Set<String>>(emptySet())
     val selectedPubkeys: StateFlow<Set<String>> = _selectedPubkeys
 
+    val followSave = SingleSave()
+
     private var suggestionsJob: Job? = null
 
     companion object {
@@ -357,7 +359,10 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         selectedPubkeys: Set<String>,
         signer: NostrSigner?
     ): Boolean {
-        if (signer == null) return false
+        if (signer == null) {
+            saver.report(EditResult.Failed(IllegalStateException("No signer")))
+            return false
+        }
         val result = editor.edit(signer, 3, create = true) { current ->
             TagEdits.addPublic(current, (selectedPubkeys + signer.pubkeyHex).map { listOf("p", it) })
         }
@@ -366,4 +371,7 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         keyRepo.markOnboardingComplete()
         return true
     }
+
+    /** Continues without a follow list. The first follow creates one if none exists. */
+    fun skipFollows() = keyRepo.markOnboardingComplete()
 }

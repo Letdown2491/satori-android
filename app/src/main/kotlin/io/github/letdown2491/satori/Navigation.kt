@@ -3235,9 +3235,11 @@ fun SatoriNavHost(
             val activeNow by onboardingViewModel.activeNow.collectAsState()
             val creators by onboardingViewModel.creators.collectAsState()
             val selectedPubkeys by onboardingViewModel.selectedPubkeys.collectAsState()
+            val saving by onboardingViewModel.followSave.running.collectAsState()
             val scope = rememberCoroutineScope()
 
             OnboardingSuggestionsScreen(
+                saving = saving,
                 activeNow = activeNow,
                 creators = creators,
                 selectedPubkeys = selectedPubkeys,
@@ -3246,46 +3248,39 @@ fun SatoriNavHost(
                 totalSelected = selectedPubkeys.size,
                 onContinue = {
                     scope.launch {
-                        feedViewModel.setFeedType(FeedType.FOLLOWS)
-                        feedViewModel.reloadForNewAccount()
-                        relayViewModel.reload()
-                        blossomServersViewModel.reload()
-                        composeViewModel.reloadBlossomRepo()
-                        walletViewModel.refreshState()
-                        // finishOnboarding must run after reloadForNewAccount so contactRepo
-                        // is already switched to the new pubkey-specific prefs file.
-                        // Otherwise the follow list is saved to the null-keyed prefs and
-                        // wiped when reloadForNewAccount reloads to the correct prefs.
-                        val finished = onboardingViewModel.finishOnboarding(
-                            editor = feedViewModel.replaceableEditor,
-                            saver = feedViewModel.saver,
-                            contactRepo = feedViewModel.contactRepo,
-                            selectedPubkeys = selectedPubkeys,
-                            signer = activeSigner
-                        )
-                        if (finished) navController.navigate(Routes.ONBOARDING_TOPICS)
+                        val finished = onboardingViewModel.followSave.run {
+                            feedViewModel.setFeedType(FeedType.FOLLOWS)
+                            feedViewModel.reloadForNewAccount()
+                            relayViewModel.reload()
+                            blossomServersViewModel.reload()
+                            composeViewModel.reloadBlossomRepo()
+                            walletViewModel.refreshState()
+                            // finishOnboarding must run after reloadForNewAccount so contactRepo
+                            // is already switched to the new pubkey-specific prefs file.
+                            // Otherwise the follow list is saved to the null-keyed prefs and
+                            // wiped when reloadForNewAccount reloads to the correct prefs.
+                            onboardingViewModel.finishOnboarding(
+                                editor = feedViewModel.replaceableEditor,
+                                saver = feedViewModel.saver,
+                                contactRepo = feedViewModel.contactRepo,
+                                selectedPubkeys = selectedPubkeys,
+                                signer = activeSigner
+                            )
+                        }
+                        if (finished) {
+                            navController.navigate(Routes.ONBOARDING_TOPICS) { launchSingleTop = true }
+                        }
                     }
                 },
                 onSkip = {
-                    scope.launch {
-                        feedViewModel.setFeedType(FeedType.EXTENDED_FOLLOWS)
-                        feedViewModel.reloadForNewAccount()
-                        relayViewModel.reload()
-                        blossomServersViewModel.reload()
-                        composeViewModel.reloadBlossomRepo()
-                        walletViewModel.refreshState()
-                        // Publish a kind 3 that at least follows the user themselves so
-                        // their own posts land in their feed — finishOnboarding also
-                        // marks onboarding complete.
-                        val finished = onboardingViewModel.finishOnboarding(
-                            editor = feedViewModel.replaceableEditor,
-                            saver = feedViewModel.saver,
-                            contactRepo = feedViewModel.contactRepo,
-                            selectedPubkeys = emptySet(),
-                            signer = activeSigner
-                        )
-                        if (finished) navController.navigate(Routes.ONBOARDING_TOPICS)
-                    }
+                    feedViewModel.setFeedType(FeedType.EXTENDED_FOLLOWS)
+                    feedViewModel.reloadForNewAccount()
+                    relayViewModel.reload()
+                    blossomServersViewModel.reload()
+                    composeViewModel.reloadBlossomRepo()
+                    walletViewModel.refreshState()
+                    onboardingViewModel.skipFollows()
+                    navController.navigate(Routes.ONBOARDING_TOPICS) { launchSingleTop = true }
                 }
             )
         }

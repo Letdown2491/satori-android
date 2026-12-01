@@ -45,6 +45,7 @@ fun StackedAvatars(
     profiles: List<ProfileData>,
     selectedPubkeys: Set<String>,
     onTogglePubkey: (String) -> Unit,
+    enabled: Boolean = true,
     maxVisible: Int = 8,
     avatarSize: Int = 44,
     overlapFraction: Float = 0.35f
@@ -115,6 +116,7 @@ fun StackedAvatars(
                     ExpandedProfileRow(
                         profile = profile,
                         isSelected = isSelected,
+                        enabled = enabled,
                         onToggle = { onTogglePubkey(profile.pubkey) }
                     )
                 }
@@ -127,13 +129,14 @@ fun StackedAvatars(
 private fun ExpandedProfileRow(
     profile: ProfileData,
     isSelected: Boolean,
+    enabled: Boolean,
     onToggle: () -> Unit
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onToggle)
+            .clickable(enabled = enabled, onClick = onToggle)
             .padding(vertical = 6.dp)
     ) {
         ProfilePicture(url = profile.picture, size = 40)
@@ -157,7 +160,7 @@ private fun ExpandedProfileRow(
             }
         }
         Spacer(Modifier.width(8.dp))
-        FollowToggleButton(isSelected = isSelected, onClick = onToggle)
+        FollowToggleButton(isSelected = isSelected, onClick = onToggle, enabled = enabled)
     }
 }
 
@@ -165,11 +168,13 @@ private fun ExpandedProfileRow(
 fun FollowToggleButton(
     isSelected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     if (isSelected) {
         FilledTonalButton(
             onClick = onClick,
+            enabled = enabled,
             modifier = modifier.height(32.dp),
             shape = RoundedCornerShape(16.dp),
             contentPadding = ButtonDefaults.ContentPadding
@@ -179,6 +184,7 @@ fun FollowToggleButton(
     } else {
         FilledTonalButton(
             onClick = onClick,
+            enabled = enabled,
             modifier = modifier.height(32.dp),
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.filledTonalButtonColors(
