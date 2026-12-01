@@ -2,7 +2,7 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
-## [1.3.0] - Unreleased
+## [1.3.0] - 2026-11-30
 
 The first version since Satori took over from Dark Wisp.
 
