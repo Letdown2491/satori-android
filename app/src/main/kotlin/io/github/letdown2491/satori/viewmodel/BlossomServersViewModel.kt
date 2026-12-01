@@ -93,7 +93,7 @@ class BlossomServersViewModel(app: Application) : AndroidViewModel(app) {
         val chosen = Blossom.buildServerListTags(servers.value)
         val before = drafts.shown(Blossom.KIND_SERVER_LIST) ?: chosen
         _published.value = false
-        viewModelScope.launch {
+        saver.launch {
             val result = editor.edit(signer, Blossom.KIND_SERVER_LIST, create = true) { current ->
                 if (current.event == null) Replacement(chosen)
                 else TagEdits.applyOrderedChanges(current, before, chosen)

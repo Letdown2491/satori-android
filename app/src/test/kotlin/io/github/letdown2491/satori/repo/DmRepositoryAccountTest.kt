@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import io.github.letdown2491.satori.db.DmStore
 import io.github.letdown2491.satori.nostr.DmMessage
 import io.github.letdown2491.satori.nostr.DmReaction
 import org.junit.Assert.assertEquals
@@ -55,5 +56,38 @@ class DmRepositoryAccountTest {
 
         repo.reload(a)
         assertEquals(emptyList<String>(), messages())
+    }
+
+    @Test fun `an anonymous session keeps the account's saved DMs`() {
+        val store = MemoryDmStore()
+        val anon = "c".repeat(64)
+        val dms = DmRepository(pubkeyHex = a, persistence = store)
+        dms.addMessage(a, message("saved"), "conv")
+
+        dms.clear(clearPersisted = false)
+        dms.startAnonymous(anon)
+        dms.addMessage(anon, message("anonymous"), "conv")
+        dms.clear(clearPersisted = false)
+        assertEquals("The session changed saved DMs", listOf(a to "saved"), store.saved.map { it.first to it.second.content })
+
+        assertEquals("saved", store.loadAll(a).single().second.content)
+    }
+
+    @Test fun `signing out deletes only that account's saved DMs`() {
+        val store = MemoryDmStore()
+        val dms = DmRepository(pubkeyHex = a, persistence = store)
+        dms.addMessage(a, message("for a"), "conv")
+        store.queueMessage(b, message("for b"))
+
+        dms.clear(clearPersisted = true)
+        assertEquals(listOf(b to "for b"), store.saved.map { it.first to it.second.content })
+    }
+
+    private class MemoryDmStore : DmStore {
+        val saved = mutableListOf<Pair<String, DmMessage>>()
+        override fun queueMessage(ownerPubkey: String, msg: DmMessage) { saved += ownerPubkey to msg }
+        override fun loadAll(ownerPubkey: String) = saved.filter { it.first == ownerPubkey }.map { "conv" to it.second }
+        override fun deleteAllForOwner(ownerPubkey: String) { saved.removeAll { it.first == ownerPubkey } }
+        override fun deleteConversationsWithPubkey(ownerPubkey: String, pubkey: String) = error("unused")
     }
 }

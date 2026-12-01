@@ -168,6 +168,12 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
 
+    /** Call once the added account is ready to use. */
+    fun finishAddingAccount() {
+        isAddingAccount = false
+        previousAccountPubkey = null
+    }
+
     /** Removes the account being set up, then returns to the one used before it. */
     fun discardNewAccount(): Boolean {
         val previous = previousAccountPubkey

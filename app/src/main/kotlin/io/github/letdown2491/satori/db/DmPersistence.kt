@@ -18,11 +18,19 @@ import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
+/** Where decrypted DMs are saved. Each account's are kept separate. */
+interface DmStore {
+    fun queueMessage(ownerPubkey: String, msg: DmMessage)
+    fun loadAll(ownerPubkey: String): List<Pair<String, DmMessage>>
+    fun deleteAllForOwner(ownerPubkey: String)
+    fun deleteConversationsWithPubkey(ownerPubkey: String, pubkey: String)
+}
+
 /**
  * Persists decrypted NIP-17 DMs so we don't re-decrypt every gift wrap on each cold start.
  * Critical for remote signer (Amber) mode where each unwrap requires two IPC round-trips.
  */
-class DmPersistence {
+class DmPersistence : DmStore {
     private val box: Box<DmMessageEntity> = SatoriObjectBox.store.boxFor(DmMessageEntity::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val writeChannel = Channel<Pair<String, DmMessage>>(Channel.BUFFERED)
@@ -83,13 +91,13 @@ class DmPersistence {
     }
 
     /** Queue an upsert. Safe to call repeatedly — coalesced under a 200ms window. */
-    fun queueMessage(ownerPubkey: String, msg: DmMessage) {
+    override fun queueMessage(ownerPubkey: String, msg: DmMessage) {
         if (ownerPubkey.isBlank() || msg.giftWrapId.isBlank()) return
         writeChannel.trySend(ownerPubkey to msg)
     }
 
     /** Load every persisted DM for an account. Caller groups by conversation. */
-    fun loadAll(ownerPubkey: String): List<Pair<String, DmMessage>> {
+    override fun loadAll(ownerPubkey: String): List<Pair<String, DmMessage>> {
         if (ownerPubkey.isBlank()) return emptyList()
         return try {
             val entities = box.query(DmMessageEntity_.ownerPubkey.equal(ownerPubkey))
@@ -102,7 +110,7 @@ class DmPersistence {
     }
 
     /** Wipe a single account's DMs (e.g. on logout / [DmRepository.clear]). */
-    fun deleteAllForOwner(ownerPubkey: String) {
+    override fun deleteAllForOwner(ownerPubkey: String) {
         if (ownerPubkey.isBlank()) return
         scope.launch {
             try {
@@ -115,7 +123,7 @@ class DmPersistence {
     }
 
     /** Remove every conversation involving [pubkey] (mute / block flow). */
-    fun deleteConversationsWithPubkey(ownerPubkey: String, pubkey: String) {
+    override fun deleteConversationsWithPubkey(ownerPubkey: String, pubkey: String) {
         if (ownerPubkey.isBlank() || pubkey.isBlank()) return
         scope.launch {
             try {

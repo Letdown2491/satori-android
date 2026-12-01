@@ -447,6 +447,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     val isRefreshing: StateFlow<Boolean> = feedSub.isRefreshing
     val relayFeedStatus: StateFlow<RelayFeedStatus> = feedSub.relayFeedStatus
     val loadingScreenComplete: StateFlow<Boolean> = feedSub.loadingScreenComplete
+    val loadingMore: StateFlow<Boolean> = feedSub.loadingMore
     val feedContentFilter: StateFlow<FeedContentFilter> = feedSub.feedContentFilter
     val selectedList: StateFlow<io.github.letdown2491.satori.nostr.FollowSet?> = listRepo.selectedList
     val zapInProgress: StateFlow<Set<String>> = socialActions.zapInProgress

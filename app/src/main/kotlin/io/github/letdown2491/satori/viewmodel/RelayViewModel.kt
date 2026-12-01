@@ -187,13 +187,12 @@ class RelayViewModel(app: Application) : AndroidViewModel(app) {
         val chosen = shownTags(tab)
         val before = drafts.shown(tab.eventKind) ?: chosen
         _publishing.value = true
-        viewModelScope.launch {
+        saver.launch {
             val result = editor.edit(signer, tab.eventKind, create = true) { current ->
                 // With nothing published, the user is choosing to publish the list they see.
                 if (current.event == null) Replacement(chosen)
                 else TagEdits.applyChanges(current, before, chosen)
             }
-            _publishing.value = false
             val published = when (result) {
                 is EditResult.Saved -> result.event
                 is EditResult.Unchanged -> result.event
@@ -205,7 +204,7 @@ class RelayViewModel(app: Application) : AndroidViewModel(app) {
                 onSaved()
             }
             saver.report(result)
-        }
+        }.invokeOnCompletion { _publishing.value = false }
     }
 
     private fun showPublished(tab: RelaySetType, event: NostrEvent) {

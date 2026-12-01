@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.viewmodel
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
@@ -237,6 +239,7 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
         item.type != NotificationType.DM
 
     fun init(
+        accountWork: CoroutineScope,
         notificationRepository: NotificationRepository,
         eventRepository: EventRepository,
         contactRepository: ContactRepository,
@@ -247,6 +250,7 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
         profileRepository: ProfileRepository? = null,
         eventPersistence: io.github.letdown2491.satori.db.EventPersistence? = null
     ) {
+        this.accountWork = accountWork
         notifRepo = notificationRepository
         eventRepo = eventRepository
         contactRepo = contactRepository
@@ -533,12 +537,15 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
     private val _dmSending = MutableStateFlow(false)
     val dmSending: StateFlow<Boolean> = _dmSending
 
+    /** Stops when the account changes, so nothing is sent or saved under the next one. */
+    private lateinit var accountWork: CoroutineScope
+
     fun sendDmReaction(peerPubkey: String, rumorId: String, senderPubkey: String, emoji: String, signer: NostrSigner? = null) {
         if (rumorId.isBlank()) return
         val pool = relayPool ?: return
         val repo = dmRepo ?: return
 
-        viewModelScope.launch(Dispatchers.Default) {
+        accountWork.launch(Dispatchers.Default) {
             try {
                 val recipientDmRelays = fetchRecipientDmRelays(peerPubkey, pool, repo)
                 val deliveryRelays = resolveDeliveryRelays(peerPubkey, recipientDmRelays, pool)
@@ -557,6 +564,8 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                     if (pool.hasDmRelays()) pool.sendToDmRelays(ClientMessage.event(selfWrap))
                     else pool.sendToWriteRelays(ClientMessage.event(selfWrap))
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: SignerCancelledException) {
                 Log.w("NotifVM", "DM reaction signing cancelled", e)
             } catch (e: Exception) {
@@ -573,7 +582,7 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
 
         _dmSending.value = true
 
-        viewModelScope.launch(Dispatchers.Default) {
+        accountWork.launch(Dispatchers.Default) {
             try {
                 val recipientDmRelays = fetchRecipientDmRelays(peerPubkey, pool, repo)
                 val deliveryRelays = resolveDeliveryRelays(peerPubkey, recipientDmRelays, pool)
@@ -655,14 +664,14 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                     repo.addMessage(dmMsg.senderPubkey, dmMsg, convKey)
                     repo.markGiftWrapSeen(dmMsg.senderPubkey, selfWrap.id, dmMsg.id)
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: SignerCancelledException) {
                 Log.w("NotifVM", "DM signing cancelled", e)
             } catch (e: Exception) {
                 Log.w("NotifVM", "DM send failed", e)
-            } finally {
-                _dmSending.value = false
             }
-        }
+        }.invokeOnCompletion { _dmSending.value = false }
     }
 
     private suspend fun fetchRecipientDmRelays(

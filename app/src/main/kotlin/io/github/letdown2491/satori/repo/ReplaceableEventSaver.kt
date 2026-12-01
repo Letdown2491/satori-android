@@ -24,6 +24,9 @@ class ReplaceableEventSaver(
 
     fun onDeleted(pubkey: String, kind: Int, dTag: String) = editor.onDeleted(pubkey, kind, dTag)
 
+    /** Runs account work that stops when the account changes. It won't start during a switch. */
+    fun launch(work: suspend CoroutineScope.() -> Unit) = scope.launch(block = work)
+
     /** Runs another signed action, such as a deletion, and reports it if signing fails. */
     fun withSigner(action: suspend (NostrSigner) -> Unit) {
         val signer = getSigner() ?: return

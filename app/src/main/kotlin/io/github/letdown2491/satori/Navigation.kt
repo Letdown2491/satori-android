@@ -305,6 +305,18 @@ fun SatoriNavHost(
         }
     }
 
+    // The New post screen shows its own errors, so only show errors for posts that aren't on screen
+    LaunchedEffect(Unit) {
+        composeViewModel.failures.collect { failure ->
+            val route = navController.currentDestination?.route
+            if (!failure.isCurrent || route != Routes.COMPOSE && route != Routes.ONBOARDING_FIRST_POST) {
+                android.widget.Toast.makeText(
+                    context, failure.message, android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
     val pendingSignRequest by SignerIntentBridge.pendingRequest.collectAsState()
     LaunchedEffect(pendingSignRequest) {
         pendingSignRequest?.let { request ->
@@ -440,6 +452,7 @@ fun SatoriNavHost(
     // Initialize compose viewmodel with shared repos
     LaunchedEffect(Unit) {
         composeViewModel.init(
+            feedViewModel.accountWork,
             feedViewModel.profileRepo,
             feedViewModel.contactRepo,
             feedViewModel.relayPool,
@@ -465,10 +478,11 @@ fun SatoriNavHost(
             feedViewModel.notifRepo, feedViewModel.getUserPubkey(), feedViewModel.saver)
     }
 
-    // Don't show the last account's drafts or use its search relays
+    // Don't carry over the last account's unfinished post, drafts or search relays
     val accountGeneration by feedViewModel.accountGeneration.collectAsState()
     LaunchedEffect(accountGeneration) {
         if (accountGeneration == 0L) return@LaunchedEffect
+        composeViewModel.clear()
         draftsViewModel.reset()
         feedViewModel.awaitAccountSwitch()
         searchViewModel.reloadForAccount()
@@ -477,6 +491,7 @@ fun SatoriNavHost(
     // Initialize notifications viewmodel with shared repos
     LaunchedEffect(Unit) {
         notificationsViewModel.init(
+            feedViewModel.accountWork,
             feedViewModel.notifRepo, feedViewModel.eventRepo, feedViewModel.contactRepo,
             feedViewModel.dmRepo, feedViewModel.relayPool, feedViewModel.relayListRepo,
             feedViewModel.powPrefs, feedViewModel.profileRepo, feedViewModel.eventPersistence
@@ -787,7 +802,9 @@ fun SatoriNavHost(
                 showSignUp = false,
                 onAuthenticated = { isNewAccount ->
                     val wasAddingAccount = authViewModel.isAddingAccount
-                    authViewModel.isAddingAccount = false
+                    // A new account still needs the previous one, in case setup is cancelled
+                    if (isNewAccount) authViewModel.isAddingAccount = false
+                    else authViewModel.finishAddingAccount()
 
                     if (isNewAccount) {
                         // New key generation always goes through full onboarding
@@ -1054,6 +1071,9 @@ fun SatoriNavHost(
                 visibleComposeScreens++
                 onDispose {
                     visibleComposeScreens--
+                    if (visibleComposeScreens == 0 && (context as? Activity)?.isChangingConfigurations != true) {
+                        composeViewModel.cancelPublish()
+                    }
                     if (composeViewModel.content.value.text.isNotBlank()) {
                         composeViewModel.saveDraft(feedViewModel.relayPool, replyTarget, activeSigner)
                     }
@@ -1064,7 +1084,10 @@ fun SatoriNavHost(
                 relayPool = feedViewModel.relayPool,
                 replyTo = replyTarget,
                 quoteTo = quoteTarget,
-                onBack = { navController.popBackStack() },
+                onBack = {
+                    // Never close another screen if this one is already closing
+                    if (navController.currentDestination?.route == Routes.COMPOSE) navController.popBackStack()
+                },
                 onSaveDraft = {
                     composeViewModel.saveDraft(feedViewModel.relayPool, replyTarget, activeSigner)
                     navController.popBackStack()
@@ -1124,7 +1147,7 @@ fun SatoriNavHost(
                     navController.navigate(Routes.COMPOSE)
                 },
                 onDeleteDraft = { dTag ->
-                    draftsViewModel.deleteDraft(dTag, feedViewModel.relayPool, activeSigner, feedViewModel.deletedEventsRepo)
+                    draftsViewModel.deleteDraft(dTag, feedViewModel.relayPool, activeSigner, feedViewModel.accountWork, feedViewModel.deletedEventsRepo)
                 },
                 userProfile = userProfile
             )
@@ -3319,6 +3342,16 @@ fun SatoriNavHost(
         }
 
         composable(Routes.ONBOARDING_FIRST_POST) {
+            // The new account's data was loaded in the suggestions step
+            val finishSetup: () -> Unit = {
+                topicOnboardingViewModel.reset()
+                authViewModel.finishAddingAccount()
+                // Group chats skip setup while an account is being added, so set them up now
+                groupListInitKey++
+                navController.navigate(Routes.FEED) {
+                    popUpTo(0) { inclusive = true }
+                }
+            }
             LaunchedEffect(Unit) {
                 // Kick off the feed subscription while the user composes their intro.
                 feedViewModel.initRelays()
@@ -3328,18 +3361,8 @@ fun SatoriNavHost(
                 relayPool = feedViewModel.relayPool,
                 outboxRouter = feedViewModel.outboxRouter,
                 signer = activeSigner,
-                onPosted = {
-                    topicOnboardingViewModel.reset()
-                    navController.navigate(Routes.FEED) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                },
-                onSkip = {
-                    topicOnboardingViewModel.reset()
-                    navController.navigate(Routes.FEED) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                }
+                onPosted = finishSetup,
+                onSkip = finishSetup
             )
         }
 

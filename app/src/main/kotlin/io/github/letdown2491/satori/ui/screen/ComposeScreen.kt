@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -189,6 +190,16 @@ fun ComposeScreen(
     val privateReply by viewModel.privateReply.collectAsState()
     val privateReplyLocked by viewModel.privateReplyLocked.collectAsState()
 
+    val published by viewModel.published.collectAsState()
+    LaunchedEffect(published) {
+        if (published) {
+            viewModel.onPublishedShown()
+            onBack()
+        }
+    }
+    // Back works like Undo during the countdown, so a post is never sent after Undo is gone
+    BackHandler(enabled = countdownSeconds != null) { viewModel.cancelPublish() }
+
     LaunchedEffect(replyTo) {
         viewModel.configureForReply(replyTo)
     }
@@ -237,7 +248,7 @@ fun ComposeScreen(
                     )
                 },
                 navigationIcon = {
-                    BackButton(onClick = onBack)
+                    BackButton(onClick = if (countdownSeconds != null) viewModel::cancelPublish else onBack)
                 },
                 actions = {
                     if (replyTo != null || quoteTo != null) {
@@ -1134,7 +1145,6 @@ fun ComposeScreen(
                                 relayPool = relayPool,
                                 replyTo = replyTo,
                                 quoteTo = quoteTo,
-                                onSuccess = { onBack() },
                                 outboxRouter = outboxRouter,
                                 signer = signer,
                                 onNotePublished = onNotePublished,

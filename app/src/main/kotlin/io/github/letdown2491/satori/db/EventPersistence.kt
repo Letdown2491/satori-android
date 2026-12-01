@@ -30,6 +30,7 @@ class EventPersistence(
     }
 
     fun shouldPersist(event: NostrEvent): Boolean {
+        if (!canShare(event)) return false
         // Always persist user's own events
         if (event.pubkey == currentUserPubkey) return true
         // Persist notes (kind 1), profiles (kind 0), reactions (kind 7), zap receipts (kind 9735)
@@ -220,6 +221,8 @@ class EventPersistence(
     }
 
     private fun EventEntity.toNostrEvent(): NostrEvent? {
+        // Older versions saved decrypted private replies here
+        if (sig.isEmpty()) return null
         return try {
             val parsedTags: List<List<String>> = json.decodeFromString(tags)
             NostrEvent(
@@ -238,6 +241,12 @@ class EventPersistence(
     }
 
     companion object {
+        /**
+         * All accounts share this database, and it doesn't record which notes are private. Private
+         * replies and reactions have no signature. They're decrypted again from their gift wraps.
+         */
+        internal fun canShare(event: NostrEvent): Boolean = event.sig.isNotEmpty()
+
         private val DISPLAY_KINDS = intArrayOf(1, 6, 20, 21, 22, 1068, 6969, Nip22.KIND_COMMENT, 30023)
         // 1111 = NIP-22 comments — persisted so thread replies and notifications survive restarts
         private val PERSISTED_KINDS = setOf(0, 1, 6, 7, 9735, 20, 21, 22, 1068, 6969, Nip22.KIND_COMMENT, 30023)

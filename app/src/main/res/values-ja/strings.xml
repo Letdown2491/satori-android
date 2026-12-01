@@ -841,4 +841,11 @@
     <string name="save_unconfirmed">変更を確認したリレーがありません。再試行する前に変更を確認してください。</string>
     <string name="save_failed">保存されませんでした。問題が発生しました。</string>
     <string name="btn_read_article">読む</string>
+    <string name="feed_filter_all">すべて</string>
+    <string name="feed_filter_articles">記事</string>
+    <string name="feed_filter_media">写真と動画</string>
+    <string name="feed_filter_polls">投票</string>
+    <string name="feed_filter_loading">投稿を探しています…</string>
+    <string name="feed_filter_empty">まだ何もありません</string>
+    <string name="cd_feed_filter">表示中: %1$s</string>
 </resources>

@@ -129,6 +129,8 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
     // Always guarded by the feedList monitor (synchronized(feedList)) — never observed out of sync.
     private val filteredFeed = mutableListOf<NostrEvent>()
     private val filteredFeedIds = HashSet<String>()
+    /** The filter that loaded a post, if it wasn't the normal feed. See [withoutGaps]. */
+    private val loadedByFilter = HashMap<String, Set<Int>>()
 
     private val _feed = MutableStateFlow<List<NostrEvent>>(emptyList())
     val feed: StateFlow<List<NostrEvent>> = _feed
@@ -887,6 +889,22 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
         return authorOk && kindOk
     }
 
+    /** Call before adding a post that was loaded only for the filter showing [kinds]. */
+    fun markLoadedByFilter(event: NostrEvent, kinds: Set<Int>) {
+        // A repost adds the original post to the feed
+        val id = if (event.kind == 6) {
+            event.tags.lastOrNull { it.size >= 2 && it[0] == "e" }?.get(1) ?: return
+        } else event.id
+        synchronized(feedList) {
+            if (id !in feedIds) loadedByFilter[id] = kinds
+        }
+    }
+
+    /** Shows posts from other filters that this one has now loaded back to. */
+    fun showPostsFromOtherFilters() {
+        if (synchronized(feedList) { loadedByFilter.isNotEmpty() }) rebuildFilteredFeed()
+    }
+
     /**
      * Binary-insert [event] into [filteredFeed] keeping the same sort order as feedList.
      * Caller must hold the feedList monitor. Returns true if the event was inserted.
@@ -924,7 +942,10 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
                 if (effectiveSortTime(feedList[mid]) > sortTime) low = mid + 1 else high = mid
             }
             feedList.add(low, event)
-            if (passesFilter(event)) filteredChanged = filteredInsert(event, sortTime)
+            val loadedBy = loadedByFilter[event.id]
+            if (passesFilter(event) && (loadedBy == null || loadedBy == _kindFilter)) {
+                filteredChanged = filteredInsert(event, sortTime)
+            }
             if (event.kind in intArrayOf(20, 21, 22)) {
                 Log.d("GALLERY", "[EventRepo] binaryInsert SUCCESS kind=${event.kind} id=${event.id.take(12)} at pos=$low feedSize=${feedList.size}")
             }
@@ -1553,11 +1574,10 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
         val rebuilt = synchronized(feedList) {
             filteredFeed.clear()
             filteredFeedIds.clear()
-            for (event in feedList) {
-                if (passesFilter(event)) {
-                    filteredFeed.add(event)
-                    filteredFeedIds.add(event.id)
-                }
+            val matching = feedList.filter(::passesFilter)
+            for (event in withoutGaps(matching, _kindFilter, ::effectiveSortTime) { loadedByFilter[it.id] }) {
+                filteredFeed.add(event)
+                filteredFeedIds.add(event.id)
             }
             ArrayList(filteredFeed)
         }
@@ -1659,6 +1679,7 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
             feedIds.clear()
             filteredFeed.clear()
             filteredFeedIds.clear()
+            loadedByFilter.clear()
         }
         feedSortTime.evictAll()
         _feed.value = emptyList()

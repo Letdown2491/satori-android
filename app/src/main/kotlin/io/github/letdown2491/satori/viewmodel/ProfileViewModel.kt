@@ -135,7 +135,7 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
         val changed = fields.filter { (key, field) -> field.value != shown[key].orEmpty() }
             .mapValues { it.value.value }
         _publishing.value = true
-        viewModelScope.launch {
+        saver.launch {
             val result = editor.edit(signer, 0, create = true) { current ->
                 if (changed.isEmpty()) return@edit null
                 val content = current.event?.content?.let { Json.parseToJsonElement(it).jsonObject }.orEmpty().toMutableMap()
@@ -147,14 +147,13 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 Replacement(current.tags, NewContent.Plain(JsonObject(content).toString()))
             }
-            _publishing.value = false
             if (result is EditResult.Saved || result is EditResult.Unchanged) {
                 (result as? EditResult.Saved)?.let { eventRepoRef?.addEvent(it.event) }
                 shown = fields.mapValues { it.value.value }
                 onSaved()
             }
             saver.report(result)
-        }
+        }.invokeOnCompletion { _publishing.value = false }
     }
 
     private val fields by lazy {

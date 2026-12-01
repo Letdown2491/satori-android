@@ -5,6 +5,8 @@ import io.github.letdown2491.satori.nostr.Nip17
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.relay.RelayPool
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /**
  * Sends a gift-wrapped private reaction (kind 7 rumor inside kind 1059) to every
@@ -76,6 +78,7 @@ object PrivateReactionPublisher {
             }
             if (recipientRelays.isEmpty()) continue
 
+            currentCoroutineContext().ensureActive()
             val msg = ClientMessage.event(recipientWrap)
             for (url in recipientRelays) {
                 if (relayPool.sendToRelayOrEphemeral(url, msg, skipBadCheck = true)) sentCount++
@@ -97,6 +100,9 @@ object PrivateReactionPublisher {
             emojiUrl = emojiUrl,
             createdAt = rumorCreatedAt
         )
+        // Stop if the account changed while waiting. Switching waits for this work to stop, so
+        // the account can't change between this check and the next pause.
+        currentCoroutineContext().ensureActive()
         val selfMsg = ClientMessage.event(selfWrap)
         if (relayPool.hasDmRelays()) relayPool.sendToDmRelays(selfMsg)
         else relayPool.sendToWriteRelays(selfMsg)
@@ -121,6 +127,7 @@ object PrivateReactionPublisher {
             content = emoji,
             sig = ""
         )
+        currentCoroutineContext().ensureActive()
         eventRepo.markPrivate(syntheticId)
         eventRepo.addEvent(synthetic)
 

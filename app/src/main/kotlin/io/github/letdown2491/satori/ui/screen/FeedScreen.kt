@@ -1,5 +1,9 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.ui.graphics.Color
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -200,6 +204,7 @@ fun FeedScreen(
     val feed by viewModel.feed.collectAsState()
     val feedType by viewModel.feedType.collectAsState()
     val contentFilter by viewModel.feedContentFilter.collectAsState()
+    val loadingMore by viewModel.loadingMore.collectAsState()
     val selectedRelay by viewModel.selectedRelay.collectAsState()
     val selectedRelaySet by viewModel.selectedRelaySet.collectAsState()
     // Engagement/profile/metadata versions are collected per feed item (against the
@@ -888,28 +893,9 @@ fun FeedScreen(
                             IconButton(onClick = { scope.launch { drawerState.open() } }) {
                                 ProfilePicture(url = userProfile?.picture, size = 32)
                             }
-                            // Content type filter toggle — rotates through All → Notes → Gallery → Polls
-                            IconButton(
-                                onClick = {
-                                    val next = when (contentFilter) {
-                                        FeedContentFilter.ALL -> FeedContentFilter.TEXT_ONLY
-                                        FeedContentFilter.TEXT_ONLY -> FeedContentFilter.GALLERY_ONLY
-                                        FeedContentFilter.GALLERY_ONLY -> FeedContentFilter.POLLS_ONLY
-                                        FeedContentFilter.POLLS_ONLY -> FeedContentFilter.ALL
-                                    }
-                                    viewModel.setFeedContentFilter(next)
-                                },
-                                modifier = Modifier.size(48.dp)
-                            ) {
-                                val (icon, tint) = when (contentFilter) {
-                                    // GridView = 2x2 of equal squares (matches iOS).
-                                    // Dashboard was 1 large + 3 small panels.
-                                    FeedContentFilter.ALL -> Icons.Outlined.GridView to MaterialTheme.colorScheme.onSurfaceVariant
-                                    FeedContentFilter.TEXT_ONLY -> Icons.AutoMirrored.Outlined.Article to MaterialTheme.colorScheme.primary
-                                    FeedContentFilter.GALLERY_ONLY -> Icons.Outlined.Photo to MaterialTheme.colorScheme.primary
-                                    FeedContentFilter.POLLS_ONLY -> Icons.Outlined.HowToVote to MaterialTheme.colorScheme.primary
-                                }
-                                Icon(icon, contentDescription = "Filter: ${contentFilter.name}", tint = tint, modifier = Modifier.size(22.dp))
+                            // Relay feeds can't be filtered yet
+                            if (feedType != FeedType.RELAY) {
+                                FeedFilterMenu(contentFilter, onSelect = viewModel::setFeedContentFilter)
                             }
                         }
                     },
@@ -1063,14 +1049,10 @@ fun FeedScreen(
                                 FeedSkeleton()
                             }
                             contentFilter != FeedContentFilter.ALL -> {
-                                // Content filter active but no matching posts
                                 Text(
-                                    when (contentFilter) {
-                                        FeedContentFilter.GALLERY_ONLY -> "No gallery posts in your feed yet"
-                                        FeedContentFilter.POLLS_ONLY -> "No polls in your feed yet"
-                                        FeedContentFilter.TEXT_ONLY -> "No notes in your feed yet"
-                                        else -> "No posts yet"
-                                    },
+                                    stringResource(
+                                        if (loadingMore) R.string.feed_filter_loading else R.string.feed_filter_empty
+                                    ),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -2998,5 +2980,64 @@ private fun formatFeedArticleTimestamp(epoch: Long): String {
         diff < 604800 -> "${diff / 86400}d"
         else -> java.text.SimpleDateFormat("MMM d", java.util.Locale.US)
             .format(java.util.Date(epoch * 1000))
+    }
+}
+
+private val FeedContentFilter.labelRes: Int
+    get() = when (this) {
+        FeedContentFilter.ALL -> R.string.feed_filter_all
+        FeedContentFilter.TEXT_ONLY -> R.string.tab_notes
+        FeedContentFilter.ARTICLES_ONLY -> R.string.feed_filter_articles
+        FeedContentFilter.GALLERY_ONLY -> R.string.feed_filter_media
+        FeedContentFilter.POLLS_ONLY -> R.string.feed_filter_polls
+    }
+
+private val FeedContentFilter.icon: androidx.compose.ui.graphics.vector.ImageVector
+    get() = when (this) {
+        FeedContentFilter.ALL -> Icons.Outlined.GridView
+        FeedContentFilter.TEXT_ONLY -> Icons.AutoMirrored.Outlined.Notes
+        FeedContentFilter.ARTICLES_ONLY -> Icons.AutoMirrored.Outlined.Article
+        FeedContentFilter.GALLERY_ONLY -> Icons.Outlined.Photo
+        FeedContentFilter.POLLS_ONLY -> Icons.Outlined.HowToVote
+    }
+
+/** Chooses which kinds of posts Home shows. The button turns the accent color when filtering. */
+@Composable
+private fun FeedFilterMenu(selected: FeedContentFilter, onSelect: (FeedContentFilter) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(48.dp)) {
+            Icon(
+                selected.icon,
+                contentDescription = stringResource(R.string.cd_feed_filter, stringResource(selected.labelRes)),
+                tint = if (selected == FeedContentFilter.ALL) MaterialTheme.colorScheme.onSurfaceVariant
+                    else MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            FeedContentFilter.entries.forEach { filter ->
+                val isSelected = filter == selected
+                DropdownMenuItem(
+                    text = { Text(stringResource(filter.labelRes)) },
+                    leadingIcon = { Icon(filter.icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                    trailingIcon = if (isSelected) {
+                        {
+                            Icon(
+                                Icons.Outlined.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    } else null,
+                    onClick = {
+                        open = false
+                        if (!isSelected) onSelect(filter)
+                    },
+                    modifier = Modifier.semantics { this.selected = isSelected }
+                )
+            }
+        }
     }
 }

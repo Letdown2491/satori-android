@@ -44,8 +44,11 @@ import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.util.GifToMp4Converter
 import io.github.letdown2491.satori.ui.util.MediaCompressor
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -84,20 +87,25 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
     )
     val content: StateFlow<TextFieldValue> = _content
 
-    private val _publishing = MutableStateFlow(false)
-    val publishing: StateFlow<Boolean> = _publishing
+    private val publisher = PostPublisher()
+    val publishing: StateFlow<Boolean> = publisher.publishing
+    val countdownSeconds: StateFlow<Int?> = publisher.countdown
+    val error: StateFlow<String?> = publisher.error
+    internal val failures = publisher.failures
 
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error
+    /** True once the post on screen is published. The screen closes, then calls [onPublishedShown]. */
+    private val _published = MutableStateFlow(false)
+    val published: StateFlow<Boolean> = _published
+
+    fun onPublishedShown() {
+        _published.value = false
+    }
 
     private val _uploadProgress = MutableStateFlow<String?>(null)
     val uploadProgress: StateFlow<String?> = _uploadProgress
 
     private val _uploadedUrls = MutableStateFlow<List<String>>(emptyList())
     val uploadedUrls: StateFlow<List<String>> = _uploadedUrls
-
-    private val _countdownSeconds = MutableStateFlow<Int?>(null)
-    val countdownSeconds: StateFlow<Int?> = _countdownSeconds
 
     private val _mentionQuery = MutableStateFlow<String?>(null)
     val mentionQuery: StateFlow<String?> = _mentionQuery
@@ -262,18 +270,16 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
     fun setZapPollConsensus(value: Int?) { _zapPollConsensus.value = value?.coerceIn(0, 100) }
 
     private var mentionStartIndex: Int = -1
-    private var countdownJob: Job? = null
-    private var pendingPublish: (() -> Unit)? = null
+    /** Stops when the account changes, so a post can't be sent or saved under the next one. */
+    private lateinit var accountWork: CoroutineScope
     private var mentionSearchRepo: MentionSearchRepository? = null
     private var eventRepo: EventRepository? = null
     private var dmRepo: DmRepository? = null
     private var relayListRepo: RelayListRepository? = null
     private var initialized = false
 
-    var currentDraftId: String? = null
-        private set
-
     fun init(
+        accountWork: CoroutineScope,
         profileRepo: ProfileRepository,
         contactRepo: ContactRepository,
         relayPool: RelayPool,
@@ -284,6 +290,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
     ) {
         if (initialized) return
         initialized = true
+        this.accountWork = accountWork
         this.eventRepo = eventRepo
         this.dmRepo = dmRepo
         this.relayListRepo = relayListRepo
@@ -297,9 +304,11 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
     }
 
     fun uploadMedia(uris: List<Uri>, contentResolver: ContentResolver, signer: NostrSigner? = null) {
-        viewModelScope.launch {
+        val post = publisher.current
+        accountWork.launch {
             val total = uris.size
             for ((index, uri) in uris.withIndex()) {
+                if (post !== publisher.current) return@launch
                 // Gallery mode limits: 1 video max, 21 images max, no mixing
                 if (_galleryMode.value) {
                     val mime = contentResolver.getType(uri) ?: ""
@@ -307,19 +316,19 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                     val isVideo = mime.startsWith("video/") || mime == "image/gif"
                     val currentUrls = _uploadedUrls.value
                     if (isVideo && currentUrls.isNotEmpty()) {
-                        _error.value = "Video gallery posts can only contain one video"
+                        publisher.showError("Video gallery posts can only contain one video")
                         break
                     }
                     if (isVideo && total > 1) {
-                        _error.value = "Video gallery posts can only contain one video"
+                        publisher.showError("Video gallery posts can only contain one video")
                         break
                     }
                     if (!isVideo && _galleryHasVideo.value) {
-                        _error.value = "Cannot mix images and videos in a gallery post"
+                        publisher.showError("Cannot mix images and videos in a gallery post")
                         break
                     }
                     if (!isVideo && currentUrls.size >= MAX_GALLERY_IMAGES) {
-                        _error.value = "Gallery posts can contain up to $MAX_GALLERY_IMAGES images"
+                        publisher.showError("Gallery posts can contain up to $MAX_GALLERY_IMAGES images")
                         break
                     }
                 }
@@ -335,6 +344,8 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                     val dims = extractDimensionsFromBytes(bytes, mime)
                     val thumbhash = if (mime.startsWith("image/")) createThumbhash(bytes) else null
                     val url = blossomRepo.uploadMedia(bytes, mime, ext, signer)
+                    // Don't add it to a post started during the upload
+                    if (post !== publisher.current) return@launch
                     _uploadedUrls.value = _uploadedUrls.value + url
                     _uploadedMediaMeta[url] = UploadedMediaMeta(
                         mimeType = mime,
@@ -351,8 +362,12 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                         _content.value = TextFieldValue(newText, TextRange(newText.length))
                         savedStateHandle["draft_content"] = newText
                     }
+                } catch (e: CancellationException) {
+                    if (post === publisher.current) _uploadProgress.value = null
+                    throw e
                 } catch (e: Exception) {
-                    _error.value = "Upload failed: ${e.message}"
+                    if (post !== publisher.current) return@launch
+                    publisher.showError("Upload failed: ${e.message}")
                     break
                 }
             }
@@ -526,7 +541,6 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         relayPool: RelayPool,
         replyTo: NostrEvent? = null,
         quoteTo: NostrEvent? = null,
-        onSuccess: () -> Unit = {},
         outboxRouter: OutboxRouter? = null,
         signer: NostrSigner? = null,
         onNotePublished: (() -> Unit)? = null,
@@ -540,114 +554,111 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
 
         // Gallery posts can have an empty caption — the media is the content
         if (text.isBlank() && !_galleryMode.value) {
-            _error.value = getApplication<Application>().getString(R.string.error_post_empty)
+            publisher.showError(getApplication<Application>().getString(R.string.error_post_empty))
             return
         }
         if (_galleryMode.value && _uploadedUrls.value.isEmpty()) {
-            _error.value = "Gallery post requires at least one uploaded image or video"
+            publisher.showError("Gallery post requires at least one uploaded image or video")
             return
         }
 
         val s = signer
         if (s == null) {
-            _error.value = getApplication<Application>().getString(R.string.error_not_logged_in)
+            publisher.showError(getApplication<Application>().getString(R.string.error_not_logged_in))
+            return
+        }
+        val pollOptions = _pollOptions.value.filter { it.isNotBlank() }
+        if (_pollEnabled.value && !_galleryMode.value && pollOptions.size < 2) {
+            publisher.showError(getApplication<Application>().getString(R.string.error_poll_options))
             return
         }
 
-        val interfacePrefs = InterfacePreferences(getApplication())
         val isReply = replyTo != null
         val useTimer = interfacePrefs.isPostUndoTimerEnabled() && (!isReply || interfacePrefs.isPostUndoTimerForReplies())
-        val timerSeconds = interfacePrefs.getPostUndoTimerSeconds()
-
-        _publishing.value = true
-        if (!useTimer || timerSeconds <= 0) {
-            viewModelScope.launch {
-                try {
-                    val sentCount = publishNote(text, s, relayPool, replyTo, quoteTo, outboxRouter, powManager, powPrefs, resolvedEmojis)
-                    if (sentCount == 0) return@launch
-                    onNotePublished?.invoke()
-                    onSuccess()
-                } catch (e: Exception) {
-                    _error.value = getApplication<Application>().getString(R.string.error_publish_failed, e.message ?: "Unknown error")
-                    _publishing.value = false
-                }
+        val content = PostContent(
+            text = text,
+            replyTo = replyTo,
+            quoteTo = quoteTo,
+            explicit = _explicit.value,
+            isPrivateReply = _privateReply.value,
+            hashtags = _hashtags.value,
+            powEnabled = _powEnabled.value,
+            galleryMode = _galleryMode.value,
+            mediaUrls = _uploadedUrls.value,
+            mediaMeta = _uploadedMediaMeta.toMap(),
+            altTexts = _altTexts.value,
+            pollEnabled = _pollEnabled.value,
+            pollOptions = pollOptions,
+            pollType = _pollType.value,
+            isZapPoll = _isZapPoll.value,
+            zapPollMinSats = _zapPollMinSats.value,
+            zapPollMaxSats = _zapPollMaxSats.value,
+            zapPollConsensus = _zapPollConsensus.value,
+            resolvedEmojis = resolvedEmojis
+        )
+        _published.value = false
+        publisher.publish(
+            scope = accountWork,
+            seconds = if (useTimer) interfacePrefs.getPostUndoTimerSeconds() else 0,
+            onPublished = {
+                clear()
+                _published.value = true
+            },
+            failureText = { e ->
+                getApplication<Application>().getString(R.string.error_publish_failed, e.message ?: "Unknown error")
             }
-            return
-        }
-        startCountdown(text, s, relayPool, replyTo, quoteTo, outboxRouter, onSuccess, onNotePublished, powManager, powPrefs, resolvedEmojis, timerSeconds)
-    }
-
-    private fun startCountdown(
-        content: String,
-        signer: NostrSigner,
-        relayPool: RelayPool,
-        replyTo: NostrEvent?,
-        quoteTo: NostrEvent?,
-        outboxRouter: OutboxRouter?,
-        onSuccess: () -> Unit,
-        onNotePublished: (() -> Unit)? = null,
-        powManager: PowManager? = null,
-        powPrefs: io.github.letdown2491.satori.repo.PowPreferences? = null,
-        resolvedEmojis: Map<String, String> = emptyMap(),
-        seconds: Int = 10
-    ) {
-        countdownJob?.cancel()
-        pendingPublish = {
-            viewModelScope.launch {
-                try {
-                    val sentCount = publishNote(content, signer, relayPool, replyTo, quoteTo, outboxRouter, powManager, powPrefs, resolvedEmojis)
-                    if (sentCount == 0) return@launch
-                    onNotePublished?.invoke()
-                    onSuccess()
-                } catch (e: Exception) {
-                    _error.value = getApplication<Application>().getString(R.string.error_publish_failed, e.message ?: "Unknown error")
-                    _publishing.value = false
-                }
+        ) { post ->
+            val error = publishNote(content, s, relayPool, outboxRouter, powManager, powPrefs)
+            if (error == null) {
+                deleteDraft(post, relayPool, s)
+                onNotePublished?.invoke()
             }
-        }
-        _countdownSeconds.value = seconds
-        countdownJob = viewModelScope.launch {
-            for (i in (seconds - 1) downTo 1) {
-                delay(1000)
-                _countdownSeconds.value = i
-            }
-            delay(1000)
-            _countdownSeconds.value = null
-            pendingPublish?.invoke()
-            pendingPublish = null
+            error
         }
     }
 
-    fun cancelPublish() {
-        countdownJob?.cancel()
-        countdownJob = null
-        pendingPublish = null
-        _countdownSeconds.value = null
-        _publishing.value = false
-    }
+    /** Everything a post needs, saved when Publish is tapped so later changes can't affect it. */
+    private class PostContent(
+        val text: String,
+        val replyTo: NostrEvent?,
+        val quoteTo: NostrEvent?,
+        val explicit: Boolean,
+        val isPrivateReply: Boolean,
+        val hashtags: List<String>,
+        val powEnabled: Boolean,
+        val galleryMode: Boolean,
+        val mediaUrls: List<String>,
+        val mediaMeta: Map<String, UploadedMediaMeta>,
+        val altTexts: Map<String, String>,
+        val pollEnabled: Boolean,
+        val pollOptions: List<String>,
+        val pollType: Nip88.PollType,
+        val isZapPoll: Boolean,
+        val zapPollMinSats: Long?,
+        val zapPollMaxSats: Long?,
+        val zapPollConsensus: Int?,
+        val resolvedEmojis: Map<String, String>
+    )
 
-    fun publishNow() {
-        countdownJob?.cancel()
-        countdownJob = null
-        _countdownSeconds.value = null
-        pendingPublish?.invoke()
-        pendingPublish = null
-    }
+    /** Stops the countdown and keeps the text. Does nothing once the post is being sent. */
+    fun cancelPublish() = publisher.undo()
 
-    /** Publishes a note and stores the event ID. Returns the number of relays sent to (0 = failure, -1 = handed to PowManager). */
+    fun publishNow() = publisher.publishNow()
+
+    /** Sends the post, or hands it to [powManager]. Returns an error message, or null if it worked. */
     private suspend fun publishNote(
-        content: String,
+        post: PostContent,
         signer: NostrSigner,
         relayPool: RelayPool,
-        replyTo: NostrEvent?,
-        quoteTo: NostrEvent? = null,
-        outboxRouter: OutboxRouter? = null,
-        powManager: PowManager? = null,
-        powPrefs: io.github.letdown2491.satori.repo.PowPreferences? = null,
-        resolvedEmojis: Map<String, String> = emptyMap()
-    ): Int {
+        outboxRouter: OutboxRouter?,
+        powManager: PowManager?,
+        powPrefs: io.github.letdown2491.satori.repo.PowPreferences?
+    ): String? {
+        val content = post.text
+        val replyTo = post.replyTo
+        val quoteTo = post.quoteTo
         val tags = mutableListOf<List<String>>()
-        if (_explicit.value) {
+        if (post.explicit) {
             tags.add(listOf("content-warning", ""))
         }
         if (replyTo != null) {
@@ -667,11 +678,11 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         // publicly. The compose UI hides the toggle in gallery/poll/quote modes, so we
         // branch before those tag-building paths and emit just the reply + mentions + hashtags
         // + emojis inside the encrypted rumor.
-        if (replyTo != null && _privateReply.value) {
-            for (hashtag in _hashtags.value) tags.add(listOf("t", hashtag))
-            tags.addAll(Nip30.buildEmojiTagsForContent(content, resolvedEmojis))
+        if (replyTo != null && post.isPrivateReply) {
+            for (hashtag in post.hashtags) tags.add(listOf("t", hashtag))
+            tags.addAll(Nip30.buildEmojiTagsForContent(content, post.resolvedEmojis))
             if (interfacePrefs.isClientTagEnabled()) tags.add(listOf("client", "Satori"))
-            return publishPrivateReply(content, replyTo, tags, signer, relayPool, powPrefs)
+            return publishPrivateReply(content, replyTo, tags, signer, relayPool, powPrefs.takeIf { post.powEnabled })
         }
 
         val finalContent = if (quoteTo != null) {
@@ -683,19 +694,14 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
             content
         }
 
-        for (hashtag in _hashtags.value) {
+        for (hashtag in post.hashtags) {
             tags.add(listOf("t", hashtag))
         }
 
         // Build poll tags if poll is enabled
         val eventKind: Int
-        if (_galleryMode.value) {
-            val urls = _uploadedUrls.value
-            if (urls.isEmpty()) {
-                _error.value = "Gallery post requires at least one uploaded image or video"
-                _publishing.value = false
-                return 0
-            }
+        if (post.galleryMode) {
+            val urls = post.mediaUrls
             // Detect if media is video or image based on URL extension
             val videoExts = setOf("mp4", "webm", "mov", "avi", "mkv", "m4v")
             val isVideo = urls.any { url ->
@@ -704,17 +710,17 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
             }
             if (isVideo) {
                 val videoUrl = urls.first()
-                val meta = _uploadedMediaMeta[videoUrl]
+                val meta = post.mediaMeta[videoUrl]
                 val dims = meta?.dimensions
                 val dimStr = dims?.let { "${it.first}x${it.second}" }
                 val isVertical = dims != null && dims.second > dims.first
                 val videoMeta = listOf(Nip71.VideoMeta(url = videoUrl, mimeType = meta?.mimeType, dim = dimStr))
-                tags.addAll(Nip71.buildVideoTags(title = null, media = videoMeta, hashtags = _hashtags.value))
+                tags.addAll(Nip71.buildVideoTags(title = null, media = videoMeta, hashtags = post.hashtags))
                 eventKind = if (isVertical) Nip71.KIND_VIDEO_VERTICAL else Nip71.KIND_VIDEO_HORIZONTAL
             } else {
-                val altTexts = _altTexts.value
+                val altTexts = post.altTexts
                 val imetaEntries = urls.map { url ->
-                    val meta = _uploadedMediaMeta[url]
+                    val meta = post.mediaMeta[url]
                     val dimStr = meta?.dimensions?.let { "${it.first}x${it.second}" }
                     Nip68.ImetaEntry(
                         url = url,
@@ -724,45 +730,38 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                         alt = altTexts[url]
                     )
                 }
-                tags.addAll(Nip68.buildPictureTags(title = null, media = imetaEntries, hashtags = _hashtags.value))
+                tags.addAll(Nip68.buildPictureTags(title = null, media = imetaEntries, hashtags = post.hashtags))
                 eventKind = Nip68.KIND_PICTURE
             }
-        } else if (_pollEnabled.value) {
-            val nonBlankOptions = _pollOptions.value
-                .filter { it.isNotBlank() }
-            if (nonBlankOptions.size < 2) {
-                _error.value = getApplication<Application>().getString(R.string.error_poll_options)
-                _publishing.value = false
-                return 0
-            }
+        } else if (post.pollEnabled) {
             val pollRelays = relayPool.getWriteRelayUrls()
-            if (_isZapPoll.value) {
-                val zapPollOptions = nonBlankOptions.mapIndexed { i, label ->
+            if (post.isZapPoll) {
+                val zapPollOptions = post.pollOptions.mapIndexed { i, label ->
                     Nip69.ZapPollOption(i, label.trim())
                 }
                 tags.addAll(Nip69.buildZapPollTags(
                     options = zapPollOptions,
-                    valueMinimum = _zapPollMinSats.value,
-                    valueMaximum = _zapPollMaxSats.value,
-                    consensusThreshold = _zapPollConsensus.value,
+                    valueMinimum = post.zapPollMinSats,
+                    valueMaximum = post.zapPollMaxSats,
+                    consensusThreshold = post.zapPollConsensus,
                     relayUrls = pollRelays
                 ))
                 eventKind = Nip69.KIND_ZAP_POLL
             } else {
-                val nip88Options = nonBlankOptions.mapIndexed { i, label ->
+                val nip88Options = post.pollOptions.mapIndexed { i, label ->
                     Nip88.PollOption(i.toString(), label.trim())
                 }
-                tags.addAll(Nip88.buildPollTags(nip88Options, _pollType.value, relayUrls = pollRelays))
+                tags.addAll(Nip88.buildPollTags(nip88Options, post.pollType, relayUrls = pollRelays))
                 eventKind = Nip88.KIND_POLL
             }
         } else {
             eventKind = 1
         }
 
-        if (!_galleryMode.value) {
-            val altTexts = _altTexts.value
-            val imageEntries = _uploadedUrls.value.mapNotNull { url ->
-                val meta = _uploadedMediaMeta[url] ?: return@mapNotNull null
+        if (!post.galleryMode) {
+            val altTexts = post.altTexts
+            val imageEntries = post.mediaUrls.mapNotNull { url ->
+                val meta = post.mediaMeta[url] ?: return@mapNotNull null
                 if (!meta.mimeType.startsWith("image/")) return@mapNotNull null
                 Nip68.ImetaEntry(
                     url = url,
@@ -778,7 +777,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         }
 
         // Add emoji tags for any :shortcode: references in the content
-        tags.addAll(Nip30.buildEmojiTagsForContent(content, resolvedEmojis))
+        tags.addAll(Nip30.buildEmojiTagsForContent(content, post.resolvedEmojis))
 
         if (interfacePrefs.isClientTagEnabled()) {
             tags.add(listOf("client", "Satori"))
@@ -792,7 +791,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         }
 
         // Hand off to PowManager for background mining if PoW enabled
-        if (_powEnabled.value && powManager != null) {
+        if (post.powEnabled && powManager != null) {
             powManager.submitNote(
                 signer = signer,
                 content = finalContent,
@@ -809,21 +808,11 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                     }
                 }
             )
-            deleteDraftOnPublish(relayPool, signer)
-            _content.value = TextFieldValue()
-            _mentions.value = emptyList()
-            savedStateHandle.remove<String>("draft_content")
-            savedStateHandle.remove<Array<String>>("draft_mentions")
-            _uploadedUrls.value = emptyList()
-            _uploadedMediaMeta.clear()
-            _altTexts.value = emptyMap()
-            _error.value = null
-            _publishing.value = false
-            return -1
+            return null
         }
 
         val event = signer.signEvent(kind = eventKind, content = finalContent, tags = tags)
-        android.util.Log.d("GALLERY", "[ComposeVM] publishNote kind=$eventKind id=${event.id.take(12)} content='${finalContent.take(50)}' tags=${tags.size} galleryMode=${_galleryMode.value} uploadedUrls=${_uploadedUrls.value.size}")
+        currentCoroutineContext().ensureActive()
         val msg = ClientMessage.event(event)
         val doSend = {
             if (outboxRouter != null && inboxPubkeys.isNotEmpty()) {
@@ -845,9 +834,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
             }
         }
         if (outcome.sentCount == 0) {
-            _error.value = getApplication<Application>().getString(R.string.error_no_relays_connected)
-            _publishing.value = false
-            return 0
+            return getApplication<Application>().getString(R.string.error_no_relays_connected)
         }
         if (!outcome.confirmed) {
             // Sent but nothing acknowledged: recycle the write sockets and
@@ -858,11 +845,8 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
             }
         }
         if (!outcome.confirmed) {
-            // Keep the composed text and publishing state intact so the user
-            // can retry instead of silently losing the note.
-            _error.value = getApplication<Application>().getString(R.string.error_publish_unconfirmed)
-            _publishing.value = false
-            return 0
+            // The text is kept so the user can try again
+            return getApplication<Application>().getString(R.string.error_publish_unconfirmed)
         }
         // Insert into feed so the note appears immediately without waiting for relay echo
         eventRepo?.addEvent(event)
@@ -875,15 +859,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                 eventRepo?.addReplyCount(rootId, event.id)
             }
         }
-        deleteDraftOnPublish(relayPool, signer)
-        _content.value = TextFieldValue()
-        savedStateHandle.remove<String>("draft_content")
-        _uploadedUrls.value = emptyList()
-        _uploadedMediaMeta.clear()
-        _altTexts.value = emptyMap()
-        _error.value = null
-        _publishing.value = false
-        return outcome.sentCount
+        return null
     }
 
     private suspend fun publishPrivateReply(
@@ -892,16 +868,14 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         replyTags: List<List<String>>,
         signer: NostrSigner,
         relayPool: RelayPool,
-        powPrefs: io.github.letdown2491.satori.repo.PowPreferences? = null
-    ): Int {
+        powPrefs: io.github.letdown2491.satori.repo.PowPreferences?
+    ): String? {
         val dmRepoLocal = dmRepo
         if (dmRepoLocal == null) {
-            _error.value = getApplication<Application>().getString(R.string.error_publish_failed, "DM repo unavailable")
-            _publishing.value = false
-            return 0
+            return getApplication<Application>().getString(R.string.error_publish_failed, "DM repo unavailable")
         }
 
-        val difficulty = if (_powEnabled.value && powPrefs != null) powPrefs.getNoteDifficulty() else 0
+        val difficulty = powPrefs?.getNoteDifficulty() ?: 0
 
         val result = try {
             PrivateReplyPublisher.send(
@@ -915,31 +889,17 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                 baseTags = replyTags,
                 targetDifficulty = difficulty
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            _error.value = getApplication<Application>().getString(R.string.error_publish_failed, e.message ?: "wrap failed")
-            _publishing.value = false
-            return 0
+            return getApplication<Application>().getString(R.string.error_publish_failed, e.message ?: "wrap failed")
         }
 
         if (result.sentCount == 0) {
-            _error.value = getApplication<Application>().getString(R.string.error_no_relays_connected)
-            _publishing.value = false
-            return 0
+            return getApplication<Application>().getString(R.string.error_no_relays_connected)
         }
 
-        deleteDraftOnPublish(relayPool, signer)
-        _content.value = TextFieldValue()
-        _mentions.value = emptyList()
-        savedStateHandle.remove<String>("draft_content")
-        savedStateHandle.remove<Array<String>>("draft_mentions")
-        _uploadedUrls.value = emptyList()
-        _uploadedMediaMeta.clear()
-        _altTexts.value = emptyMap()
-        _error.value = null
-        _publishing.value = false
-        _privateReply.value = false
-
-        return result.sentCount
+        return null
     }
 
     private fun saveMentionsToState() {
@@ -1076,7 +1036,8 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
     }
 
     fun loadDraft(draft: Nip37.Draft) {
-        currentDraftId = draft.dTag
+        clear()
+        publisher.current.draftId = draft.dTag
         val text = draft.content
         _content.value = TextFieldValue(text, TextRange(text.length))
         savedStateHandle["draft_content"] = text
@@ -1098,11 +1059,14 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         val text = materialized.trim()
         if (text.isBlank() || signer == null) return
 
-        val draftId = currentDraftId ?: Nip37.newDraftId()
-        currentDraftId = draftId
+        val post = publisher.current
+        val draftId = post.draftId ?: Nip37.newDraftId().also { post.draftId = it }
+        // Read now, because the text may be cleared for a new post
+        val altTexts = _altTexts.value
 
-        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
-            try {
+        accountWork.launch(Dispatchers.Default) {
+            try { post.draftLock.withLock {
+                if (post.published) return@withLock
                 val innerTags = mutableListOf<List<String>>()
                 if (replyTo != null) {
                     innerTags.addAll(Nip10.buildReplyTags(replyTo))
@@ -1110,7 +1074,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                 // Alt text rides in the draft as imeta inner tags keyed by URL
                 // so a restored draft can re-apply the descriptions. Only
                 // described images get a tag.
-                for ((draftAltUrl, draftAlt) in _altTexts.value) {
+                for ((draftAltUrl, draftAlt) in altTexts) {
                     val normalizedAlt = io.github.letdown2491.satori.ui.component.normalizeAltBreaks(draftAlt)
                     if (normalizedAlt.isNotEmpty()) {
                         innerTags.add(listOf("imeta", "url $draftAltUrl", "alt $normalizedAlt"))
@@ -1129,41 +1093,47 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                     content = encrypted,
                     tags = wrapperTags
                 )
+                currentCoroutineContext().ensureActive()
                 relayPool.sendToWriteRelays(ClientMessage.event(event))
+            } } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
                 // Best effort
             }
         }
     }
 
-    fun deleteDraftOnPublish(relayPool: RelayPool, signer: NostrSigner?) {
-        val dTag = currentDraftId ?: return
-        if (signer == null) return
-        currentDraftId = null
-
-        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+    /** Deletes a published post's draft, including one that's still being saved. */
+    private fun deleteDraft(post: Post, relayPool: RelayPool, signer: NostrSigner) {
+        post.published = true
+        accountWork.launch(Dispatchers.Default) {
             try {
-                val tags = Nip37.buildDraftTags(dTag, 1)
-                val encrypted = signer.nip44Encrypt("", signer.pubkeyHex)
-                val event = signer.signEvent(
-                    kind = Nip37.KIND_DRAFT,
-                    content = encrypted,
-                    tags = tags
-                )
-                relayPool.sendToWriteRelays(ClientMessage.event(event))
+                post.draftLock.withLock {
+                    val dTag = post.draftId ?: return@withLock
+                    val event = signer.signEvent(
+                        kind = Nip37.KIND_DRAFT,
+                        content = signer.nip44Encrypt("", signer.pubkeyHex),
+                        tags = Nip37.buildDraftTags(dTag, 1)
+                    )
+                    currentCoroutineContext().ensureActive()
+                    relayPool.sendToWriteRelays(ClientMessage.event(event))
+                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
                 // Best effort
             }
         }
     }
 
+    /** Starts a new post. One that's already being sent will still finish. */
     fun clear() {
-        currentDraftId = null
+        publisher.startNew()
+        _published.value = false
         _content.value = TextFieldValue()
         _mentions.value = emptyList()
         savedStateHandle.remove<String>("draft_content")
         savedStateHandle.remove<Array<String>>("draft_mentions")
-        _error.value = null
         _uploadedUrls.value = emptyList()
         _uploadProgress.value = null
         _explicit.value = false

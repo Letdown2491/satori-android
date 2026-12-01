@@ -843,4 +843,11 @@
     <string name="save_unconfirmed">Geen enkele relay heeft de wijziging bevestigd. Controleer deze voordat je het opnieuw probeert.</string>
     <string name="save_failed">Niet opgeslagen. Er is iets misgegaan.</string>
     <string name="btn_read_article">Lezen</string>
+    <string name="feed_filter_all">Alles</string>
+    <string name="feed_filter_articles">Artikelen</string>
+    <string name="feed_filter_media">Foto\'s en video\'s</string>
+    <string name="feed_filter_polls">Peilingen</string>
+    <string name="feed_filter_loading">Berichten zoeken…</string>
+    <string name="feed_filter_empty">Nog niets om te tonen</string>
+    <string name="cd_feed_filter">Weergave: %1$s</string>
 </resources>

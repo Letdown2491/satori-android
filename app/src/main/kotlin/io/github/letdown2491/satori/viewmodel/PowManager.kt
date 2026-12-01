@@ -11,7 +11,9 @@ import io.github.letdown2491.satori.repo.PowPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -76,6 +78,7 @@ class PowManager(
                     createdAt = result.createdAt
                 )
 
+                currentCoroutineContext().ensureActive()
                 val msg = ClientMessage.event(event)
                 var sentCount = if (inboxPubkeys.isNotEmpty()) {
                     outboxRouter.publishToInbox(msg, inboxPubkeys)

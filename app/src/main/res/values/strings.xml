@@ -872,4 +872,11 @@
     <string name="save_unconfirmed">No relay confirmed the change. Check it before trying again.</string>
     <string name="save_failed">Not saved. Something went wrong.</string>
     <string name="btn_read_article">Read</string>
+    <string name="feed_filter_all">Everything</string>
+    <string name="feed_filter_articles">Articles</string>
+    <string name="feed_filter_media">Photos and videos</string>
+    <string name="feed_filter_polls">Polls</string>
+    <string name="feed_filter_loading">Looking for posts…</string>
+    <string name="feed_filter_empty">Nothing to show yet</string>
+    <string name="cd_feed_filter">Showing: %1$s</string>
 </resources>

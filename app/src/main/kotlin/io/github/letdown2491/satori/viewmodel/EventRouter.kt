@@ -557,8 +557,9 @@ class EventRouter(
 
             val feedSubId = getFeedSubId()
             val relayFeedSubId = getRelayFeedSubId()
+            val loadedBy = FeedContentFilter.fromLoadSubId(subscriptionId)
             val isFeedSub = subscriptionId == feedSubId ||
-                subscriptionId == "loadmore" ||
+                loadedBy != null ||
                 subscriptionId == "feed-backfill"
             val isRelayFeedSub = subscriptionId == relayFeedSubId ||
                 subscriptionId == "relay-loadmore"
@@ -586,6 +587,7 @@ class EventRouter(
                 if (event.kind in intArrayOf(20, 21, 22)) {
                     android.util.Log.d("GALLERY", "[EventRouter] feed sub gallery event kind=${event.kind} id=${event.id.take(12)} pubkey=${event.pubkey.take(8)} sub=$subscriptionId relay=$relayUrl")
                 }
+                loadedBy?.kinds?.let { eventRepo.markLoadedByFilter(event, it) }
                 eventRepo.addEvent(event)
                 eventRepo.addEventRelay(event.id, relayUrl)
                 if (event.kind == 1 || event.kind == 30023) {

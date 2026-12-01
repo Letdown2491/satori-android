@@ -842,4 +842,11 @@
     <string name="save_unconfirmed">没有中继确认此更改。重试前请先检查。</string>
     <string name="save_failed">未保存。出了点问题。</string>
     <string name="btn_read_article">阅读</string>
+    <string name="feed_filter_all">全部</string>
+    <string name="feed_filter_articles">文章</string>
+    <string name="feed_filter_media">照片和视频</string>
+    <string name="feed_filter_polls">投票</string>
+    <string name="feed_filter_loading">正在查找帖子…</string>
+    <string name="feed_filter_empty">暂无内容</string>
+    <string name="cd_feed_filter">当前显示：%1$s</string>
 </resources>

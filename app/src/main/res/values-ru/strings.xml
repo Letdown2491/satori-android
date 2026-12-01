@@ -808,4 +808,11 @@
     <string name="save_unconfirmed">Ни один релей не подтвердил изменение. Проверьте его, прежде чем повторять попытку.</string>
     <string name="save_failed">Не сохранено. Что-то пошло не так.</string>
     <string name="btn_read_article">Читать</string>
+    <string name="feed_filter_all">Всё</string>
+    <string name="feed_filter_articles">Статьи</string>
+    <string name="feed_filter_media">Фото и видео</string>
+    <string name="feed_filter_polls">Опросы</string>
+    <string name="feed_filter_loading">Поиск публикаций…</string>
+    <string name="feed_filter_empty">Пока ничего нет</string>
+    <string name="cd_feed_filter">Показано: %1$s</string>
 </resources>

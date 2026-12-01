@@ -3,7 +3,7 @@ package io.github.letdown2491.satori.repo
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.LruCache
-import io.github.letdown2491.satori.db.DmPersistence
+import io.github.letdown2491.satori.db.DmStore
 import io.github.letdown2491.satori.nostr.DmConversation
 import io.github.letdown2491.satori.nostr.DmMessage
 import io.github.letdown2491.satori.nostr.DmReaction
@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap
 class DmRepository(
     private val context: Context? = null,
     pubkeyHex: String? = null,
-    private val persistence: DmPersistence? = null
+    private val persistence: DmStore? = null
 ) {
 
     companion object {

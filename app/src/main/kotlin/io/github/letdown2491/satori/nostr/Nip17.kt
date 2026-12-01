@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.nostr
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -205,6 +207,8 @@ object Nip17 {
 
         // Layer 2: Seal (kind 13) — encrypt rumor with signer, sign seal with signer
         val encryptedRumor = signer.nip44Encrypt(rumorJson, recipientPubkeyHex)
+        // The account may have changed while the signer app was open
+        currentCoroutineContext().ensureActive()
         val sealTimestamp = randomizeTimestamp(now)
         val seal = signer.signEvent(
             kind = 13,

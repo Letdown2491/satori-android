@@ -8,6 +8,8 @@ import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.relay.RelayPool
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
@@ -72,6 +74,8 @@ object PrivateReplyPublisher {
             createdAt = rumorCreatedAt
         )
 
+        currentCoroutineContext().ensureActive()
+
         // Recipient resolution: their kind 10050 DM relays, or — if none — their NIP-65
         // inbox (read) relays. The recipient never queries our write relays, so we don't
         // fall back to those: a wrap there would be silently lost.
@@ -89,6 +93,9 @@ object PrivateReplyPublisher {
 
         if (recipientRelays.isEmpty()) return Result(0, null)
 
+        // Stop if the account changed while waiting. Switching waits for this work to stop, so
+        // the account can't change between this check and the next pause.
+        currentCoroutineContext().ensureActive()
         val recipientMsg = ClientMessage.event(recipientWrap)
         var sentCount = 0
         for (url in recipientRelays) {
@@ -101,6 +108,7 @@ object PrivateReplyPublisher {
         if (relayPool.hasDmRelays()) relayPool.sendToDmRelays(selfMsg)
         else relayPool.sendToWriteRelays(selfMsg)
 
+        currentCoroutineContext().ensureActive()
         val rumorId = NostrEvent.computeId(userPubkey, rumorCreatedAt, 1, rumorTags, content)
         val synthetic = NostrEvent(
             id = rumorId,

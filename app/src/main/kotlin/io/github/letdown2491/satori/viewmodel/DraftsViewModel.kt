@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.viewmodel
 
+import kotlinx.coroutines.CoroutineScope
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -77,6 +78,7 @@ class DraftsViewModel(app: Application) : AndroidViewModel(app) {
         dTag: String,
         relayPool: RelayPool,
         signer: NostrSigner?,
+        accountWork: CoroutineScope,
         deletedEventsRepo: DeletedEventsRepository? = null
     ) {
         if (signer == null) return
@@ -85,7 +87,7 @@ class DraftsViewModel(app: Application) : AndroidViewModel(app) {
         // even before the kind 5 deletion propagates.
         deletedEventsRepo?.markDeletedAddress(Nip37.KIND_DRAFT, signer.pubkeyHex, dTag)
 
-        viewModelScope.launch(Dispatchers.Default) {
+        accountWork.launch(Dispatchers.Default) {
             try {
                 // NIP-09: publish an addressable-delete (kind 5 with "a" tag) so relays drop the draft.
                 val deletionTags = Nip09.buildAddressableDeletionTags(Nip37.KIND_DRAFT, signer.pubkeyHex, dTag)

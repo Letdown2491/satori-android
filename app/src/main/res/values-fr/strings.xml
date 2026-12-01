@@ -846,4 +846,11 @@
     <string name="save_unconfirmed">Aucun relais n\'a confirmé la modification. Vérifiez-la avant de réessayer.</string>
     <string name="save_failed">Non enregistré. Une erreur s\'est produite.</string>
     <string name="btn_read_article">Lire</string>
+    <string name="feed_filter_all">Tout</string>
+    <string name="feed_filter_articles">Articles</string>
+    <string name="feed_filter_media">Photos et vidéos</string>
+    <string name="feed_filter_polls">Sondages</string>
+    <string name="feed_filter_loading">Recherche de publications…</string>
+    <string name="feed_filter_empty">Rien à afficher pour le moment</string>
+    <string name="cd_feed_filter">Affichage : %1$s</string>
 </resources>

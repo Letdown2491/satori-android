@@ -844,4 +844,11 @@
     <string name="save_unconfirmed">Kein Relay hat die Änderung bestätigt. Prüfe sie, bevor du es erneut versuchst.</string>
     <string name="save_failed">Nicht gespeichert. Etwas ist schiefgelaufen.</string>
     <string name="btn_read_article">Lesen</string>
+    <string name="feed_filter_all">Alles</string>
+    <string name="feed_filter_articles">Artikel</string>
+    <string name="feed_filter_media">Fotos und Videos</string>
+    <string name="feed_filter_polls">Umfragen</string>
+    <string name="feed_filter_loading">Beiträge werden gesucht…</string>
+    <string name="feed_filter_empty">Noch nichts vorhanden</string>
+    <string name="cd_feed_filter">Angezeigt: %1$s</string>
 </resources>

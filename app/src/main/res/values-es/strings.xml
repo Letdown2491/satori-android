@@ -847,4 +847,11 @@
     <string name="save_unconfirmed">Ningún relay confirmó el cambio. Compruébalo antes de volver a intentarlo.</string>
     <string name="save_failed">No se guardó. Algo salió mal.</string>
     <string name="btn_read_article">Leer</string>
+    <string name="feed_filter_all">Todo</string>
+    <string name="feed_filter_articles">Artículos</string>
+    <string name="feed_filter_media">Fotos y vídeos</string>
+    <string name="feed_filter_polls">Encuestas</string>
+    <string name="feed_filter_loading">Buscando publicaciones…</string>
+    <string name="feed_filter_empty">Aún no hay nada</string>
+    <string name="cd_feed_filter">Mostrando: %1$s</string>
 </resources>

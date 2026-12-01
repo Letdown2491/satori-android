@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +58,15 @@ fun OnboardingFirstPostScreen(
     val publishing by viewModel.publishing.collectAsState()
     val countdown by viewModel.countdownSeconds.collectAsState()
     val error by viewModel.error.collectAsState()
+
+    val published by viewModel.published.collectAsState()
+    LaunchedEffect(published) {
+        if (published) {
+            viewModel.onPublishedShown()
+            onPosted()
+        }
+    }
+    BackHandler(enabled = countdown != null) { viewModel.cancelPublish() }
 
     LaunchedEffect(Unit) {
         if (!content.text.contains("#introductions")) {
@@ -162,8 +172,7 @@ fun OnboardingFirstPostScreen(
                         viewModel.publish(
                             relayPool = relayPool,
                             outboxRouter = outboxRouter,
-                            signer = signer,
-                            onSuccess = onPosted
+                            signer = signer
                         )
                     },
                     enabled = !publishing && content.text.trim().isNotEmpty() && signer != null,

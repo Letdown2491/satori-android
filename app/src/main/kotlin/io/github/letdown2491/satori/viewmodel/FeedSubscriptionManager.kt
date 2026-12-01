@@ -35,7 +35,20 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
-enum class FeedContentFilter { ALL, TEXT_ONLY, GALLERY_ONLY, POLLS_ONLY }
+enum class FeedContentFilter(val kinds: Set<Int>?) {
+    ALL(null),
+    TEXT_ONLY(setOf(1, 6)),
+    ARTICLES_ONLY(setOf(30023)),
+    GALLERY_ONLY(setOf(20, 21, 22)),
+    POLLS_ONLY(setOf(Nip88.KIND_POLL, Nip69.KIND_ZAP_POLL));
+
+    /** Each filter has its own, so posts that arrive after a switch still belong to the right one. */
+    val loadSubId: String get() = if (this == ALL) "loadmore" else "loadmore-$name"
+
+    companion object {
+        fun fromLoadSubId(subId: String): FeedContentFilter? = entries.find { it.loadSubId == subId }
+    }
+}
 
 /**
  * Manages feed subscription lifecycle, feed type switching, engagement subscriptions,
@@ -117,13 +130,19 @@ class FeedSubscriptionManager(
     fun setFeedContentFilter(filter: FeedContentFilter) {
         invalidateDisplayedFeed()
         _feedContentFilter.value = filter
-        // Client-side filter: rebuild the filtered feed view
-        when (filter) {
-            FeedContentFilter.ALL -> eventRepo.setKindFilter(null)
-            FeedContentFilter.TEXT_ONLY -> eventRepo.setKindFilter(setOf(1, 6, 30023))
-            FeedContentFilter.GALLERY_ONLY -> eventRepo.setKindFilter(setOf(20, 21, 22))
-            FeedContentFilter.POLLS_ONLY -> eventRepo.setKindFilter(setOf(Nip88.KIND_POLL, Nip69.KIND_ZAP_POLL))
-        }
+        eventRepo.setKindFilter(filter.kinds)
+        loadFilteredPosts()
+    }
+
+    /**
+     * The normal feed only covers recent days, which may have no articles, gallery posts or polls,
+     * so this also asks for older ones.
+     */
+    private fun loadFilteredPosts() {
+        val filter = _feedContentFilter.value
+        if (filter == FeedContentFilter.ALL || filter == FeedContentFilter.TEXT_ONLY) return
+        if (_feedType.value == FeedType.RELAY) return
+        loadOlder(before = System.currentTimeMillis() / 1000 + 1)
     }
 
     private val _relayFeedStatus = MutableStateFlow<RelayFeedStatus>(RelayFeedStatus.Idle)
@@ -153,7 +172,9 @@ class FeedSubscriptionManager(
     private var feedEoseJob: Job? = null
     private var relayFeedEoseJob: Job? = null
     private var relayStatusMonitorJob: Job? = null
-    private var isLoadingMore = false
+    private val _loadingMore = MutableStateFlow(false)
+    val loadingMore: StateFlow<Boolean> = _loadingMore
+    private var isLoadingMore: Boolean by _loadingMore::value
 
     // Batched engagement state (Steps 2-4)
     private var engagementGeneration = 0
@@ -223,6 +244,7 @@ class FeedSubscriptionManager(
                     // Switching from RELAY or between FOLLOWS/EXTENDED/FOR_YOU — main feed still running
                     Log.d("RLC", "[FeedSub] setFeedType $prev → $type — filter-only switch, no resubscribe needed, feedSize=${eventRepo.feed.value.size}")
                 }
+                loadFilteredPosts()
                 if (type == FeedType.FOR_YOU && prev != FeedType.FOR_YOU) {
                     startForYouSupplementaryFetches()
                 }
@@ -406,6 +428,7 @@ class FeedSubscriptionManager(
                         Log.d("RLC", "[FeedSub] LIST EOSE received, feed loaded")
                         _initialLoadDone.value = true
                         _initLoadingState.value = InitLoadingState.Done
+                        loadFilteredPosts()
                         eventRepo.enableNewNoteCounting()
                         subscribeEngagementForFeed()
                         subscribeNotifEngagement()
@@ -457,37 +480,37 @@ class FeedSubscriptionManager(
 
             restoreSavedFeedType()
 
+            loadFilteredPosts()
             if (_feedType.value == FeedType.FOR_YOU) {
                 startForYouSupplementaryFetches()
             }
         }
     }
 
-    fun loadMore() {
+    fun loadMore() = loadOlder(before = null)
+
+    /** Loads posts from before [before], or from before the oldest one shown if it's null. */
+    private fun loadOlder(before: Long?) {
         if (isLoadingMore) return
         isLoadingMore = true
 
         val indexerRelays = getIndexerRelays()
         val excludedUrls = getExcludedRelayUrls()
+        val kinds = _feedContentFilter.value.kinds?.toList() ?: FEED_KINDS
+        val subId = _feedContentFilter.value.loadSubId
         when (_feedType.value) {
             FeedType.FOR_YOU, FeedType.FOLLOWS, FeedType.EXTENDED_FOLLOWS -> {
-                val oldest = eventRepo.getOldestTimestamp() ?: run { isLoadingMore = false; return }
+                val oldest = before ?: eventRepo.getOldestTimestamp() ?: run { isLoadingMore = false; return }
                 val cache = extendedNetworkRepo.cachedNetwork.value
                 val firstDegree = contactRepo.getFollowList().map { it.pubkey }
                 val allAuthors = feedAuthors(pubkeyHex, firstDegree, cache?.qualifiedPubkeys.orEmpty())
                 if (allAuthors.isEmpty()) { isLoadingMore = false; return }
                 // Use content-specific kinds when a filter is active
-                val loadMoreKinds = when (_feedContentFilter.value) {
-                    FeedContentFilter.GALLERY_ONLY -> listOf(20, 21, 22)
-                    FeedContentFilter.TEXT_ONLY -> listOf(1, 6, 30023)
-                    FeedContentFilter.POLLS_ONLY -> listOf(Nip88.KIND_POLL, Nip69.KIND_ZAP_POLL)
-                    FeedContentFilter.ALL -> FEED_KINDS
-                }
-                val templateFilter = Filter(kinds = loadMoreKinds, until = oldest - 1, limit = 50)
+                val templateFilter = Filter(kinds = kinds, until = oldest - 1, limit = 50)
                 if (showsEveryone(_feedType.value, firstDegree)) {
-                    relayPool.sendToReadRelays(ClientMessage.req("loadmore", templateFilter))
+                    relayPool.sendToReadRelays(ClientMessage.req(subId, templateFilter))
                 } else outboxRouter.subscribeByAuthors(
-                    "loadmore", allAuthors, templateFilter,
+                    subId, allAuthors, templateFilter,
                     indexerRelays = indexerRelays, blockedUrls = excludedUrls
                 )
             }
@@ -509,7 +532,7 @@ class FeedSubscriptionManager(
                 }
             }
             FeedType.LIST -> {
-                val oldest = eventRepo.getOldestTimestamp() ?: run { isLoadingMore = false; return }
+                val oldest = before ?: eventRepo.getOldestTimestamp() ?: run { isLoadingMore = false; return }
                 val list = listRepo.selectedList.value ?: run { isLoadingMore = false; return }
                 val authors = list.members.toList()
                 if (authors.isEmpty()) { isLoadingMore = false; return }
@@ -522,14 +545,15 @@ class FeedSubscriptionManager(
                         val prefetchTarget = maxOf(2, (connected * 0.2).toInt())
                         subManager.awaitEoseCount(prefetchSubId, prefetchTarget, timeoutMs = 5000)
                         subManager.closeSubscription(prefetchSubId)
-                        val templateFilter = Filter(kinds = FEED_KINDS, until = oldest - 1)
+                        val templateFilter = Filter(kinds = kinds, until = oldest - 1, limit = 50)
                         outboxRouter.subscribeByAuthors(
-                            "loadmore", authors, templateFilter,
+                            subId, authors, templateFilter,
                             indexerRelays = indexerRelays, blockedUrls = excludedUrls
                         )
                         val feedBefore = eventRepo.feed.value.toList()
-                        subManager.awaitEoseWithTimeout("loadmore")
-                        subManager.closeSubscription("loadmore")
+                        subManager.awaitEoseWithTimeout(subId)
+                        subManager.closeSubscription(subId)
+                        eventRepo.showPostsFromOtherFilters()
                         if (eventRepo.feed.value.size > feedBefore.size) {
                             val existingIds = feedBefore.map { it.id }.toSet()
                             val newEvents = eventRepo.feed.value.filter { it.id !in existingIds }
@@ -542,15 +566,15 @@ class FeedSubscriptionManager(
                     return
                 }
 
-                val templateFilter = Filter(kinds = FEED_KINDS, until = oldest - 1)
+                val templateFilter = Filter(kinds = kinds, until = oldest - 1, limit = 50)
                 outboxRouter.subscribeByAuthors(
-                    "loadmore", authors, templateFilter,
+                    subId, authors, templateFilter,
                     indexerRelays = indexerRelays, blockedUrls = excludedUrls
                 )
             }
         }
 
-        val loadMoreSubId = if (_feedType.value == FeedType.RELAY) "relay-loadmore" else "loadmore"
+        val loadMoreSubId = if (_feedType.value == FeedType.RELAY) "relay-loadmore" else subId
         loadMoreJob = scope.launch {
             val feedBefore = if (_feedType.value == FeedType.RELAY) {
                 eventRepo.relayFeed.value.toList()
@@ -560,6 +584,7 @@ class FeedSubscriptionManager(
             val sizeBefore = feedBefore.size
             subManager.awaitEoseWithTimeout(loadMoreSubId)
             subManager.closeSubscription(loadMoreSubId)
+            eventRepo.showPostsFromOtherFilters()
 
             val feedAfter = if (_feedType.value == FeedType.RELAY) {
                 eventRepo.relayFeed.value
@@ -992,7 +1017,7 @@ class FeedSubscriptionManager(
         loadMoreJob?.cancel()
         loadMoreJob = null
         isLoadingMore = false
-        for (subId in listOf("loadmore", "relay-loadmore", "list-prefetch-more")) {
+        for (subId in FeedContentFilter.entries.map { it.loadSubId } + listOf("relay-loadmore", "list-prefetch-more")) {
             subManager.closeSubscription(subId)
         }
     }
