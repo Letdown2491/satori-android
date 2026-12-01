@@ -170,54 +170,10 @@ class StartupCoordinator(
         relaysInitialized = false
     }
 
-    fun resetForAnonSwitch() {
-        eventProcessingJob?.cancel()
-        metadataSweepJob?.cancel()
-        ephemeralCleanupJob?.cancel()
-        relayListRefreshJob?.cancel()
-        followWatcherJob?.cancel()
-        authCompletedJob?.cancel()
-        notifRefreshJob?.cancel()
-        startupJob?.cancel()
-        healthSnapshotJob?.cancel()
-        notifSeedJob?.cancel()
-        feedSub.reset()
-
-        lifecycleManager.stop()
-        relayPool.disconnectAll()
-        nwcRepo.disconnect()
-
-        metadataFetcher.clear()
-        eventRepo.clearAll()
-        customEmojiRepo.clear()
-        dmRepo.clear()
-        notifRepo.clear()
-        contactRepo.clear()
-        muteRepo.clear()
-        bookmarkRepo.clear()
-        bookmarkSetRepo.clear()
-        relaySetRepo.clear()
-        pinRepo.clear()
-        listRepo.clear()
-        blossomRepo.clear()
-        interestRepo.clear()
-        extendedNetworkRepo.clear()
-        relayScoreBoard.clear()
-        relayHintStore.clear()
-        healthTracker.clear()
-        relayListRepo.clear()
-        nip05Repo.clear()
-        relayPool.clearSeenEvents()
-        eventRouter.clearSelfDataTimestamps()
-
-        relaysInitialized = false
-    }
-
     fun initForAnonMode() {
         // Lightweight init that subscribes a global feed without self-data or DMs/notifications.
         // Uses only default relays — no account-specific relay config.
         if (relaysInitialized) return
-        keyRepo.getAnonSessionPubkey()?.let { dmRepo.startAnonymous(it) }
 
         // Set up relay pool with default relays only (no account-specific relay config)
         relayPool.healthTracker = healthTracker
@@ -299,6 +255,31 @@ class StartupCoordinator(
         relaysInitialized = true
     }
 
+    /** Moves to temporary storage for an anonymous session. Call after resetting. */
+    fun reloadForAnonymous(anonPubkey: String) {
+        dmRepo.startAnonymous(anonPubkey)
+        relayListRepo.clear()
+        // No owner, so the anonymous key is never used to name or save anything
+        notifRepo.reload(null)
+        deletedEventsRepo.reload(null)
+        reloadLists(null)
+    }
+
+    private fun reloadLists(pubkey: String?) {
+        contactRepo.reload(pubkey)
+        muteRepo.reload(pubkey)
+        bookmarkRepo.reload(pubkey)
+        bookmarkSetRepo.reload(pubkey)
+        relaySetRepo.reload(pubkey)
+        pinRepo.reload(pubkey)
+        listRepo.reload(pubkey)
+        interestRepo.reload(pubkey)
+        relayScoreBoard.reload(pubkey)
+        healthTracker.reload(pubkey)
+        extendedNetworkRepo.reload(pubkey)
+        customEmojiRepo.reload(pubkey)
+    }
+
     fun reloadForNewAccount() {
         val newPubkey = getUserPubkey()
         feedSub.rekeyPubkey(newPubkey)
@@ -312,22 +293,11 @@ class StartupCoordinator(
         eventRepo.currentUserPubkey = newPubkey
         eventPersistence?.currentUserPubkey = newPubkey
         keyRepo.reloadPrefs(newPubkey)
-        contactRepo.reload(newPubkey)
-        muteRepo.reload(newPubkey)
-        bookmarkRepo.reload(newPubkey)
-        bookmarkSetRepo.reload(newPubkey)
-        relaySetRepo.reload(newPubkey)
-        pinRepo.reload(newPubkey)
-        listRepo.reload(newPubkey)
         blossomRepo.reload(newPubkey)
         deletedEventsRepo.reload(newPubkey)
-        interestRepo.reload(newPubkey)
+        reloadLists(newPubkey)
         nwcRepo.reload(newPubkey)
         walletModeRepo.reload(newPubkey)
-        relayScoreBoard.reload(newPubkey)
-        healthTracker.reload(newPubkey)
-        extendedNetworkRepo.reload(newPubkey)
-        customEmojiRepo.reload(newPubkey)
         zapPrefs.reload(newPubkey)
     }
 

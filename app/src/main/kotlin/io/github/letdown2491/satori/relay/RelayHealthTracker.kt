@@ -264,7 +264,7 @@ class RelayHealthTracker(
 
     // -- Account management --
 
-    fun clear(clearPersisted: Boolean = true) {
+    fun clear(clearPersisted: Boolean) {
         activeSessions.clear()
         sessionHistory.clear()
         lifetimeStats.clear()

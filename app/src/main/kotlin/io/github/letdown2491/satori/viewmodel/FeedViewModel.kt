@@ -18,6 +18,7 @@ import io.github.letdown2491.satori.relay.RelayHealthTracker
 import io.github.letdown2491.satori.nostr.TagEdits
 import io.github.letdown2491.satori.relay.PoolReplaceableEventRelays
 import io.github.letdown2491.satori.relay.RelayPool
+import io.github.letdown2491.satori.repo.AccountStorage
 import io.github.letdown2491.satori.repo.AlreadyExistsException
 import io.github.letdown2491.satori.repo.CurrentRevision
 import io.github.letdown2491.satori.repo.EditResult
@@ -64,6 +65,7 @@ import io.github.letdown2491.satori.repo.PaymentTargetRepository
 import io.github.letdown2491.satori.repo.RelayListRepository
 import io.github.letdown2491.satori.repo.RelaySetRepository
 import io.github.letdown2491.satori.repo.ZapSender
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import io.github.letdown2491.satori.nostr.ClientMessage
@@ -133,7 +135,9 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     private val _accountGeneration = MutableStateFlow(0L)
     val accountGeneration: StateFlow<Long> = _accountGeneration
     // -- Infrastructure --
-    val keyRepo = KeyRepository(app)
+    // An anonymous session can't continue after a restart because its key is never saved
+    val keyRepo = KeyRepository(app).also { it.clearAnonSession() }
+    private val accountStorage = AccountStorage(app)
     private val pubkeyHex: String? = keyRepo.getPubkeyHex()
 
     /** True when the account has a local private key (i.e. not a remote/NIP-07 signer).
@@ -144,8 +148,6 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
 
     var signer: NostrSigner? = null
         private set
-
-    private var savedSigner: NostrSigner? = null
 
     private val _anonMode = MutableStateFlow<AnonSession?>(null)
     val anonMode: StateFlow<AnonSession?> = _anonMode.asStateFlow()
@@ -166,26 +168,53 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         relayPool.setAuthSigner(null)
     }
 
-    fun enterAnonMode() {
-        if (_anonMode.value != null) return
-        val anonKeypair = Keys.generate()
-        val anonName = AnonNameGenerator.generate()
-        if (savedSigner == null) {
-            savedSigner = signer
+    /**
+     * Starts an anonymous session with temporary storage. [beforeSwitch] runs once the account's
+     * work has stopped. Returns false if a switch is already running.
+     */
+    fun enterAnonMode(beforeSwitch: suspend () -> Unit): Boolean {
+        if (_anonMode.value != null) return false
+        return beginSwitch {
+            beforeSwitch()
+            val session = AnonSession(Keys.generate(), AnonNameGenerator.generate())
+            val anonPubkey = session.keypair.pubkey.toHex()
+            withContext(Dispatchers.IO) {
+                resetForAccountSwitch()
+                accountStorage.startTemporary()
+                startup.reloadForAnonymous(anonPubkey)
+                groupRepo.reload(null)
+            }
+            keyRepo.setAnonSessionActive(anonPubkey, session.name)
+            _anonMode.value = session
+            accountScope.start()
+            _accountSwitching.value = false
+            // Set it here because starting the relays publishes the anonymous profile
+            setSigner(LocalSigner(session.keypair.privkey, session.keypair.pubkey))
         }
-        val anonSigner = LocalSigner(anonKeypair.privkey, anonKeypair.pubkey)
-        setSigner(anonSigner)
-        _anonMode.value = AnonSession(anonKeypair, anonName)
-        keyRepo.setAnonSessionActive(anonKeypair.pubkey.toHex(), anonName)
     }
 
-    fun exitAnonMode() {
+    /** Ends the anonymous session and goes back to the signed-in account. */
+    fun exitAnonMode(beforeSwitch: suspend () -> Unit): Boolean {
+        if (_anonMode.value == null) return false
+        return beginSwitch {
+            beforeSwitch()
+            endAnonymousSession()
+            accountScope.start()
+            _accountSwitching.value = false
+        }
+    }
+
+    /** Goes back to the account's saved data. Only call this after its work has stopped. */
+    private suspend fun endAnonymousSession() {
         val session = _anonMode.value ?: return
-        session.keypair.wipe()
+        withContext(Dispatchers.IO) {
+            resetForAccountSwitch()
+            accountStorage.stopTemporary()
+            reloadRepositories()
+        }
         _anonMode.value = null
         keyRepo.clearAnonSession()
-        savedSigner?.let { setSigner(it) }
-        savedSigner = null
+        session.keypair.wipe()
     }
 
     private fun registerAuthSigner() {
@@ -205,12 +234,12 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     val relayPool = RelayPool(
         prefs = app.getSharedPreferences("relay_auth_prefs_$pubkeyHex", android.content.Context.MODE_PRIVATE)
     )
-    val healthTracker = RelayHealthTracker(app, pubkeyHex)
+    val healthTracker = RelayHealthTracker(accountStorage, pubkeyHex)
     val profileRepo = ProfileRepository(app)
-    val muteRepo = MuteRepository(app, pubkeyHex)
+    val muteRepo = MuteRepository(accountStorage, pubkeyHex)
     val nip05Repo = Nip05Repository()
     val relayHintStore = RelayHintStore(app)
-    val deletedEventsRepo = DeletedEventsRepository(app, pubkeyHex)
+    val deletedEventsRepo = DeletedEventsRepository(accountStorage, pubkeyHex)
     val eventPersistence: EventPersistence? = if (SatoriObjectBox.isInitialized) {
         EventPersistence(pubkeyHex)
     } else null
@@ -223,24 +252,24 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         it.eventPersistence = eventPersistence
         it.keyRepo = keyRepo
     }
-    val contactRepo = ContactRepository(app, pubkeyHex).also {
+    val contactRepo = ContactRepository(accountStorage, pubkeyHex).also {
         eventRepo.contactRepo = it
     }
-    val listRepo = ListRepository(app, pubkeyHex)
+    val listRepo = ListRepository(accountStorage, pubkeyHex)
     val dmRepo = DmRepository(app, pubkeyHex, dmPersistence)
-    val groupRepo = GroupRepository(app, pubkeyHex)
+    val groupRepo = GroupRepository(accountStorage, pubkeyHex)
     val liveStreamRepo = LiveStreamRepository()
-    val notifRepo = NotificationRepository(app, pubkeyHex, muteRepo, eventRepo)
+    val notifRepo = NotificationRepository(accountStorage, pubkeyHex, muteRepo, eventRepo)
     val relayListRepo = RelayListRepository(app)
     val paymentTargetRepo = PaymentTargetRepository(app)
-    val bookmarkRepo = BookmarkRepository(app, pubkeyHex)
-    val bookmarkSetRepo = BookmarkSetRepository(app, pubkeyHex)
-    val relaySetRepo = RelaySetRepository(app, pubkeyHex)
-    val pinRepo = PinRepository(app, pubkeyHex)
+    val bookmarkRepo = BookmarkRepository(accountStorage, pubkeyHex)
+    val bookmarkSetRepo = BookmarkSetRepository(accountStorage, pubkeyHex)
+    val relaySetRepo = RelaySetRepository(accountStorage, pubkeyHex)
+    val pinRepo = PinRepository(accountStorage, pubkeyHex)
     val blossomRepo = BlossomRepository(app, pubkeyHex)
-    val interestRepo = InterestRepository(app, pubkeyHex, deletedEventsRepo)
+    val interestRepo = InterestRepository(accountStorage, pubkeyHex, deletedEventsRepo)
     val relayInfoRepo = RelayInfoRepository()
-    val relayScoreBoard = RelayScoreBoard(app, relayListRepo, contactRepo, pubkeyHex)
+    val relayScoreBoard = RelayScoreBoard(accountStorage, relayListRepo, contactRepo, pubkeyHex)
     val outboxRouter = OutboxRouter(relayPool, relayListRepo, relayHintStore, relayScoreBoard)
     val subManager = SubscriptionManager(relayPool)
     val lifecycleManager = RelayLifecycleManager(
@@ -261,9 +290,9 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
             onGroupReconnect?.invoke()
         }
     )
-    val socialGraphDb = SocialGraphDb(app, pubkeyHex)
+    val socialGraphDb = SocialGraphDb(accountStorage, pubkeyHex)
     val extendedNetworkRepo = ExtendedNetworkRepository(
-        app, contactRepo, muteRepo, relayListRepo, relayPool, subManager, relayScoreBoard, pubkeyHex, socialGraphDb
+        accountStorage, contactRepo, muteRepo, relayListRepo, relayPool, subManager, relayScoreBoard, pubkeyHex, socialGraphDb
     )
     val safetyPrefs = SafetyPreferences(app, pubkeyHex)
     val spamAuthorCache = io.github.letdown2491.satori.repo.SpamAuthorCache()
@@ -289,7 +318,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
             notifRepo.spamClassifier = nspamClassifier
         }
     }
-    val customEmojiRepo = CustomEmojiRepository(app, pubkeyHex)
+    val customEmojiRepo = CustomEmojiRepository(accountStorage, pubkeyHex)
     val zapPrefs = ZapPreferences(app, pubkeyHex)
     val powPrefs = PowPreferences(app)
     private val processingDispatcher = Dispatchers.Default
@@ -441,12 +470,12 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         groupRepo.clear()
         liveStreamRepo.clear()
     }
-    fun resetForAnonSwitch() {
-        startup.resetForAnonSwitch()
-        groupRepo.clear()
-        liveStreamRepo.clear()
-    }
     fun reloadForNewAccount() {
+        reloadRepositories()
+        accountScope.start()
+    }
+
+    private fun reloadRepositories() {
         safetyPrefs.reload(getUserPubkey())
         interfacePrefs.reload(getUserPubkey())
         startup.reloadForNewAccount()
@@ -455,7 +484,6 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         relayPool.rekeyAuthPrefs(
             getApplication<Application>().getSharedPreferences("relay_auth_prefs_$pk", Context.MODE_PRIVATE)
         )
-        accountScope.start()
     }
 
     /** Blocks until every queued batch write is durable; failures are logged, not fatal. */
@@ -475,13 +503,11 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
 
     private var pendingSwitchJob: kotlinx.coroutines.Job? = null
 
-    /** UI callbacks stay on Main; only repository reloads move off-thread. */
-    fun beginAccountSwitch(
-        beforeKeySwap: suspend () -> Unit,
-        swapKey: () -> Unit,
-        clearPersisted: Boolean = false,
-        afterReload: () -> Unit = {}
-    ): Boolean {
+    /**
+     * Stops the current account's work and saves its data, then runs [change]. [change] must
+     * restart the account scope and set [_accountSwitching] to false.
+     */
+    private fun beginSwitch(change: suspend () -> Unit): Boolean {
         if (_accountSwitching.value) return false
         _accountSwitching.value = true
         _accountGeneration.value++
@@ -491,15 +517,27 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
             lifecycleManager.stopAndJoin()
             accountScope.stop()
             // Drain batched writes under the OLD owner before any repo is cleared or rekeyed.
-            kotlinx.coroutines.withContext(Dispatchers.IO) { flushPersistedWrites() }
-            beforeKeySwap()
-            kotlinx.coroutines.withContext(Dispatchers.IO) { resetForAccountSwitch(clearPersisted) }
-            swapKey()
-            kotlinx.coroutines.withContext(Dispatchers.IO) { reloadForNewAccount() }
-            _accountSwitching.value = false
-            afterReload()
+            withContext(Dispatchers.IO) { flushPersistedWrites() }
+            change()
         }
         return true
+    }
+
+    /** UI callbacks stay on Main; only repository reloads move off-thread. */
+    fun beginAccountSwitch(
+        beforeKeySwap: suspend () -> Unit,
+        swapKey: () -> Unit,
+        clearPersisted: Boolean = false,
+        afterReload: () -> Unit = {}
+    ): Boolean = beginSwitch {
+        beforeKeySwap()
+        // Must come first. Otherwise signing out would clear the temporary data instead.
+        endAnonymousSession()
+        withContext(Dispatchers.IO) { resetForAccountSwitch(clearPersisted) }
+        swapKey()
+        withContext(Dispatchers.IO) { reloadForNewAccount() }
+        _accountSwitching.value = false
+        afterReload()
     }
 
     suspend fun awaitAccountSwitch() { pendingSwitchJob?.join() }

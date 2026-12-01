@@ -43,6 +43,7 @@ The first version since Satori took over from Dark Wisp.
 - Relay and media server changes wait for you to publish them, and only those changes are sent.
 - Replies from a signer app are checked before use and can't be given to the wrong request. Waiting for a signer no longer holds up other events.
 - Declining a request no longer crashes list saves, deletions, status updates, zaps or replies from Notifications. Declining to decrypt a DM stops further DM requests until you open your DMs again.
+- Anonymous mode no longer deletes or replaces your account's saved DMs, follows, mutes and other lists. Lists and groups from an anonymous session are kept only in memory and are gone when it ends. Satori now stops your account's work before entering or leaving anonymous mode, and signing out during a session still clears your account's data.
 - Switching accounts stops DM decryption first. A request left open in a signer app can no longer add one account's messages to another, and declining a request no longer pauses decryption for your other accounts. DMs you send while switching stay out of the other account too.
 - DMs are refused if the sender named inside isn't the one who sealed them.
 - Pressing Back during new account setup now asks first, and only removes that account. It used to erase every saved account and key.

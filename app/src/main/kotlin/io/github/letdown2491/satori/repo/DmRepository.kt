@@ -484,7 +484,7 @@ class DmRepository(
         prefs = null
     }
 
-    fun clear(clearPersisted: Boolean = true) {
+    fun clear(clearPersisted: Boolean) {
         synchronized(lock) {
             accountGeneration++
             if (clearPersisted) myPubkey?.let { persistence?.deleteAllForOwner(it) }

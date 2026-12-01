@@ -113,7 +113,7 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
 
     fun getMutedWords(): Set<String> = wordSet.toSet()
 
-    fun clear(clearPersisted: Boolean = true) {
+    fun clear(clearPersisted: Boolean) {
         _blockedPubkeys.value = emptySet()
         _mutedWords.value = emptySet()
         _mutedThreads.value = emptySet()

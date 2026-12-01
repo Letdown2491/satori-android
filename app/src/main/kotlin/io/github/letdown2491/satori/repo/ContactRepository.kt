@@ -39,7 +39,7 @@ class ContactRepository(private val context: Context, pubkeyHex: String? = null)
 
     fun getFollowList(): List<Nip02.FollowEntry> = _followList.value
 
-    fun clear(clearPersisted: Boolean = true) {
+    fun clear(clearPersisted: Boolean) {
         _followList.value = emptyList()
         followSet = HashSet()
         lastUpdated = 0

@@ -247,14 +247,6 @@ fun SatoriNavHost(
 
     relayViewModel.relayPool = feedViewModel.relayPool
 
-    // On process death during anon mode, the ephemeral keypair is gone.
-    // Clear the stale anon session flag so the app starts normally.
-    LaunchedEffect(Unit) {
-        if (feedViewModel.keyRepo.getAnonSessionPubkey() != null) {
-            feedViewModel.keyRepo.clearAnonSession()
-        }
-    }
-
     // Unified signer — handles both LOCAL (nsec) and REMOTE (NIP-55) modes
     // Reactive: recomposes on login, logout, account switch, and anon mode toggle
     val context = LocalContext.current
@@ -343,7 +335,6 @@ fun SatoriNavHost(
     var groupListInitKey by rememberSaveable { mutableStateOf(0) }
 
     val onSwitchAccount: (String) -> Unit = { pubkeyHex ->
-        if (anonMode != null) feedViewModel.exitAnonMode()
         val started = feedViewModel.beginAccountSwitch(
             beforeKeySwap = {
                 groupListViewModel.reset()
@@ -366,7 +357,6 @@ fun SatoriNavHost(
     }
 
     val onAddAccount: () -> Unit = {
-        if (anonMode != null) feedViewModel.exitAnonMode()
         authViewModel.previousAccountPubkey = authViewModel.keyRepo.getPubkeyHex()
         authViewModel.isAddingAccount = true
         feedViewModel.beginAccountSwitch(
@@ -382,21 +372,19 @@ fun SatoriNavHost(
         }
     }
 
-    val onEnterAnonMode: () -> Unit = {
-        feedViewModel.enterAnonMode()
-        feedViewModel.resetForAnonSwitch()
-        navController.navigate(Routes.LOADING) {
-            popUpTo(0) { inclusive = true }
+    val onAnonSwitch: (Boolean) -> Unit = { started ->
+        if (started) {
+            groupListInitKey++
+            navController.navigate(Routes.LOADING) {
+                popUpTo(0) { inclusive = true }
+            }
         }
     }
-
+    val onEnterAnonMode: () -> Unit = {
+        onAnonSwitch(feedViewModel.enterAnonMode { groupListViewModel.reset() })
+    }
     val onExitAnonMode: () -> Unit = {
-        feedViewModel.exitAnonMode()
-        feedViewModel.resetForAccountSwitch()
-        feedViewModel.reloadForNewAccount()
-        navController.navigate(Routes.LOADING) {
-            popUpTo(0) { inclusive = true }
-        }
+        onAnonSwitch(feedViewModel.exitAnonMode { groupListViewModel.reset() })
     }
 
     val startDestination = rememberSaveable {
@@ -754,7 +742,6 @@ fun SatoriNavHost(
                         val prev = authViewModel.previousAccountPubkey
                         authViewModel.isAddingAccount = false
                         authViewModel.previousAccountPubkey = null
-                        if (anonMode != null) feedViewModel.exitAnonMode()
                         if (prev != null) onSwitchAccount(prev)
                     }
                 } else null

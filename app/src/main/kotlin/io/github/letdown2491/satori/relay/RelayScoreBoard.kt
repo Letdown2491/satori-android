@@ -249,7 +249,7 @@ class RelayScoreBoard(
 
     @Synchronized fun hasScoredRelays(): Boolean = scoredRelays.isNotEmpty()
 
-    @Synchronized fun clear(clearPersisted: Boolean = true) {
+    @Synchronized fun clear(clearPersisted: Boolean) {
         scoredRelays = emptyList()
         scoredRelayUrls = emptySet()
         relayAuthorsMap = mutableMapOf()

@@ -16,7 +16,7 @@ class SocialGraphDb(private val context: Context, initialPubkeyHex: String? = nu
             if (pubkeyHex != null) "social_graph_$pubkeyHex.db" else LEGACY_DB_NAME
     }
 
-    private class InternalHelper(ctx: Context, dbName: String) :
+    private class InternalHelper(ctx: Context, dbName: String?) :
         SQLiteOpenHelper(ctx, dbName, null, 1) {
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL("""
@@ -42,6 +42,8 @@ class SocialGraphDb(private val context: Context, initialPubkeyHex: String? = nu
      * opened against the target filename as-is (no migration).
      */
     private fun migrateAndOpen(pubkeyHex: String?): InternalHelper {
+        // A database without a name only exists in memory
+        if ((context as? AccountStorage)?.isTemporary == true) return InternalHelper(context, null)
         if (pubkeyHex != null) {
             val legacyFile = context.getDatabasePath(LEGACY_DB_NAME)
             val targetFile = context.getDatabasePath(dbName(pubkeyHex))
