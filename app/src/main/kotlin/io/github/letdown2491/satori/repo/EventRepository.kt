@@ -1081,7 +1081,7 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
      * embedded request is missing/malformed.
      */
     fun resolveZapSender(receipt: NostrEvent): Pair<String?, String> {
-        val priv = keyRepo?.getKeypair()?.privkey
+        val priv = keyRepo?.identity?.keypair?.privkey
         if (priv != null) {
             Nip57.decryptPrivateZap(receipt, priv)?.let { return it.senderPubkey to it.message }
             val targetId = receipt.tags.firstOrNull { it.size >= 2 && it[0] == "e" }?.get(1)

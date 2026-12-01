@@ -603,8 +603,6 @@
     <!-- Splash Screen -->
     <string name="splash_create_account">创建账户</string>
     <string name="splash_log_in">登录</string>
-    <string name="online_now">当前在线</string>
-    <string name="online_in_network">你的网络中有%d人在线</string>
 
     <!-- NIP-29 Chat Rooms -->
     <string name="tab_direct_messages">私信</string>

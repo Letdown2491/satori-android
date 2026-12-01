@@ -465,6 +465,15 @@ fun SatoriNavHost(
             feedViewModel.notifRepo, feedViewModel.getUserPubkey(), feedViewModel.saver)
     }
 
+    // Don't show the last account's drafts or use its search relays
+    val accountGeneration by feedViewModel.accountGeneration.collectAsState()
+    LaunchedEffect(accountGeneration) {
+        if (accountGeneration == 0L) return@LaunchedEffect
+        draftsViewModel.reset()
+        feedViewModel.awaitAccountSwitch()
+        searchViewModel.reloadForAccount()
+    }
+
     // Initialize notifications viewmodel with shared repos
     LaunchedEffect(Unit) {
         notificationsViewModel.init(

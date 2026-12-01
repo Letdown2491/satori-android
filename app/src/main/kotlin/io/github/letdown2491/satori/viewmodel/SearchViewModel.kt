@@ -42,8 +42,10 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
     private val _selectedRelayUrl = MutableStateFlow<String?>(null)
     val selectedRelayUrl: StateFlow<String?> = _selectedRelayUrl
 
+    private fun savedSearchRelays() = keyRepo.identity.accountOnly(keyRepo.getSearchRelays())
+
     // User's search relays
-    private val _searchRelays = MutableStateFlow(keyRepo.getSearchRelays())
+    private val _searchRelays = MutableStateFlow(savedSearchRelays())
     val searchRelays: StateFlow<List<String>> = _searchRelays
 
     // Author filter (for note search)
@@ -103,14 +105,14 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
         if (!RelayConfig.isValidUrl(trimmed)) return false
         if (trimmed in _searchRelays.value) return false
         val updated = _searchRelays.value + trimmed
-        keyRepo.saveSearchRelays(updated)
+        if (!keyRepo.identity.isAnonymous) keyRepo.saveSearchRelays(updated)
         _searchRelays.value = updated
         return true
     }
 
     fun removeSearchRelay(url: String) {
         val updated = _searchRelays.value - url
-        keyRepo.saveSearchRelays(updated)
+        if (!keyRepo.identity.isAnonymous) keyRepo.saveSearchRelays(updated)
         _searchRelays.value = updated
         if (_selectedRelayOption.value == RelayOption.INDIVIDUAL && _selectedRelayUrl.value == url) {
             selectDefaultRelay()
@@ -334,6 +336,15 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
             eventJob.cancel()
             eoseJob.cancel()
         }
+    }
+
+    /** Clears the last search and loads the current account's search relays. */
+    fun reloadForAccount() {
+        clear()
+        keyRepo.reloadPrefs(keyRepo.getPubkeyHex())
+        _searchRelays.value = savedSearchRelays()
+        _selectedRelayOption.value = RelayOption.DEFAULT
+        _selectedRelayUrl.value = null
     }
 
     fun clear() {

@@ -136,7 +136,10 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     val accountGeneration: StateFlow<Long> = _accountGeneration
     // -- Infrastructure --
     // An anonymous session can't continue after a restart because its key is never saved
-    val keyRepo = KeyRepository(app).also { it.clearAnonSession() }
+    val keyRepo = KeyRepository(app).also {
+        it.endAnonSession()
+        it.deleteSavedAnonSession()
+    }
     private val accountStorage = AccountStorage(app)
     private val pubkeyHex: String? = keyRepo.getPubkeyHex()
 
@@ -144,7 +147,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
      *  DIP-03 private zaps require local signing for both ephemeral derivation and
      *  ECDH decryption, so this gates the UI toggle. Read live so account switches
      *  with different signing modes report correctly. */
-    val hasLocalKeypair: Boolean get() = keyRepo.getKeypair() != null
+    val hasLocalKeypair: Boolean get() = keyRepo.identity.keypair != null
 
     var signer: NostrSigner? = null
         private set
@@ -154,8 +157,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setSigner(s: NostrSigner) {
         if (_accountSwitching.value) return
-        // Anon sessions sign with an ephemeral key that differs from the stored account pubkey.
-        if (_anonMode.value == null && s.pubkeyHex != getUserPubkey()) return
+        if (s.pubkeyHex != getUserPubkey()) return
         signer = s
         zapSender.signer = s
         registerAuthSigner()
@@ -183,8 +185,12 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
                 accountStorage.startTemporary()
                 startup.reloadForAnonymous(anonPubkey)
                 groupRepo.reload(null)
+                // The real account's relay sign-in approvals don't apply to this session
+                relayPool.rekeyAuthPrefs(
+                    accountStorage.getSharedPreferences("relay_auth_prefs_anon", Context.MODE_PRIVATE)
+                )
             }
-            keyRepo.setAnonSessionActive(anonPubkey, session.name)
+            keyRepo.startAnonSession(session.keypair, session.name)
             _anonMode.value = session
             accountScope.start()
             _accountSwitching.value = false
@@ -212,8 +218,8 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
             accountStorage.stopTemporary()
             reloadRepositories()
         }
+        keyRepo.endAnonSession()
         _anonMode.value = null
-        keyRepo.clearAnonSession()
         session.keypair.wipe()
     }
 
@@ -452,7 +458,8 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         activeWalletProvider.payInvoice(bolt11).isSuccess
     val pendingFirstFollow: StateFlow<Set<String>> = socialActions.pendingFirstFollow
 
-    fun getUserPubkey(): String? = keyRepo.getPubkeyHex()
+    /** Who the user is acting as. During an anonymous session, this is the anonymous key. */
+    fun getUserPubkey(): String? = keyRepo.identity.pubkeyHex
     fun resetNewNoteCount() = eventRepo.resetNewNoteCount()
     fun queueProfileFetch(pubkey: String) = metadataFetcher.queueProfileFetch(pubkey)
     fun forceProfileFetch(pubkey: String) = metadataFetcher.forceProfileFetch(pubkey)
@@ -461,7 +468,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     // -- Startup delegates --
     fun initRelays() {
         if (_accountSwitching.value) return
-        interfacePrefs.reload(getUserPubkey())
+        interfacePrefs.reload(keyRepo.getPubkeyHex())
         startup.initRelays()
     }
     fun setTorEnabled(enabled: Boolean) = startup.setTorEnabled(enabled)
@@ -475,12 +482,13 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         accountScope.start()
     }
 
+    /** Opens the signed-in account's saved data. This also runs just before a session ends. */
     private fun reloadRepositories() {
-        safetyPrefs.reload(getUserPubkey())
-        interfacePrefs.reload(getUserPubkey())
+        val pk = keyRepo.getPubkeyHex()
+        safetyPrefs.reload(pk)
+        interfacePrefs.reload(pk)
         startup.reloadForNewAccount()
-        groupRepo.reload(getUserPubkey())
-        val pk = getUserPubkey()
+        groupRepo.reload(pk)
         relayPool.rekeyAuthPrefs(
             getApplication<Application>().getSharedPreferences("relay_auth_prefs_$pk", Context.MODE_PRIVATE)
         )

@@ -605,8 +605,6 @@
     <!-- Splash Screen -->
     <string name="splash_create_account">Créer un compte</string>
     <string name="splash_log_in">Se connecter</string>
-    <string name="online_now">En ligne maintenant</string>
-    <string name="online_in_network">%d en ligne dans votre réseau</string>
 
     <!-- NIP-29 Chat Rooms -->
     <string name="tab_direct_messages">Messages directs</string>

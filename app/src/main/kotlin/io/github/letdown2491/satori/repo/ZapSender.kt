@@ -146,7 +146,7 @@ class ZapSender(
                 if (eventId == null || eventCreatedAt == null) {
                     return Result.failure(Exception("Private zaps require a note target"))
                 }
-                val keypair = keyRepo.getKeypair()
+                val keypair = keyRepo.identity.keypair
                     ?: return Result.failure(Exception("Private zaps require a local private key"))
                 Nip57.buildPrivateZapRequest(
                     senderPrivkey = keypair.privkey,
@@ -163,7 +163,7 @@ class ZapSender(
             }
             else -> {
                 val s = signer
-                val keypair = keyRepo.getKeypair()
+                val keypair = keyRepo.identity.keypair
                 when {
                     s != null -> try { Nip57.buildZapRequestWithSigner(
                         signer = s,

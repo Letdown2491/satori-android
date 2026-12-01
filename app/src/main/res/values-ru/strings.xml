@@ -567,8 +567,6 @@
     <!-- Splash Screen -->
     <string name="splash_create_account">Создать аккаунт</string>
     <string name="splash_log_in">Войти</string>
-    <string name="online_now">Сейчас онлайн</string>
-    <string name="online_in_network">%d онлайн в вашей сети</string>
 
     <!-- NIP-29 Chat Rooms -->
     <string name="tab_direct_messages">Личные сообщения</string>

@@ -105,6 +105,7 @@ class KeyRepository(private val context: Context) {
         deleteSavedKey: Boolean
     ): Boolean = accountStore.signInWithoutKey(pubkeyHex, mode, signerPackage, deleteSavedKey)
 
+    /** The signed-in account's key, even during an anonymous session. To sign, use [identity]. */
     fun getKeypair(): Keys.Keypair? {
         val privHex = accountStore.activePrivkey ?: return null
         val pubHex = accountStore.activePubkey ?: return null
@@ -121,32 +122,25 @@ class KeyRepository(private val context: Context) {
 
     fun getSignerPackage(): String? = accountStore.signerPackage
 
+    /** The signed-in account, even during an anonymous session. Use this to open saved data. */
     fun getPubkeyHex(): String? = accountStore.activePubkey
 
     fun isLoggedIn(): Boolean = getPubkeyHex() != null
 
-    // --- Anon session tracking (plain prefs — not encrypted, no keys stored) ---
+    /** Who the user is acting as. See [UserIdentity] for when to use this or [getPubkeyHex]. */
+    val identity = UserIdentity(accountStore, anonymousIdentity)
 
-    private val anonPrefs: SharedPreferences =
-        context.getSharedPreferences("satori_anon", Context.MODE_PRIVATE)
-
-    fun setAnonSessionActive(pubkeyHex: String?, name: String?) {
-        anonPrefs.edit()
-            .putString("anon_pubkey", pubkeyHex)
-            .putString("anon_name", name)
-            .apply()
+    fun startAnonSession(keypair: Keys.Keypair, name: String) {
+        anonymousIdentity.session = AnonymousIdentity.Session(keypair, name)
     }
 
-    fun getAnonSessionPubkey(): String? = anonPrefs.getString("anon_pubkey", null)
-
-    fun getAnonSessionName(): String? = anonPrefs.getString("anon_name", null)
-
-    fun clearAnonSession() {
-        anonPrefs.edit()
-            .remove("anon_pubkey")
-            .remove("anon_name")
-            .apply()
+    fun endAnonSession() {
+        anonymousIdentity.session = null
     }
+
+    /** Older versions saved the anonymous public key and name on the phone. */
+    fun deleteSavedAnonSession() =
+        context.getSharedPreferences("satori_anon", Context.MODE_PRIVATE).edit().clear().apply()
 
     fun getNpub(): String? {
         val pubHex = encPrefs.getString("pubkey", null) ?: return null
@@ -253,6 +247,9 @@ class KeyRepository(private val context: Context) {
         prefs.edit().putBoolean("onboarding_done", true).apply()
 
     companion object {
+        /** Shared because several view models create their own [KeyRepository]. */
+        private val anonymousIdentity = AnonymousIdentity()
+
         private fun prefsName(pubkeyHex: String?): String =
             if (pubkeyHex != null) "satori_prefs_$pubkeyHex" else "satori_prefs"
     }

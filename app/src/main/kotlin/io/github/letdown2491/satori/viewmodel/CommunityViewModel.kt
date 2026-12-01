@@ -71,7 +71,7 @@ class CommunityViewModel(app: Application) : AndroidViewModel(app) {
             val profRepo = profileRepo ?: return@launch
             val contacts = contactRepo ?: return@launch
             val fetcher = metadataFetcher ?: return@launch
-            val myPubkey = keyRepo.getPubkeyHex()
+            val myPubkey = keyRepo.identity.pubkeyHex
 
             _isLoading.value = _profiles.value.isEmpty()
 

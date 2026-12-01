@@ -419,7 +419,7 @@ class EventRouter(
                     DiagnosticLogger.log("SELF_DATA", "kind=${event.kind} pubkey=${event.pubkey.take(8)} " +
                         "myPubkey=${myPubkey?.take(8)} isMine=$isMine sub=$subscriptionId relay=$relayUrl")
                 }
-                if (myPubkey != null && event.pubkey == myPubkey && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
+                if (keyRepo.identity.ownsAccountSettings(event.pubkey) && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
                     val relays = Nip65.parseRelayList(event)
                     if (relays.isNotEmpty()) {
                         keyRepo.saveRelays(relays)
@@ -432,8 +432,7 @@ class EventRouter(
             }
             if (event.kind == Nip51.KIND_DM_RELAYS) {
                 relayListRepo.updateDmRelaysFromEvent(event)
-                val myPubkey = getUserPubkey()
-                if (myPubkey != null && event.pubkey == myPubkey && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
+                if (keyRepo.identity.ownsAccountSettings(event.pubkey) && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
                     val urls = Nip51.parseRelaySet(event)
                     keyRepo.saveDmRelays(urls)
                     relayPool.updateDmRelays(urls)
@@ -443,14 +442,12 @@ class EventRouter(
                 paymentTargetRepo.updateFromEvent(event)
             }
             if (event.kind == Nip51.KIND_SEARCH_RELAYS) {
-                val myPubkey = getUserPubkey()
-                if (myPubkey != null && event.pubkey == myPubkey && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
+                if (keyRepo.identity.ownsAccountSettings(event.pubkey) && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
                     keyRepo.saveSearchRelays(Nip51.parseRelaySet(event))
                 }
             }
             if (event.kind == Nip51.KIND_BLOCKED_RELAYS) {
-                val myPubkey = getUserPubkey()
-                if (myPubkey != null && event.pubkey == myPubkey && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
+                if (keyRepo.identity.ownsAccountSettings(event.pubkey) && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
                     val urls = Nip51.parseRelaySet(event)
                     keyRepo.saveBlockedRelays(urls)
                     relayPool.updateBlockedUrls(urls)
@@ -472,8 +469,7 @@ class EventRouter(
                 if (myPubkey != null && event.pubkey == myPubkey) pinRepo.loadFromEvent(event)
             }
             if (event.kind == Blossom.KIND_SERVER_LIST) {
-                val myPubkey = getUserPubkey()
-                if (myPubkey != null && event.pubkey == myPubkey && isNewestSelfData(event)) blossomRepo.updateFromEvent(event)
+                if (keyRepo.identity.ownsAccountSettings(event.pubkey) && isNewestSelfData(event)) blossomRepo.updateFromEvent(event)
             }
             if (event.kind == Nip51.KIND_FOLLOW_SET) {
                 val myPubkey = getUserPubkey()
@@ -633,12 +629,12 @@ class EventRouter(
     private fun processGiftWrap(event: NostrEvent, relayUrl: String) {
         dmRepo.updateLatestGiftWrapTimestamp(event.created_at)
         // Remote signer mode: store raw gift wraps, decrypt later when user views DMs
-        if (keyRepo.getSigningMode() == SigningMode.REMOTE) {
+        if (keyRepo.identity.signingMode == SigningMode.REMOTE) {
             dmRepo.addPendingGiftWrap(event, relayUrl)
             return
         }
 
-        val keypair = keyRepo.getKeypair() ?: return
+        val keypair = keyRepo.identity.keypair ?: return
         val myPubkey = keypair.pubkey.toHex()
 
         val rumor = try {

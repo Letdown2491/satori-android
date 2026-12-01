@@ -75,7 +75,18 @@ class FeedSubscriptionManager(
         private const val KEY_LAST_LIST_PUBKEY = "last_list_pubkey"
         private const val KEY_LAST_LIST_DTAG = "last_list_dtag"
         private const val HASHTAG_BATCH_SIZE = 10
+        private const val EVERYONE_FEED_LIMIT = 200
+
+        internal fun feedAuthors(
+            user: String?,
+            follows: List<String>,
+            network: Collection<String>
+        ): List<String> = (listOfNotNull(user) + follows + network).distinct()
     }
+
+    /** A new anonymous session follows nobody, so its main feed shows posts from everyone. */
+    private fun showsEveryone(type: FeedType, follows: List<String>): Boolean =
+        keyRepo.identity.isAnonymous && follows.isEmpty() && type != FeedType.FOLLOWS
 
     /** Active account pubkey. Re-keyed on account switch (see [rekeyPubkey]) so
      *  feed/engagement subscriptions use the new account, not the one captured at startup. */
@@ -164,7 +175,7 @@ class FeedSubscriptionManager(
 
     /** Resolve indexer relays: user's search relays (kind 10007) with default fallback. */
     private fun getIndexerRelays(): List<String> {
-        val userSearchRelays = keyRepo.getSearchRelays()
+        val userSearchRelays = keyRepo.identity.accountOnly(keyRepo.getSearchRelays())
         return userSearchRelays.ifEmpty { RelayConfig.DEFAULT_INDEXER_RELAYS }
     }
 
@@ -321,7 +332,8 @@ class FeedSubscriptionManager(
         }
         val nowSeconds = System.currentTimeMillis() / 1000
         val defaultSince = nowSeconds - defaultWindowSeconds
-        val timestampKey = pubkeyHex?.let { "latest_follows_feed_ts_$it" }
+        // The anonymous key is never saved, even as part of a setting's name
+        val timestampKey = pubkeyHex?.takeUnless { keyRepo.identity.isAnonymous }?.let { "latest_follows_feed_ts_$it" }
         val catchupFeed = _feedType.value in setOf(FeedType.FOR_YOU, FeedType.FOLLOWS, FeedType.EXTENDED_FOLLOWS)
         val savedFeedTs = if (catchupFeed && timestampKey != null) {
             prefs.getLong(timestampKey, 0L).coerceIn(0L, nowSeconds)
@@ -335,18 +347,19 @@ class FeedSubscriptionManager(
             FeedType.FOR_YOU, FeedType.FOLLOWS, FeedType.EXTENDED_FOLLOWS -> {
                 val cache = extendedNetworkRepo.cachedNetwork.value
                 val firstDegree = contactRepo.getFollowList().map { it.pubkey }
-                val allAuthors = if (cache != null) {
-                    (listOfNotNull(pubkeyHex) + firstDegree + cache.qualifiedPubkeys).distinct()
-                } else {
-                    listOfNotNull(pubkeyHex) + firstDegree
-                }
+                val allAuthors = feedAuthors(pubkeyHex, firstDegree, cache?.qualifiedPubkeys.orEmpty())
                 if (allAuthors.isEmpty()) {
                     Log.d("RLC", "[FeedSub] resubscribeFeed: no authors, returning")
                     return
                 }
                 Log.d("RLC", "[FeedSub] resubscribeFeed: ${allAuthors.size} authors, ${indexerRelays.size} indexers, ${excludedUrls.size} excluded")
                 val notesFilter = Filter(kinds = FEED_KINDS, since = sinceTimestamp)
-                outboxRouter.subscribeByAuthors(
+                if (showsEveryone(_feedType.value, firstDegree)) {
+                    relayPool.sendToReadRelays(
+                        ClientMessage.req(feedSubId, notesFilter.copy(limit = EVERYONE_FEED_LIMIT))
+                    )
+                    relayPool.getReadRelayUrls().toSet()
+                } else outboxRouter.subscribeByAuthors(
                     feedSubId, allAuthors, notesFilter,
                     indexerRelays = indexerRelays, blockedUrls = excludedUrls
                 )
@@ -461,11 +474,7 @@ class FeedSubscriptionManager(
                 val oldest = eventRepo.getOldestTimestamp() ?: run { isLoadingMore = false; return }
                 val cache = extendedNetworkRepo.cachedNetwork.value
                 val firstDegree = contactRepo.getFollowList().map { it.pubkey }
-                val allAuthors = if (cache != null) {
-                    (listOfNotNull(pubkeyHex) + firstDegree + cache.qualifiedPubkeys).distinct()
-                } else {
-                    listOfNotNull(pubkeyHex) + firstDegree
-                }
+                val allAuthors = feedAuthors(pubkeyHex, firstDegree, cache?.qualifiedPubkeys.orEmpty())
                 if (allAuthors.isEmpty()) { isLoadingMore = false; return }
                 // Use content-specific kinds when a filter is active
                 val loadMoreKinds = when (_feedContentFilter.value) {
@@ -475,7 +484,9 @@ class FeedSubscriptionManager(
                     FeedContentFilter.ALL -> FEED_KINDS
                 }
                 val templateFilter = Filter(kinds = loadMoreKinds, until = oldest - 1, limit = 50)
-                outboxRouter.subscribeByAuthors(
+                if (showsEveryone(_feedType.value, firstDegree)) {
+                    relayPool.sendToReadRelays(ClientMessage.req("loadmore", templateFilter))
+                } else outboxRouter.subscribeByAuthors(
                     "loadmore", allAuthors, templateFilter,
                     indexerRelays = indexerRelays, blockedUrls = excludedUrls
                 )
@@ -1068,6 +1079,7 @@ class FeedSubscriptionManager(
     }
 
     private fun persistFeedSelection(type: FeedType) {
+        if (keyRepo.identity.isAnonymous) return
         val editor = prefs.edit().putString(KEY_LAST_FEED_TYPE, type.name)
         when (type) {
             FeedType.RELAY -> {

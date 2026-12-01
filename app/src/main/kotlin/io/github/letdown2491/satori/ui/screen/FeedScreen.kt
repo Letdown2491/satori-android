@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -57,7 +56,6 @@ import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.HowToVote
 import androidx.compose.material.icons.outlined.Hub
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -258,8 +256,6 @@ fun FeedScreen(
         }
     }
     var showRelayDropdown by remember { mutableStateOf(false) }
-    var showOnlineSheet by remember { mutableStateOf(false) }
-    val onlinePubkeys by viewModel.eventRepo.onlinePubkeys.collectAsState()
     var showFeedTypeDropdown by remember { mutableStateOf(false) }
     var showSocialGraphDialog by remember { mutableStateOf(false) }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -402,59 +398,6 @@ fun FeedScreen(
 
     val favoriteRelays by viewModel.relaySetRepo.favoriteRelays.collectAsState()
     val ownRelaySets by viewModel.relaySetRepo.ownRelaySets.collectAsState()
-
-    if (showOnlineSheet) {
-        androidx.compose.material3.ModalBottomSheet(
-            onDismissRequest = { showOnlineSheet = false },
-            containerColor = MaterialTheme.colorScheme.surface
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 24.dp)
-                    .navigationBarsPadding()
-            ) {
-                Text(
-                    stringResource(R.string.online_now),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(Modifier.height(8.dp))
-                val greenColor = SatoriThemeColors.repostColor
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.foundation.Canvas(modifier = Modifier.size(8.dp)) {
-                        drawCircle(color = greenColor)
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(R.string.online_in_network, onlinePubkeys.size),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                Spacer(Modifier.height(16.dp))
-                FlowRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    onlinePubkeys.forEach { pubkey ->
-                        val profile = viewModel.eventRepo.getProfileData(pubkey)
-                        ProfilePicture(
-                            url = profile?.picture,
-                            size = 44,
-                            onClick = {
-                                showOnlineSheet = false
-                                onProfileClick(pubkey)
-                            }
-                        )
-                    }
-                }
-            }
-        }
-    }
 
     if (showRelayPicker) {
         RelayPickerDialog(
@@ -971,31 +914,6 @@ fun FeedScreen(
                         }
                     },
                     actions = {
-                        if (onlinePubkeys.isNotEmpty()) {
-                            Surface(
-                                onClick = { showOnlineSheet = true },
-                                shape = RoundedCornerShape(8.dp),
-                                color = androidx.compose.ui.graphics.Color.Transparent
-                            ) {
-                                Row(
-                                    modifier = Modifier.height(48.dp).padding(horizontal = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.Person,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(14.dp),
-                                        tint = SatoriThemeColors.repostColor
-                                    )
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(
-                                        "${onlinePubkeys.size}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
                         Box {
                             Surface(
                                 onClick = { showRelayDropdown = true },

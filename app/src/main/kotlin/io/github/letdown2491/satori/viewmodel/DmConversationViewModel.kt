@@ -129,7 +129,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
     ) {
         peerPubkey = peerPubkeyHex
         participants = participantPubkeys.ifEmpty { listOf(peerPubkeyHex) }
-        val myKey = myPubkeyHex ?: keyRepo.getPubkeyHex() ?: ""
+        val myKey = myPubkeyHex ?: keyRepo.identity.pubkeyHex ?: ""
         conversationKey = DmRepository.conversationKey(participants + myKey)
 
         dmRepo = dmRepository
@@ -401,7 +401,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
         val rumorCreatedAt = System.currentTimeMillis() / 1000
 
         val rumor = Nip17.buildRumor(
-            senderPubkeyHex = signer?.pubkeyHex ?: keyRepo.getKeypair()?.pubkey?.toHex() ?: return,
+            senderPubkeyHex = signer?.pubkeyHex ?: keyRepo.identity.keypair?.pubkey?.toHex() ?: return,
             message = uploadResult.url,
             pTag = peerPubkey,
             replyTags = fileTags,
@@ -475,7 +475,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
             dmRepo?.markGiftWrapSeen(dmMsg.senderPubkey, selfWrap.id, dmMsg.id)
         } else {
             // Local signer path
-            val keypair = keyRepo.getKeypair() ?: return
+            val keypair = keyRepo.identity.keypair ?: return
             val recipientDmRelays = fetchRecipientDmRelays(relayPool)
             val deliveryRelays = resolveRecipientRelaysWithSource(recipientDmRelays, relayPool).urls
 
@@ -760,7 +760,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
         }
 
         // Local signer mode
-        val keypair = keyRepo.getKeypair() ?: return
+        val keypair = keyRepo.identity.keypair ?: return
 
         _messageText.value = ""
         _sendError.value = null
@@ -880,7 +880,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
 
         viewModelScope.launch(Dispatchers.Default) {
             try {
-                val myPubkey = signer?.pubkeyHex ?: keyRepo.getKeypair()?.pubkey?.toHex() ?: return@launch
+                val myPubkey = signer?.pubkeyHex ?: keyRepo.identity.keypair?.pubkey?.toHex() ?: return@launch
                 // Resolve custom emoji URL if this is a shortcode reaction
                 val emojiUrl = if (emoji.startsWith(":") && emoji.endsWith(":")) {
                     resolvedEmojis[emoji.removeSurrounding(":")]
@@ -900,7 +900,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                     if (relayPool.hasDmRelays()) relayPool.sendToDmRelays(ClientMessage.event(selfWrap))
                     else relayPool.sendToWriteRelays(ClientMessage.event(selfWrap))
                 } else {
-                    val keypair = keyRepo.getKeypair() ?: return@launch
+                    val keypair = keyRepo.identity.keypair ?: return@launch
                     for (recipient in participants) {
                         val wrap = Nip17.createDmReaction(keypair.privkey, keypair.pubkey, recipient.hexToByteArray(), targetRumorId, originalSenderPubkey, emoji, emojiUrl)
                         val relays = fetchRelaysForParticipant(recipient, relayPool)

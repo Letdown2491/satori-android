@@ -89,7 +89,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
         val mediaAuthHeader = if (signer != null) {
             Blossom.createMediaAuth(signer, sha256Hex)
         } else {
-            val keypair = keyRepo.getKeypair() ?: throw IllegalStateException("Not logged in")
+            val keypair = keyRepo.identity.keypair ?: throw IllegalStateException("Not logged in")
             Blossom.createMediaAuth(keypair.privkey, keypair.pubkey, sha256Hex)
         }
         var uploadAuthHeader: String? = null
@@ -98,7 +98,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
             val header = if (signer != null) {
                 Blossom.createUploadAuth(signer, sha256Hex)
             } else {
-                val keypair = keyRepo.getKeypair() ?: throw IllegalStateException("Not logged in")
+                val keypair = keyRepo.identity.keypair ?: throw IllegalStateException("Not logged in")
                 Blossom.createUploadAuth(keypair.privkey, keypair.pubkey, sha256Hex)
             }
             uploadAuthHeader = header
@@ -108,7 +108,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
         val body = fileBytes.toRequestBody(mediaType)
 
         // Build ordered server list with Primal as final fallback
-        val candidates = (loadServers() + Blossom.DEFAULT_SERVER).distinct()
+        val candidates = (keyRepo.identity.accountOnly(loadServers()) + Blossom.DEFAULT_SERVER).distinct()
 
         val failures = mutableListOf<String>()
         var lastException: Exception? = null
@@ -209,12 +209,12 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
         val authHeader = if (signer != null) {
             Blossom.createUploadAuth(signer, sha256Hex)
         } else {
-            val keypair = keyRepo.getKeypair() ?: throw IllegalStateException("Not logged in")
+            val keypair = keyRepo.identity.keypair ?: throw IllegalStateException("Not logged in")
             Blossom.createUploadAuth(keypair.privkey, keypair.pubkey, sha256Hex)
         }
         val body = encrypted.encryptedBytes.toRequestBody("application/octet-stream".toMediaType())
 
-        val candidates = (loadServers() + Blossom.DEFAULT_SERVER).distinct()
+        val candidates = (keyRepo.identity.accountOnly(loadServers()) + Blossom.DEFAULT_SERVER).distinct()
 
         val failures = mutableListOf<String>()
         var lastException: Exception? = null

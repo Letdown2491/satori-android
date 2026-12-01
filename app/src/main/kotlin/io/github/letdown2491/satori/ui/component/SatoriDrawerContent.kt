@@ -66,7 +66,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -156,20 +155,7 @@ fun SatoriDrawerContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                var crashTapCount by remember { mutableIntStateOf(0) }
-                LaunchedEffect(crashTapCount) {
-                    if (crashTapCount > 0) {
-                        delay(2000)
-                        crashTapCount = 0
-                    }
-                }
-                Box(modifier = Modifier.clickable {
-                    crashTapCount++
-                    if (crashTapCount >= 7) {
-                        throw RuntimeException("Test crash")
-                    }
-                    onProfile()
-                }) {
+                Box(modifier = Modifier.clickable(onClick = onProfile)) {
                     ProfilePicture(url = profile?.picture, size = 64)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
@@ -579,20 +565,25 @@ fun SatoriDrawerContent(
                     onClick = onInterfaceSettings,
                     modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
                 )
-                NavigationDrawerItem(
-                    icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
-                    label = { Text(stringResource(R.string.drawer_relays)) },
-                    selected = false,
-                    onClick = onRelaySettings,
-                    modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                )
-                NavigationDrawerItem(
-                    icon = { Icon(Icons.Outlined.Cloud, contentDescription = null) },
-                    label = { Text(stringResource(R.string.drawer_media_servers)) },
-                    selected = false,
-                    onClick = onMediaServers,
-                    modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                )
+                // These belong to the account, not the anonymous key
+                if (!anonModeActive) {
+                    NavigationDrawerItem(
+                        icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
+                        label = { Text(stringResource(R.string.drawer_relays)) },
+                        selected = false,
+                        onClick = onRelaySettings,
+                        modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
+                    )
+                }
+                if (!anonModeActive) {
+                    NavigationDrawerItem(
+                        icon = { Icon(Icons.Outlined.Cloud, contentDescription = null) },
+                        label = { Text(stringResource(R.string.drawer_media_servers)) },
+                        selected = false,
+                        onClick = onMediaServers,
+                        modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
+                    )
+                }
                 NavigationDrawerItem(
                     icon = { Icon(Icons.Outlined.Key, contentDescription = null) },
                     label = { Text(stringResource(R.string.drawer_keys)) },
@@ -628,13 +619,15 @@ fun SatoriDrawerContent(
                     onClick = onCustomEmojis,
                     modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
                 )
-                NavigationDrawerItem(
-                    icon = { Icon(Icons.Outlined.TrackChanges, contentDescription = null) },
-                    label = { Text(stringResource(R.string.drawer_payment_targets)) },
-                    selected = false,
-                    onClick = onPaymentTargets,
-                    modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                )
+                if (!anonModeActive) {
+                    NavigationDrawerItem(
+                        icon = { Icon(Icons.Outlined.TrackChanges, contentDescription = null) },
+                        label = { Text(stringResource(R.string.drawer_payment_targets)) },
+                        selected = false,
+                        onClick = onPaymentTargets,
+                        modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
+                    )
+                }
                 NavigationDrawerItem(
                     icon = { Icon(Icons.Outlined.FavoriteBorder, contentDescription = null) },
                     label = { Text(stringResource(R.string.drawer_relay_health)) },

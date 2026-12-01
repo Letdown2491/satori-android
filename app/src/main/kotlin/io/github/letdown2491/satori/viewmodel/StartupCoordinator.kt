@@ -182,6 +182,7 @@ class StartupCoordinator(
         relayPool.setPinnedRelays(emptySet())
         relayPool.updateRelays(RelayConfig.DEFAULTS)
         relayPool.updateDmRelays(emptyList())
+        relayPool.updateLocalRelay(null, null)
 
         // Main event processing loop
         eventProcessingJob = scope.launch(processingContext) {
@@ -233,11 +234,10 @@ class StartupCoordinator(
         feedSub.subscribeFeed()
 
         // Publish anon profile so the generated name appears on the network
-        val anonName = keyRepo.getAnonSessionName()
+        val anonName = keyRepo.identity.anonymousName
         if (anonName != null) {
-            // The saved name can outlive the session, so never publish it with another account's key.
-            val s = getSigner()?.takeIf { it.pubkeyHex == keyRepo.getAnonSessionPubkey() }
-            if (s != null && s.pubkeyHex != keyRepo.getPubkeyHex()) {
+            val s = getSigner()?.takeIf { it.pubkeyHex == getUserPubkey() }
+            if (s != null) {
                 scope.launch {
                     delay(2_000) // let relay connections settle
                     try {
@@ -257,6 +257,9 @@ class StartupCoordinator(
 
     /** Moves to temporary storage for an anonymous session. Call after resetting. */
     fun reloadForAnonymous(anonPubkey: String) {
+        feedSub.rekeyPubkey(anonPubkey)
+        // eventPersistence keeps the account's key, which decides what's always kept on the phone
+        eventRepo.currentUserPubkey = anonPubkey
         dmRepo.startAnonymous(anonPubkey)
         relayListRepo.clear()
         // No owner, so the anonymous key is never used to name or save anything
@@ -281,7 +284,7 @@ class StartupCoordinator(
     }
 
     fun reloadForNewAccount() {
-        val newPubkey = getUserPubkey()
+        val newPubkey = keyRepo.getPubkeyHex()
         feedSub.rekeyPubkey(newPubkey)
 
         // Clear stale data from previous account and re-key to new pubkey
@@ -305,7 +308,7 @@ class StartupCoordinator(
         Log.d("StartupCoord", "initRelays() called, relaysInitialized=$relaysInitialized")
 
         // Anon mode: use lightweight init that skips self-data, DMs, and follows
-        if (keyRepo.getAnonSessionPubkey() != null) {
+        if (keyRepo.identity.isAnonymous) {
             Log.d("StartupCoord", "initRelays: anon mode detected, using initForAnonMode")
             if (TorPreferences.isEnabled()) {
                 scope.launch {
@@ -727,6 +730,8 @@ class StartupCoordinator(
      * Remaining self-data continues streaming in the background.
      */
     private suspend fun subscribeSelfData() {
+        // An anonymous session has no saved profile or lists to load
+        if (keyRepo.identity.isAnonymous) return
         val myPubkey = getUserPubkey() ?: return
 
         // Consolidate into 2 filters to stay within relay filter-count limits.
@@ -1018,7 +1023,7 @@ class StartupCoordinator(
      * Extended relays are always included so feed type switching is a cheap local filter.
      */
     fun rebuildRelayPool() = synchronized(relayRebuildLock) {
-        val pinnedRelays = keyRepo.getRelays()
+        val pinnedRelays = keyRepo.identity.relays(keyRepo.getRelays())
         val pinnedUrls = pinnedRelays.map { it.url }.toSet()
         relayPool.setPinnedRelays(pinnedUrls)
         val scoredConfigs = relayScoreBoard.getScoredRelayConfigs()
@@ -1085,10 +1090,10 @@ class StartupCoordinator(
 
     fun refreshRelays() {
         relayPool.updateBlockedUrls(keyRepo.getBlockedRelays())
-        val relays = keyRepo.getRelays()
+        val relays = keyRepo.identity.relays(keyRepo.getRelays())
         relayPool.setPinnedRelays(relays.map { it.url }.toSet())
         relayPool.updateRelays(relays)
-        val dmRelays = keyRepo.getDmRelays()
+        val dmRelays = keyRepo.identity.accountOnly(keyRepo.getDmRelays())
         relayPool.updateDmRelays(dmRelays)
         feedSub.subscribeFeed()
     }

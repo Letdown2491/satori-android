@@ -181,6 +181,8 @@ class RelayViewModel(app: Application) : AndroidViewModel(app) {
     ) {
         val tab = _selectedTab.value
         if (signer == null || tab == RelaySetType.LOCAL || _publishing.value) return
+        // Never publish the account's relays with another key
+        if (!keyRepo.identity.ownsAccountSettings(signer.pubkeyHex)) return
         val drafts = drafts
         val chosen = shownTags(tab)
         val before = drafts.shown(tab.eventKind) ?: chosen

@@ -603,8 +603,6 @@
     <!-- Splash Screen -->
     <string name="splash_create_account">アカウント作成</string>
     <string name="splash_log_in">ログイン</string>
-    <string name="online_now">オンライン中</string>
-    <string name="online_in_network">ネットワーク内で%d人がオンライン</string>
 
     <!-- NIP-29 Chat Rooms -->
     <string name="tab_direct_messages">ダイレクトメッセージ</string>

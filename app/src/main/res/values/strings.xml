@@ -52,8 +52,6 @@
     <!-- Splash Screen -->
     <string name="splash_create_account">Create Account</string>
     <string name="splash_log_in">Log In</string>
-    <string name="online_now">Online Now</string>
-    <string name="online_in_network">%d online in your network</string>
 
     <!-- Auth Screen -->
     <string name="auth_sign_up">Sign Up</string>

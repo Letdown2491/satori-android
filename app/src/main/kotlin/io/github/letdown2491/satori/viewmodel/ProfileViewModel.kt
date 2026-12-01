@@ -100,7 +100,7 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     enum class ImageTarget { PICTURE, BANNER }
 
     fun loadCurrentProfile(eventRepo: EventRepository, relayPool: RelayPool? = null) {
-        val pubkeyHex = keyRepo.getPubkeyHex() ?: return
+        val pubkeyHex = keyRepo.identity.pubkeyHex ?: return
         eventRepoRef = eventRepo
         // Opening the form starts a new edit
         shown = emptyMap()

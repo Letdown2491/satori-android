@@ -267,6 +267,8 @@ class WalletViewModel(
      */
     fun loadPaymentTargets() {
         val repo = paymentTargetRepo ?: return
+        // These belong to the account, so an anonymous session can't see or change them
+        if (keyRepo.identity.isAnonymous) return
         val me = keyRepo.getPubkeyHex() ?: return
         _paymentTargetsError.value = null
         _paymentTargetsDirty.value = false
@@ -352,6 +354,7 @@ class WalletViewModel(
     /** Publishes only the user's changes. Returns true once a relay accepts them. */
     suspend fun publishPaymentTargets(): Boolean {
         val signer = getSigner() ?: return false
+        if (!keyRepo.identity.ownsAccountSettings(signer.pubkeyHex)) return false
         val chosen = _paymentTargets.value
         val before = if (_paymentTargetsDirty.value) paymentTargetsShown else chosen
         val addedTypes = (chosen - before.toSet()).map { it.type }.toSet()
@@ -1045,6 +1048,8 @@ class WalletViewModel(
      * Events auto-persist to ObjectBox via the normal relay event pipeline.
      */
     private suspend fun fetchUserZapReceipts() {
+        // This would ask relays for the real account during an anonymous session
+        if (keyRepo.identity.isAnonymous) return
         val pubkey = keyRepo.getPubkeyHex() ?: run {
             Log.d("WalletBackup", "fetchUserZapReceipts: no pubkey")
             return
@@ -1116,7 +1121,9 @@ class WalletViewModel(
 
     // --- Relay Backup / Restore ---
 
+    /** Signs wallet backups, so it isn't available during an anonymous session. */
     private fun buildSigner(): NostrSigner? {
+        if (keyRepo.identity.isAnonymous) return null
         return when (keyRepo.getSigningMode()) {
             SigningMode.LOCAL -> {
                 val keypair = keyRepo.getKeypair() ?: return null

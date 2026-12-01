@@ -11,6 +11,8 @@ import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.relay.RelayPool
 import io.github.letdown2491.satori.repo.DeletedEventsRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -21,6 +23,7 @@ class DraftsViewModel(app: Application) : AndroidViewModel(app) {
     val drafts: StateFlow<List<Nip37.Draft>> = _drafts
 
     private var draftsLoaded = false
+    private var loadJob: Job? = null
     private val draftsSubId = "drafts_${System.currentTimeMillis()}"
 
     fun loadDrafts(relayPool: RelayPool, signer: NostrSigner?, deletedEventsRepo: DeletedEventsRepository? = null) {
@@ -34,7 +37,7 @@ class DraftsViewModel(app: Application) : AndroidViewModel(app) {
         )
         relayPool.sendToWriteRelays(ClientMessage.req(draftsSubId, filter))
 
-        viewModelScope.launch(Dispatchers.Default) {
+        loadJob = viewModelScope.launch(Dispatchers.Default) {
             relayPool.events.collect { event ->
                 if (event.kind != Nip37.KIND_DRAFT) return@collect
                 if (event.pubkey != signer.pubkeyHex) return@collect
@@ -120,7 +123,11 @@ class DraftsViewModel(app: Application) : AndroidViewModel(app) {
         _drafts.value = _drafts.value.filter { it.dTag != dTag }
     }
 
-    fun resetLoadState() {
+    /** Stops loading and hides the previous account's drafts. */
+    suspend fun reset() {
+        loadJob?.cancelAndJoin()
+        loadJob = null
+        _drafts.value = emptyList()
         draftsLoaded = false
     }
 }

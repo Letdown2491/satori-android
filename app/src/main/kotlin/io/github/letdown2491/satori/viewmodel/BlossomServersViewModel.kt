@@ -87,7 +87,8 @@ class BlossomServersViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun publishServerList(editor: ReplaceableEventEditor, saver: ReplaceableEventSaver, signer: NostrSigner?) {
-        if (signer == null) return
+        // Never publish the account's servers with another key
+        if (signer == null || !keyRepo.identity.ownsAccountSettings(signer.pubkeyHex)) return
         val drafts = drafts
         val chosen = Blossom.buildServerListTags(servers.value)
         val before = drafts.shown(Blossom.KIND_SERVER_LIST) ?: chosen

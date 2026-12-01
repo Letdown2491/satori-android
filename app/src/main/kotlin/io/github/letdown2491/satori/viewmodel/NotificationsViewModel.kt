@@ -550,7 +550,7 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                     if (pool.hasDmRelays()) pool.sendToDmRelays(ClientMessage.event(selfWrap))
                     else pool.sendToWriteRelays(ClientMessage.event(selfWrap))
                 } else {
-                    val keypair = keyRepo.getKeypair() ?: return@launch
+                    val keypair = keyRepo.identity.keypair ?: return@launch
                     val wrap = Nip17.createDmReaction(keypair.privkey, keypair.pubkey, peerPubkey.hexToByteArray(), rumorId, senderPubkey, emoji)
                     sendToDeliveryRelays(pool, deliveryRelays, ClientMessage.event(wrap))
                     val selfWrap = Nip17.createDmReaction(keypair.privkey, keypair.pubkey, keypair.pubkey, rumorId, senderPubkey, emoji)
@@ -617,7 +617,7 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                     repo.markGiftWrapSeen(dmMsg.senderPubkey, selfWrap.id, dmMsg.id)
                 } else {
                     // Local signer mode
-                    val keypair = keyRepo.getKeypair() ?: return@launch
+                    val keypair = keyRepo.identity.keypair ?: return@launch
                     val senderPubkeyHex = keypair.pubkey.toHex()
 
                     val recipientWrap = Nip17.createGiftWrap(
