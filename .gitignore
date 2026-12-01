@@ -16,3 +16,5 @@ app/temp/
 .kotlin/
 .env
 .vscode/
+*.jks
+*.keystore
