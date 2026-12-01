@@ -1,6 +1,5 @@
 # NIP-01: Basic Protocol
 
-**Status in Wisp:** Implemented
 **Files:** `Event.kt`, `Filter.kt`, `ClientMessage.kt`, `RelayMessage.kt`, `Keys.kt`
 
 ## Event Structure
@@ -64,7 +63,7 @@ SHA-256 of the UTF-8 serialized JSON array:
   "limit": <int>
 }
 ```
-- All fields optional — empty filter matches everything
+- All fields optional - empty filter matches everything
 - Multiple filters in REQ = OR logic
 - Fields within a filter = AND logic
 - Tag filters use `#` prefix: `#e`, `#p`, `#t`, etc.
@@ -80,8 +79,8 @@ SHA-256 of the UTF-8 serialized JSON array:
 
 ## Standard Event Kinds
 
-- **0** — Profile metadata (replaceable). Content is JSON: `{name, about, picture, nip05, banner, display_name, ...}`
-- **1** — Short text note. Content is the post text.
+- **0**: Profile metadata (replaceable). Content is JSON: `{name, about, picture, nip05, banner, display_name, ...}`
+- **1**: Short text note. Content is the post text.
 
 ## Common Pitfalls
 

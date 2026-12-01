@@ -61,7 +61,6 @@ import com.darkwisp.app.repo.ContactRepository
 import com.darkwisp.app.repo.EventRepository
 import com.darkwisp.app.repo.Nip05Repository
 import com.darkwisp.app.repo.RelayInfoRepository
-import com.darkwisp.app.repo.TranslationRepository
 import com.darkwisp.app.ui.component.NoteActions
 import com.darkwisp.app.ui.component.CollapsedRepliesRow
 import com.darkwisp.app.ui.component.GalleryCard
@@ -105,7 +104,6 @@ fun ThreadScreen(
     onRelayClick: ((String) -> Unit)? = null,
     onArticleClick: ((Int, String, String) -> Unit)? = null,
     onPayInvoice: (suspend (String) -> Boolean)? = null,
-    translationRepo: TranslationRepository? = null,
     resolvedEmojis: Map<String, String> = emptyMap(),
     unicodeEmojis: List<String> = emptyList(),
     onOpenEmojiLibrary: (() -> Unit)? = null,
@@ -181,7 +179,6 @@ fun ThreadScreen(
     val repostVersion by eventRepo.repostVersion.collectAsState()
     val relaySourceVersion by eventRepo.relaySourceVersion.collectAsState()
     val nip05Version by nip05Repo?.version?.collectAsState() ?: remember { mutableIntStateOf(0) }
-    val translationVersion by translationRepo?.version?.collectAsState() ?: remember { mutableIntStateOf(0) }
     val pollVoteVersion by eventRepo.pollVoteVersion.collectAsState()
     val followList by contactRepo.followList.collectAsState()
 
@@ -306,9 +303,6 @@ fun ThreadScreen(
                                 eventRepo.getEventRelays(event.id).map { url ->
                                     url to relayInfoRepo?.getIconUrl(url)
                                 }
-                            }
-                            val translationState = remember(translationVersion, event.id) {
-                                translationRepo?.getState(event.id) ?: com.darkwisp.app.repo.TranslationState()
                             }
                             val pollVoteCounts = remember(pollVoteVersion, event.id) {
                                 if (event.kind == 1068) eventRepo.getPollVoteCounts(event.id) else emptyMap()
@@ -435,8 +429,6 @@ fun ThreadScreen(
                                         nip05Repo = nip05Repo,
                                         onQuotedNoteClick = onQuotedNoteClick,
                                         noteActions = noteActions,
-                                        translationState = translationState,
-                                        onTranslate = { translationRepo?.translate(event.id, event.content) },
                                         pollVoteCounts = pollVoteCounts,
                                         pollTotalVotes = pollTotalVotes,
                                         userPollVotes = userPollVotes,
@@ -477,9 +469,6 @@ fun ThreadScreen(
                                 val eventReactionEmojiUrls = reactionVersion.let { eventRepo.getReactionEmojiUrls(event.id) }
                                 val relayIcons = remember(relaySourceVersion, event.id) {
                                     eventRepo.getEventRelays(event.id).map { url -> url to relayInfoRepo?.getIconUrl(url) }
-                                }
-                                val translationState = remember(translationVersion, event.id) {
-                                    translationRepo?.getState(event.id) ?: com.darkwisp.app.repo.TranslationState()
                                 }
                                 Column {
                                     PostCard(
@@ -528,8 +517,6 @@ fun ThreadScreen(
                                         nip05Repo = nip05Repo,
                                         onQuotedNoteClick = onQuotedNoteClick,
                                         noteActions = noteActions,
-                                        translationState = translationState,
-                                        onTranslate = { translationRepo?.translate(event.id, event.content) },
                                     )
                                     Row(
                                         modifier = Modifier

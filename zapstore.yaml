@@ -1,6 +1,6 @@
-repository: https://github.com/barrydeen/dark-wisp-android
-description: A lightning fast, feature rich and highly polished nostr client. Watch live streams, join chat rooms, view trending and hashtags feeds and enjoy state of the art nostr searh and AI powered spam detection.
-summary: The Client that Just Works
+repository: https://github.com/Letdown2491/satori-android
+description: Satori is a Nostr app for Android with private messages, group chats, live streams, zaps, search and on-device spam filtering.
+summary: A Nostr app for Android
 tags:
     - nostr
     - client
@@ -12,15 +12,36 @@ tags:
     - nip17
     - dms
 license: MIT
-website: https://wisp.talk
-images:
-    - https://miro.medium.com/v2/resize:fit:1400/format:webp/1*NYKzYicGd5jRKt5AA1oh8A.jpeg
 supported_nips:
     - "01"
-    - "29"
+    - "02"
+    - "05"
+    - "09"
+    - "10"
+    - "11"
+    - "13"
     - "17"
-    - "20"
-    - "21"
+    - "18"
+    - "19"
     - "22"
+    - "23"
+    - "25"
+    - "29"
+    - "30"
+    - "37"
+    - "42"
+    - "44"
+    - "47"
+    - "51"
+    - "53"
+    - "55"
+    - "57"
+    - "65"
+    - "68"
+    - "69"
+    - "71"
+    - "78"
+    - "88"
+    - "A3"
 metadata_sources:
     - github

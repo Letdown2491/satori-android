@@ -11,20 +11,15 @@
     <string name="drawer_my_profile">マイプロフィール</string>
     <string name="drawer_feeds">フィード</string>
     <string name="drawer_lists">リスト</string>
-    <string name="drawer_drafts">下書き &amp; 予約済み</string>
+    <string name="drawer_drafts">下書き</string>
     <string name="drawer_settings">設定</string>
 
     <!-- Drafts & Scheduled -->
-    <string name="drafts_scheduled_title">下書き &amp; 予約済み</string>
-    <string name="drafts_tab">下書き</string>
-    <string name="scheduled_tab">予約済み</string>
     <string name="no_drafts_saved">保存された下書きはありません</string>
-    <string name="no_scheduled_posts">予約された投稿はありません</string>
     <string name="draft_label">下書き</string>
     <string name="reply_label">返信</string>
     <string name="delete_draft">下書きを削除</string>
     <string name="empty_content">（空）</string>
-    <string name="remove_from_schedule">予約を解除</string>
     <string name="drawer_interface">インターフェース</string>
     <string name="drawer_relays">リレー</string>
     <string name="drawer_media_servers">メディアサーバー</string>
@@ -199,7 +194,6 @@
     <string name="tab_notes">ノート</string>
     <string name="tab_follows">フォロー中</string>
     <string name="tab_extended">拡張</string>
-    <string name="tab_trending">トレンド</string>
     <string name="tab_relay">リレー</string>
     <string name="tab_list">リスト</string>
     <string name="tab_hashtags">ハッシュタグ</string>
@@ -381,8 +375,6 @@
     <string name="cd_lightning_address_qr_code">LightningアドレスQRコード</string>
     <string name="cd_refresh_balance">残高を更新</string>
     <string name="cd_transaction_history">取引履歴</string>
-    <string name="cd_spark">Spark</string>
-    <string name="cd_breez">Breez</string>
     <string name="cd_add_members">メンバーを追加</string>
     <string name="cd_already_added">既に追加済み</string>
     <string name="cd_close">閉じる</string>
@@ -397,7 +389,7 @@
     <string name="onboarding_quick_follow">クイックフォロー</string>
     <string name="onboarding_long_press_hint">プロフィール写真をロングプレスするとフォロー/フォロー解除できます</string>
     <string name="onboarding_try_it">試してみよう— 上記の画像をロングプレス</string>
-    <string name="onboarding_lightning_wallet_info">Dark Wispは組み込みLightningウォレットまたはNostr Wallet Connectでサップをサポートします。ウォレット画面からいつでも設定できます。</string>
+    <string name="onboarding_lightning_wallet_info">Dark WispはNostr Wallet Connectでサップをサポートします。ウォレット画面からいつでも設定できます。</string>
     <string name="onboarding_setting_things_up">設定中</string>
     <string name="onboarding_youre_all_set">準備完了！</string>
     <string name="onboarding_mapping_graph">ソーシャルグラフをマッピング中…</string>
@@ -483,14 +475,6 @@
     <string name="translate_tap_to_reveal">タップして表示</string>
     <string name="translate_show_more">もっと見る</string>
     <string name="translate_show_less">閉じる</string>
-    <string name="translate_show_original">オリジナルを表示</string>
-    <string name="translate_show_translation">翻訳を表示</string>
-    <string name="translate_same_language">同じ言語</string>
-    <string name="translate_translate">翻訳</string>
-    <string name="translate_detecting_language">言語を検出中…</string>
-    <string name="translate_downloading_model">言語モデルをダウンロード中…</string>
-    <string name="translate_translating">翻訳中…</string>
-    <string name="translate_translated_from">%sから翻訳</string>
 
     <!-- Errors / Alerts -->
     <string name="error_social_graph_required">ソーシャルグラフが必要です</string>
@@ -555,11 +539,6 @@
     <string name="profile_tab_following">フォロー中</string>
     <string name="profile_tab_followers">フォロワー</string>
     <string name="profile_tab_relays">リレー</string>
-    <string name="profile_sort_recent">最近</string>
-    <string name="profile_sort_likes">いいね</string>
-    <string name="profile_sort_reposts">リポスト</string>
-    <string name="profile_sort_zaps">サップ</string>
-    <string name="profile_sort_replies">返信</string>
     <string name="profile_edit">プロフィール編集</string>
     <string name="profile_follows_you">フォローされています</string>
     <string name="profile_copy_json">プロフィールJSONをコピー</string>
@@ -579,18 +558,14 @@
     <string name="profile_json_copied">プロフィールJSONがコピーされました</string>
     <string name="profile_send_message">メッセージを送る</string>
     <string name="profile_search_notes">ノートを検索</string>
-    <string name="profile_crawling_still">まだクローリング中またはアカウントが新しすぎます</string>
-    <string name="profile_crawling_no_results">まだランキング結果がありません。後でもう一度確認してください。</string>
 
     <!-- Wallet -->
     <string name="wallet_connect_wallet">ウォレットを接続</string>
     <string name="wallet_choose_how">サットを送受信するためのLightningウォレットの接続方法を選択してください。</string>
     <string name="wallet_create_new">新規ウォレットを作成</string>
-    <string name="wallet_create_description">Dark Wispで直接新しいウォレットを作成、資金はSparkプロバイダーが保護</string>
     <string name="wallet_nwc_description">NWC接続文字列を使用して外部Lightningウォレットを接続。</string>
     <string name="wallet_nwc_connection_string">NWC接続文字列</string>
     <string name="wallet_connect">接続</string>
-    <string name="wallet_set_up_lightning">Lightningアドレスを設定</string>
     <string name="wallet_send">送る</string>
     <string name="wallet_receive">受け取る</string>
     <string name="wallet_lightning_address_invoice">Lightningアドレスまたはインボイス</string>
@@ -617,7 +592,6 @@
     <string name="wallet_received">受け取り</string>
     <string name="wallet_sent">送り</string>
     <string name="wallet_fee">手数料: %,d サット</string>
-    <string name="wallet_spark_sdk">SDK v%s</string>
     <string name="wallet_not_supported">お使いのウォレットではサポートされていません</string>
     <string name="wallet_creating_invoice">インボイス作成中…</string>
 
@@ -633,8 +607,6 @@
     <string name="splash_log_in">ログイン</string>
     <string name="online_now">オンライン中</string>
     <string name="online_in_network">ネットワーク内で%d人がオンライン</string>
-    <string name="online_all_nostr">Nostr全体で%d人がオンライン</string>
-    <string name="splash_people_online">%d人がオンライン</string>
     <string name="cd_wisp_logo">Dark Wispロゴ</string>
 
     <!-- NIP-29 Chat Rooms -->

@@ -1,34 +1,71 @@
 # Changelog
 
-All notable changes to Dark Wisp are documented here.
+Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
-## [1.3.0] — Unreleased
+## [1.3.0] - Unreleased
 
-Preparing for the next Dark Wisp release.
+The first version since Satori took over from Dark Wisp.
 
-## [v1.2.5] — 2026-09-21
+### Removed
+- Built-in Spark wallet (Breez SDK), including its automatic setup during onboarding. Wallets now connect through NWC only. **Before updating, move any Spark funds or save the recovery phrase**: this version cannot open a Spark wallet.
+- Post translation and all Google ML Kit libraries.
+- Fiat conversion. The app no longer contacts CoinGecko when it starts, new accounts no longer default to US dollars, and amounts are always shown in sats.
+- CLINK offers (`noffer1`) in the wallet, profiles and posts. Lightning addresses and invoices are unaffected.
+- Sending crash reports to the original Wisp developer. Crash logs stay on the phone, and the crash dialog can copy them.
+- The original developer's relays (`relay.wisp.talk` and `news.utxo.one`), their account and the News section from onboarding. Group chats still use `chat.wisp.talk` as their default relay.
+- Everything that used `nostrarchives.com`: Trending feeds and trending posts in For You, live user counts, post scheduling, its indexer relay, and sorting profiles by likes, reposts, zaps or replies. A saved Trending feed opens as For You. **Before updating, cancel any scheduled posts you don't want published**: this version cannot show or cancel them. Drafts are unaffected.
+
+### Changed
+- Rewrote the documentation for Satori, corrected outdated details and added a contributing guide.
+- QR codes are now scanned on the device with ZXing.
+- Search and hashtag feeds use `relay.ditto.pub` by default.
+- Onboarding asks new users to follow 5 accounts, or every suggested account if fewer load, so they can't get stuck.
+- Onboarding suggests topics from a built-in list, and any other topic can be added.
+- The Followers tab gets a limited number of followers from standard relays, so it may not show everyone.
+
+### Fixed
+- Editing a profile keeps fields the app does not edit, such as `website`.
+- Removed unused wallet backup code that would have overwritten other apps' kind 30078 data. No button called it. Deleting an NWC backup only affects `nwc-wallet-backup`.
+
+### Account safety
+- Saving a list, your profile or your relays now starts from the newest published version and changes only what you edited. Entries the app doesn't understand are kept, and private entries stay private.
+- Nothing is saved unless most of your write relays and most indexer relays answer, or if private entries that need changing can't be decrypted. The app checks again after your signer finishes, in case something changed while it was open.
+- The app no longer publishes DM relays on its own. Choose them in relay settings.
+- New account setup no longer replaces an existing profile, relay list or follow list.
+- An anonymous profile can only be published with the anonymous key.
+- Relay and media server changes wait for you to publish them, and only those changes are sent.
+- Replies from a signer app are checked before use and can't be given to the wrong request. Waiting for a signer no longer holds up other events.
+- Declining a request no longer crashes list saves, deletions, status updates, zaps or replies from Notifications. Declining to decrypt a DM stops further DM requests until you open your DMs again.
+- DMs are refused if the sender named inside isn't the one who sealed them.
+- Pressing Back during new account setup now asks first, and only removes that account. It used to erase every saved account and key.
+- Signing in with a signer app or npub now asks before deleting that account's saved private key, and lets you copy the key first.
+- Phones with a screen lock now always ask for it before showing or copying a private key. Some older Android versions didn't.
+- Profile picture downloads, audio and media control artwork now use Tor when it's on. They used to connect directly.
+- If a profile picture download fails, the app keeps the old picture and tries again later.
+
+## [v1.2.5] - 2026-09-21
 - Bump version to 1.2.5.
 
-## [v1.2.4] — 2026-09-18
+## [v1.2.4] - 2026-09-18
 - Fix NIP-22 nested dark.
 
-## [v1.2.3] — 2026-09-02
+## [v1.2.3] - 2026-09-02
 - Bump version to 1.2.3.
 
-## [v1.2.2] — 2026-09-01
+## [v1.2.2] - 2026-09-01
 - Bump version to 1.2.2.
 
-## [v1.2.1] — 2026-07-23
+## [v1.2.1] - 2026-07-23
 - Fix blurhash zero-dimension crash.
 
-## [v1.2.0] — 2026-07-20
+## [v1.2.0] - 2026-07-20
 - nsec paste guard.
 
-## [v1.1.0] — 2026-06-16
+## [v1.1.0] - 2026-06-16
 - Fix extra translation lint.
 
-## [v1.0.0] — 2026-06-10
+## [v1.0.0] - 2026-06-10
 - Initial 1.0 release. NIP-A3 payment targets.
 
-## [v0.0.1-alpha] — 2026-06-10
+## [v0.0.1-alpha] - 2026-06-10
 - Rebrand to Dark Wisp (`com.darkwisp.app`).

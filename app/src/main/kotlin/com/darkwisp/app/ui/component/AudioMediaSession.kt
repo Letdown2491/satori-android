@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.media3.common.Player
 import androidx.media3.session.MediaSession
+import com.darkwisp.app.relay.HttpClientFactory
 
 object AudioMediaSession {
     internal var session: MediaSession? = null
@@ -15,7 +16,9 @@ object AudioMediaSession {
         val ctx = context.applicationContext
         release()
         appContext = ctx
-        session = MediaSession.Builder(ctx, player).setId("wisp-audio").build()
+        session = MediaSession.Builder(ctx, player).setId("wisp-audio")
+            .setBitmapLoader(HttpClientFactory.createSessionBitmapLoader())
+            .build()
         ctx.startService(Intent(ctx, WispPlaybackService::class.java))
     }
 

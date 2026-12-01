@@ -1,12 +1,11 @@
 # NIP-02: Follow List
 
-**Status in Wisp:** Not yet implemented
 **Depends on:** NIP-01
 **Kind:** 3 (replaceable)
 
 ## Overview
 
-Kind 3 event stores a user's contact/follow list. It is a **replaceable event** —
+Kind 3 event stores a user's contact/follow list. It is a **replaceable event** -
 only the latest kind 3 per pubkey is kept by relays.
 
 ## Event Structure
@@ -26,7 +25,7 @@ only the latest kind 3 per pubkey is kept by relays.
 - Each `p` tag = one followed user
 - `relay-url` (optional): preferred relay for that user
 - `petname` (optional): local alias (rarely used)
-- `content` is typically empty (some clients store relay preferences here as JSON — legacy behavior)
+- `content` is typically empty (some clients store relay preferences here as JSON - legacy behavior)
 
 ## Read-Modify-Write Pattern
 
@@ -44,6 +43,8 @@ entire follow list.
 ```json
 {"kinds": [3], "authors": ["<user-pubkey>"], "limit": 1}
 ```
+
+In Satori, use `ReplaceableEventEditor` for this. The example below only shows the idea.
 
 ## Following a User
 

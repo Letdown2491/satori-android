@@ -3,8 +3,6 @@ package com.darkwisp.app.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.darkwisp.app.nostr.ClientMessage
-import com.darkwisp.app.nostr.LocalSigner
 import com.darkwisp.app.nostr.Nip51
 import com.darkwisp.app.nostr.Nip65
 import com.darkwisp.app.nostr.NostrEvent
@@ -14,7 +12,13 @@ import com.darkwisp.app.relay.LocalRelayWritePolicy
 import com.darkwisp.app.relay.RelayConfig
 import com.darkwisp.app.relay.RelayPool
 import com.darkwisp.app.relay.RelaySetType
+import com.darkwisp.app.nostr.TagEdits
+import com.darkwisp.app.repo.EditResult
 import com.darkwisp.app.repo.KeyRepository
+import com.darkwisp.app.repo.ListDrafts
+import com.darkwisp.app.repo.Replacement
+import com.darkwisp.app.repo.ReplaceableEventEditor
+import com.darkwisp.app.repo.ReplaceableEventSaver
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -61,6 +65,7 @@ class RelayViewModel(app: Application) : AndroidViewModel(app) {
             }
             else -> {
                 if (!RelayConfig.isValidUrl(url)) return false
+                beginDraft()
                 when (_selectedTab.value) {
                     RelaySetType.GENERAL -> {
                         if (relays.value.any { it.url == url }) return false
@@ -89,6 +94,7 @@ class RelayViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun removeRelay(url: String) {
+        beginDraft()
         when (_selectedTab.value) {
             RelaySetType.GENERAL -> {
                 keyRepo.saveRelays(relays.value.filter { it.url != url })
@@ -111,6 +117,7 @@ class RelayViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun toggleRead(url: String) {
+        beginDraft()
         val updated = relays.value.map {
             if (it.url == url) it.copy(read = !it.read) else it
         }
@@ -118,6 +125,7 @@ class RelayViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun toggleWrite(url: String) {
+        beginDraft()
         val updated = relays.value.map {
             if (it.url == url) it.copy(write = !it.write) else it
         }
@@ -146,44 +154,72 @@ class RelayViewModel(app: Application) : AndroidViewModel(app) {
         keyRepo.saveLocalRelay(current.copy(kinds = kinds))
     }
 
-    fun publishRelayList(relayPool: RelayPool, signer: NostrSigner? = null): Boolean {
-        val s = signer ?: keyRepo.getKeypair()?.let { LocalSigner(it.privkey, it.pubkey) } ?: return false
-        return try {
-            val tab = _selectedTab.value
-            val tags: List<List<String>>
-            val kind: Int
+    private val drafts get() = ListDrafts(getApplication(), keyRepo.getPubkeyHex())
 
-            when (tab) {
-                RelaySetType.GENERAL -> {
-                    tags = Nip65.buildRelayTags(relays.value)
-                    kind = tab.eventKind
-                }
-                RelaySetType.DM -> {
-                    tags = Nip51.buildRelaySetTags(dmRelays.value)
-                    kind = tab.eventKind
-                }
-                RelaySetType.SEARCH -> {
-                    tags = Nip51.buildRelaySetTags(searchRelays.value)
-                    kind = tab.eventKind
-                }
-                RelaySetType.BLOCKED -> {
-                    tags = Nip51.buildRelaySetTags(blockedRelays.value)
-                    kind = tab.eventKind
-                }
-                RelaySetType.LOCAL -> return false // Local relays are never published
-            }
+    private fun shownTags(tab: RelaySetType): List<List<String>> = when (tab) {
+        RelaySetType.GENERAL -> Nip65.buildRelayTags(relays.value)
+        RelaySetType.DM -> Nip51.buildRelaySetTags(dmRelays.value)
+        RelaySetType.SEARCH -> Nip51.buildRelaySetTags(searchRelays.value)
+        RelaySetType.BLOCKED -> Nip51.buildRelaySetTags(blockedRelays.value)
+        RelaySetType.LOCAL -> emptyList()
+    }
 
-            viewModelScope.launch {
-                val event = s.signEvent(kind = kind, content = "", tags = tags)
-                val msg = ClientMessage.event(event)
-                relayPool.sendToWriteRelays(msg)
-                for (url in RelayConfig.DEFAULT_INDEXER_RELAYS) {
-                    relayPool.sendToRelayOrEphemeral(url, msg)
-                }
+    /** Call before changing a list, so publishing sends only the user's changes. */
+    private fun beginDraft() {
+        val tab = _selectedTab.value
+        if (tab != RelaySetType.LOCAL) drafts.begin(tab.eventKind, shownTags(tab))
+    }
+
+    private val _publishing = MutableStateFlow(false)
+    val publishing: StateFlow<Boolean> = _publishing
+
+    fun publishRelayList(
+        editor: ReplaceableEventEditor,
+        saver: ReplaceableEventSaver,
+        signer: NostrSigner?,
+        onSaved: () -> Unit
+    ) {
+        val tab = _selectedTab.value
+        if (signer == null || tab == RelaySetType.LOCAL || _publishing.value) return
+        val drafts = drafts
+        val chosen = shownTags(tab)
+        val before = drafts.shown(tab.eventKind) ?: chosen
+        _publishing.value = true
+        viewModelScope.launch {
+            val result = editor.edit(signer, tab.eventKind, create = true) { current ->
+                // With nothing published, the user is choosing to publish the list they see.
+                if (current.event == null) Replacement(chosen)
+                else TagEdits.applyChanges(current, before, chosen)
             }
-            true
-        } catch (_: Exception) {
-            false
+            _publishing.value = false
+            val published = when (result) {
+                is EditResult.Saved -> result.event
+                is EditResult.Unchanged -> result.event
+                else -> null
+            }
+            if (published != null && keyRepo.getPubkeyHex() == signer.pubkeyHex && shownTags(tab) == chosen) {
+                drafts.clear(tab.eventKind)
+                showPublished(tab, published)
+                onSaved()
+            }
+            saver.report(result)
+        }
+    }
+
+    private fun showPublished(tab: RelaySetType, event: NostrEvent) {
+        when (tab) {
+            RelaySetType.GENERAL -> {
+                val auth = relays.value.associate { it.url to it.auth }
+                keyRepo.saveRelays(Nip65.parseRelayList(event).map { it.copy(auth = auth[it.url] ?: it.auth) })
+            }
+            RelaySetType.DM -> keyRepo.saveDmRelays(Nip51.parseRelaySet(event))
+            RelaySetType.SEARCH -> keyRepo.saveSearchRelays(Nip51.parseRelaySet(event))
+            RelaySetType.BLOCKED -> {
+                val urls = Nip51.parseRelaySet(event)
+                keyRepo.saveBlockedRelays(urls)
+                relayPool?.updateBlockedUrls(urls)
+            }
+            RelaySetType.LOCAL -> {}
         }
     }
 }

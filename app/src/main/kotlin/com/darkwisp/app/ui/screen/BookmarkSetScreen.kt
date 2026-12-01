@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import com.darkwisp.app.nostr.BookmarkSet
 import com.darkwisp.app.nostr.NostrEvent
 import com.darkwisp.app.repo.EventRepository
-import com.darkwisp.app.repo.TranslationRepository
 import com.darkwisp.app.ui.component.PostCard
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,12 +49,10 @@ fun BookmarkSetScreen(
     onRemoveFromSet: ((String) -> Unit)? = null,
     onToggleFollow: (String) -> Unit = {},
     onBlockUser: (String) -> Unit = {},
-    translationRepo: TranslationRepository? = null
 ) {
     val profileVersion by eventRepo.profileVersion.collectAsState()
     val reactionVersion by eventRepo.reactionVersion.collectAsState()
     val eventCacheVersion by eventRepo.eventCacheVersion.collectAsState()
-    val translationVersion by translationRepo?.version?.collectAsState() ?: remember { mutableStateOf(0) }
 
     val events = remember(bookmarkSet?.eventIds, profileVersion, eventCacheVersion) {
         bookmarkSet?.eventIds?.mapNotNull { id -> eventRepo.getEvent(id) }
@@ -129,9 +126,6 @@ fun BookmarkSetScreen(
                     val userEmojis = reactionVersion.let {
                         userPubkey?.let { eventRepo.getUserReactionEmojis(event.id, it) } ?: emptySet()
                     }
-                    val translationState = remember(translationVersion, event.id) {
-                        translationRepo?.getState(event.id) ?: com.darkwisp.app.repo.TranslationState()
-                    }
                     PostCard(
                         event = event,
                         profile = profile,
@@ -147,8 +141,6 @@ fun BookmarkSetScreen(
                         onFollowAuthor = { onToggleFollow(event.pubkey) },
                         onBlockAuthor = { onBlockUser(event.pubkey) },
                         isOwnEvent = event.pubkey == userPubkey,
-                        translationState = translationState,
-                        onTranslate = { translationRepo?.translate(event.id, event.content) }
                     )
                 }
             }

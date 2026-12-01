@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import android.util.Log
 import android.util.LruCache
 import com.darkwisp.app.nostr.ClientMessage
+import com.darkwisp.app.nostr.Filter
 import com.darkwisp.app.repo.DiagnosticLogger
 import com.darkwisp.app.nostr.NostrEvent
 import com.darkwisp.app.nostr.RelayMessage
@@ -110,15 +111,6 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
 
     fun isAuthenticated(url: String): Boolean = url in authenticatedRelays
 
-    /**
-     * Pre-approve auth for a relay (e.g. scheduler relay) so that when it sends an AUTH
-     * challenge it is auto-signed without prompting the user. Must be called before connecting.
-     */
-    fun autoApproveRelayAuth(url: String) {
-        dmDeliveryTargets.add(url)
-        userApprovedAuthRelays.add(url)
-    }
-
     @Volatile var appIsActive = false
         set(value) {
             field = value
@@ -143,6 +135,7 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
         const val COOLDOWN_NETWORK_MS = 5_000L           // 5s — DNS/network failures on persistent relays
         private const val UNSUPPORTED_THRESHOLD = 3      // Disconnect after N "unsupported" notices
         const val PREF_APPROVED_AUTH_RELAYS = "approved_auth_relays"
+        private const val QUERY_SUB_PREFIX = "query-"
     }
 
     /** Tracks consecutive "unsupported message" NOTICEs per relay URL. */
@@ -242,6 +235,41 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
         } catch (e: Exception) {
             Log.e("RelayPool", "AUTH failed for ${request.relayUrl}: ${e.message}")
         }
+    }
+
+    private val queries = java.util.concurrent.ConcurrentHashMap<String, RelayQuery>()
+
+    /** Asks each of [urls] once and returns every relay's own answer. */
+    suspend fun query(
+        urls: Collection<String>,
+        filter: Filter,
+        timeoutMs: Long = 8_000
+    ): Map<String, RelayReply> {
+        val targets = urls.distinct()
+        val subId = QUERY_SUB_PREFIX + java.util.UUID.randomUUID().toString().take(12)
+        val query = RelayQuery(targets)
+        queries[subId] = query
+        try {
+            val message = ClientMessage.req(subId, filter)
+            for (url in targets) {
+                if (!sendToRelayOrEphemeral(url, message, skipBadCheck = true)) query.onFailed(url)
+            }
+            return query.await(timeoutMs)
+        } finally {
+            closeOnAllRelays(subId)
+            queries.remove(subId)
+        }
+    }
+
+    /**
+     * Sends only to relays in [urls] that are connected now, and returns true once one accepts.
+     * Nothing is queued for later: a delayed replaceable event could overwrite a newer one.
+     */
+    suspend fun publishNow(event: NostrEvent, urls: Collection<String>): Boolean {
+        val message = ClientMessage.event(event)
+        return publishWithConfirmation(event.id) {
+            urls.distinct().count { url -> relayIndex[url]?.sendIfConnected(message) == true }
+        }.confirmed
     }
 
     fun registerDedupBypass(prefix: String) {
@@ -457,6 +485,13 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
                             Log.w("RelayPool", "Invalid signature: id=${msg.event.id.take(12)} kind=${msg.event.kind} relay=${relay.config.url}")
                             return@collect
                         }
+                        // Queries need every relay's own answer, so they never enter the shared stream.
+                        val query = queries[msg.subscriptionId]
+                        if (query != null) {
+                            query.onEvent(relay.config.url, msg.event)
+                            return@collect
+                        }
+                        if (msg.subscriptionId.startsWith(QUERY_SUB_PREFIX)) return@collect
                         // Some subscriptions bypass dedup since events may already
                         // have been seen during feed loading
                         val bypassDedup = dedupBypassPrefixes.any {
@@ -504,6 +539,7 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
                         unsupportedCounts.remove(relay.config.url) // Relay works, clear counter
                     }
                     is RelayMessage.Eose -> {
+                        queries[msg.subscriptionId]?.onComplete(relay.config.url)
                         val count   = subEventCounts[msg.subscriptionId]?.get() ?: 0
                         val elapsed = subStartTimes[msg.subscriptionId]?.let { System.currentTimeMillis() - it } ?: -1L
                         Log.d("SUBLOG", "EOSE sub=${msg.subscriptionId} relay=${relay.config.url}: $count events in ${elapsed}ms")
@@ -551,6 +587,7 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
                         }
                     }
                     is RelayMessage.Closed -> {
+                        queries[msg.subscriptionId]?.onFailed(relay.config.url)
                         addConsoleEntry(ConsoleLogEntry(
                             relayUrl = relay.config.url,
                             type = ConsoleLogType.NOTICE,

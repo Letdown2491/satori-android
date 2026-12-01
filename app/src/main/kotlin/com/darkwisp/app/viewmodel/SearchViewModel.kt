@@ -350,7 +350,8 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
-        const val DEFAULT_SEARCH_RELAY = "wss://search.nostrarchives.com"
+        /** Must support NIP-50 search and plain #t queries; hashtag feeds and For You use both. */
+        const val DEFAULT_SEARCH_RELAY = "wss://relay.ditto.pub"
     }
 
     private fun closeSubscriptions(relayPool: RelayPool) {

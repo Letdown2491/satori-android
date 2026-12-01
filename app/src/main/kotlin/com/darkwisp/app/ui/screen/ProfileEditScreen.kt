@@ -59,7 +59,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 import com.darkwisp.app.R
-import com.darkwisp.app.relay.RelayPool
 import com.darkwisp.app.viewmodel.ProfileViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -69,7 +68,7 @@ import com.darkwisp.app.ui.component.NsecPasteGuard
 @Composable
 fun ProfileEditScreen(
     viewModel: ProfileViewModel,
-    relayPool: RelayPool,
+    onSave: () -> Unit,
     onBack: () -> Unit,
     signer: com.darkwisp.app.nostr.NostrSigner? = null
 ) {
@@ -79,7 +78,6 @@ fun ProfileEditScreen(
     val nip05 by viewModel.nip05.collectAsState()
     val banner by viewModel.banner.collectAsState()
     val lud16 by viewModel.lud16.collectAsState()
-    val clinkOffer by viewModel.clinkOffer.collectAsState()
     val publishing by viewModel.publishing.collectAsState()
     val uploading by viewModel.uploading.collectAsState()
     val error by viewModel.error.collectAsState()
@@ -242,21 +240,9 @@ fun ProfileEditScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().scrollOnFocus()
             )
-            Spacer(Modifier.height(12.dp))
-            OutlinedTextField(
-                value = clinkOffer,
-                onValueChange = { new -> if (!NsecPasteGuard.blockIfNsec(clinkOffer, new)) viewModel.updateClinkOffer(new) },
-                label = { Text("CLINK offer") },
-                placeholder = { Text("noffer1…") },
-                singleLine = true,
-                supportingText = {
-                    Text("Self-custodial Lightning payments. Generate one with Zeus, ShockWallet or Lightning.Pub.")
-                },
-                modifier = Modifier.fillMaxWidth().scrollOnFocus()
-            )
             Spacer(Modifier.height(16.dp))
 
-            // Advanced section — raw image URLs and the CLINK offer, matching iOS.
+            // Advanced section: raw image URLs.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -332,18 +318,6 @@ fun ProfileEditScreen(
                             }
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(
-                        value = clinkOffer,
-                        onValueChange = { new -> if (!NsecPasteGuard.blockIfNsec(clinkOffer, new)) viewModel.updateClinkOffer(new) },
-                        label = { Text("CLINK offer") },
-                        placeholder = { Text("noffer1…") },
-                        singleLine = true,
-                        supportingText = {
-                            Text("Self-custodial Lightning payments. Generate one with Zeus, ShockWallet or Lightning.Pub.")
-                        },
-                        modifier = Modifier.fillMaxWidth().scrollOnFocus()
-                    )
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -355,7 +329,7 @@ fun ProfileEditScreen(
 
             Button(
                 onClick = {
-                    if (viewModel.publishProfile(relayPool, signer = signer)) onBack()
+                    onSave()
                 },
                 enabled = !publishing,
                 modifier = Modifier.fillMaxWidth()

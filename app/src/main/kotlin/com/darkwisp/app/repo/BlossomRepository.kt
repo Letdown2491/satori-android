@@ -44,6 +44,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
 
     fun updateFromEvent(event: NostrEvent) {
         if (event.kind != Blossom.KIND_SERVER_LIST) return
+        if (ListDrafts(context, event.pubkey).hasDraft(event.kind)) return
         val urls = Blossom.parseServerList(event)
         saveBlossomServers(urls)
     }

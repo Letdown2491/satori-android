@@ -1,28 +1,27 @@
-# Nostr NIP Reference — Wisp Project
+# Nostr NIP notes for Satori
 
-Local condensed NIP references for development. Each file is an actionable
-developer summary (not a full spec copy).
+Short notes for developers. For exact rules, check the [official NIPs](https://github.com/nostr-protocol/nips). Supported NIPs are listed in the [main README](../../README.md#supported-nips).
 
-## Implementation Status
+## Notes
 
-| NIP | File | Status | Notes |
-|-----|------|--------|-------|
-| 01 | [01-basic-protocol.md](01-basic-protocol.md) | Implemented | Event, Filter, ClientMessage, RelayMessage |
-| 02 | [02-follow-list.md](02-follow-list.md) | Not yet | Kind 3 contact list |
-| 04 | [04-encrypted-dm-legacy.md](04-encrypted-dm-legacy.md) | Not yet | Deprecated — use NIP-17 |
-| 05 | [05-dns-verification.md](05-dns-verification.md) | Not yet | NIP-05 identifiers |
-| 09 | [09-event-deletion.md](09-event-deletion.md) | Not yet | Kind 5 deletion |
-| 10 | [10-reply-threading.md](10-reply-threading.md) | Implemented | Nip10.kt |
-| 11 | [11-relay-info.md](11-relay-info.md) | Not yet | Relay information document |
-| 17 | [17-private-dm.md](17-private-dm.md) | Not yet | Gift-wrapped DMs (replaces NIP-04) |
-| 19 | [19-bech32-encoding.md](19-bech32-encoding.md) | Implemented | Nip19.kt (npub/nsec/note) |
-| 22 | [22-comment.md](22-comment.md) | Implemented | Kind 1111 comments, consume-only |
-| 25 | [25-reactions.md](25-reactions.md) | Not yet | Kind 7 reactions |
-| 42 | [42-authentication.md](42-authentication.md) | Not yet | Relay authentication |
-| 44 | [44-versioned-encryption.md](44-versioned-encryption.md) | Not yet | NIP-44 encryption (for NIP-17) |
-| 51 | [51-lists.md](51-lists.md) | Not yet | Lists and sets |
-| 57 | [57-zaps.md](57-zaps.md) | Not yet | Lightning zaps |
-| 65 | [65-relay-list-metadata.md](65-relay-list-metadata.md) | Not yet | Outbox model relay lists |
+| NIP | File | Topic |
+|---|---|---|
+| 01 | [01-basic-protocol.md](01-basic-protocol.md) | Events, filters and relay messages |
+| 02 | [02-follow-list.md](02-follow-list.md) | Follow lists |
+| 04 | [04-encrypted-dm-legacy.md](04-encrypted-dm-legacy.md) | Old encrypted messages (no DM support; used for some wallets and private zaps) |
+| 05 | [05-dns-verification.md](05-dns-verification.md) | Verified names |
+| 09 | [09-event-deletion.md](09-event-deletion.md) | Deletion requests |
+| 10 | [10-reply-threading.md](10-reply-threading.md) | Reply threads |
+| 11 | [11-relay-info.md](11-relay-info.md) | Relay information |
+| 17 | [17-private-dm.md](17-private-dm.md) | Private messages |
+| 19 | [19-bech32-encoding.md](19-bech32-encoding.md) | npub, nevent and other Nostr links |
+| 22 | [22-comment.md](22-comment.md) | Comments (Satori reads them but posts replies as kind 1) |
+| 25 | [25-reactions.md](25-reactions.md) | Reactions |
+| 42 | [42-authentication.md](42-authentication.md) | Relay sign-in |
+| 44 | [44-versioned-encryption.md](44-versioned-encryption.md) | Encryption |
+| 51 | [51-lists.md](51-lists.md) | Lists and sets |
+| 57 | [57-zaps.md](57-zaps.md) | Zaps |
+| 65 | [65-relay-list-metadata.md](65-relay-list-metadata.md) | Relay lists |
 
 ## Event Kind Master Table
 
@@ -31,7 +30,7 @@ developer summary (not a full spec copy).
 | 0 | Profile Metadata | 01 | Replaceable | JSON content: {name, about, picture, nip05, ...} |
 | 1 | Short Text Note | 01 | Regular | Main post type |
 | 3 | Follow List | 02 | Replaceable | p-tags = contacts |
-| 4 | Encrypted DM (legacy) | 04 | Regular | DEPRECATED — use kind 14 |
+| 4 | Encrypted DM (legacy) | 04 | Regular | DEPRECATED - use kind 14 |
 | 5 | Event Deletion | 09 | Regular | e-tags and a-tags to delete |
 | 7 | Reaction | 25 | Regular | "+" = like, "-" = dislike, emoji |
 | 13 | Seal | 17 | Regular | Encrypted signed rumor |

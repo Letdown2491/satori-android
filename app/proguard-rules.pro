@@ -47,21 +47,10 @@
 -keep class androidx.camera.** { *; }
 -dontwarn androidx.camera.**
 
-# ML Kit
--keep class com.google.mlkit.** { *; }
--dontwarn com.google.mlkit.**
-
 # ObjectBox
 -keep class io.objectbox.** { *; }
 -dontwarn io.objectbox.**
 -keep class com.darkwisp.app.db.** { *; }
-
-# Breez SDK Spark (UniFFI bindings)
--keep class breez_sdk_spark.** { *; }
--dontwarn breez_sdk_spark.**
-# JNA (used by Breez SDK UniFFI)
--keep class com.sun.jna.** { *; }
--dontwarn com.sun.jna.**
 
 # kmp-tor (embedded Tor) — kmp-process probes JVM-only management APIs behind
 # runtime guards; the classes don't exist on Android by design.

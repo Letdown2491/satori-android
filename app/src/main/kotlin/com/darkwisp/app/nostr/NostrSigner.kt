@@ -53,6 +53,30 @@ class LocalSigner(
 
 class SignerRejectedException(message: String) : Exception(message)
 class SignerCancelledException(message: String) : Exception(message)
+class SignerMismatchException(message: String) : Exception(message)
+
+/** Accepts a signer's result only if it is a valid signature on exactly the event we asked for. */
+internal fun checkSignedEvent(requested: NostrEvent, signed: NostrEvent): NostrEvent {
+    val unchanged = signed.id == requested.id && signed.copy(sig = "") == requested.copy(sig = "")
+    if (!unchanged || !signed.verifySignature()) {
+        throw SignerMismatchException("Signer did not return the requested event (kind=${requested.kind})")
+    }
+    return signed
+}
+
+/** Accepts only NIP-44 v2 ciphertext, so an empty or error reply is never published as content. */
+internal fun checkEncrypted(reply: String): String {
+    val bytes = try {
+        java.util.Base64.getDecoder().decode(reply)
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+    // Version, nonce, smallest padded message and MAC
+    if (bytes == null || bytes.size < 99 || bytes[0] != 2.toByte()) {
+        throw SignerMismatchException("Signer did not return encrypted text")
+    }
+    return reply
+}
 
 /**
  * Delegates all signing/encryption to an external signer app via NIP-55.
@@ -74,15 +98,17 @@ class RemoteSigner(
 
         // Try silent ContentResolver first
         val crResult = tryContentResolverSign(eventJson, unsigned)
-        if (crResult != null) return crResult
+        if (crResult != null) return checkSignedEvent(unsigned, crResult)
 
         // Fall back to intent-based signing
-        return signEventViaIntent(eventJson, unsigned)
+        return checkSignedEvent(unsigned, signEventViaIntent(eventJson, unsigned))
     }
 
     override suspend fun nip44Encrypt(plaintext: String, peerPubkeyHex: String): String {
-        return tryContentResolver("NIP44_ENCRYPT", plaintext, peerPubkeyHex)
-            ?: nip44ViaIntent("nip44_encrypt", plaintext, peerPubkeyHex)
+        return checkEncrypted(
+            tryContentResolver("NIP44_ENCRYPT", plaintext, peerPubkeyHex)
+                ?: nip44ViaIntent("nip44_encrypt", plaintext, peerPubkeyHex)
+        )
     }
 
     override suspend fun nip44Decrypt(ciphertext: String, peerPubkeyHex: String): String {
@@ -114,9 +140,9 @@ class RemoteSigner(
                 }
             }
 
-            val sig = it.getString(it.getColumnIndex("signature"))
-                ?: it.getString(it.getColumnIndex("result"))
-                ?: return@withContext null
+            val sig = listOf("signature", "result").firstNotNullOfOrNull { name ->
+                it.getColumnIndex(name).takeIf { index -> index >= 0 }?.let(it::getString)
+            } ?: return@withContext null
             return@withContext unsigned.withSignature(sig)
         }
     }

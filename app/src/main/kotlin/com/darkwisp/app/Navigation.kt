@@ -89,6 +89,7 @@ import com.darkwisp.app.ui.screen.LoadingScreen
 import com.darkwisp.app.ui.screen.ListsHubScreen
 import com.darkwisp.app.ui.screen.InterfaceScreen
 import com.darkwisp.app.ui.screen.PowSettingsScreen
+import com.darkwisp.app.ui.screen.DiscardAccountDialog
 import com.darkwisp.app.ui.screen.OnboardingScreen
 import com.darkwisp.app.ui.component.AddNoteToListDialog
 import com.darkwisp.app.ui.component.CrashReportDialog
@@ -223,12 +224,12 @@ fun WispNavHost(
             override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
                 return WalletViewModel(
                     feedViewModel.nwcRepo,
-                    feedViewModel.sparkRepo,
                     feedViewModel.walletModeRepo,
                     feedViewModel.eventRepo,
                     feedViewModel.relayPool,
                     feedViewModel.keyRepo,
                     appContext.contentResolver,
+                    editor = feedViewModel.replaceableEditor,
                     paymentTargetRepo = feedViewModel.paymentTargetRepo,
                     getSigner = { feedViewModel.signer }
                 ) as T
@@ -290,20 +291,45 @@ fun WispNavHost(
     val signerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { activityResult ->
-        if (activityResult.resultCode == Activity.RESULT_OK) {
-            val data = activityResult.data
-            val signature = data?.getStringExtra("signature") ?: data?.getStringExtra("result") ?: ""
-            val event = data?.getStringExtra("event")
-            SignerIntentBridge.deliverResult(SignResult.Success(signature, event))
-        } else {
-            SignerIntentBridge.deliverResult(SignResult.Cancelled)
+        val data = activityResult.data
+        val reply = data?.getStringExtra("signature") ?: data?.getStringExtra("result")
+        val event = data?.getStringExtra("event")
+        SignerIntentBridge.deliverResult(
+            when {
+                data?.hasExtra("rejected") == true -> SignResult.Rejected
+                activityResult.resultCode != Activity.RESULT_OK -> SignResult.Cancelled
+                reply == null && event == null -> SignResult.Cancelled
+                else -> SignResult.Success(reply.orEmpty(), event)
+            }
+        )
+    }
+
+    LaunchedEffect(Unit) {
+        feedViewModel.saver.errors.collect { result ->
+            android.widget.Toast.makeText(
+                context, saveErrorText(result), android.widget.Toast.LENGTH_LONG
+            ).show()
         }
     }
 
     val pendingSignRequest by SignerIntentBridge.pendingRequest.collectAsState()
     LaunchedEffect(pendingSignRequest) {
         pendingSignRequest?.let { request ->
-            signerLauncher.launch(request.intent)
+            if (request.claim()) {
+                try {
+                    signerLauncher.launch(request.intent)
+                } catch (_: android.content.ActivityNotFoundException) {
+                    SignerIntentBridge.deliverResult(SignResult.Cancelled)
+                }
+            }
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            // A finished activity never receives the signer's reply
+            if ((context as? Activity)?.isFinishing == true) {
+                SignerIntentBridge.deliverResult(SignResult.Cancelled)
+            }
         }
     }
 
@@ -439,7 +465,7 @@ fun WispNavHost(
         groupListViewModel.reset()
         feedViewModel.onGroupReconnect = { groupListViewModel.resubscribeNotifiedGroups() }
         groupListViewModel.init(feedViewModel.groupRepo, feedViewModel.relayPool, feedViewModel.eventRepo,
-            feedViewModel.notifRepo, feedViewModel.getUserPubkey())
+            feedViewModel.notifRepo, feedViewModel.getUserPubkey(), feedViewModel.saver)
     }
 
     // Initialize notifications viewmodel with shared repos
@@ -576,7 +602,7 @@ fun WispNavHost(
     val pendingDmCount by dmListViewModel.pendingDecryptCount.collectAsState()
     LaunchedEffect(pendingDmCount, activeSigner) {
         if (pendingDmCount > 0) {
-            activeSigner?.let { dmListViewModel.decryptPending(it) }
+            activeSigner?.let { dmListViewModel.decryptPending(it, userStarted = false) }
         }
     }
     LaunchedEffect(Unit) {
@@ -611,14 +637,12 @@ fun WispNavHost(
     var showCrashDialog by remember { mutableStateOf(CrashHandler.hasCrashLog(context)) }
     if (showCrashDialog) {
         val crashLog = remember { CrashHandler.getCrashLog(context) }
+        val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
         CrashReportDialog(
             crashLog = crashLog,
-            onSend = {
-                showCrashDialog = false
-                CrashHandler.clearCrashLog(context)
-                kotlinx.coroutines.MainScope().launch(kotlinx.coroutines.Dispatchers.Default) {
-                    CrashHandler.sendCrashDm(authViewModel.keyRepo, feedViewModel.relayPool, crashLog)
-                }
+            onCopy = {
+                // Keep the dialog open and the log saved until the user dismisses it.
+                clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(crashLog))
             },
             onDismiss = {
                 showCrashDialog = false
@@ -887,7 +911,6 @@ fun WispNavHost(
                 onSwitchAccount = onSwitchAccount,
                 onAddAccount = onAddAccount,
                 onMoveAccount = { pubkeyHex, offset -> authViewModel.moveAccount(pubkeyHex, offset) },
-                hasEmbeddedWallet = walletViewModel.walletMode.collectAsState().value == com.darkwisp.app.repo.WalletMode.SPARK,
                 // Mini-wallet widget state (wisp-ios #474). The balance is
                 // null whenever it's unknown so the stripe shows "…" rather
                 // than a bogus "0".
@@ -901,7 +924,6 @@ fun WispNavHost(
                             groupListViewModel.reset()
                             walletViewModel.suspendForAccountSwitch()
                             walletViewModel.nwcRepo.clearConnection()
-                            walletViewModel.sparkRepo.clearMnemonic()
                             walletViewModel.walletModeRepo.setMode(com.darkwisp.app.repo.WalletMode.NONE)
                         },
                         swapKey = { hasRemaining = authViewModel.logOut() },
@@ -1048,7 +1070,6 @@ fun WispNavHost(
         composable(Routes.DRAFTS) {
             LaunchedEffect(Unit) {
                 draftsViewModel.loadDrafts(feedViewModel.relayPool, activeSigner, feedViewModel.deletedEventsRepo)
-                draftsViewModel.loadScheduledPosts(feedViewModel.relayPool, activeSigner)
             }
             val profileVersion by feedViewModel.eventRepo.profileVersion.collectAsState()
             val userPubkey = feedViewModel.getUserPubkey()
@@ -1091,9 +1112,6 @@ fun WispNavHost(
                 onDeleteDraft = { dTag ->
                     draftsViewModel.deleteDraft(dTag, feedViewModel.relayPool, activeSigner, feedViewModel.deletedEventsRepo)
                 },
-                onDeleteScheduled = { eventId ->
-                    draftsViewModel.deleteScheduledPost(eventId, feedViewModel.relayPool, activeSigner)
-                },
                 userProfile = userProfile
             )
         }
@@ -1101,12 +1119,19 @@ fun WispNavHost(
         composable(Routes.RELAYS) {
             RelayScreen(
                 viewModel = relayViewModel,
-                relayPool = feedViewModel.relayPool,
+                onPublish = {
+                    relayViewModel.publishRelayList(
+                        feedViewModel.replaceableEditor, feedViewModel.saver, activeSigner
+                    ) {
+                        android.widget.Toast.makeText(
+                            context, R.string.error_relay_broadcast, android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                },
                 onBack = {
                     feedViewModel.refreshRelays()
                     navController.popBackStack()
-                },
-                signer = activeSigner
+                }
             )
         }
 
@@ -1114,9 +1139,12 @@ fun WispNavHost(
             LaunchedEffect(Unit) { blossomServersViewModel.refreshServers() }
             BlossomServersScreen(
                 viewModel = blossomServersViewModel,
-                relayPool = feedViewModel.relayPool,
-                onBack = { navController.popBackStack() },
-                signer = activeSigner
+                onPublish = {
+                    blossomServersViewModel.publishServerList(
+                        feedViewModel.replaceableEditor, feedViewModel.saver, activeSigner
+                    )
+                },
+                onBack = { navController.popBackStack() }
             )
         }
 
@@ -1130,7 +1158,11 @@ fun WispNavHost(
         composable(Routes.PROFILE_EDIT) {
             ProfileEditScreen(
                 viewModel = profileViewModel,
-                relayPool = feedViewModel.relayPool,
+                onSave = {
+                    profileViewModel.publishProfile(
+                        feedViewModel.saver, feedViewModel.replaceableEditor, activeSigner
+                    ) { navController.popBackStack(Routes.PROFILE_EDIT, inclusive = true) }
+                },
                 onBack = { navController.popBackStack() },
                 signer = activeSigner
             )
@@ -1239,7 +1271,6 @@ fun WispNavHost(
                     feedViewModel.socialActions.sendZapToPubkey(pubkey, amountMsats, message, isAnonymous)
                 } } else null,
                 signer = activeSigner,
-                translationRepo = feedViewModel.translationRepo,
                 onArticleClick = { kind, articleAuthor, articleDTag ->
                     navController.navigate("article/$kind/$articleAuthor/${java.net.URLEncoder.encode(articleDTag, "UTF-8")}")
                 },
@@ -1399,7 +1430,6 @@ fun WispNavHost(
                 listedIds = searchListedIds,
                 onAddToList = { eventId -> addToListEventId = eventId },
                 onDeleteEvent = { eventId, kind -> feedViewModel.deleteEvent(eventId, kind) },
-                translationRepo = feedViewModel.translationRepo,
                 onPollVote = { pollId, optionIds -> feedViewModel.publishPollVote(pollId, optionIds) },
                 onAddEmojiSet = { pubkey, dTag -> feedViewModel.addSetToEmojiList(pubkey, dTag) },
                 onRemoveEmojiSet = { pubkey, dTag -> feedViewModel.removeSetFromEmojiList(pubkey, dTag) },
@@ -1415,7 +1445,7 @@ fun WispNavHost(
             LaunchedEffect(Unit) {
                 refreshInboxSubscriptionsIfStale()
                 // Decrypt pending gift wraps when signer is available
-                activeSigner?.let { dmListViewModel.decryptPending(it) }
+                activeSigner?.let { dmListViewModel.decryptPending(it, userStarted = true) }
                 dmListViewModel.markDmsRead()
                 // Fetch profile metadata for all DM peers
                 val allParticipants = dmListViewModel.conversationList.value.flatMap { it.participants }
@@ -2086,7 +2116,6 @@ fun WispNavHost(
                 onArticleClick = { kind, author, dTag ->
                     navController.navigate("article/$kind/$author/${java.net.URLEncoder.encode(dTag, "UTF-8")}")
                 },
-                translationRepo = feedViewModel.translationRepo,
                 resolvedEmojis = threadResolvedEmojis,
                 unicodeEmojis = threadUnicodeEmojis,
                 onOpenEmojiLibrary = { showThreadEmojiLibrary = true },
@@ -2281,7 +2310,6 @@ fun WispNavHost(
                     feedViewModel.followHashtag(tag, "interests")
                 },
                 nip05Repo = feedViewModel.nip05Repo,
-                translationRepo = feedViewModel.translationRepo,
                 onHashtagPicker = {
                     feedViewModel.requestHashtagPicker()
                     navController.popBackStack()
@@ -2446,7 +2474,6 @@ fun WispNavHost(
                     tags.forEach { feedViewModel.followHashtag(it, "interests") }
                 },
                 nip05Repo = feedViewModel.nip05Repo,
-                translationRepo = feedViewModel.translationRepo,
                 onHashtagPicker = {
                     feedViewModel.requestHashtagPicker()
                     navController.popBackStack()
@@ -2830,7 +2857,9 @@ fun WispNavHost(
                 profileVersion = feedViewModel.eventRepo.profileVersion,
                 fetchProfile = { feedViewModel.forceProfileFetch(it) },
                 onBack = { navController.popBackStack() },
-                onChanged = { feedViewModel.updateMutedWords() },
+                onAddMutedWord = { feedViewModel.addMutedWord(it) },
+                onRemoveMutedWord = { feedViewModel.removeMutedWord(it) },
+                onUnblockUser = { feedViewModel.unblockUser(it) },
                 safetyPrefs = feedViewModel.safetyPrefs,
                 cachedNetwork = feedViewModel.extendedNetworkRepo.cachedNetwork,
                 isNetworkReady = { feedViewModel.extendedNetworkRepo.isNetworkReady() },
@@ -2882,7 +2911,7 @@ fun WispNavHost(
                 customEmojiRepo = feedViewModel.customEmojiRepo,
                 onBack = { navController.popBackStack() },
                 onCreateSet = { name, emojis -> feedViewModel.createEmojiSet(name, emojis) },
-                onUpdateSet = { dTag, title, emojis -> feedViewModel.updateEmojiSet(dTag, title, emojis) },
+                onUpdateSet = { shown, title, emojis -> feedViewModel.updateEmojiSet(shown, title, emojis) },
                 onDeleteSet = { dTag -> feedViewModel.deleteEmojiSet(dTag) },
                 onPublishEmojiList = { emojis, refs -> feedViewModel.publishUserEmojiList(emojis, refs) },
                 onAddSet = { pubkey, dTag -> feedViewModel.addSetToEmojiList(pubkey, dTag) },
@@ -3089,7 +3118,6 @@ fun WispNavHost(
                 onRemoveBookmark = { eventId -> feedViewModel.removeBookmark(eventId) },
                 onToggleFollow = { pubkey -> feedViewModel.toggleFollow(pubkey) },
                 onBlockUser = { pubkey -> feedViewModel.blockUser(pubkey) },
-                translationRepo = feedViewModel.translationRepo,
                 onPollVote = { pollId, optionIds -> feedViewModel.publishPollVote(pollId, optionIds) }
             )
         }
@@ -3139,19 +3167,45 @@ fun WispNavHost(
                 } else null,
                 onToggleFollow = { pubkey -> feedViewModel.toggleFollow(pubkey) },
                 onBlockUser = { pubkey -> feedViewModel.blockUser(pubkey) },
-                translationRepo = feedViewModel.translationRepo
             )
         }
 
         composable(Routes.ONBOARDING_PROFILE) {
+            var showDiscard by rememberSaveable { mutableStateOf(false) }
             val onBack: () -> Unit = {
-                authViewModel.keyRepo.clearKeypair()
-                navController.popBackStack()
+                if (!onboardingViewModel.publishing.value) showDiscard = true
+            }
+            if (showDiscard) {
+                DiscardAccountDialog(
+                    onDismiss = { showDiscard = false },
+                    onConfirm = {
+                        showDiscard = false
+                        var hasRemaining = false
+                        // Saved data isn't cleared. The repositories may still belong to
+                        // the previous account, so that could erase its data.
+                        feedViewModel.beginAccountSwitch(
+                            beforeKeySwap = {
+                                groupListViewModel.reset()
+                                walletViewModel.suspendForAccountSwitch()
+                            },
+                            swapKey = { hasRemaining = authViewModel.discardNewAccount() }
+                        ) {
+                            groupListInitKey++
+                            relayViewModel.reload()
+                            blossomServersViewModel.reload()
+                            composeViewModel.reloadBlossomRepo()
+                            walletViewModel.refreshState()
+                            navController.navigate(if (hasRemaining) Routes.LOADING else Routes.SPLASH) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        }
+                    }
+                )
             }
             val scope = rememberCoroutineScope()
             BackHandler(onBack = onBack)
             LaunchedEffect(Unit) {
-                onboardingViewModel.startDiscovery(feedViewModel.sparkRepo, feedViewModel.walletModeRepo)
+                onboardingViewModel.startDiscovery()
             }
             OnboardingScreen(
                 viewModel = onboardingViewModel,
@@ -3159,8 +3213,8 @@ fun WispNavHost(
                     scope.launch {
                         if (onboardingViewModel.finishProfile(
                                 feedViewModel.relayPool,
-                                sparkRepo = feedViewModel.sparkRepo,
-                                walletModeRepo = feedViewModel.walletModeRepo,
+                                feedViewModel.replaceableEditor,
+                                feedViewModel.saver,
                                 signer = activeSigner
                             )) {
                             navController.navigate(Routes.ONBOARDING_SUGGESTIONS) {
@@ -3180,14 +3234,12 @@ fun WispNavHost(
             }
             val activeNow by onboardingViewModel.activeNow.collectAsState()
             val creators by onboardingViewModel.creators.collectAsState()
-            val news by onboardingViewModel.news.collectAsState()
             val selectedPubkeys by onboardingViewModel.selectedPubkeys.collectAsState()
             val scope = rememberCoroutineScope()
 
             OnboardingSuggestionsScreen(
                 activeNow = activeNow,
                 creators = creators,
-                news = news,
                 selectedPubkeys = selectedPubkeys,
                 onToggleFollowAll = { section -> onboardingViewModel.toggleFollowAll(section) },
                 onTogglePubkey = { pubkey -> onboardingViewModel.togglePubkey(pubkey) },
@@ -3204,13 +3256,14 @@ fun WispNavHost(
                         // is already switched to the new pubkey-specific prefs file.
                         // Otherwise the follow list is saved to the null-keyed prefs and
                         // wiped when reloadForNewAccount reloads to the correct prefs.
-                        onboardingViewModel.finishOnboarding(
-                            relayPool = feedViewModel.relayPool,
+                        val finished = onboardingViewModel.finishOnboarding(
+                            editor = feedViewModel.replaceableEditor,
+                            saver = feedViewModel.saver,
                             contactRepo = feedViewModel.contactRepo,
                             selectedPubkeys = selectedPubkeys,
                             signer = activeSigner
                         )
-                        navController.navigate(Routes.ONBOARDING_TOPICS)
+                        if (finished) navController.navigate(Routes.ONBOARDING_TOPICS)
                     }
                 },
                 onSkip = {
@@ -3224,22 +3277,20 @@ fun WispNavHost(
                         // Publish a kind 3 that at least follows the user themselves so
                         // their own posts land in their feed — finishOnboarding also
                         // marks onboarding complete.
-                        onboardingViewModel.finishOnboarding(
-                            relayPool = feedViewModel.relayPool,
+                        val finished = onboardingViewModel.finishOnboarding(
+                            editor = feedViewModel.replaceableEditor,
+                            saver = feedViewModel.saver,
                             contactRepo = feedViewModel.contactRepo,
                             selectedPubkeys = emptySet(),
                             signer = activeSigner
                         )
-                        navController.navigate(Routes.ONBOARDING_TOPICS)
+                        if (finished) navController.navigate(Routes.ONBOARDING_TOPICS)
                     }
                 }
             )
         }
 
         composable(Routes.ONBOARDING_TOPICS) {
-            LaunchedEffect(Unit) {
-                topicOnboardingViewModel.load(feedViewModel.relayPool)
-            }
             OnboardingTopicsScreen(
                 viewModel = topicOnboardingViewModel,
                 onContinue = {
@@ -3398,8 +3449,7 @@ fun WispNavHost(
                 },
                 onRefresh = { feedViewModel.refreshDmsAndNotifications() },
                 onSendReply = { replyToEvent, content ->
-                    val signer = activeSigner ?: return@NotificationsScreen
-                    notifReplyScope.launch {
+                    feedViewModel.saver.withSigner { signer ->
                         val hint = feedViewModel.outboxRouter?.getRelayHint(replyToEvent.pubkey) ?: ""
                         val tags = com.darkwisp.app.nostr.Nip10.buildReplyTags(replyToEvent, hint) +
                             com.darkwisp.app.nostr.Nip30.buildEmojiTagsForContent(content, notifResolvedEmojis) +
@@ -3420,7 +3470,7 @@ fun WispNavHost(
                                 baseTags = tags,
                                 targetDifficulty = difficulty
                             )
-                            return@launch
+                            return@withSigner
                         }
 
                         if (feedViewModel.powPrefs.isNotePowEnabled()) {
@@ -3495,7 +3545,6 @@ fun WispNavHost(
                 unicodeEmojis = notifUnicodeEmojis,
                 onOpenEmojiLibrary = { showNotifEmojiLibrary = true },
                 zapError = feedViewModel.zapError,
-                translationRepo = feedViewModel.translationRepo,
                 onPollVote = { pollId, optionIds -> feedViewModel.publishPollVote(pollId, optionIds) },
                 onUploadMedia = { uris, onUrl ->
                     notifReplyScope.launch {
@@ -3621,4 +3670,15 @@ fun WispNavHost(
     } // Box
 
     } // Scaffold
+}
+
+private fun saveErrorText(result: com.darkwisp.app.repo.EditResult): Int = when (result) {
+    com.darkwisp.app.repo.EditResult.CouldNotLoad -> R.string.save_could_not_load
+    com.darkwisp.app.repo.EditResult.DoesNotExist -> R.string.save_does_not_exist
+    com.darkwisp.app.repo.EditResult.AlreadyExists -> R.string.save_already_exists
+    com.darkwisp.app.repo.EditResult.CouldNotDecrypt -> R.string.save_could_not_decrypt
+    com.darkwisp.app.repo.EditResult.Declined -> R.string.save_declined
+    com.darkwisp.app.repo.EditResult.KeptChanging -> R.string.save_kept_changing
+    com.darkwisp.app.repo.EditResult.Unconfirmed -> R.string.save_unconfirmed
+    else -> R.string.save_failed
 }

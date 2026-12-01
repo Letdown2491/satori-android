@@ -1,6 +1,5 @@
 # NIP-17: Private Direct Messages
 
-**Status in Wisp:** Not yet implemented
 **Depends on:** NIP-01, NIP-44 (encryption)
 **Kinds:** 14 (chat message), 13 (seal), 1059 (gift wrap)
 
@@ -12,12 +11,12 @@ content AND metadata (sender, recipient, timestamps) from relays.
 ## Three-Layer Architecture
 
 ```
-Layer 3 (outer):  Kind 1059 — Gift Wrap     [random pubkey, visible to relay]
-Layer 2 (middle): Kind 13   — Seal          [sender's pubkey, encrypted]
-Layer 1 (inner):  Kind 14   — Chat Message  [actual content, encrypted]
+Layer 3 (outer):  Kind 1059 - Gift Wrap     [random pubkey, visible to relay]
+Layer 2 (middle): Kind 13   - Seal          [sender's pubkey, encrypted]
+Layer 1 (inner):  Kind 14   - Chat Message  [actual content, encrypted]
 ```
 
-### Layer 1: Chat Message (Kind 14) — "Rumor"
+### Layer 1: Chat Message (Kind 14): "Rumor"
 
 The actual message. Created but **NOT signed** (no `sig`, no `id`).
 
@@ -54,7 +53,7 @@ Encrypts the rumor with NIP-44, signed by the sender.
 ```
 
 - `created_at` is randomized (within +-2 days) to hide timing
-- No tags — sender info is hidden from relay
+- No tags - sender info is hidden from relay
 - Content = NIP-44 encrypt(rumor JSON, sender_privkey, recipient_pubkey)
 
 ### Layer 3: Gift Wrap (Kind 1059)
@@ -100,7 +99,7 @@ Wraps the seal with a random throwaway key.
 {"kinds": [1059], "#p": ["<my-pubkey>"]}
 ```
 
-Only need to subscribe to kind 1059 — the rest is encrypted inside.
+Only need to subscribe to kind 1059 - the rest is encrypted inside.
 
 ## Group DMs
 
@@ -110,10 +109,10 @@ Only need to subscribe to kind 1059 — the rest is encrypted inside.
 
 ## Common Pitfalls
 
-- The rumor (kind 14) must NOT be signed — it has no `id` or `sig`
-- Gift wrap pubkey is throwaway — don't try to look up the sender from it
+- The rumor (kind 14) must NOT be signed - it has no `id` or `sig`
+- Gift wrap pubkey is throwaway - don't try to look up the sender from it
 - Timestamps on seal and gift wrap are intentionally randomized
 - Must send a separate gift wrap to each recipient (can't broadcast)
 - Relays only see: "someone sent an encrypted blob to recipient X"
 - NIP-44 encryption is required (not NIP-04)
-- Store decrypted conversations locally — you can't re-derive them without your privkey
+- Store decrypted conversations locally - you can't re-derive them without your privkey

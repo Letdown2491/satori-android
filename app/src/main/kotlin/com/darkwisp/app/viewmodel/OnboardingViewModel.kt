@@ -10,9 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.darkwisp.app.nostr.ClientMessage
 import com.darkwisp.app.nostr.Filter
 import com.darkwisp.app.nostr.Keys
-import com.darkwisp.app.nostr.Nip02
 import com.darkwisp.app.nostr.Nip65
-import com.darkwisp.app.nostr.LocalSigner
 import com.darkwisp.app.nostr.NostrEvent
 import com.darkwisp.app.nostr.NostrSigner
 import com.darkwisp.app.nostr.ProfileData
@@ -21,13 +19,15 @@ import com.darkwisp.app.relay.OnboardingPhase
 import com.darkwisp.app.relay.RelayConfig
 import com.darkwisp.app.relay.RelayPool
 import com.darkwisp.app.relay.RelayProber
-import com.darkwisp.app.nostr.Nip78
 import com.darkwisp.app.repo.BlossomRepository
 import com.darkwisp.app.repo.ContactRepository
+import com.darkwisp.app.repo.EditResult
 import com.darkwisp.app.repo.KeyRepository
-import com.darkwisp.app.repo.SparkRepository
-import com.darkwisp.app.repo.WalletMode
-import com.darkwisp.app.repo.WalletModeRepository
+import com.darkwisp.app.repo.NewContent
+import com.darkwisp.app.repo.Replacement
+import com.darkwisp.app.repo.ReplaceableEventEditor
+import com.darkwisp.app.repo.ReplaceableEventSaver
+import com.darkwisp.app.nostr.TagEdits
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,7 +43,7 @@ data class SuggestionSection(
     val isLoading: Boolean = true
 )
 
-enum class SectionType { ACTIVE_NOW, CREATORS, NEWS }
+enum class SectionType { ACTIVE_NOW, CREATORS }
 
 class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
     private val keyRepo = KeyRepository(app)
@@ -85,9 +85,6 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
     private val _creators = MutableStateFlow(SuggestionSection())
     val creators: StateFlow<SuggestionSection> = _creators
 
-    private val _news = MutableStateFlow(SuggestionSection())
-    val news: StateFlow<SuggestionSection> = _news
-
     private val _selectedPubkeys = MutableStateFlow<Set<String>>(emptySet())
     val selectedPubkeys: StateFlow<Set<String>> = _selectedPubkeys
 
@@ -96,34 +93,9 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
     companion object {
         private const val TAG = "OnboardingSuggestions"
         val CREATOR_PUBKEYS = listOf(
-            "3bf0c63fcb93463407af97a5e5ee64fa883d107ef9e558472c4eb9aaaefa459d", // fiatjaf
-            "e2ccf7cf20403f3f2a4a55b328f0de3be38558a7d5f33632fdaaefc726c1c8eb"  // utxo
+            "3bf0c63fcb93463407af97a5e5ee64fa883d107ef9e558472c4eb9aaaefa459d" // fiatjaf
         )
-        private val ACTIVE_RELAYS = listOf("wss://premium.primal.net", "wss://nostr.wine", "wss://relay.wisp.talk", "wss://pyramid.fiatjaf.com")
-        private const val NEWS_RELAY = "wss://news.utxo.one"
-
-        private val COLORS = listOf(
-            "blue", "red", "green", "gold", "silver", "amber", "coral",
-            "violet", "jade", "ruby", "teal", "cyan", "crimson", "ivory",
-            "bronze", "copper", "indigo", "scarlet", "azure", "pearl",
-            "onyx", "sage", "rose", "slate", "plum", "lime", "rust", "mint"
-        )
-        private val ANIMALS = listOf(
-            "panda", "wolf", "fox", "falcon", "otter", "raven", "tiger",
-            "eagle", "dolphin", "hawk", "lynx", "bear", "owl", "cobra",
-            "bison", "crane", "gecko", "heron", "koala", "lemur",
-            "moose", "newt", "ocelot", "puma", "quail", "robin",
-            "shark", "swift", "viper", "wren", "yak", "zebra",
-            "badger", "cougar", "drake", "finch", "gopher", "hound"
-        )
-
-        private fun generateUsername(): String {
-            val random = java.security.SecureRandom()
-            val color = COLORS[random.nextInt(COLORS.size)]
-            val animal = ANIMALS[random.nextInt(ANIMALS.size)]
-            val number = random.nextInt(90) + 10 // 10-99
-            return "$color$animal$number"
-        }
+        private val ACTIVE_RELAYS = listOf("wss://premium.primal.net", "wss://nostr.wine", "wss://pyramid.fiatjaf.com")
     }
 
     fun updateName(value: String) { _name.value = value }
@@ -147,13 +119,12 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun startDiscovery(sparkRepo: SparkRepository? = null, walletModeRepo: WalletModeRepository? = null) {
+    fun startDiscovery() {
         // Reset state from any previous onboarding run (ViewModel survives logout)
         suggestionsJob?.cancel()
         suggestionsJob = null
         _activeNow.value = SuggestionSection()
         _creators.value = SuggestionSection()
-        _news.value = SuggestionSection()
         _selectedPubkeys.value = emptySet()
         _publishing.value = false
         _error.value = null
@@ -165,17 +136,6 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         keyRepo.reloadPrefs(pubHex)
         blossomRepo.reload(pubHex)
 
-        // Reload wallet repos so mnemonic + mode are stored under the correct pubkey prefs
-        walletModeRepo?.reload(pubHex)
-
-        // Re-key Spark prefs up front so the pre-connect below (and the wallet it
-        // registers) lands under the pubkey-specific prefs. reload() now refuses to
-        // re-key while connected; doing it here lets reloadForNewAccount() at the end
-        // of onboarding no-op instead of tripping that guard.
-        if (sparkRepo != null && realKeypair != null) {
-            sparkRepo.reload(pubHex)
-        }
-
         viewModelScope.launch {
             val relays = RelayProber.discoverAndSelect(
                 keypair = keypair,
@@ -184,116 +144,59 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
             )
             _probingUrl.value = null
             _discoveredRelays.value = relays
-
-            // Start Spark connection after relay discovery to avoid network contention
-            if (sparkRepo != null) {
-                launch {
-                    try {
-                        sparkRepo.connect()
-                    } catch (e: Exception) {
-                        Log.w(TAG, "Wallet pre-connect failed: ${e.message}")
-                    }
-                }
-            }
         }
     }
 
     /**
-     * Finish profile step: save relays, init relay pool, set up wallet, publish kind 0.
+     * Finish profile step: save relays, init relay pool, publish kind 0.
      * Returns true if successful.
      */
+    /** Creates the relay list and profile, but never changes ones that already exist. */
     suspend fun finishProfile(
         relayPool: RelayPool,
-        sparkRepo: SparkRepository? = null,
-        walletModeRepo: WalletModeRepository? = null,
-        signer: NostrSigner? = null
+        editor: ReplaceableEventEditor,
+        saver: ReplaceableEventSaver,
+        signer: NostrSigner?
     ): Boolean {
-        val s = signer ?: keyRepo.getKeypair()?.let { LocalSigner(it.privkey, it.pubkey) } ?: return false
+        if (signer == null) return false
         val relays = _discoveredRelays.value ?: RelayConfig.DEFAULTS
-
-        return try {
-            _publishing.value = true
-
-            keyRepo.saveRelays(relays)
+        _publishing.value = true
+        try {
             relayPool.updateRelays(relays)
-
-            // Wait for Spark wallet and register lightning address
-            var lightningAddress: String? = null
-            if (sparkRepo != null) {
-                _phase.value = OnboardingPhase.WALLET_SETUP
-                try {
-                    val connected = withTimeoutOrNull(15_000) {
-                        sparkRepo.isConnected.first { it }
-                    }
-                    if (connected != null) {
-                        for (attempt in 1..3) {
-                            val username = generateUsername()
-                            val available = sparkRepo.checkLightningAddressAvailable(username)
-                                .getOrNull() ?: false
-                            if (available) {
-                                val addr = sparkRepo.registerLightningAddress(username).getOrNull()
-                                if (addr != null) {
-                                    lightningAddress = addr
-                                    break
-                                }
-                            }
-                        }
-                        walletModeRepo?.setMode(WalletMode.SPARK)
-                    }
-                } catch (e: Exception) {
-                    Log.w(TAG, "Wallet setup failed: ${e.message}")
-                }
-            }
-
             _phase.value = OnboardingPhase.BROADCASTING
 
-            val relayTags = Nip65.buildRelayTags(relays)
-            val relayListEvent = s.signEvent(kind = 10002, content = "", tags = relayTags)
-            val relayListMsg = ClientMessage.event(relayListEvent)
-            relayPool.sendToWriteRelays(relayListMsg)
-            for (url in RelayConfig.DEFAULT_INDEXER_RELAYS) {
-                relayPool.sendToRelayOrEphemeral(url, relayListMsg)
+            val relayResult = editor.edit(signer, 10002, create = true) { current ->
+                if (current.event != null) null else Replacement(Nip65.buildRelayTags(relays))
             }
+            val relayList = published(relayResult) ?: return false.also { saver.report(relayResult) }
+            val published = Nip65.parseRelayList(relayList).ifEmpty { relays }
+            keyRepo.saveRelays(published)
+            relayPool.updateRelays(published)
 
             val content = buildJsonObject {
                 if (_name.value.isNotBlank()) put("name", JsonPrimitive(_name.value))
                 if (_about.value.isNotBlank()) put("about", JsonPrimitive(_about.value))
                 if (_picture.value.isNotBlank()) put("picture", JsonPrimitive(_picture.value))
-                if (lightningAddress != null) put("lud16", JsonPrimitive(lightningAddress))
             }.toString()
-
             if (content != "{}") {
-                val event = s.signEvent(kind = 0, content = content)
-                val profileMsg = ClientMessage.event(event)
-                relayPool.sendToWriteRelays(profileMsg)
-                for (url in RelayConfig.DEFAULT_INDEXER_RELAYS) {
-                    relayPool.sendToRelayOrEphemeral(url, profileMsg)
+                val profileResult = editor.edit(signer, 0, create = true) { current ->
+                    if (current.event != null) null else Replacement(emptyList(), NewContent.Plain(content))
+                }
+                if (published(profileResult) == null) {
+                    saver.report(profileResult)
+                    return false
                 }
             }
-
-            val privkey = keyRepo.getKeypair()?.privkey
-            if (sparkRepo != null && privkey != null) {
-                val mnemonic = sparkRepo.getMnemonic()
-                if (mnemonic != null) {
-                    viewModelScope.launch {
-                        try {
-                            val backupEvent = Nip78.createBackupEvent(s, mnemonic)
-                            val backupMsg = ClientMessage.event(backupEvent)
-                            relayPool.sendToWriteRelays(backupMsg)
-                        } catch (e: Exception) {
-                            Log.w(TAG, "Mnemonic backup failed: ${e.message}")
-                        }
-                    }
-                }
-            }
-
+            return true
+        } finally {
             _publishing.value = false
-            true
-        } catch (e: Exception) {
-            _error.value = "Failed: ${e.message}"
-            _publishing.value = false
-            false
         }
+    }
+
+    private fun published(result: EditResult): NostrEvent? = when (result) {
+        is EditResult.Saved -> result.event
+        is EditResult.Unchanged -> result.event
+        else -> null
     }
 
     /**
@@ -307,10 +210,9 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
             // Wait for at least one relay to connect
             relayPool.awaitAnyConnected(minCount = 1, timeoutMs = 5_000)
 
-            // Launch all three sections in parallel
+            // Launch both sections in parallel
             launch { loadActiveNow(relayPool) }
             launch { loadCreators(relayPool) }
-            launch { loadNews(relayPool) }
         }
     }
 
@@ -384,31 +286,6 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun loadNews(relayPool: RelayPool) {
-        try {
-            val subId = "onb-news"
-            val filter = Filter(kinds = listOf(1), limit = 100)
-            val reqMsg = ClientMessage.req(subId, filter)
-            relayPool.sendToRelayOrEphemeral(NEWS_RELAY, reqMsg)
-
-            val authors = mutableSetOf<String>()
-            collectUntilEose(relayPool, subId, 1, 8_000) { event ->
-                authors.add(event.pubkey)
-            }
-
-            if (authors.isEmpty()) {
-                _news.value = SuggestionSection(isLoading = false)
-                return
-            }
-
-            val profiles = fetchProfiles(relayPool, authors.toList(), "onb-news-p", listOf(NEWS_RELAY))
-            _news.value = SuggestionSection(profiles = profiles, isLoading = false)
-        } catch (e: Exception) {
-            Log.e(TAG, "loadNews failed: ${e.message}")
-            _news.value = SuggestionSection(isLoading = false)
-        }
-    }
-
     /**
      * Fetch kind 0 profiles for a list of pubkeys. Returns as soon as EOSE arrives or timeout.
      */
@@ -452,7 +329,6 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         val profiles = when (section) {
             SectionType.ACTIVE_NOW -> _activeNow.value.profiles
             SectionType.CREATORS -> _creators.value.profiles
-            SectionType.NEWS -> _news.value.profiles
         }
         val pubkeys = profiles.map { it.pubkey }.toSet()
         val current = _selectedPubkeys.value
@@ -473,37 +349,21 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /**
-     * Finish onboarding: publish kind 3 follow list (if any selected), mark complete.
-     * Suspend so contactRepo is updated before Navigation proceeds to feed.
-     */
+    /** Adds the chosen accounts, and the user, to the follow list. False if it wasn't saved. */
     suspend fun finishOnboarding(
-        relayPool: RelayPool,
+        editor: ReplaceableEventEditor,
+        saver: ReplaceableEventSaver,
         contactRepo: ContactRepository,
         selectedPubkeys: Set<String>,
-        signer: NostrSigner? = null
-    ) {
-        val s = signer ?: keyRepo.getKeypair()?.let { LocalSigner(it.privkey, it.pubkey) } ?: return
-        val myPubkey = s.pubkeyHex
-
-        val allFollows = selectedPubkeys + myPubkey
-
-        var follows = contactRepo.getFollowList()
-        for (pubkey in allFollows) {
-            follows = Nip02.addFollow(follows, pubkey)
+        signer: NostrSigner?
+    ): Boolean {
+        if (signer == null) return false
+        val result = editor.edit(signer, 3, create = true) { current ->
+            TagEdits.addPublic(current, (selectedPubkeys + signer.pubkeyHex).map { listOf("p", it) })
         }
-        val tags = Nip02.buildFollowTags(follows)
-        val event = s.signEvent(kind = 3, content = "", tags = tags)
+        val event = published(result) ?: return false.also { saver.report(result) }
         contactRepo.updateFromEvent(event)
         keyRepo.markOnboardingComplete()
-
-        // Fire-and-forget relay publishing
-        viewModelScope.launch {
-            val msg = ClientMessage.event(event)
-            relayPool.sendToWriteRelays(msg)
-            for (url in RelayConfig.DEFAULT_INDEXER_RELAYS) {
-                relayPool.sendToRelayOrEphemeral(url, msg)
-            }
-        }
+        return true
     }
 }

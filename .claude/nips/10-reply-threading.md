@@ -1,6 +1,5 @@
 # NIP-10: Reply Threading
 
-**Status in Wisp:** Implemented
 **File:** `Nip10.kt`
 **Depends on:** NIP-01
 
@@ -66,13 +65,12 @@ When quoting (not replying to) an event:
 - Q-tags indicate the content references/quotes another event
 - Different from reply: displayed inline, not as thread continuation
 
-## Wisp Implementation
+## Satori implementation
 
-`Nip10.buildReplyTags(replyTo: NostrEvent)` handles:
-1. Checks if `replyTo` has a root tag (already in a thread)
-2. If yes: preserves root, adds reply pointing to `replyTo`
-3. If no: uses `replyTo.id` as both root and reply
-4. Always adds `p` tag for `replyTo.pubkey`
+`Nip10.buildReplyTags(replyTo, relayHint)`:
+1. If `replyTo` has a marked root, keeps that root and marks `replyTo` as the reply.
+2. Otherwise, marks `replyTo` as the root, with no separate reply tag.
+3. Adds a `p` tag for the author of `replyTo`.
 
 ## Positional E-Tags (Legacy)
 

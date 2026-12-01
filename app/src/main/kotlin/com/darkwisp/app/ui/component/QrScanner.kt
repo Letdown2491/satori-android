@@ -3,11 +3,14 @@ package com.darkwisp.app.ui.component
 import android.Manifest
 import android.content.pm.PackageManager
 import android.util.Log
+import android.util.Size
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
@@ -28,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,10 +46,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import com.google.mlkit.vision.barcode.BarcodeScanning
-import com.google.mlkit.vision.barcode.BarcodeScannerOptions
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.common.InputImage
+import com.darkwisp.app.util.QrDecoder
+import java.util.concurrent.Executors
 
 /**
  * Reusable QR code scanner. Requests camera permission, shows a CameraX preview
@@ -62,6 +64,12 @@ fun QrScanner(
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasCameraPermission by remember { mutableStateOf(false) }
     var scanned by remember { mutableStateOf(false) }
+
+    // Decoding is CPU-bound, so it runs off the main thread.
+    val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
+    DisposableEffect(Unit) {
+        onDispose { analysisExecutor.shutdown() }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -128,32 +136,38 @@ fun QrScanner(
                                 it.surfaceProvider = previewView.surfaceProvider
                             }
 
-                            val options = BarcodeScannerOptions.Builder()
-                                .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
-                                .build()
-                            val scanner = BarcodeScanning.getClient(options)
-
+                            val mainExecutor = ContextCompat.getMainExecutor(ctx)
+                            // Above CameraX's 640x480 default: dense codes (long
+                            // invoices, connection URIs) need the extra detail.
                             val analysis = ImageAnalysis.Builder()
+                                .setResolutionSelector(
+                                    ResolutionSelector.Builder()
+                                        .setResolutionStrategy(
+                                            ResolutionStrategy(
+                                                Size(1280, 720),
+                                                ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
+                                            )
+                                        )
+                                        .build()
+                                )
                                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                                 .build()
-                            analysis.setAnalyzer(ContextCompat.getMainExecutor(ctx)) { imageProxy ->
-                                @androidx.camera.core.ExperimentalGetImage
-                                val mediaImage = imageProxy.image
-                                if (mediaImage != null && !scanned) {
-                                    val inputImage = InputImage.fromMediaImage(
-                                        mediaImage, imageProxy.imageInfo.rotationDegrees
-                                    )
-                                    scanner.process(inputImage)
-                                        .addOnSuccessListener { barcodes ->
-                                            val value = barcodes.firstOrNull()?.rawValue
-                                            if (value != null && !scanned) {
-                                                scanned = true
-                                                onResult(value)
-                                            }
-                                        }
-                                        .addOnCompleteListener { imageProxy.close() }
-                                } else {
+                            analysis.setAnalyzer(analysisExecutor) { imageProxy ->
+                                val value = try {
+                                    if (scanned) null else QrDecoder.decode(imageProxy)
+                                } catch (e: Exception) {
+                                    Log.w("QrScanner", "Frame decode failed", e)
+                                    null
+                                } finally {
                                     imageProxy.close()
+                                }
+                                if (value != null) {
+                                    mainExecutor.execute {
+                                        if (!scanned) {
+                                            scanned = true
+                                            onResult(value)
+                                        }
+                                    }
                                 }
                             }
 

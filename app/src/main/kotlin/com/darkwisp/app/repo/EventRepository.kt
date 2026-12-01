@@ -971,8 +971,8 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
         seenEventIds.add(event.id)
         eventCache[event.id] = event
         trackIncoming(event)
-        // Don't persist future-dated notes — scheduled posts fetched from the scheduler
-        // relay would poison the ObjectBox cache and the feed's since filter on next boot.
+        // Don't persist future-dated notes: a note from a wrong
+        // clock or another app's scheduler would poison the ObjectBox cache and the feed's since filter on next boot.
         if (event.created_at <= System.currentTimeMillis() / 1000 + 30) {
             eventPersistence?.persistEvent(event)
         }
@@ -1803,66 +1803,6 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
                 }
             }
         }
-    }
-
-    fun addTrendingFeedEvent(event: NostrEvent) {
-        if (event.created_at > System.currentTimeMillis() / 1000 + 30) return
-        if (muteRepo?.isBlocked(event.pubkey) == true) return
-        if (deletedEventsRepo?.isDeleted(event.id) == true) return
-
-        when (event.kind) {
-            1 -> {
-                val threadRoot = Nip10.getRootId(event) ?: Nip10.getReplyTarget(event) ?: event.id
-                if (muteRepo?.isThreadMuted(threadRoot) == true) return
-                val isReply = Nip10.isReply(event)
-                if (!isReply) {
-                    eventCache[event.id] = event
-                    relayHintStore?.extractHintsFromTags(event)
-                    trendingFeedAppend(event)
-                }
-            }
-            Nip88.KIND_POLL, Nip69.KIND_ZAP_POLL -> {
-                eventCache[event.id] = event
-                relayHintStore?.extractHintsFromTags(event)
-                trendingFeedAppend(event)
-            }
-            30023 -> {
-                eventCache[event.id] = event
-                relayHintStore?.extractHintsFromTags(event)
-                trendingFeedAppend(event)
-            }
-            20, 21, 22 -> {
-                eventCache[event.id] = event
-                relayHintStore?.extractHintsFromTags(event)
-                trendingFeedAppend(event)
-            }
-            6 -> {
-                if (event.content.isNotBlank()) {
-                    try {
-                        val inner = NostrEvent.fromJson(event.content)
-                        if (muteRepo?.isBlocked(inner.pubkey) == true) return
-                        if (muteRepo?.isEventMuted(inner) == true) return
-                        recordRepost(event, inner)
-                        val isReply = Nip10.isReply(inner)
-                        if (!isReply) {
-                            eventCache[inner.id] = inner
-                            relayHintStore?.extractHintsFromTags(inner)
-                            feedSortTime.put(inner.id, event.created_at)
-                            trendingFeedAppend(inner)
-                        }
-                    } catch (_: Exception) {}
-                }
-            }
-        }
-    }
-
-    private fun trendingFeedAppend(event: NostrEvent) {
-        synchronized(relayFeedList) {
-            if (!relayFeedIds.add(event.id)) return
-            relayFeedList.add(event)  // append to end — preserves relay ordering
-        }
-        trackIncoming(event)
-        relayFeedInserted.trySend(Unit)
     }
 
     private fun relayFeedBinaryInsert(event: NostrEvent, sortTime: Long = event.created_at) {

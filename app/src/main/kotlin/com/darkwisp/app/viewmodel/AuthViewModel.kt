@@ -7,11 +7,13 @@ import com.darkwisp.app.nostr.Nip19
 import com.darkwisp.app.nostr.hexToByteArray
 import com.darkwisp.app.nostr.toHex
 import com.darkwisp.app.repo.AccountInfo
-import com.darkwisp.app.repo.FiatPreferences
 import com.darkwisp.app.repo.KeyRepository
 import com.darkwisp.app.repo.SigningMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+
+/** A sign-in that would delete the key saved for [pubkeyHex], waiting for the user to decide. */
+data class KeyRemovalRequest(val pubkeyHex: String, val mode: SigningMode, val signerPackage: String?)
 
 class AuthViewModel(app: Application) : AndroidViewModel(app) {
     val keyRepo = KeyRepository(app)
@@ -29,6 +31,9 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
     val signingModeFlow: StateFlow<SigningMode?> = _signingMode
 
     val accountsFlow: StateFlow<List<AccountInfo>> = keyRepo.accountsFlow
+
+    private val _keyRemovalRequest = MutableStateFlow<KeyRemovalRequest?>(null)
+    val keyRemovalRequest: StateFlow<KeyRemovalRequest?> = _keyRemovalRequest
 
     var isAddingAccount: Boolean = false
     var previousAccountPubkey: String? = null
@@ -48,12 +53,6 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
             _npub.value = Nip19.npubEncode(keypair.pubkey)
             _signingMode.value = SigningMode.LOCAL
             _error.value = null
-            // Brand-new accounts default to Fiat Mode (USD). Existing-account
-            // logins do not touch these prefs, so a returning user's choice is
-            // preserved and unknown-preference logins stay in Bitcoin mode.
-            val fiatPrefs = FiatPreferences.get(getApplication())
-            fiatPrefs.setFiatMode(true)
-            fiatPrefs.setCurrency("USD")
             true
         } catch (e: Exception) {
             _error.value = "Failed to generate keys: ${e.message}"
@@ -97,15 +96,7 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun loginWithNpub(npub: String): Boolean {
         return try {
-            val pubkey = Nip19.npubDecode(npub)
-            val pubkeyHex = pubkey.toHex()
-            keyRepo.savePubkeyReadOnly(pubkeyHex)
-            keyRepo.reloadPrefs(pubkeyHex)
-            _npub.value = Nip19.npubEncode(pubkey)
-            _signingMode.value = SigningMode.READ_ONLY
-            _nsecInput.value = ""
-            _error.value = null
-            true
+            signInWithoutKey(KeyRemovalRequest(Nip19.npubDecode(npub).toHex(), SigningMode.READ_ONLY, null))
         } catch (e: Exception) {
             _error.value = "Invalid npub: ${e.message}"
             false
@@ -114,25 +105,40 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun loginWithPubkeyHex(hex: String): Boolean {
         return try {
-            keyRepo.savePubkeyReadOnly(hex)
-            keyRepo.reloadPrefs(hex)
-            _npub.value = Nip19.npubEncode(hex.hexToByteArray())
-            _signingMode.value = SigningMode.READ_ONLY
-            _nsecInput.value = ""
-            _error.value = null
-            true
+            signInWithoutKey(KeyRemovalRequest(hex, SigningMode.READ_ONLY, null))
         } catch (e: Exception) {
             _error.value = "Invalid pubkey: ${e.message}"
             false
         }
     }
 
-    fun loginWithSigner(pubkeyHex: String, signerPackage: String?) {
-        keyRepo.savePubkeyOnly(pubkeyHex, signerPackage)
+    fun loginWithSigner(pubkeyHex: String, signerPackage: String?): Boolean =
+        signInWithoutKey(KeyRemovalRequest(pubkeyHex, SigningMode.REMOTE, signerPackage))
+
+    /** Returns false and sets [keyRemovalRequest] if this would delete a saved key. */
+    private fun signInWithoutKey(request: KeyRemovalRequest, deleteSavedKey: Boolean = false): Boolean {
+        val pubkeyHex = request.pubkeyHex
+        _error.value = null
+        if (!keyRepo.signInWithoutKey(pubkeyHex, request.mode, request.signerPackage, deleteSavedKey)) {
+            _keyRemovalRequest.value = request
+            return false
+        }
         keyRepo.reloadPrefs(pubkeyHex)
         _npub.value = Nip19.npubEncode(pubkeyHex.hexToByteArray())
-        _signingMode.value = SigningMode.REMOTE
-        _error.value = null
+        _signingMode.value = request.mode
+        _nsecInput.value = ""
+        return true
+    }
+
+    /** Deletes the saved key and finishes signing in. Returns false if nothing was waiting. */
+    fun confirmKeyRemoval(): Boolean {
+        val request = _keyRemovalRequest.value ?: return false
+        _keyRemovalRequest.value = null
+        return signInWithoutKey(request, deleteSavedKey = true)
+    }
+
+    fun cancelKeyRemoval() {
+        _keyRemovalRequest.value = null
     }
 
     fun switchAccount(pubkeyHex: String) {
@@ -148,26 +154,25 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Logs out the current account. Returns true if other accounts remain
-     * (caller should switch to the next one), false if no accounts left
-     * (caller should navigate to AUTH).
+     * Removes the current account and its key. Other accounts are kept, and the first one
+     * becomes active, or [preferred] if it's still saved. Returns false if none are left.
      */
-    fun logOut(): Boolean {
-        val currentPubkey = keyRepo.getPubkeyHex()
-        if (currentPubkey != null) {
-            keyRepo.removeAccount(currentPubkey)
-        } else {
-            keyRepo.clearKeypair()
-        }
+    fun logOut(preferred: String? = null): Boolean {
+        keyRepo.getPubkeyHex()?.let { keyRepo.removeAccount(it) }
         _npub.value = null
         _signingMode.value = null
 
-        // If other accounts remain, switch to the first one
         val remaining = keyRepo.getAccountList()
-        if (remaining.isNotEmpty()) {
-            switchAccount(remaining.first().pubkeyHex)
-            return true
-        }
-        return false
+        val next = remaining.find { it.pubkeyHex == preferred } ?: remaining.firstOrNull() ?: return false
+        switchAccount(next.pubkeyHex)
+        return true
+    }
+
+    /** Removes the account being set up, then returns to the one used before it. */
+    fun discardNewAccount(): Boolean {
+        val previous = previousAccountPubkey
+        isAddingAccount = false
+        previousAccountPubkey = null
+        return logOut(preferred = previous)
     }
 }

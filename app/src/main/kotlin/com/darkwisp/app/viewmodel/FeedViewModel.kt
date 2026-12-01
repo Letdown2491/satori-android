@@ -15,7 +15,16 @@ import com.darkwisp.app.relay.RelayLifecycleManager
 import com.darkwisp.app.relay.OutboxRouter
 import com.darkwisp.app.relay.RelayConfig
 import com.darkwisp.app.relay.RelayHealthTracker
+import com.darkwisp.app.nostr.TagEdits
+import com.darkwisp.app.relay.PoolReplaceableEventRelays
 import com.darkwisp.app.relay.RelayPool
+import com.darkwisp.app.repo.AlreadyExistsException
+import com.darkwisp.app.repo.CurrentRevision
+import com.darkwisp.app.repo.EditResult
+import com.darkwisp.app.repo.Replacement
+import com.darkwisp.app.repo.ReplaceableEventEditor
+import com.darkwisp.app.repo.ReplaceableEventSaver
+import com.darkwisp.app.repo.RevisionPreferences
 import com.darkwisp.app.relay.RelayScoreBoard
 import com.darkwisp.app.relay.ScoredRelay
 import com.darkwisp.app.relay.SubscriptionManager
@@ -42,8 +51,6 @@ import com.darkwisp.app.repo.NotificationRepository
 import com.darkwisp.app.repo.PinRepository
 import com.darkwisp.app.repo.ProfileRepository
 import com.darkwisp.app.repo.NwcRepository
-import com.darkwisp.app.repo.SparkRepository
-import com.darkwisp.app.repo.WalletMode
 import com.darkwisp.app.repo.WalletModeRepository
 import com.darkwisp.app.repo.WalletProvider
 import com.darkwisp.app.repo.CustomEmojiRepository
@@ -53,7 +60,6 @@ import com.darkwisp.app.repo.SafetyPreferences
 import com.darkwisp.app.repo.ZapPreferences
 import com.darkwisp.app.repo.RelayHintStore
 import com.darkwisp.app.repo.RelayInfoRepository
-import com.darkwisp.app.repo.TranslationRepository
 import com.darkwisp.app.repo.PaymentTargetRepository
 import com.darkwisp.app.repo.RelayListRepository
 import com.darkwisp.app.repo.RelaySetRepository
@@ -68,10 +74,6 @@ import com.darkwisp.app.nostr.Filter
 import com.darkwisp.app.nostr.toHex
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -82,29 +84,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-enum class FeedType { FOR_YOU, FOLLOWS, EXTENDED_FOLLOWS, RELAY, LIST, TRENDING }
+enum class FeedType { FOR_YOU, FOLLOWS, EXTENDED_FOLLOWS, RELAY, LIST }
 
-enum class TrendingMode { NOTES, USERS }
-
-enum class TrendingMetric(val slug: String, val label: String) {
-    REACTIONS("reactions", "Reactions"),
-    REPLIES("replies", "Replies"),
-    REPOSTS("reposts", "Reposts"),
-    ZAPS("zaps", "Zaps")
-}
-
-enum class TrendingTimeframe(val slug: String, val label: String) {
-    TODAY("today", "Today"),
-    WEEK("7d", "7d"),
-    MONTH("30d", "30d"),
-    YEAR("1y", "1y"),
-    ALL("all", "All")
-}
-
-const val TRENDING_USERS_RELAY_URL = "wss://feeds.nostrarchives.com/users/upandcoming"
-
-fun buildTrendingRelayUrl(metric: TrendingMetric, timeframe: TrendingTimeframe): String =
-    "wss://feeds.nostrarchives.com/notes/trending/${metric.slug}/${timeframe.slug}"
 
 sealed interface RelayFeedStatus {
     data object Idle : RelayFeedStatus
@@ -173,6 +154,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         signer = s
         zapSender.signer = s
         registerAuthSigner()
+        eventRouter.onSignerAvailable()
     }
 
     fun clearSigner() {
@@ -305,7 +287,6 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
     val customEmojiRepo = CustomEmojiRepository(app, pubkeyHex)
-    val translationRepo = TranslationRepository()
     val zapPrefs = ZapPreferences(app, pubkeyHex)
     val powPrefs = PowPreferences(app)
     private val processingDispatcher = Dispatchers.Default
@@ -322,14 +303,10 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
 
     val interfacePrefs = InterfacePreferences(app)
     val nwcRepo = NwcRepository(app, relayPool, pubkeyHex)
-    val sparkRepo = SparkRepository(app, pubkeyHex)
     val walletModeRepo = WalletModeRepository(app, pubkeyHex)
 
     val activeWalletProvider: WalletProvider
-        get() = when (walletModeRepo.getMode()) {
-            WalletMode.SPARK -> sparkRepo
-            else -> nwcRepo
-        }
+        get() = nwcRepo
 
     val zapSender = ZapSender(keyRepo, { activeWalletProvider }, relayPool, relayListRepo, { HttpClientFactory.getGeneralClient() }, interfacePrefs)
     val powManager = PowManager(powPrefs, relayPool, outboxRouter, eventRepo, accountScope)
@@ -348,23 +325,28 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         relayScoreBoard, relayHintStore, keyRepo, dmRepo, extendedNetworkRepo, groupRepo, liveStreamRepo, metadataFetcher,
         getUserPubkey = { getUserPubkey() },
         getSigner = { signer },
+        decryptScope = accountScope,
         getFeedSubId = { feedSub.feedSubId },
         getRelayFeedSubId = { feedSub.relayFeedSubId },
-        getIsTrendingFeed = { feedSub.feedType.value == FeedType.TRENDING },
         onRelayFeedEventReceived = { feedSub.onRelayFeedEventReceived() }
     )
+
+    val replaceableEditor = ReplaceableEventEditor(
+        PoolReplaceableEventRelays(relayPool), RevisionPreferences(app)
+    )
+    val saver = ReplaceableEventSaver(replaceableEditor, accountScope) { signer }
 
     val socialActions: SocialActionManager = SocialActionManager(
         relayPool, outboxRouter, eventRepo, contactRepo, muteRepo, notifRepo, dmRepo,
         pinRepo, deletedEventsRepo, { activeWalletProvider }, customEmojiRepo, zapSender, powPrefs, interfacePrefs,
-        relayListRepo, accountScope,
+        relayListRepo, accountScope, saver,
         getSigner = { signer },
         getUserPubkey = { getUserPubkey() }
     )
 
     val listCrud: ListCrudManager = ListCrudManager(
         relayPool, subManager, eventRepo, listRepo, interestRepo, bookmarkSetRepo, customEmojiRepo,
-        metadataFetcher, outboxRouter, accountScope, processingDispatcher,
+        metadataFetcher, outboxRouter, accountScope, processingDispatcher, saver,
         getSigner = { signer },
         getUserPubkey = { getUserPubkey() }
     )
@@ -374,7 +356,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         listRepo, bookmarkRepo, bookmarkSetRepo, relaySetRepo, pinRepo, blossomRepo, deletedEventsRepo, interestRepo, customEmojiRepo,
         relayListRepo, relayScoreBoard, relayHintStore, healthTracker, keyRepo,
         extendedNetworkRepo, metadataFetcher, profileRepo, relayInfoRepo, nip05Repo,
-        nwcRepo, sparkRepo, walletModeRepo, dmRepo, liveStreamRepo, zapPrefs, lifecycleManager, eventRouter, feedSub,
+        nwcRepo, walletModeRepo, dmRepo, liveStreamRepo, zapPrefs, lifecycleManager, eventRouter, feedSub,
         accountScope, processingDispatcher,
         getUserPubkey = { getUserPubkey() },
         registerAuthSigner = { registerAuthSigner() },
@@ -382,40 +364,12 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         getSigner = { signer }
     )
 
-    // -- Global online count from nostrarchives live-metrics --
-    private val _globalOnlineCount = MutableStateFlow<Int?>(null)
-    val globalOnlineCount: StateFlow<Int?> = _globalOnlineCount
-    private var liveMetricsSocket: okhttp3.WebSocket? = null
-
-    init {
-        viewModelScope.launch(Dispatchers.IO) {
-            connectLiveMetrics()
-        }
-    }
-
-    private fun connectLiveMetrics() {
-        val client = HttpClientFactory.createRelayClient()
-        val req = okhttp3.Request.Builder()
-            .url("wss://api.nostrarchives.com/v1/ws/live-metrics")
-            .build()
-        liveMetricsSocket = client.newWebSocket(req, object : okhttp3.WebSocketListener() {
-            override fun onMessage(webSocket: okhttp3.WebSocket, text: String) {
-                try {
-                    val obj = kotlinx.serialization.json.Json.parseToJsonElement(text)
-                        as? kotlinx.serialization.json.JsonObject ?: return
-                    val online = obj["online"]?.jsonPrimitive?.intOrNull ?: return
-                    _globalOnlineCount.value = online
-                } catch (_: Exception) {}
-            }
-        })
-    }
-
     // -- Exposed state --
     val feed: StateFlow<List<NostrEvent>> = combine(
         feedSub.feedType, eventRepo.feed, eventRepo.relayFeed, accountSwitching
     ) { type, main, relay, switching ->
         if (switching) emptyList()
-        else if (type == FeedType.RELAY || type == FeedType.TRENDING) relay else main
+        else if (type == FeedType.RELAY) relay else main
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val liveNowStreams: StateFlow<List<com.darkwisp.app.repo.LiveStream>> = liveStreamRepo.liveStreams
@@ -455,11 +409,6 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     val isRefreshing: StateFlow<Boolean> = feedSub.isRefreshing
     val relayFeedStatus: StateFlow<RelayFeedStatus> = feedSub.relayFeedStatus
     val loadingScreenComplete: StateFlow<Boolean> = feedSub.loadingScreenComplete
-    val trendingMetric: StateFlow<TrendingMetric> = feedSub.trendingMetric
-    val trendingTimeframe: StateFlow<TrendingTimeframe> = feedSub.trendingTimeframe
-    val trendingMode: StateFlow<TrendingMode> = feedSub.trendingMode
-    val trendingUsers: StateFlow<List<com.darkwisp.app.nostr.ProfileData>> = feedSub.trendingUsers
-    val trendingUsersLoading: StateFlow<Boolean> = feedSub.trendingUsersLoading
     val feedContentFilter: StateFlow<FeedContentFilter> = feedSub.feedContentFilter
     val selectedList: StateFlow<com.darkwisp.app.nostr.FollowSet?> = listRepo.selectedList
     val zapInProgress: StateFlow<Set<String>> = socialActions.zapInProgress
@@ -469,12 +418,10 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun payInvoice(bolt11: String): Boolean =
         activeWalletProvider.payInvoice(bolt11).isSuccess
-    val pendingFirstFollow: StateFlow<String?> = socialActions.pendingFirstFollow
-    val firstFollowCheckDone: StateFlow<Boolean> = socialActions.firstFollowCheckDone
+    val pendingFirstFollow: StateFlow<Set<String>> = socialActions.pendingFirstFollow
 
     fun getUserPubkey(): String? = keyRepo.getPubkeyHex()
     fun resetNewNoteCount() = eventRepo.resetNewNoteCount()
-    fun translateEvent(eventId: String, content: String) = translationRepo.translate(eventId, content)
     fun queueProfileFetch(pubkey: String) = metadataFetcher.queueProfileFetch(pubkey)
     fun forceProfileFetch(pubkey: String) = metadataFetcher.forceProfileFetch(pubkey)
     fun markLoadingComplete() = feedSub.markLoadingComplete()
@@ -570,9 +517,6 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     fun loadMore() = feedSub.loadMore()
     fun onVisibleRangeChanged(first: Int, last: Int) = feedSub.onViewportChanged(first, last)
     fun onViewportChanged(visibleEventIds: List<String>) = feedSub.onViewportChanged(visibleEventIds)
-    fun setTrendingMetric(metric: TrendingMetric) = feedSub.setTrendingMetric(metric)
-    fun setTrendingTimeframe(timeframe: TrendingTimeframe) = feedSub.setTrendingTimeframe(timeframe)
-    fun setTrendingMode(mode: TrendingMode) = feedSub.setTrendingMode(mode)
     fun setFeedContentFilter(filter: FeedContentFilter) = feedSub.setFeedContentFilter(filter)
     fun pauseEngagement() = feedSub.pauseEngagement()
     fun resumeEngagement() = feedSub.resumeEngagement()
@@ -626,7 +570,8 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     fun dismissFirstFollow() = socialActions.dismissFirstFollow()
     fun blockUser(pubkey: String) = socialActions.blockUser(pubkey)
     fun unblockUser(pubkey: String) = socialActions.unblockUser(pubkey)
-    fun updateMutedWords() = socialActions.updateMutedWords()
+    fun addMutedWord(word: String) = socialActions.addMutedWord(word)
+    fun removeMutedWord(word: String) = socialActions.removeMutedWord(word)
     fun sendRepost(event: NostrEvent) = socialActions.sendRepost(event)
     fun sendReaction(event: NostrEvent, content: String = "+") = socialActions.toggleReaction(event, content)
     fun toggleReaction(event: NostrEvent, emoji: String) = socialActions.toggleReaction(event, emoji)
@@ -642,15 +587,10 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     /** Publish a NIP-38 user status (kind 30315). Empty string clears the status. */
     fun publishUserStatus(status: String) {
         val pubkey = getUserPubkey() ?: return
-        // Optimistic local update so UI feels instant (before signer check so the
-        // UI always responds, even if the signer is momentarily unavailable after
-        // process-death recovery).
-        eventRepo.setUserStatus(pubkey, status.ifBlank { null })
-        val s = signer ?: return
-        accountScope.launch {
-            val tags = mutableListOf(listOf("d", "general"))
-            val event = s.signEvent(kind = 30315, content = status, tags = tags)
+        saver.withSigner { s ->
+            val event = s.signEvent(kind = 30315, content = status, tags = listOf(listOf("d", "general")))
             relayPool.sendToWriteRelays(ClientMessage.event(event))
+            eventRepo.setUserStatus(pubkey, status.ifBlank { null })
             eventRepo.addEvent(event)
         }
     }
@@ -686,42 +626,26 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun toggleBookmark(eventId: String) {
-        val s = signer ?: return
-        if (bookmarkRepo.isBookmarked(eventId)) {
-            bookmarkRepo.removeBookmark(eventId)
-        } else {
-            bookmarkRepo.addBookmark(eventId)
-        }
-        publishBookmarkList(s)
-    }
-
-    fun removeBookmark(eventId: String) {
-        val s = signer ?: return
-        bookmarkRepo.removeBookmark(eventId)
-        publishBookmarkList(s)
-    }
-
-    private fun publishBookmarkList(s: com.darkwisp.app.nostr.NostrSigner) {
-        val ids = bookmarkRepo.getBookmarkedIds()
-        val hints = eventRepo.getRelayHintsForEvents(ids)
-        val tags = com.darkwisp.app.nostr.Nip51.buildBookmarkListTags(
-            ids,
-            bookmarkRepo.getCoordinates(),
-            bookmarkRepo.getHashtags(),
-            relayHints = hints
-        )
-        accountScope.launch {
-            val event = s.signEvent(
-                kind = com.darkwisp.app.nostr.Nip51.KIND_BOOKMARK_LIST,
-                content = "",
-                tags = tags
-            )
-            eventRepo.cacheEvent(event)
-            relayPool.sendToWriteRelays(com.darkwisp.app.nostr.ClientMessage.event(event))
+        if (bookmarkRepo.isBookmarked(eventId)) return removeBookmark(eventId)
+        val tag = TagEdits.eventTag(eventId, eventRepo.getRelayHintsForEvents(setOf(eventId)))
+        saver.save(Nip51.KIND_BOOKMARK_LIST, create = true, onSaved = ::showBookmarks) {
+            TagEdits.addPublic(it, listOf(tag))
         }
     }
+
+    /** The app only shows public bookmarks, so private ones are kept without being decrypted. */
+    fun removeBookmark(eventId: String) =
+        saver.save(Nip51.KIND_BOOKMARK_LIST, onSaved = ::showBookmarks) {
+            TagEdits.removePublic(it, "e", setOf(eventId))
+        }
+
+    private fun showBookmarks(saved: EditResult.Saved) {
+        eventRepo.cacheEvent(saved.event)
+        bookmarkRepo.loadFromEvent(saved.event)
+    }
+
     fun createEmojiSet(name: String, emojis: List<com.darkwisp.app.nostr.CustomEmoji>) = listCrud.createEmojiSet(name, emojis)
-    fun updateEmojiSet(dTag: String, title: String, emojis: List<com.darkwisp.app.nostr.CustomEmoji>) = listCrud.updateEmojiSet(dTag, title, emojis)
+    fun updateEmojiSet(shown: com.darkwisp.app.nostr.EmojiSet, title: String, emojis: List<com.darkwisp.app.nostr.CustomEmoji>) = listCrud.updateEmojiSet(shown, title, emojis)
     fun deleteEmojiSet(dTag: String) = listCrud.deleteEmojiSet(dTag)
     fun publishUserEmojiList(emojis: List<com.darkwisp.app.nostr.CustomEmoji>, setRefs: List<String>) = listCrud.publishUserEmojiList(emojis, setRefs)
     fun addSetToEmojiList(pubkey: String, dTag: String) = listCrud.addSetToEmojiList(pubkey, dTag)
@@ -794,54 +718,50 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     fun setSelectedRelaySet(relaySet: RelaySet) = feedSub.setSelectedRelaySet(relaySet)
 
     fun toggleFavoriteRelay(url: String) {
-        val isFav = relaySetRepo.isFavorite(url)
-        val updated = if (isFav) relaySetRepo.removeFavorite(url) else relaySetRepo.addFavorite(url)
-        publishFavoriteRelays(updated)
+        val favorite = relaySetRepo.isFavorite(url)
+        saver.save(
+            Nip51.KIND_FAVORITE_RELAYS,
+            create = !favorite,
+            onSaved = { relaySetRepo.updateFavoriteRelaysFromEvent(it.event) }
+        ) { if (favorite) removeRelay(it, url) else addRelay(it, url) }
     }
 
-    fun addRelayToSet(url: String, dTag: String) {
-        val updated = relaySetRepo.addRelayToSet(url, dTag) ?: return
-        publishRelaySet(updated)
-    }
+    fun addRelayToSet(url: String, dTag: String) =
+        saver.save(Nip51.KIND_RELAY_SET, dTag, onSaved = ::showRelaySet) { addRelay(it, url) }
 
-    fun removeRelayFromSet(url: String, dTag: String) {
-        val updated = relaySetRepo.removeRelayFromSet(url, dTag) ?: return
-        publishRelaySet(updated)
-    }
+    fun removeRelayFromSet(url: String, dTag: String) =
+        saver.save(Nip51.KIND_RELAY_SET, dTag, onSaved = ::showRelaySet) { removeRelay(it, url) }
 
     fun createRelaySet(name: String, relays: Set<String> = emptySet()) {
-        val set = relaySetRepo.createRelaySet(name, relays) ?: return
-        publishRelaySet(set)
+        val dTag = name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+        val urls = relays.map { it.trim().trimEnd('/') }.filter { RelayConfig.isValidUrl(it) }.toSet()
+        saver.save(Nip51.KIND_RELAY_SET, dTag, create = true, onSaved = ::showRelaySet) { current ->
+            if (current.event != null) throw AlreadyExistsException()
+            Replacement(Nip51.buildRelaySetNamedTags(dTag, urls, name))
+        }
     }
 
     fun removeRelaySet(dTag: String) {
         relaySetRepo.removeRelaySet(dTag)
     }
 
-    private fun publishFavoriteRelays(urls: List<String>) {
-        val s = signer ?: return
-        accountScope.launch {
-            val tags = Nip51.buildRelaySetTags(urls)
-            val event = s.signEvent(
-                kind = Nip51.KIND_FAVORITE_RELAYS,
-                content = "",
-                tags = tags
-            )
-            relayPool.sendToWriteRelays(ClientMessage.event(event))
-        }
-    }
+    private fun showRelaySet(saved: EditResult.Saved) = relaySetRepo.updateRelaySetFromEvent(saved.event)
 
-    private fun publishRelaySet(relaySet: RelaySet) {
-        val s = signer ?: return
-        accountScope.launch {
-            val tags = Nip51.buildRelaySetNamedTags(relaySet.dTag, relaySet.relays, relaySet.name)
-            val event = s.signEvent(
-                kind = Nip51.KIND_RELAY_SET,
-                content = "",
-                tags = tags
-            )
-            relayPool.sendToWriteRelays(ClientMessage.event(event))
+    private fun savedSpellings(current: CurrentRevision, url: String): Set<String> =
+        current.tags.filter { it.size >= 2 && it[0] in setOf("relay", "r") }
+            .map { it[1] }
+            .filterTo(mutableSetOf()) { it.trim().trimEnd('/') == url.trim().trimEnd('/') }
+
+    private fun addRelay(current: CurrentRevision, url: String): Replacement? =
+        if (savedSpellings(current, url).isNotEmpty()) null
+        else TagEdits.addPublic(current, listOf(listOf("relay", url.trim().trimEnd('/'))))
+
+    private fun removeRelay(current: CurrentRevision, url: String): Replacement? {
+        val spellings = savedSpellings(current, url)
+        val kept = current.tags.filterNot {
+            it.size >= 2 && it[0] in setOf("relay", "r") && it[1] in spellings
         }
+        return if (kept.size == current.tags.size) null else Replacement(kept)
     }
 
     /**
@@ -924,9 +844,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     override fun onCleared() {
         super.onCleared()
         nwcRepo.disconnect()
-        sparkRepo.disconnect()
         relayPool.disconnectAll()
-        liveMetricsSocket?.close(1000, null)
         notifRepo.shutdown()
         eventRepo.shutdown()
         // viewModelScope is already cancelled here, so drain writers on a detached IO scope.

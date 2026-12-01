@@ -1,6 +1,5 @@
 # NIP-25: Reactions
 
-**Status in Wisp:** Not yet implemented
 **Depends on:** NIP-01, NIP-10 (for e-tag format)
 **Kind:** 7 (regular)
 
@@ -100,4 +99,4 @@ val reaction = NostrEvent.create(
 - Clients should deduplicate reactions per user per event in the UI
 - The `k` tag is important for relays to validate deletions
 - Empty content should be treated as a like (`+`)
-- Dislike (`-`) support varies — some clients ignore it
+- Dislike (`-`) support varies - some clients ignore it

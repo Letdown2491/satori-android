@@ -1,6 +1,5 @@
 # NIP-09: Event Deletion
 
-**Status in Wisp:** Not yet implemented
 **Depends on:** NIP-01
 **Kind:** 5 (regular)
 
@@ -78,8 +77,8 @@ val deleteEvent = NostrEvent.create(
 
 ## Common Pitfalls
 
-- Deletion is a request, not a command — events may persist on some relays
+- Deletion is a request, not a command - events may persist on some relays
 - A user cannot delete someone else's events
 - Deleting a replaceable event by `a` tag deletes all versions
 - Clients should check for kind 5 events when displaying content
-- Don't rely on deletion for privacy — treat published events as potentially permanent
+- Don't rely on deletion for privacy - treat published events as potentially permanent

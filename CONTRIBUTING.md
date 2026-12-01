@@ -1,0 +1,58 @@
+# Contributing to Satori
+
+Thanks for helping! For larger changes, please [open an issue](https://github.com/Letdown2491/satori-android/issues) first.
+
+## Build the app
+
+You need JDK 17 and Android SDK 35. Use a 64-bit ARM (arm64-v8a) phone or emulator.
+
+```bash
+git clone https://github.com/Letdown2491/satori-android.git
+cd satori-android
+./gradlew assembleDebug
+```
+
+The APK is saved as `app/build/outputs/apk/debug/app-debug.apk`.
+
+| Task | Command |
+|---|---|
+| Install on a connected device | `./gradlew installDebug` |
+| Run unit tests | `./gradlew testDebugUnitTest` |
+| Run lint | `./gradlew lintDebug` |
+
+The debug app uses the ID `com.darkwisp.app.debug` and keeps its data separate from other versions. Debug builds are slower. To test performance, use `./gradlew assembleStaging`, which is optimized like a release but signed with your debug key.
+
+Only maintainers make releases. They set the `RELEASE_*` signing values from `app/build.gradle.kts`, run `./gradlew assembleRelease`, then check the APK with `tools/audit-apk.sh <apk>`.
+
+## How the code is organized
+
+The code is in `app/src/main/kotlin/com/darkwisp/app/`. The `darkwisp` name stays until the package is renamed.
+
+| Folder | Contents |
+|---|---|
+| `ui/` | Compose screens and components |
+| `viewmodel/` | Screen state and actions |
+| `repo/` | Data, caches and settings |
+| `nostr/` | Nostr events, NIPs and signers |
+| `relay/` | Relay connections, relay selection and Tor |
+| `db/` | Data saved with ObjectBox |
+| `ml/` | On-device spam filter |
+| `util/` | Shared helpers |
+
+## Code rules
+
+- Build the app's UI with Compose.
+- Use `StateFlow` for UI state and `SharedFlow` for relay events.
+- Put protocol code in the matching `nostr/NipXX.kt` file, and keep UI code out of it.
+- Use `Dispatchers.Default` for CPU-heavy work and `Dispatchers.IO` for network and disk work.
+- Use `NostrSigner` for anything the user signs, encrypts or decrypts, so it works with signer apps. Handle declined requests.
+- **Edit published profiles, relays and lists with `ReplaceableEventEditor`**, usually through `ReplaceableEventSaver`. Change only what the user edited. Never rebuild a list from what's on screen or saved on the phone, because that can erase data. Status, drafts, the NWC backup and anonymous profiles are the only exceptions, because each replaces its whole content by design.
+- Never bulk-delete kind 30078 events. Other apps use them too. Satori's wallet backup uses the d-tag `nwc-wallet-backup`.
+
+## Send a change
+
+1. Fork the repository and create a branch, such as `fix/relay-timeout`.
+2. Make one focused change. Add tests if it changes behavior, and update the docs and changelog if needed.
+3. Run the tests and lint. Try app changes on a device, using a **throwaway account** for anything that signs or publishes.
+4. Use a short commit message, such as `fix: handle relay timeout`.
+5. Open a pull request against `main`. Explain what changed, why and how you tested it.

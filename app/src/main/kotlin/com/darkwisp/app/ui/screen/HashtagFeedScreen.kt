@@ -50,7 +50,6 @@ import com.darkwisp.app.ui.component.NoteActions
 import com.darkwisp.app.ui.component.PostCard
 import com.darkwisp.app.repo.EventRepository
 import com.darkwisp.app.repo.Nip05Repository
-import com.darkwisp.app.repo.TranslationRepository
 import com.darkwisp.app.viewmodel.HashtagFeedViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,7 +65,6 @@ fun HashtagFeedScreen(
     onUnfollowHashtag: (dTag: String) -> Unit = {},
     onCreateDefaultSet: () -> Unit = {},
     nip05Repo: Nip05Repository? = null,
-    translationRepo: TranslationRepository? = null,
     onHashtagPicker: () -> Unit = {},
     onBack: () -> Unit,
     onPollVote: (String, List<String>) -> Unit = { _, _ -> },
@@ -186,7 +184,6 @@ fun HashtagFeedScreen(
                         repostVersion = repostVersion,
                         noteActions = noteActions,
                         nip05Repo = nip05Repo,
-                        translationRepo = translationRepo,
                         pollVoteVersion = pollVoteVersion,
                         onPollVote = onPollVote,
                         onZapPollVote = onZapPollVote,
@@ -265,7 +262,6 @@ private fun HashtagFeedItem(
     repostVersion: Int,
     noteActions: NoteActions,
     nip05Repo: Nip05Repository? = null,
-    translationRepo: TranslationRepository? = null,
     pollVoteVersion: Int = 0,
     onPollVote: (String, List<String>) -> Unit = { _, _ -> },
     onZapPollVote: (String, Int) -> Unit = { _, _ -> },
@@ -307,10 +303,6 @@ private fun HashtagFeedItem(
     }
     val reactionEmojiUrls = remember(reactionVersion, event.id) {
         eventRepo.getReactionEmojiUrls(event.id)
-    }
-    val translationVersion by translationRepo?.version?.collectAsState() ?: remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val translationState = remember(translationVersion, event.id) {
-        translationRepo?.getState(event.id) ?: com.darkwisp.app.repo.TranslationState()
     }
     val pollVoteCounts = remember(pollVoteVersion, event.id) {
         if (event.kind == 1068) eventRepo.getPollVoteCounts(event.id) else emptyMap()
@@ -367,8 +359,6 @@ private fun HashtagFeedItem(
         onDelete = { noteActions.onDelete(event.id, event.kind) },
         onQuotedNoteClick = noteActions.onNoteClick,
         noteActions = noteActions,
-        translationState = translationState,
-        onTranslate = { translationRepo?.translate(event.id, event.content) },
         pollVoteCounts = pollVoteCounts,
         pollTotalVotes = pollTotalVotes,
         userPollVotes = userPollVotes,

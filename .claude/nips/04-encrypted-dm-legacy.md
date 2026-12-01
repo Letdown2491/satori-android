@@ -1,6 +1,5 @@
 # NIP-04: Encrypted Direct Messages (LEGACY/DEPRECATED)
 
-**Status in Wisp:** Not yet implemented
 **Depends on:** NIP-01
 **Kind:** 4 (regular)
 **DEPRECATED:** Use NIP-17 (kind 14 via gift wrap) instead
@@ -49,6 +48,6 @@
 ## Common Pitfalls
 
 - ECDH shared point must use the x-coordinate only (not full point)
-- Different secp256k1 libraries return ECDH results differently — test against known vectors
+- Different secp256k1 libraries return ECDH results differently - test against known vectors
 - The `?iv=` separator is literal, not URL encoding
 - Always implement NIP-17 instead for new clients

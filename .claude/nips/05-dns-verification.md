@@ -1,6 +1,5 @@
 # NIP-05: DNS-Based Verification
 
-**Status in Wisp:** Not yet implemented
 **Depends on:** NIP-01
 
 ## Overview
@@ -49,7 +48,7 @@ Example: `bob@example.com`
 - HTTP request must use HTTPS (no plain HTTP)
 - The `name` query parameter must be URL-encoded
 - CORS headers needed on server: `Access-Control-Allow-Origin: *`
-- Cache results — don't re-verify on every profile view
+- Cache results - don't re-verify on every profile view
 - `_@domain.com` is the convention for domain-level identifiers (the `_` local part)
 - The `relays` field is optional in the response
 
@@ -57,12 +56,12 @@ Example: `bob@example.com`
 
 - If verified: show as `bob@example.com` (often with a checkmark)
 - If `_@domain.com`: display as just `domain.com`
-- Verification can fail (DNS changes, server down) — degrade gracefully
+- Verification can fail (DNS changes, server down) - degrade gracefully
 
 ## Common Pitfalls
 
 - Must match the pubkey in the kind 0 event, not just any pubkey
 - The local-part is case-insensitive for lookup but the server response key must match
-- Don't block UI on verification — do it async
+- Don't block UI on verification - do it async
 - Rate limit verification requests per domain
 - The `.well-known/nostr.json` path is fixed (no customization)

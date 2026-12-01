@@ -1,11 +1,20 @@
 package com.darkwisp.app.relay
 
 import android.content.Context
+import androidx.annotation.OptIn
+import androidx.media3.common.util.BitmapLoader
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.CacheBitmapLoader
+import okhttp3.Call
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.File
+import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.util.Collections
@@ -216,11 +225,43 @@ object HttpClientFactory {
     }
 
     fun createExoPlayer(context: Context): ExoPlayer {
-        val client = getMediaClient()
-        val dataSourceFactory = OkHttpDataSource.Factory(client)
         return ExoPlayer.Builder(context)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(mediaDataSourceFactory()))
             .build()
+    }
+
+    /**
+     * Use this for every media session. The default loader makes its own connections to
+     * download artwork, which bypass Tor.
+     */
+    @OptIn(UnstableApi::class)
+    fun createSessionBitmapLoader(): BitmapLoader = CacheBitmapLoader(
+        DataSourceBitmapLoader(
+            DataSourceBitmapLoader.DEFAULT_EXECUTOR_SERVICE.get(),
+            mediaDataSourceFactory()
+        )
+    )
+
+    /** Gets the current client for each request, so players that stay open follow Tor changes. */
+    @OptIn(UnstableApi::class)
+    private fun mediaDataSourceFactory() =
+        OkHttpDataSource.Factory(Call.Factory { request -> getMediaClient().newCall(request) })
+
+    /** Downloads [url], and only replaces [target] once the whole file has arrived. */
+    @Throws(IOException::class)
+    fun download(url: String, target: File) {
+        val request = Request.Builder().url(url).build()
+        val partial = File.createTempFile("download", null, target.parentFile)
+        try {
+            getShortTimeoutClient().newCall(request).execute().use { response ->
+                if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
+                val body = response.body ?: throw IOException("Empty response")
+                partial.outputStream().use { output -> body.byteStream().copyTo(output) }
+            }
+            if (!partial.renameTo(target)) throw IOException("Could not save the download")
+        } finally {
+            partial.delete()
+        }
     }
 
     fun safeShutdownClient(client: OkHttpClient) {

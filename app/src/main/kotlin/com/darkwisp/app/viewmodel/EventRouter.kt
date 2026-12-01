@@ -46,6 +46,12 @@ import com.darkwisp.app.repo.RelayHintStore
 import com.darkwisp.app.repo.RelayListRepository
 import com.darkwisp.app.repo.RelaySetRepository
 import com.darkwisp.app.repo.SigningMode
+import com.darkwisp.app.repo.CurrentRevision
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -78,9 +84,9 @@ class EventRouter(
     private val metadataFetcher: MetadataFetcher,
     private val getUserPubkey: () -> String?,
     private val getSigner: () -> NostrSigner?,
+    private val decryptScope: CoroutineScope,
     private val getFeedSubId: () -> String,
     private val getRelayFeedSubId: () -> String,
-    private val getIsTrendingFeed: () -> Boolean,
     private val onRelayFeedEventReceived: () -> Unit
 ) {
     /**
@@ -103,8 +109,44 @@ class EventRouter(
         return true
     }
 
+    private val decryptMutex = Mutex()
+    private val decryptAttempted = ConcurrentHashMap.newKeySet<String>()
+    private val waitingForSigner = ConcurrentHashMap<String, () -> Unit>()
+
+    /** Relays won't send these events again this session, so they are kept until now. */
+    fun onSignerAvailable() {
+        for (id in waitingForSigner.keys.toList()) waitingForSigner.remove(id)?.invoke()
+    }
+
+    /**
+     * Decrypts one of the account's own lists without holding up other events, since an external
+     * signer may wait for the user. Nothing is applied unless the whole list can be read.
+     */
+    private fun decryptOwnList(event: NostrEvent, apply: (List<List<String>>) -> Unit) {
+        if (event.content.isBlank()) return apply(emptyList())
+        val signer = getSigner()?.takeIf { it.pubkeyHex == event.pubkey }
+        if (signer == null) {
+            waitingForSigner[event.id] = { decryptOwnList(event, apply) }
+            return
+        }
+        if (!decryptAttempted.add(event.id)) return
+        decryptScope.launch {
+            val tags = try {
+                decryptMutex.withLock { CurrentRevision(event, signer).privateTags() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("EventRouter", "Could not decrypt own list kind=${event.kind}: ${e.javaClass.simpleName}")
+                return@launch
+            }
+            if (getUserPubkey() == event.pubkey) apply(tags)
+        }
+    }
+
     fun clearSelfDataTimestamps() {
         selfDataTimestamps.clear()
+        decryptAttempted.clear()
+        waitingForSigner.clear()
     }
 
     suspend fun processRelayEvent(event: NostrEvent, relayUrl: String, subscriptionId: String) {
@@ -114,6 +156,8 @@ class EventRouter(
         if (event.kind in intArrayOf(20, 21, 22)) {
             Log.d("GALLERY", "[EventRouter] received kind=${event.kind} id=${event.id.take(12)} pubkey=${event.pubkey.take(8)} sub=$subscriptionId relay=$relayUrl")
         }
+        // Other users' full follow lists, read by UserProfileViewModel. Too large to cache.
+        if (subscriptionId.startsWith(UserProfileViewModel.FOLLOWERS_SUB_PREFIX)) return
         if (subscriptionId == "dms") {
             if (event.kind == 1059) processGiftWrap(event, relayUrl)
             return
@@ -375,7 +419,7 @@ class EventRouter(
                     DiagnosticLogger.log("SELF_DATA", "kind=${event.kind} pubkey=${event.pubkey.take(8)} " +
                         "myPubkey=${myPubkey?.take(8)} isMine=$isMine sub=$subscriptionId relay=$relayUrl")
                 }
-                if (myPubkey != null && event.pubkey == myPubkey && isNewestSelfData(event)) {
+                if (myPubkey != null && event.pubkey == myPubkey && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
                     val relays = Nip65.parseRelayList(event)
                     if (relays.isNotEmpty()) {
                         keyRepo.saveRelays(relays)
@@ -389,7 +433,7 @@ class EventRouter(
             if (event.kind == Nip51.KIND_DM_RELAYS) {
                 relayListRepo.updateDmRelaysFromEvent(event)
                 val myPubkey = getUserPubkey()
-                if (myPubkey != null && event.pubkey == myPubkey && isNewestSelfData(event)) {
+                if (myPubkey != null && event.pubkey == myPubkey && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
                     val urls = Nip51.parseRelaySet(event)
                     keyRepo.saveDmRelays(urls)
                     relayPool.updateDmRelays(urls)
@@ -400,13 +444,13 @@ class EventRouter(
             }
             if (event.kind == Nip51.KIND_SEARCH_RELAYS) {
                 val myPubkey = getUserPubkey()
-                if (myPubkey != null && event.pubkey == myPubkey && isNewestSelfData(event)) {
+                if (myPubkey != null && event.pubkey == myPubkey && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
                     keyRepo.saveSearchRelays(Nip51.parseRelaySet(event))
                 }
             }
             if (event.kind == Nip51.KIND_BLOCKED_RELAYS) {
                 val myPubkey = getUserPubkey()
-                if (myPubkey != null && event.pubkey == myPubkey && isNewestSelfData(event)) {
+                if (myPubkey != null && event.pubkey == myPubkey && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
                     val urls = Nip51.parseRelaySet(event)
                     keyRepo.saveBlockedRelays(urls)
                     relayPool.updateBlockedUrls(urls)
@@ -414,10 +458,9 @@ class EventRouter(
             }
             if (event.kind == Nip51.KIND_MUTE_LIST) {
                 val myPubkey = getUserPubkey()
-                val s = getSigner()
-                if (myPubkey != null && event.pubkey == myPubkey) {
-                    if (s != null) muteRepo.loadFromEvent(event, s)
-                    else muteRepo.loadFromEvent(event)
+                if (myPubkey != null && event.pubkey == myPubkey && muteRepo.needsLoading(event)) {
+                    if (event.content.isNotBlank()) muteRepo.addPublicMutes(event)
+                    decryptOwnList(event) { muteRepo.loadFromEvent(event, it) }
                 }
             }
             if (event.kind == Nip51.KIND_BOOKMARK_LIST) {
@@ -434,11 +477,10 @@ class EventRouter(
             }
             if (event.kind == Nip51.KIND_FOLLOW_SET) {
                 val myPubkey = getUserPubkey()
-                val s = getSigner()
-                val decrypted = if (myPubkey != null && s != null && event.pubkey == myPubkey && event.content.isNotBlank()) {
-                    try { s.nip44Decrypt(event.content, myPubkey) } catch (_: Exception) { null }
-                } else null
-                listRepo.updateFromEvent(event, decrypted)
+                listRepo.updateFromEvent(event)
+                if (myPubkey != null && event.pubkey == myPubkey && event.content.isNotBlank()) {
+                    decryptOwnList(event) { listRepo.updateFromEvent(event, Nip51.buildPrivateContent(it)) }
+                }
             }
             if (event.kind == Nip51.KIND_INTEREST_SET) {
                 val myPubkey = getUserPubkey()
@@ -465,11 +507,10 @@ class EventRouter(
             }
             if (event.kind == Nip51.KIND_BOOKMARK_SET) {
                 val myPubkey = getUserPubkey()
-                val s = getSigner()
-                val decrypted = if (myPubkey != null && s != null && event.pubkey == myPubkey && event.content.isNotBlank()) {
-                    try { s.nip44Decrypt(event.content, myPubkey) } catch (_: Exception) { null }
-                } else null
-                bookmarkSetRepo.updateFromEvent(event, decrypted)
+                bookmarkSetRepo.updateFromEvent(event)
+                if (myPubkey != null && event.pubkey == myPubkey && event.content.isNotBlank()) {
+                    decryptOwnList(event) { bookmarkSetRepo.updateFromEvent(event, Nip51.buildPrivateContent(it)) }
+                }
             }
             if (event.kind == Nip51.KIND_RELAY_SET) {
                 relaySetRepo.updateRelaySetFromEvent(event)
@@ -525,17 +566,9 @@ class EventRouter(
                 subscriptionId == "feed-backfill"
             val isRelayFeedSub = subscriptionId == relayFeedSubId ||
                 subscriptionId == "relay-loadmore"
-            if (isRelayFeedSub && subscriptionId.startsWith("trending-users-")) {
-                // Kind 0 events collected directly by subscribeTrendingUsers() — skip feed routing
-                return
-            }
             if (isRelayFeedSub) {
                 eventRepo.cacheEvent(event)
-                if (getIsTrendingFeed()) {
-                    eventRepo.addTrendingFeedEvent(event)
-                } else {
-                    eventRepo.addRelayFeedEvent(event)
-                }
+                eventRepo.addRelayFeedEvent(event)
                 onRelayFeedEventReceived()
                 eventRepo.addEventRelay(event.id, relayUrl)
                 if (event.kind == 1 || event.kind == 30023) {

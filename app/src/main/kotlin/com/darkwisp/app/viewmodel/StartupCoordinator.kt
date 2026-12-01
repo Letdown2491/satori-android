@@ -34,7 +34,6 @@ import com.darkwisp.app.repo.MuteRepository
 import com.darkwisp.app.repo.Nip05Repository
 import com.darkwisp.app.repo.NotificationRepository
 import com.darkwisp.app.repo.NwcRepository
-import com.darkwisp.app.repo.SparkRepository
 import com.darkwisp.app.repo.WalletModeRepository
 import com.darkwisp.app.repo.PinRepository
 import com.darkwisp.app.repo.ProfileRepository
@@ -96,7 +95,6 @@ class StartupCoordinator(
     private val relayInfoRepo: RelayInfoRepository,
     private val nip05Repo: Nip05Repository,
     private val nwcRepo: NwcRepository,
-    private val sparkRepo: SparkRepository,
     private val walletModeRepo: WalletModeRepository,
     private val dmRepo: DmRepository,
     private val liveStreamRepo: LiveStreamRepository?,
@@ -280,8 +278,9 @@ class StartupCoordinator(
         // Publish anon profile so the generated name appears on the network
         val anonName = keyRepo.getAnonSessionName()
         if (anonName != null) {
-            val s = getSigner()
-            if (s != null) {
+            // The saved name can outlive the session, so never publish it with another account's key.
+            val s = getSigner()?.takeIf { it.pubkeyHex == keyRepo.getAnonSessionPubkey() }
+            if (s != null && s.pubkeyHex != keyRepo.getPubkeyHex()) {
                 scope.launch {
                     delay(2_000) // let relay connections settle
                     try {
@@ -323,7 +322,6 @@ class StartupCoordinator(
         deletedEventsRepo.reload(newPubkey)
         interestRepo.reload(newPubkey)
         nwcRepo.reload(newPubkey)
-        sparkRepo.reload(newPubkey)
         walletModeRepo.reload(newPubkey)
         relayScoreBoard.reload(newPubkey)
         healthTracker.reload(newPubkey)
@@ -832,17 +830,13 @@ class StartupCoordinator(
             val cachedUrl = if (urlFile.exists()) urlFile.readText() else null
             if (localFile == null || cachedUrl != profile.picture) {
                 scope.launch {
-                    profileRepo.cacheAvatar(myPubkey, profile.picture)
-                    urlFile.writeText(profile.picture)
+                    // Only remember the URL if it worked, so a failed download is tried again
+                    if (profileRepo.cacheAvatar(myPubkey, profile.picture)) {
+                        urlFile.writeText(profile.picture)
+                    }
                 }
             }
         }
-
-        // Apply default DM relays if the user has none set (e.g. new account or never configured).
-        // This must be a suspend call — kind 10050 events from the self-data subscription may
-        // still be buffered in EventRouter's processing loop even after EOSE, so we wait
-        // reactively for them to arrive before concluding the user has no DM relays.
-        applyDefaultDmRelaysIfEmpty(myPubkey)
 
         // Seed NotificationRepository from ObjectBox before subscribing to relays —
         // kinds 1, 6, 7, 9735 are already persisted, so cached notifications appear
@@ -872,74 +866,6 @@ class StartupCoordinator(
 
         // DMs and notifications are not feed-blocking — fire and forget
         subscribeDmsAndNotifications(myPubkey)
-    }
-
-    /**
-     * If the user has no DM relays after fetching self-data, apply defaults and broadcast.
-     *
-     * The self-data subscription already requests kind 10050 from indexer relays, but events
-     * are processed asynchronously by EventRouter. We must wait for that processing to
-     * complete before concluding the user has no DM relays. Additionally, we query the
-     * user's write relays (outbox) as a second source in case indexers don't have it.
-     */
-    private suspend fun applyDefaultDmRelaysIfEmpty(myPubkey: String) {
-        // Fast path: already have DM relays from local storage (previous session) or
-        // from EventRouter processing the self-data response.
-        if (keyRepo.getDmRelays().isNotEmpty()) {
-            Log.d("StartupCoord", "DM relays already set: ${keyRepo.getDmRelays()}")
-            return
-        }
-
-        // The kind 10050 event may still be buffered in EventRouter's processing loop
-        // even though EOSE arrived. Also query the user's write relays as a fallback
-        // source — indexer relays may not have the latest kind 10050.
-        val writeRelayUrls = relayPool.getWriteRelayUrls()
-        if (writeRelayUrls.isNotEmpty()) {
-            val dmRelayFilter = Filter(kinds = listOf(Nip51.KIND_DM_RELAYS), authors = listOf(myPubkey), limit = 1)
-            val reqMsg = ClientMessage.req("dm-relay-check", listOf(dmRelayFilter))
-            for (url in writeRelayUrls) {
-                relayPool.sendToRelayOrEphemeral(url, reqMsg)
-            }
-        }
-
-        // Wait reactively for DM relays to arrive from either source.
-        val arrived = withTimeoutOrNull(8_000) {
-            keyRepo.dmRelaysFlow.first { it.isNotEmpty() }
-        }
-
-        // Clean up the fallback subscription
-        subManager.closeSubscription("dm-relay-check")
-
-        if (arrived != null) {
-            Log.d("StartupCoord", "DM relays arrived during wait: $arrived")
-            return
-        }
-
-        // After thorough checking, user genuinely has no DM relays — apply defaults.
-        // Double-check one more time in case of a late arrival.
-        if (keyRepo.getDmRelays().isNotEmpty()) {
-            Log.d("StartupCoord", "DM relays arrived just before default application: ${keyRepo.getDmRelays()}")
-            return
-        }
-
-        val defaults = RelayConfig.DEFAULT_DM_RELAYS
-        keyRepo.saveDmRelays(defaults)
-        relayPool.updateDmRelays(defaults)
-        Log.d("StartupCoord", "Applied default DM relays: $defaults")
-
-        // Publish kind 10050 so other clients and relays know our DM relays
-        val s = getSigner() ?: return
-        scope.launch {
-            val tags = Nip51.buildRelaySetTags(defaults)
-            val event = s.signEvent(kind = Nip51.KIND_DM_RELAYS, content = "", tags = tags)
-            val msg = ClientMessage.event(event)
-            relayPool.sendToWriteRelays(msg)
-            relayPool.sendToDmRelays(msg)
-            for (url in RelayConfig.DEFAULT_INDEXER_RELAYS) {
-                relayPool.sendToRelayOrEphemeral(url, msg)
-            }
-            Log.d("StartupCoord", "Published default DM relay list (kind ${Nip51.KIND_DM_RELAYS})")
-        }
     }
 
     /**

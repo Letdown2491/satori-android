@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import com.darkwisp.app.nostr.Nip51
 import com.darkwisp.app.nostr.NostrEvent
 import com.darkwisp.app.nostr.RelaySet
-import com.darkwisp.app.relay.RelayConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
@@ -59,60 +58,6 @@ class RelaySetRepository(private val context: Context, pubkeyHex: String? = null
     }
 
     fun isFavorite(url: String): Boolean = url in _favoriteRelays.value
-
-    fun addFavorite(url: String): List<String> {
-        val current = _favoriteRelays.value.toMutableList()
-        val normalized = url.trim().trimEnd('/')
-        if (normalized !in current) current.add(normalized)
-        _favoriteRelays.value = current
-        saveFavoritesToPrefs(current)
-        return current
-    }
-
-    fun removeFavorite(url: String): List<String> {
-        val current = _favoriteRelays.value.toMutableList()
-        current.remove(url.trim().trimEnd('/'))
-        _favoriteRelays.value = current
-        saveFavoritesToPrefs(current)
-        return current
-    }
-
-    fun addRelayToSet(url: String, dTag: String): RelaySet? {
-        val owner = ownerPubkey ?: return null
-        val key = "$owner:$dTag"
-        val existing = relaySets[key] ?: return null
-        val normalized = url.trim().trimEnd('/')
-        if (normalized in existing.relays) return existing
-        val updated = existing.copy(relays = existing.relays + normalized)
-        relaySets[key] = updated
-        refreshOwnSets()
-        return updated
-    }
-
-    fun removeRelayFromSet(url: String, dTag: String): RelaySet? {
-        val owner = ownerPubkey ?: return null
-        val key = "$owner:$dTag"
-        val existing = relaySets[key] ?: return null
-        val updated = existing.copy(relays = existing.relays - url.trim().trimEnd('/'))
-        relaySets[key] = updated
-        refreshOwnSets()
-        return updated
-    }
-
-    fun createRelaySet(name: String, relays: Set<String>, dTag: String? = null): RelaySet? {
-        val owner = ownerPubkey ?: return null
-        val tag = dTag ?: name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
-        val set = RelaySet(
-            pubkey = owner,
-            dTag = tag,
-            name = name,
-            relays = relays.map { it.trim().trimEnd('/') }.filter { RelayConfig.isValidUrl(it) }.toSet(),
-            createdAt = System.currentTimeMillis() / 1000
-        )
-        relaySets["$owner:$tag"] = set
-        refreshOwnSets()
-        return set
-    }
 
     fun removeRelaySet(dTag: String) {
         val owner = ownerPubkey ?: return

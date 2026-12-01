@@ -3,11 +3,15 @@ package com.darkwisp.app.viewmodel
 import com.darkwisp.app.nostr.ClientMessage
 import com.darkwisp.app.nostr.CustomEmoji
 import com.darkwisp.app.nostr.Filter
-import com.darkwisp.app.nostr.Nip02
 import com.darkwisp.app.nostr.Nip13
 import com.darkwisp.app.nostr.Nip25
 import com.darkwisp.app.nostr.Nip30
 import com.darkwisp.app.nostr.Nip51
+import com.darkwisp.app.nostr.TagEdits
+import com.darkwisp.app.nostr.TagEdits.eventTag
+import com.darkwisp.app.repo.CurrentRevision
+import com.darkwisp.app.repo.Replacement
+import com.darkwisp.app.repo.ReplaceableEventSaver
 import com.darkwisp.app.nostr.NostrEvent
 import com.darkwisp.app.nostr.NostrSigner
 import com.darkwisp.app.nostr.Nip18
@@ -33,13 +37,10 @@ import com.darkwisp.app.repo.ZapSender
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 
@@ -64,6 +65,7 @@ class SocialActionManager(
     private val interfacePrefs: InterfacePreferences,
     private val relayListRepo: RelayListRepository,
     private val scope: CoroutineScope,
+    private val saver: ReplaceableEventSaver,
     private val getSigner: () -> NostrSigner?,
     private val getUserPubkey: () -> String?
 ) {
@@ -82,146 +84,78 @@ class SocialActionManager(
     private val _reactionSent = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
     val reactionSent: SharedFlow<Unit> = _reactionSent
 
-    // Non-null while the first-follow confirmation dialog is visible (holds the target pubkey).
-    private val _pendingFirstFollow = MutableStateFlow<String?>(null)
-    val pendingFirstFollow: StateFlow<String?> = _pendingFirstFollow
-
-    // False while we are still checking relays; true once the check confirms no existing list.
-    private val _firstFollowCheckDone = MutableStateFlow(false)
-    val firstFollowCheckDone: StateFlow<Boolean> = _firstFollowCheckDone
-
-    private var followCheckJob: Job? = null
+    /** Accounts waiting for confirmation that a new follow list should be created. */
+    private val _pendingFirstFollow = MutableStateFlow<Set<String>>(emptySet())
+    val pendingFirstFollow: StateFlow<Set<String>> = _pendingFirstFollow
 
     fun toggleFollow(pubkey: String) {
-        val s = getSigner() ?: return
-        val isCurrentlyFollowing = contactRepo.isFollowing(pubkey)
-        val currentList = contactRepo.getFollowList()
-
-        if (!isCurrentlyFollowing && currentList.isEmpty()) {
-            // Show the dialog immediately so the follow is blocked, then check relays in background.
-            _pendingFirstFollow.value = pubkey
-            _firstFollowCheckDone.value = false
-
-            followCheckJob?.cancel()
-            followCheckJob = scope.launch {
-                val relayList = fetchMyFollowListFromRelays()
-                if (_pendingFirstFollow.value == null) return@launch // user already dismissed
-                if (!relayList.isNullOrEmpty()) {
-                    // Relay returned an existing follow list — add and publish silently.
-                    _pendingFirstFollow.value = null
-                    _firstFollowCheckDone.value = false
-                    val newList = Nip02.addFollow(relayList, pubkey)
-                    val tags = Nip02.buildFollowTags(newList)
-                    val event = s.signEvent(kind = 3, content = "", tags = tags)
-                    relayPool.sendToWriteRelays(ClientMessage.event(event))
-                    contactRepo.updateFromEvent(event)
-                } else {
-                    // Confirmed no existing list — let user decide.
-                    _firstFollowCheckDone.value = true
-                }
+        if (contactRepo.isFollowing(pubkey)) {
+            saver.save(3, onSaved = { contactRepo.updateFromEvent(it.event) }) {
+                TagEdits.removePublic(it, "p", setOf(pubkey))
             }
-            return
-        }
-
-        val newList = if (isCurrentlyFollowing) {
-            Nip02.removeFollow(currentList, pubkey)
         } else {
-            Nip02.addFollow(currentList, pubkey)
-        }
-        val tags = Nip02.buildFollowTags(newList)
-        scope.launch {
-            val event = s.signEvent(kind = 3, content = "", tags = tags)
-            relayPool.sendToWriteRelays(ClientMessage.event(event))
-            contactRepo.updateFromEvent(event)
+            follow(setOf(pubkey), create = false)
         }
     }
 
+    fun followAll(pubkeys: Set<String>) = follow(pubkeys, create = false)
+
     fun confirmFirstFollow() {
-        val pubkey = _pendingFirstFollow.value ?: return
-        _pendingFirstFollow.value = null
-        _firstFollowCheckDone.value = false
-        followCheckJob?.cancel()
-        followCheckJob = null
-        val s = getSigner() ?: return
-        val currentList = contactRepo.getFollowList()
-        val newList = Nip02.addFollow(currentList, pubkey)
-        val tags = Nip02.buildFollowTags(newList)
-        scope.launch {
-            val event = s.signEvent(kind = 3, content = "", tags = tags)
-            relayPool.sendToWriteRelays(ClientMessage.event(event))
-            contactRepo.updateFromEvent(event)
-        }
+        val pubkeys = _pendingFirstFollow.value
+        _pendingFirstFollow.value = emptySet()
+        follow(pubkeys, create = true)
     }
 
     fun dismissFirstFollow() {
-        _pendingFirstFollow.value = null
-        _firstFollowCheckDone.value = false
-        followCheckJob?.cancel()
-        followCheckJob = null
+        _pendingFirstFollow.value = emptySet()
     }
 
-    private suspend fun fetchMyFollowListFromRelays(): List<Nip02.FollowEntry>? {
-        val myPubkey = getUserPubkey() ?: return null
-        val subId = "check-fl-${myPubkey.take(8)}"
-        relayPool.sendToReadRelays(ClientMessage.req(subId, Filter(kinds = listOf(3), authors = listOf(myPubkey), limit = 1)))
-        val result = withTimeoutOrNull(5_000) {
-            contactRepo.followList.first { it.isNotEmpty() }
+    private fun follow(pubkeys: Set<String>, create: Boolean) {
+        if (pubkeys.isEmpty()) return
+        saver.save(
+            3,
+            create = create,
+            // Only reached when enough relays answered and none has a follow list.
+            onMissing = { _pendingFirstFollow.value = pubkeys },
+            onSaved = { contactRepo.updateFromEvent(it.event) }
+        ) { current -> TagEdits.addPublic(current, pubkeys.map { listOf("p", it) }) }
+    }
+
+    fun blockUser(pubkey: String) = editMutes(
+        onSaved = {
+            eventRepo.purgeUser(pubkey)
+            notifRepo.purgeUser(pubkey)
+            dmRepo.purgeUser(pubkey)
         }
-        relayPool.closeOnAllRelays(subId)
-        return result
+    ) { TagEdits.addPrivate(it, listOf(listOf("p", pubkey))) }
+
+    fun unblockUser(pubkey: String) = editMutes { TagEdits.remove(it, "p", setOf(pubkey)) }
+
+    fun addMutedWord(word: String) = editMutes(onSaved = { eventRepo.purgeMutedWords() }) {
+        TagEdits.addPrivate(it, listOf(listOf("word", word.lowercase())))
     }
 
-    fun followAll(pubkeys: Set<String>) {
-        val s = getSigner() ?: return
-        var currentList = contactRepo.getFollowList()
-        for (pk in pubkeys) {
-            if (!contactRepo.isFollowing(pk)) {
-                currentList = Nip02.addFollow(currentList, pk)
-            }
-        }
-        val tags = Nip02.buildFollowTags(currentList)
-        scope.launch {
-            val event = s.signEvent(kind = 3, content = "", tags = tags)
-            relayPool.sendToWriteRelays(ClientMessage.event(event))
-            contactRepo.updateFromEvent(event)
-        }
+    fun removeMutedWord(word: String) = editMutes { current ->
+        // Other clients may have saved the word with different capitalization.
+        val spellings = (current.tags + current.privateTags())
+            .filter { it.size >= 2 && it[0] == "word" && it[1].equals(word, ignoreCase = true) }
+            .mapTo(mutableSetOf()) { it[1] }
+        TagEdits.remove(current, "word", spellings)
     }
 
-    fun blockUser(pubkey: String) {
-        muteRepo.blockUser(pubkey)
-        eventRepo.purgeUser(pubkey)
-        notifRepo.purgeUser(pubkey)
-        dmRepo.purgeUser(pubkey)
-        publishMuteList()
-    }
-
-    fun unblockUser(pubkey: String) {
-        muteRepo.unblockUser(pubkey)
-        publishMuteList()
-    }
+    /** Every mute edit reads the private tags, so a save always has the complete list. */
+    private fun editMutes(
+        onSaved: () -> Unit = {},
+        transform: suspend (CurrentRevision) -> Replacement?
+    ) = saver.save(Nip51.KIND_MUTE_LIST, create = true, onSaved = { saved ->
+        saved.privateTags?.let { muteRepo.loadFromEvent(saved.event, it) }
+        onSaved()
+    }, transform = transform)
 
     fun muteThread(rootEventId: String) {
         muteRepo.muteThread(rootEventId)
         notifRepo.purgeThread(rootEventId)
         eventRepo.purgeThread(rootEventId)
-    }
-
-    fun updateMutedWords() {
-        // Drop now-matching notes from the live feed before re-publishing,
-        // since mute filtering otherwise only happens at ingest — without
-        // this, already-displayed posts stay until the feed is refetched.
-        eventRepo.purgeMutedWords()
-        publishMuteList()
-    }
-
-    private fun publishMuteList() {
-        val s = getSigner() ?: return
-        scope.launch {
-            val privateJson = Nip51.buildMuteListContent(muteRepo.getBlockedPubkeys(), muteRepo.getMutedWords())
-            val encrypted = s.nip44Encrypt(privateJson, s.pubkeyHex)
-            val event = s.signEvent(kind = Nip51.KIND_MUTE_LIST, content = encrypted, tags = emptyList())
-            relayPool.sendToWriteRelays(ClientMessage.event(event))
-        }
     }
 
     /**
@@ -372,22 +306,10 @@ class SocialActionManager(
     }
 
     fun togglePin(eventId: String) {
-        if (pinRepo.isPinned(eventId)) {
-            pinRepo.unpinEvent(eventId)
-        } else {
-            pinRepo.pinEvent(eventId)
-        }
-        publishPinList()
-    }
-
-    private fun publishPinList() {
-        val s = getSigner() ?: return
-        val ids = pinRepo.getPinnedIds()
-        val hints = eventRepo.getRelayHintsForEvents(ids)
-        val tags = Nip51.buildPinListTags(ids, relayHints = hints)
-        scope.launch {
-            val event = s.signEvent(kind = Nip51.KIND_PIN_LIST, content = "", tags = tags)
-            relayPool.sendToWriteRelays(ClientMessage.event(event))
+        val pinned = pinRepo.isPinned(eventId)
+        val tag = eventTag(eventId, eventRepo.getRelayHintsForEvents(setOf(eventId)))
+        saver.save(Nip51.KIND_PIN_LIST, create = !pinned, onSaved = { pinRepo.loadFromEvent(it.event) }) {
+            if (pinned) TagEdits.removePublic(it, "e", setOf(eventId)) else TagEdits.addPublic(it, listOf(tag))
         }
     }
 

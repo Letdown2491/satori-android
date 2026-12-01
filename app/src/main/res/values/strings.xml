@@ -12,7 +12,7 @@
     <string name="drawer_set_up_wallet">Set up wallet</string>
     <string name="drawer_feeds">Feeds</string>
     <string name="drawer_lists">Lists</string>
-    <string name="drawer_drafts">Drafts &amp; Scheduled</string>
+    <string name="drawer_drafts">Drafts</string>
     <string name="drawer_settings">Settings</string>
     <string name="drawer_interface">Interface</string>
     <string name="drawer_relays">Relays</string>
@@ -54,10 +54,8 @@
     <!-- Splash Screen -->
     <string name="splash_create_account">Create Account</string>
     <string name="splash_log_in">Log In</string>
-    <string name="splash_people_online">%d people online now</string>
     <string name="online_now">Online Now</string>
     <string name="online_in_network">%d online in your network</string>
-    <string name="online_all_nostr">%d online across all of Nostr</string>
     <string name="cd_wisp_logo">Dark Wisp logo</string>
 
     <!-- Auth Screen -->
@@ -70,6 +68,14 @@
     <string name="auth_tagline">a wee interface to scroll posts</string>
     <string name="auth_hide_key">Hide key</string>
     <string name="auth_show_key">Show key</string>
+    <string name="remove_saved_key_title">Delete the saved private key?</string>
+    <string name="remove_saved_key_text_signer">This account\'s private key (nsec) is saved in this app. If you sign in with a signer app, the saved copy will be deleted. Make sure you have a backup first, because nobody can recover a lost key.</string>
+    <string name="remove_saved_key_text_read_only">This account\'s private key (nsec) is saved in this app. If you sign in with only the public key, the saved copy will be deleted and you won\'t be able to post. Make sure you have a backup first, because nobody can recover a lost key.</string>
+    <string name="remove_saved_key_confirm">Delete key and sign in</string>
+    <string name="btn_copy_private_key">Copy private key</string>
+    <string name="discard_account_title">Remove this account?</string>
+    <string name="discard_account_text">Setup isn\'t finished. If you go back, this account and any private key saved for it will be removed from this phone. Without a backup, the key can\'t be recovered. Your other accounts won\'t be affected.</string>
+    <string name="discard_account_confirm">Remove account</string>
     <string name="auth_read_only_notice">Logged in read-only with a public key. You can browse, but posting and reactions are disabled.</string>
 
     <!-- Buttons -->
@@ -91,8 +97,6 @@
     <string name="compose_publishing">Publishing…</string>
     <string name="compose_uploading">Uploading…</string>
     <string name="compose_mining">Mining in progress…</string>
-    <string name="compose_scheduling">Scheduling…</string>
-    <string name="compose_schedule_post">Schedule Post</string>
     <string name="compose_post_now">Post now (%d)</string>
     <string name="compose_replying_to">Replying to </string>
     <string name="content_marked_nsfw">Marked as NSFW</string>
@@ -212,7 +216,6 @@
     <string name="tab_for_you">For You</string>
     <string name="tab_follows">Follows</string>
     <string name="tab_extended">Extended</string>
-    <string name="tab_trending">Trending</string>
     <string name="tab_relay">Relay</string>
     <string name="tab_list">List</string>
     <string name="tab_hashtags">Hashtags</string>
@@ -426,8 +429,6 @@
     <string name="cd_show_balance">Show balance</string>
     <string name="cd_hide_balance">Hide balance</string>
     <string name="cd_transaction_history">Transaction History</string>
-    <string name="cd_spark">Spark</string>
-    <string name="cd_breez">Breez</string>
     <string name="cd_add_members">Add Members</string>
     <string name="cd_already_added">Already added</string>
     <string name="cd_close">Close</string>
@@ -443,7 +444,7 @@
     <string name="onboarding_quick_follow">Quick follow</string>
     <string name="onboarding_long_press_hint">Long-press any profile picture to follow or unfollow</string>
     <string name="onboarding_try_it">Try it — long-press the picture above</string>
-    <string name="onboarding_lightning_wallet_info">Dark Wisp supports zaps with an embedded Lightning wallet or Nostr Wallet Connect. You can set this up anytime from the Wallet screen.</string>
+    <string name="onboarding_lightning_wallet_info">Dark Wisp supports zaps with Nostr Wallet Connect. You can set this up anytime from the Wallet screen.</string>
     <string name="onboarding_setting_things_up">Setting things up</string>
     <string name="onboarding_youre_all_set">You\'re all set!</string>
     <string name="onboarding_mapping_graph">Mapping your social graph…</string>
@@ -483,7 +484,6 @@
     <string name="wallet_recommended">Recommended wallets</string>
     <string name="wallet_connecting">Connecting…</string>
     <string name="wallet_lightning_address_setup">Set up your Lightning Address</string>
-    <string name="wallet_get_username">Get a username@breez.tips address</string>
     <string name="wallet_tap_to_reveal">Tap to reveal</string>
     <string name="dm_decrypting">Decrypting messages…</string>
     <string name="dm_mining">Mining…</string>
@@ -580,14 +580,6 @@
     <string name="translate_tap_to_reveal">Tap to reveal</string>
     <string name="translate_show_more">Show more</string>
     <string name="translate_show_less">Show less</string>
-    <string name="translate_show_original">Show Original</string>
-    <string name="translate_show_translation">Show Translation</string>
-    <string name="translate_same_language">Same Language</string>
-    <string name="translate_translate">Translate</string>
-    <string name="translate_detecting_language">Detecting language…</string>
-    <string name="translate_downloading_model">Downloading language model…</string>
-    <string name="translate_translating">Translating…</string>
-    <string name="translate_translated_from">Translated from %s</string>
 
     <!-- Errors / Alerts -->
     <string name="error_social_graph_required">Social graph required</string>
@@ -669,11 +661,6 @@
     <string name="profile_tab_followers">Followers</string>
     <string name="profile_tab_groups">Chat Rooms</string>
     <string name="profile_tab_relays">Relays</string>
-    <string name="profile_sort_recent">Recent</string>
-    <string name="profile_sort_likes">Likes</string>
-    <string name="profile_sort_reposts">Reposts</string>
-    <string name="profile_sort_zaps">Zaps</string>
-    <string name="profile_sort_replies">Replies</string>
     <string name="profile_edit">Edit Profile</string>
     <string name="profile_follows_you">Follows you</string>
     <string name="profile_copy_json">Copy Profile JSON</string>
@@ -696,22 +683,14 @@
     <string name="profile_send_message">Send message</string>
     <string name="profile_pay">Pay</string>
     <string name="profile_pay_zap">Profile Zap</string>
-    <string name="profile_pay_offer">Pay CLINK Offer</string>
     <string name="profile_search_notes">Search notes</string>
-    <string name="profile_crawling_still">Still crawling or account too new</string>
-    <string name="profile_crawling_no_results">No ranked results yet. Check back later.</string>
 
     <!-- Drafts & Scheduled -->
-    <string name="drafts_scheduled_title">Drafts &amp; Scheduled</string>
-    <string name="drafts_tab">Drafts</string>
-    <string name="scheduled_tab">Scheduled</string>
     <string name="no_drafts_saved">No drafts saved</string>
-    <string name="no_scheduled_posts">No scheduled posts</string>
     <string name="draft_label">Draft</string>
     <string name="reply_label">Reply</string>
     <string name="delete_draft">Delete draft</string>
     <string name="empty_content">(empty)</string>
-    <string name="remove_from_schedule">Remove from schedule</string>
 
     <!-- Diagnostics -->
     <string name="diagnostics_title">Diagnostics</string>
@@ -724,11 +703,8 @@
     <!-- Compose Errors -->
     <string name="error_post_empty">Post cannot be empty</string>
     <string name="error_not_logged_in">Not logged in</string>
-    <string name="error_schedule_date_required">Pick a date and time to schedule</string>
-    <string name="error_schedule_future">Scheduled time must be in the future</string>
     <string name="error_publish_failed">Failed to publish: %s</string>
     <string name="error_poll_options">Poll needs at least 2 options</string>
-    <string name="error_scheduler_relay">Could not connect to scheduler relay</string>
     <string name="error_no_relays_connected">No relays connected — note was not published</string>
     <string name="error_publish_unconfirmed">No relay confirmed your note. Check your connection and tap Publish to retry.</string>
 
@@ -739,13 +715,9 @@
     <string name="wallet_connect_wallet">Connect a Wallet</string>
     <string name="wallet_choose_how">Choose how to connect a Lightning wallet for sending and receiving sats.</string>
     <string name="wallet_create_new">Create a New Wallet</string>
-    <string name="wallet_create_description">Create a new wallet directly in Dark Wisp, funds are secured by Spark providers</string>
     <string name="wallet_nwc_description">Connect an external Lightning wallet using a NWC connection string.</string>
     <string name="wallet_connect_title">Connect a wallet</string>
     <string name="wallet_connect_subtitle">Send and receive Lightning payments, and zap anyone on Nostr.</string>
-    <string name="wallet_spark_title">Spark wallet</string>
-    <string name="wallet_spark_subtitle">Self-custody, embedded. Use your default wallet or restore from seed/relays.</string>
-    <string name="wallet_spark_subtitle_recommended">Self-custody, embedded. Recommended.</string>
     <string name="wallet_nwc_title">Nostr Wallet Connect</string>
     <string name="wallet_nwc_subtitle">Paste a connection string from Alby, Zeus, Rizful, Minibits, etc.</string>
     <string name="wallet_nwc_paste_prompt">Paste the connection string from your NWC-compatible wallet.</string>
@@ -756,20 +728,12 @@
     <string name="wallet_nwc_restore_body">A connection backed up on %1$s is available. Restore it to reconnect without pasting a string.</string>
     <string name="wallet_nwc_restore_action">Restore connection</string>
     <string name="wallet_nwc_backup_footer">Connecting saves an encrypted backup to your Nostr relays so you can restore this connection on other devices.</string>
-    <string name="spark_setup_subtitle">Self-custodial Lightning, powered by Spark and Breez.</string>
-    <string name="wallet_create_title">Create new wallet</string>
-    <string name="wallet_create_subtitle">Generate a fresh 12-word seed phrase</string>
-    <string name="wallet_restore_seed_title">Restore from seed phrase</string>
-    <string name="wallet_restore_seed_subtitle">12 words from a Spark-based wallet</string>
-    <string name="wallet_restore_relays_title">Restore from relays</string>
-    <string name="wallet_restore_relays_subtitle">Encrypted backup from another device</string>
     <string name="wallet_close">Close</string>
     <string name="wallet_nwc_connection_string">NWC Connection String</string>
     <string name="wallet_connect">Connect</string>
-    <string name="wallet_set_up_lightning">Set up your Lightning Address</string>
     <string name="wallet_send">Send</string>
     <string name="wallet_receive">Receive</string>
-    <string name="wallet_lightning_address_invoice">Lightning address, invoice, or CLINK offer</string>
+    <string name="wallet_lightning_address_invoice">Lightning address or invoice</string>
     <string name="wallet_paste">Paste</string>
     <string name="wallet_scan_qr">Scan QR</string>
     <string name="wallet_gallery">Gallery</string>
@@ -793,7 +757,6 @@
     <string name="wallet_received">Received</string>
     <string name="wallet_sent">Sent</string>
     <string name="wallet_fee">fee: %,d sats</string>
-    <string name="wallet_spark_sdk">SDK v%s</string>
     <string name="wallet_not_supported">Not supported by your wallet</string>
     <string name="wallet_creating_invoice">Creating invoice…</string>
     <string name="wallet_receive_invoice_tab">Invoice</string>
@@ -813,20 +776,12 @@
     <string name="wallet_copy_address">Copy address</string>
     <string name="wallet_share_address">Share address</string>
     <string name="wallet_share">Share</string>
-    <string name="wallet_send_input_hint_onchain">Lightning address, invoice, or CLINK offer</string>
     <!-- Generic actions -->
     <string name="retry">Retry</string>
     <string name="cancel">Cancel</string>
     <string name="done">Done</string>
-    <string name="wallet_backup_missing_title">Wallet backup not found</string>
-    <string name="wallet_backup_missing_body">Your wallet recovery phrase is not backed up to any relay. If you lose this device, you could lose your funds.</string>
-    <string name="wallet_backup_now">Backup Now</string>
-    <string name="wallet_seed_not_viewed_title">Back up your recovery phrase</string>
-    <string name="wallet_seed_not_viewed_body">You haven\'t viewed your recovery phrase yet. Write it down to protect your funds.</string>
-    <string name="wallet_view_seed">View Recovery Phrase</string>
     <string name="wallet_powered_by">Powered by</string>
     <string name="wallet_welcome_title">Secured by your Nostr key</string>
-    <string name="wallet_welcome_body">Restores on any device when you sign in. Tap to also save your seed phrase as a backup.</string>
     <string name="wallet_recent">Recent</string>
     <string name="wallet_view_all">View all</string>
 
@@ -913,33 +868,16 @@
     <string name="msg_assign_role">Set roles for %s. Leave empty to revoke admin status.</string>
     <string name="cd_assign_role">Assign role</string>
 
-    <!-- Fiat mode -->
-    <string name="drawer_fiat_mode">Fiat Mode</string>
-    <string name="fiat_settings_title">Fiat Mode</string>
-    <string name="fiat_settings_description">Show zap and wallet amounts in a fiat currency instead of satoshis. Rates are fetched once when the app starts — this is an approximation, not real‑time pricing.</string>
-    <string name="fiat_settings_enable">Enable Fiat Mode</string>
-    <string name="fiat_settings_enable_subtitle">Display amounts in your chosen currency across the app.</string>
-    <string name="fiat_settings_currency">Currency</string>
-    <string name="fiat_settings_rates_updated">Rates updated %1$s</string>
-    <string name="fiat_settings_rates_never">Rates not yet fetched</string>
-    <string name="fiat_settings_refresh">Refresh</string>
-    <string name="fiat_settings_rate_line">1 BTC ≈ %1$s %2$,.2f</string>
 
     <string name="zap_send_money">Send Money</string>
     <string name="zap_x_amount">Send %1$s</string>
 
     <string name="amount_sats_format">%1$s sats</string>
-    <string name="wallet_fee_money">fee: %1$s</string>
-    <string name="wallet_seed_spark_only">This recovery phrase is specific to Spark wallets. It will not work with other wallet apps.</string>
     <string name="wallet_generate_invoice">Generate invoice</string>
-    <string name="wallet_use_default">Use my default wallet</string>
     <string name="wallet_default_subtitle">Derived from your Nostr key — no extra backup needed.</string>
-    <string name="wallet_more_options">More options</string>
     <string name="wallet_switch_wallet">Switch to a different wallet</string>
-    <string name="wallet_switch_wallet_body">Disconnect this wallet so you can use your default wallet or restore a different one. Your funds stay safe — you can reconnect this wallet anytime by entering its recovery phrase.</string>
     <string name="wallet_disconnect_section">Disconnect Wallet</string>
-    <string name="wallet_switch_wallet_caption">Your default wallet is linked to your key and can always be restored. Switching connects a different wallet instead.</string>
-    <string name="wallet_default_seed_info">This wallet is derived from your Nostr key, so the phrase below is just for export to other wallet apps. You don\'t need to back it up — your nsec is the backup.</string>
+    <string name="wallet_switch_wallet_caption">This removes the connection from this device. You can then connect a different wallet.</string>
     <!-- NIP-92 imeta image descriptions (alt text) -->
     <string name="alt_badge">ALT</string>
     <string name="alt_description_title">Description</string>
@@ -954,4 +892,15 @@
     <string name="alt_editor_clear">Clear description</string>
 
     <string name="btn_undo_repost">Undo repost</string>
+    <string name="first_follow_title">No follow list found</string>
+    <string name="first_follow_text">Your relays answered and none of them has a follow list for you. Only continue if you have never followed anyone before.</string>
+    <string name="first_follow_confirm">Create follow list</string>
+    <string name="save_could_not_load">Not saved. Couldn\'t load the latest version from enough relays. Try again later.</string>
+    <string name="save_does_not_exist">Not saved. This list wasn\'t found on your relays.</string>
+    <string name="save_already_exists">Not saved. A list with this name already exists.</string>
+    <string name="save_could_not_decrypt">Not saved. The private part of this list couldn\'t be decrypted.</string>
+    <string name="save_declined">Not saved. The request was declined in your signer.</string>
+    <string name="save_kept_changing">Not saved. This was changed somewhere else at the same time. Try again.</string>
+    <string name="save_unconfirmed">No relay confirmed the change. Check it before trying again.</string>
+    <string name="save_failed">Not saved. Something went wrong.</string>
 </resources>

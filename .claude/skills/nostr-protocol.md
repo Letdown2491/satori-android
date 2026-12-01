@@ -1,4 +1,4 @@
-# Nostr Protocol — Wisp Development Skill
+# Nostr protocol guide for Satori
 
 ## Local NIP Reference
 
@@ -81,86 +81,29 @@ are prerequisites.
 ["r", <relay-url>, <read|write>]          # Relay (NIP-65)
 ```
 
-## Wisp Codebase: Existing Nostr Implementation
+## In the Satori code
 
-### Protocol Layer (`app/src/main/kotlin/com/wisp/app/nostr/`)
+See [CONTRIBUTING.md](../../CONTRIBUTING.md) for the folders and code rules, and [CLAUDE.md](../../CLAUDE.md) for how relays, signing and edits work.
 
-| File | Purpose | Key Types |
-|------|---------|-----------|
-| `Event.kt` | Core event model + signing | `NostrEvent` data class, `NostrEvent.create()`, `computeId()` |
-| `Keys.kt` | Key generation + Schnorr signing | `Keys` object, `Keypair` data class, `Keys.generate()`, `Keys.sign()` |
-| `Filter.kt` | Subscription filters | `Filter` data class, `toJsonObject()` |
-| `ClientMessage.kt` | Client->relay messages | `ClientMessage.req()`, `.event()`, `.close()` |
-| `RelayMessage.kt` | Relay->client message parsing | `RelayMessage` sealed class: `EventMsg`, `Eose`, `Ok`, `Notice` |
-| `Nip10.kt` | Reply threading tags | `Nip10.buildReplyTags(replyTo)` |
-| `Nip19.kt` | Bech32 encode/decode | `Nip19.npubEncode()`, `.nsecDecode()`, `.noteEncode()` |
+## Common tasks
 
-### Relay Layer (`app/src/main/kotlin/com/wisp/app/relay/`)
+### Publish a new event
 
-| File | Purpose | Key Types |
-|------|---------|-----------|
-| `Relay.kt` | Single WebSocket connection | `Relay` class, `connect()`, `send()`, `messages: SharedFlow` |
-| `RelayPool.kt` | Multi-relay management | `RelayPool`, `updateRelays()`, `sendToWriteRelays()`, dedup via LruCache |
-| `RelayConfig.kt` | Relay configuration | `RelayConfig(url, read, write)` |
+1. Put the event kind and tag helpers in the matching `nostr/NipXX.kt` file.
+2. Sign it with the account's `NostrSigner`, and handle declined requests. Only use `NostrEvent.create()` with a private key for temporary keys.
+3. Send it to the right relays. For replies and reactions, use `OutboxRouter` to reach the other person's read relays.
 
-### Data Layer (`app/src/main/kotlin/com/wisp/app/repo/`)
+### Fetch events
 
-| File | Purpose | Key Types |
-|------|---------|-----------|
-| `KeyRepository.kt` | Encrypted key storage | `KeyRepository`, `saveKeypair()`, `getKeypair()`, EncryptedSharedPreferences |
-| `EventRepository.kt` | In-memory event cache | `EventRepository`, `feed: StateFlow`, LruCache for events + profiles |
-
-### ViewModels (`app/src/main/kotlin/com/wisp/app/viewmodel/`)
-
-| File | Purpose |
-|------|---------|
-| `FeedViewModel.kt` | Feed subscription, pagination, relay init |
-| `AuthViewModel.kt` | Login/signup/logout, key management |
-| `ComposeViewModel.kt` | Post composition, publishing with NIP-10 reply tags |
-| `RelayViewModel.kt` | Relay configuration UI state |
-
-### UI (`app/src/main/kotlin/com/wisp/app/ui/`)
-
-| File | Purpose |
-|------|---------|
-| `screen/FeedScreen.kt` | Main feed display |
-| `screen/ThreadScreen.kt` | Thread view |
-| `screen/ComposeScreen.kt` | Post composition |
-| `screen/ProfileScreen.kt` | User profile display |
-| `screen/AuthScreen.kt` | Login/signup |
-| `screen/RelayScreen.kt` | Relay management |
-| `screen/SettingsScreen.kt` | App settings |
-| `component/EventCard.kt` | Single event display component |
-
-## Implementation Conventions
-
-### Creating a New Event Kind
-
-1. Add kind constant or documentation in the relevant NIP file
-2. Create the event using `NostrEvent.create(kind = N, ...)`
-3. Build tags per the NIP spec
-4. Send via `relayPool.sendToWriteRelays(ClientMessage.event(event))`
-
-### Adding a New NIP Implementation
-
-1. Create `NipXX.kt` in `app/src/main/kotlin/com/wisp/app/nostr/`
-2. Use an `object` with helper functions (matches `Nip10`, `Nip19` pattern)
-3. Keep protocol logic separate from UI/ViewModel
-4. Add filter support in `Filter.kt` if new tag types are needed
-
-### Fetching Events
-
-1. Build a `Filter` with the desired criteria
-2. Generate a subscription ID (descriptive string)
-3. Send via `relayPool.sendToAll(ClientMessage.req(subId, filter))`
-4. Collect from `relayPool.events` flow
-5. Handle EOSE from `relayPool.eoseSignals` to know when stored events are done
+1. Create a `Filter` and a clear subscription ID.
+2. Use `OutboxRouter` to fetch by author. Otherwise, choose the relays and send the request through `RelayPool`.
+3. Read `relayPool.events` or `relayPool.relayEvents`, and watch `eoseSignals`. A timeout or closed subscription doesn't prove there are no events.
 
 ### Handling Replaceable Events
 
 - Kind 0, 3, 10000-19999: Keep only latest per pubkey
 - Kind 30000-39999: Keep only latest per pubkey + d-tag
-- Always read-modify-write when updating
+- Edit them with `ReplaceableEventEditor`, usually through `ReplaceableEventSaver`. CONTRIBUTING.md lists the exceptions.
 
 ### Cryptographic Operations
 
@@ -183,9 +126,9 @@ NIP-01 (base protocol)
 ├── NIP-02 (follow list)
 ├── NIP-05 (DNS verification)
 ├── NIP-09 (deletion)
-├── NIP-10 (threading) ✓
+├── NIP-10 (threading)
 ├── NIP-11 (relay info)
-├── NIP-19 (bech32) ✓
+├── NIP-19 (bech32)
 ├── NIP-25 (reactions)
 ├── NIP-42 (auth)
 ├── NIP-51 (lists)
@@ -194,5 +137,3 @@ NIP-01 (base protocol)
 │   └── NIP-17 (private DMs)
 └── NIP-57 (zaps)
 ```
-
-✓ = implemented in Wisp

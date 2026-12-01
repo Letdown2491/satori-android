@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.res.stringResource
 import com.darkwisp.app.R
-import com.darkwisp.app.relay.RelayPool
 import com.darkwisp.app.ui.component.NsecPasteGuard
 import com.darkwisp.app.viewmodel.BlossomServersViewModel
 import kotlin.math.roundToInt
@@ -53,9 +52,8 @@ import kotlin.math.roundToInt
 @Composable
 fun BlossomServersScreen(
     viewModel: BlossomServersViewModel,
-    relayPool: RelayPool,
-    onBack: () -> Unit,
-    signer: com.darkwisp.app.nostr.NostrSigner? = null
+    onPublish: () -> Unit,
+    onBack: () -> Unit
 ) {
     val servers by viewModel.servers.collectAsState()
     val newServerUrl by viewModel.newServerUrl.collectAsState()
@@ -119,7 +117,7 @@ fun BlossomServersScreen(
             Spacer(Modifier.height(8.dp))
 
             Button(
-                onClick = { viewModel.publishServerList(relayPool, signer = signer) },
+                onClick = onPublish,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(if (published) stringResource(R.string.blossom_broadcast_sent) else stringResource(R.string.blossom_broadcast))

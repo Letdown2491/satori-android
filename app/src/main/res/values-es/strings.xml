@@ -11,20 +11,15 @@
     <string name="drawer_my_profile">Mi Perfil</string>
     <string name="drawer_feeds">Feeds</string>
     <string name="drawer_lists">Listas</string>
-    <string name="drawer_drafts">Borradores &amp; Programados</string>
+    <string name="drawer_drafts">Borradores</string>
     <string name="drawer_settings">Ajustes</string>
 
     <!-- Drafts & Scheduled -->
-    <string name="drafts_scheduled_title">Borradores &amp; Programados</string>
-    <string name="drafts_tab">Borradores</string>
-    <string name="scheduled_tab">Programados</string>
     <string name="no_drafts_saved">No hay borradores guardados</string>
-    <string name="no_scheduled_posts">No hay publicaciones programadas</string>
     <string name="draft_label">Borrador</string>
     <string name="reply_label">Respuesta</string>
     <string name="delete_draft">Eliminar borrador</string>
     <string name="empty_content">(vacío)</string>
-    <string name="remove_from_schedule">Quitar de programación</string>
     <string name="drawer_interface">Interfaz</string>
     <string name="drawer_relays">Relays</string>
     <string name="drawer_media_servers">Servidores de Medios</string>
@@ -199,7 +194,6 @@
     <string name="tab_notes">Notas</string>
     <string name="tab_follows">Seguidos</string>
     <string name="tab_extended">Extendido</string>
-    <string name="tab_trending">Tendencias</string>
     <string name="tab_relay">Relay</string>
     <string name="tab_list">Lista</string>
     <string name="tab_hashtags">Etiquetas</string>
@@ -381,8 +375,6 @@
     <string name="cd_lightning_address_qr_code">Código QR de Dirección Lightning</string>
     <string name="cd_refresh_balance">Actualizar saldo</string>
     <string name="cd_transaction_history">Historial de Transacciones</string>
-    <string name="cd_spark">Spark</string>
-    <string name="cd_breez">Breez</string>
     <string name="cd_add_members">Añadir Miembros</string>
     <string name="cd_already_added">Ya añadido</string>
     <string name="cd_close">Cerrar</string>
@@ -397,7 +389,7 @@
     <string name="onboarding_quick_follow">Seguir rápido</string>
     <string name="onboarding_long_press_hint">Mantén presionada cualquier foto de perfil para seguir o dejar de seguir</string>
     <string name="onboarding_try_it">Pruébalo — mantén presionada la imagen de arriba</string>
-    <string name="onboarding_lightning_wallet_info">Dark Wisp soporta zaps con una billetera Lightning integrada o Nostr Wallet Connect. Puedes configurarlo en cualquier momento desde la pantalla de Billetera.</string>
+    <string name="onboarding_lightning_wallet_info">Dark Wisp soporta zaps con Nostr Wallet Connect. Puedes configurarlo en cualquier momento desde la pantalla de Billetera.</string>
     <string name="onboarding_setting_things_up">Configurando</string>
     <string name="onboarding_youre_all_set">¡Todo listo!</string>
     <string name="onboarding_mapping_graph">Mapeando tu grafo social…</string>
@@ -483,14 +475,6 @@
     <string name="translate_tap_to_reveal">Toca para revelar</string>
     <string name="translate_show_more">Mostrar más</string>
     <string name="translate_show_less">Mostrar menos</string>
-    <string name="translate_show_original">Mostrar Original</string>
-    <string name="translate_show_translation">Mostrar Traducción</string>
-    <string name="translate_same_language">Mismo Idioma</string>
-    <string name="translate_translate">Traducir</string>
-    <string name="translate_detecting_language">Detectando idioma…</string>
-    <string name="translate_downloading_model">Descargando modelo de idioma…</string>
-    <string name="translate_translating">Traduciendo…</string>
-    <string name="translate_translated_from">Traducido del %s</string>
 
     <!-- Loading -->
     <string name="loading_searching_profile">Buscando tu perfil…</string>
@@ -555,11 +539,6 @@
     <string name="profile_tab_following">Siguiendo</string>
     <string name="profile_tab_followers">Seguidores</string>
     <string name="profile_tab_relays">Relays</string>
-    <string name="profile_sort_recent">Reciente</string>
-    <string name="profile_sort_likes">Me gusta</string>
-    <string name="profile_sort_reposts">Republicaciones</string>
-    <string name="profile_sort_zaps">Zaps</string>
-    <string name="profile_sort_replies">Respuestas</string>
     <string name="profile_edit">Editar Perfil</string>
     <string name="profile_follows_you">Te sigue</string>
     <string name="profile_copy_json">Copiar Perfil JSON</string>
@@ -579,18 +558,14 @@
     <string name="profile_json_copied">Perfil JSON copiado</string>
     <string name="profile_send_message">Enviar mensaje</string>
     <string name="profile_search_notes">Buscar notas</string>
-    <string name="profile_crawling_still">Aún rastreando o cuenta muy nueva</string>
-    <string name="profile_crawling_no_results">Sin resultados clasificados aún. Vuelve más tarde.</string>
 
     <!-- Wallet -->
     <string name="wallet_connect_wallet">Conectar Billetera</string>
     <string name="wallet_choose_how">Elige cómo conectar una billetera Lightning para enviar y recibir sats.</string>
     <string name="wallet_create_new">Crear Nueva Billetera</string>
-    <string name="wallet_create_description">Crea una nueva billetera directamente en Dark Wisp, fondos asegurados por proveedores Spark</string>
     <string name="wallet_nwc_description">Conecta una billetera Lightning externa usando una cadena de conexión NWC.</string>
     <string name="wallet_nwc_connection_string">Cadena de Conexión NWC</string>
     <string name="wallet_connect">Conectar</string>
-    <string name="wallet_set_up_lightning">Configurar tu Dirección Lightning</string>
     <string name="wallet_send">Enviar</string>
     <string name="wallet_receive">Recibir</string>
     <string name="wallet_lightning_address_invoice">Dirección Lightning o factura</string>
@@ -617,7 +592,6 @@
     <string name="wallet_received">Recibido</string>
     <string name="wallet_sent">Enviado</string>
     <string name="wallet_fee">comisión: %,d sats</string>
-    <string name="wallet_spark_sdk">SDK v%s</string>
     <string name="wallet_not_supported">No soportado por tu billetera</string>
     <string name="wallet_creating_invoice">Creando factura…</string>
 
@@ -633,8 +607,6 @@
     <string name="splash_log_in">Iniciar sesión</string>
     <string name="online_now">En línea ahora</string>
     <string name="online_in_network">%d en línea en tu red</string>
-    <string name="online_all_nostr">%d en línea en todo Nostr</string>
-    <string name="splash_people_online">%d personas en línea</string>
     <string name="cd_wisp_logo">Logo de Dark Wisp</string>
 
     <!-- NIP-29 Chat Rooms -->

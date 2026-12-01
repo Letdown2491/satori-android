@@ -84,7 +84,7 @@ class DmListViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.Default) {
             val rumor = Nip17.unwrapGiftWrap(keypair.privkey, event) ?: return@launch
 
-            // NIP-17 private reply (kind 1 rumor) or a reaction on one (k=1) — belongs in threads, not DMs
+            // NIP-17 private reply (kind 1 rumor) or a reaction on one (k=1): belongs in threads, not DMs
             if (routePrivateRumor(rumor, myPubkey)) return@launch
 
             // Private DM reaction — associate with the target message
@@ -162,62 +162,50 @@ class DmListViewModel(app: Application) : AndroidViewModel(app) {
      * Decrypt pending gift wraps using the remote signer, one at a time.
      * Called when user navigates to the DM list screen in remote signer mode.
      */
-    fun decryptPending(signer: NostrSigner) {
+    fun decryptPending(signer: NostrSigner, userStarted: Boolean) {
         val repo = dmRepo ?: return
         val myPubkey = signer.pubkeyHex
 
         viewModelScope.launch(Dispatchers.Default) {
-            if (repo.pendingDecryptCount.value == 0) return@launch
+            repo.processPendingGiftWraps(userStarted = userStarted) { wrap ->
+                val rumor = Nip17.unwrapGiftWrapRemote(signer, wrap.event) ?: return@processPendingGiftWraps
 
-            repo.markDecryptingStart()
-            try {
-                while (true) {
-                    val wrap = repo.takeNextPendingGiftWrap() ?: break
-                    try {
-                        val rumor = Nip17.unwrapGiftWrapRemote(signer, wrap.event) ?: continue
+                // NIP-17 private reply (kind 1 rumor) or a reaction on one (k=1): belongs in threads, not DMs
+                if (routePrivateRumor(rumor, myPubkey)) return@processPendingGiftWraps
 
-                        // NIP-17 private reply (kind 1 rumor) or a reaction on one (k=1) — belongs in threads, not DMs
-                        if (routePrivateRumor(rumor, myPubkey)) continue
-
-                        if (Nip17.isReaction(rumor)) {
-                            val targetId = rumor.tags.firstOrNull { it.size >= 2 && it[0] == "e" }?.get(1)
-                                ?: continue
-                            val participants = Nip17.getConversationParticipants(rumor, myPubkey)
-                            val convKey = DmRepository.conversationKey(participants + myPubkey)
-                            repo.addReaction(convKey, targetId, DmReaction(rumor.pubkey, rumor.content.trim(), rumor.createdAt))
-                            continue
-                        }
-
-                        val participants = Nip17.getConversationParticipants(rumor, myPubkey)
-                        if (participants.any { muteRepo?.isBlocked(it) == true }) continue
-
-                        val convKey = DmRepository.conversationKey(participants + myPubkey)
-                        val replyToId = rumor.tags.firstOrNull { it.size >= 2 && it[0] == "e" && it.any { v -> v == "reply" } }?.get(1)
-                        val rumorId = Nip17.computeRumorId(rumor)
-                        val fileMetadata = if (Nip17.isFileMessage(rumor)) {
-                            EncryptedMedia.parseKind15Tags(rumor.tags, rumor.content)
-                        } else null
-                        val msg = DmMessage(
-                            id = "${wrap.event.id}:${rumor.createdAt}",
-                            senderPubkey = rumor.pubkey,
-                            content = rumor.content,
-                            createdAt = rumor.createdAt,
-                            giftWrapId = wrap.event.id,
-                            relayUrls = if (wrap.relayUrl.isNotEmpty()) setOf(wrap.relayUrl) else emptySet(),
-                            rumorId = rumorId,
-                            replyToId = replyToId,
-                            participants = participants,
-                            encryptedFileMetadata = fileMetadata,
-                            debugGiftWrapJson = wrap.event.toJson(),
-                            debugRumorJson = Nip17.rumorToJson(rumor)
-                        )
-                        repo.addMessage(msg, convKey)
-                    } catch (_: Exception) {
-                        // Individual wrap failed, continue with the rest
-                    }
+                if (Nip17.isReaction(rumor)) {
+                    val targetId = rumor.tags.firstOrNull { it.size >= 2 && it[0] == "e" }?.get(1)
+                        ?: return@processPendingGiftWraps
+                    val participants = Nip17.getConversationParticipants(rumor, myPubkey)
+                    val convKey = DmRepository.conversationKey(participants + myPubkey)
+                    repo.addReaction(convKey, targetId, DmReaction(rumor.pubkey, rumor.content.trim(), rumor.createdAt))
+                    return@processPendingGiftWraps
                 }
-            } finally {
-                repo.markDecryptingEnd()
+
+                val participants = Nip17.getConversationParticipants(rumor, myPubkey)
+                if (participants.any { muteRepo?.isBlocked(it) == true }) return@processPendingGiftWraps
+
+                val convKey = DmRepository.conversationKey(participants + myPubkey)
+                val replyToId = rumor.tags.firstOrNull { it.size >= 2 && it[0] == "e" && it.any { v -> v == "reply" } }?.get(1)
+                val rumorId = Nip17.computeRumorId(rumor)
+                val fileMetadata = if (Nip17.isFileMessage(rumor)) {
+                    EncryptedMedia.parseKind15Tags(rumor.tags, rumor.content)
+                } else null
+                val msg = DmMessage(
+                    id = "${wrap.event.id}:${rumor.createdAt}",
+                    senderPubkey = rumor.pubkey,
+                    content = rumor.content,
+                    createdAt = rumor.createdAt,
+                    giftWrapId = wrap.event.id,
+                    relayUrls = if (wrap.relayUrl.isNotEmpty()) setOf(wrap.relayUrl) else emptySet(),
+                    rumorId = rumorId,
+                    replyToId = replyToId,
+                    participants = participants,
+                    encryptedFileMetadata = fileMetadata,
+                    debugGiftWrapJson = wrap.event.toJson(),
+                    debugRumorJson = Nip17.rumorToJson(rumor)
+                )
+                repo.addMessage(msg, convKey)
             }
         }
     }

@@ -1,6 +1,5 @@
 # NIP-57: Zaps (Lightning Payments)
 
-**Status in Wisp:** Not yet implemented
 **Depends on:** NIP-01, NIP-05 (for LNURL discovery)
 **Kinds:** 9734 (zap request), 9735 (zap receipt)
 
@@ -120,10 +119,10 @@ Created by the LNURL server after payment confirmation.
 
 ## Common Pitfalls
 
-- Kind 9734 is NOT published to relays — it's sent to the LNURL server
+- Kind 9734 is NOT published to relays - it's sent to the LNURL server
 - Kind 9735 is published by the LNURL server, not the sender
 - Amount is in **millisatoshis** (1 sat = 1000 msats)
-- Must validate zap receipts — anyone could publish a fake kind 9735
+- Must validate zap receipts - anyone could publish a fake kind 9735
 - The sender's pubkey is in the 9734 (inside `description`), not in the 9735 pubkey field
 - LNURL servers may have minimum/maximum payment amounts
 - Not all profiles have Lightning addresses

@@ -236,79 +236,67 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
         val myPubkey = signer.pubkeyHex
 
         viewModelScope.launch(Dispatchers.Default) {
-            if (repo.pendingDecryptCount.value == 0) return@launch
+            repo.processPendingGiftWraps(userStarted = true) { wrap ->
+                val rumor = Nip17.unwrapGiftWrapRemote(signer, wrap.event) ?: return@processPendingGiftWraps
 
-            repo.markDecryptingStart()
-            try {
-                while (true) {
-                    val wrap = repo.takeNextPendingGiftWrap() ?: break
-                    try {
-                        val rumor = Nip17.unwrapGiftWrapRemote(signer, wrap.event) ?: continue
-
-                        // NIP-17 private reply (kind 1 rumor) or a reaction on one (k=1) —
-                        // belongs in threads, not DMs
-                        val isPrivateReplyReaction =
-                            com.darkwisp.app.repo.PrivateRumorHandler.isPrivateReplyReaction(rumor)
-                        if (rumor.kind == 1 || isPrivateReplyReaction) {
-                            if (eventRepo != null && notifRepo != null) {
-                                if (isPrivateReplyReaction) {
-                                    com.darkwisp.app.repo.PrivateRumorHandler.handlePrivateReaction(
-                                        rumor, myPubkey, eventRepo, notifRepo, muteRepo
-                                    )
-                                } else {
-                                    com.darkwisp.app.repo.PrivateRumorHandler.handlePrivateReply(
-                                        rumor, myPubkey, eventRepo, notifRepo, muteRepo
-                                    )
-                                }
-                            }
-                            continue
+                // NIP-17 private reply (kind 1 rumor) or a reaction on one (k=1),
+                // belongs in threads, not DMs
+                val isPrivateReplyReaction =
+                    com.darkwisp.app.repo.PrivateRumorHandler.isPrivateReplyReaction(rumor)
+                if (rumor.kind == 1 || isPrivateReplyReaction) {
+                    if (eventRepo != null && notifRepo != null) {
+                        if (isPrivateReplyReaction) {
+                            com.darkwisp.app.repo.PrivateRumorHandler.handlePrivateReaction(
+                                rumor, myPubkey, eventRepo, notifRepo, muteRepo
+                            )
+                        } else {
+                            com.darkwisp.app.repo.PrivateRumorHandler.handlePrivateReply(
+                                rumor, myPubkey, eventRepo, notifRepo, muteRepo
+                            )
                         }
-
-                        if (Nip17.isReaction(rumor)) {
-                            val targetId = rumor.tags.firstOrNull { it.size >= 2 && it[0] == "e" }?.get(1)
-                                ?: continue
-                            val pList = Nip17.getConversationParticipants(rumor, myPubkey)
-                            val convKey = DmRepository.conversationKey(pList + myPubkey)
-                            val emojiContent = rumor.content.trim()
-                            val emojiUrl = if (emojiContent.startsWith(":") && emojiContent.endsWith(":")) {
-                                com.darkwisp.app.nostr.Nip30.parseEmojiTags(rumor.tags)[emojiContent.removeSurrounding(":")]
-                            } else null
-                            repo.addReaction(convKey, targetId, DmReaction(rumor.pubkey, emojiContent, rumor.createdAt, emojiUrl))
-                            continue
-                        }
-
-                        val pList = Nip17.getConversationParticipants(rumor, myPubkey)
-                        if (pList.any { muteRepo?.isBlocked(it) == true }) continue
-
-                        val convKey = DmRepository.conversationKey(pList + myPubkey)
-                        val replyToId = rumor.tags.firstOrNull { it.size >= 2 && it[0] == "e" && it.any { v -> v == "reply" } }?.get(1)
-                        val rumorId = Nip17.computeRumorId(rumor)
-                        val emojiMap = com.darkwisp.app.nostr.Nip30.parseEmojiTags(rumor.tags)
-                        val fileMetadata = if (Nip17.isFileMessage(rumor)) {
-                            com.darkwisp.app.nostr.EncryptedMedia.parseKind15Tags(rumor.tags, rumor.content)
-                        } else null
-                        val msg = DmMessage(
-                            id = "${wrap.event.id}:${rumor.createdAt}",
-                            senderPubkey = rumor.pubkey,
-                            content = rumor.content,
-                            createdAt = rumor.createdAt,
-                            giftWrapId = wrap.event.id,
-                            relayUrls = if (wrap.relayUrl.isNotEmpty()) setOf(wrap.relayUrl) else emptySet(),
-                            rumorId = rumorId,
-                            replyToId = replyToId,
-                            participants = pList,
-                            emojiMap = emojiMap,
-                            encryptedFileMetadata = fileMetadata,
-                            debugGiftWrapJson = wrap.event.toJson(),
-                            debugRumorJson = Nip17.rumorToJson(rumor)
-                        )
-                        repo.addMessage(msg, convKey)
-                    } catch (_: Exception) {
-                        // Individual wrap failed, continue with the rest
                     }
+                    return@processPendingGiftWraps
                 }
-            } finally {
-                repo.markDecryptingEnd()
+
+                if (Nip17.isReaction(rumor)) {
+                    val targetId = rumor.tags.firstOrNull { it.size >= 2 && it[0] == "e" }?.get(1)
+                        ?: return@processPendingGiftWraps
+                    val pList = Nip17.getConversationParticipants(rumor, myPubkey)
+                    val convKey = DmRepository.conversationKey(pList + myPubkey)
+                    val emojiContent = rumor.content.trim()
+                    val emojiUrl = if (emojiContent.startsWith(":") && emojiContent.endsWith(":")) {
+                        com.darkwisp.app.nostr.Nip30.parseEmojiTags(rumor.tags)[emojiContent.removeSurrounding(":")]
+                    } else null
+                    repo.addReaction(convKey, targetId, DmReaction(rumor.pubkey, emojiContent, rumor.createdAt, emojiUrl))
+                    return@processPendingGiftWraps
+                }
+
+                val pList = Nip17.getConversationParticipants(rumor, myPubkey)
+                if (pList.any { muteRepo?.isBlocked(it) == true }) return@processPendingGiftWraps
+
+                val convKey = DmRepository.conversationKey(pList + myPubkey)
+                val replyToId = rumor.tags.firstOrNull { it.size >= 2 && it[0] == "e" && it.any { v -> v == "reply" } }?.get(1)
+                val rumorId = Nip17.computeRumorId(rumor)
+                val emojiMap = com.darkwisp.app.nostr.Nip30.parseEmojiTags(rumor.tags)
+                val fileMetadata = if (Nip17.isFileMessage(rumor)) {
+                    com.darkwisp.app.nostr.EncryptedMedia.parseKind15Tags(rumor.tags, rumor.content)
+                } else null
+                val msg = DmMessage(
+                    id = "${wrap.event.id}:${rumor.createdAt}",
+                    senderPubkey = rumor.pubkey,
+                    content = rumor.content,
+                    createdAt = rumor.createdAt,
+                    giftWrapId = wrap.event.id,
+                    relayUrls = if (wrap.relayUrl.isNotEmpty()) setOf(wrap.relayUrl) else emptySet(),
+                    rumorId = rumorId,
+                    replyToId = replyToId,
+                    participants = pList,
+                    emojiMap = emojiMap,
+                    encryptedFileMetadata = fileMetadata,
+                    debugGiftWrapJson = wrap.event.toJson(),
+                    debugRumorJson = Nip17.rumorToJson(rumor)
+                )
+                repo.addMessage(msg, convKey)
             }
         }
     }

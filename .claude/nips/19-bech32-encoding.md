@@ -1,6 +1,5 @@
 # NIP-19: Bech32-Encoded Entities
 
-**Status in Wisp:** Implemented (npub/nsec/nevent/naddr)
 **File:** `Nip19.kt`
 **Depends on:** NIP-01
 
@@ -65,19 +64,13 @@ TLV: [0x00][0x20][<32-byte-event-id>][0x01][0x18][wss://relay.example.com][0x02]
 TLV: [0x00][0x02][<d-tag-utf8>][0x01][0x18][wss://relay.example.com][0x02][0x20][<32-byte-author>][0x03][0x04][<4-byte-kind-be>]
 ```
 
-## Wisp Implementation
+## Satori implementation
 
-Currently implements basic types only:
-- `Nip19.npubEncode(pubkey: ByteArray): String`
-- `Nip19.nsecEncode(privkey: ByteArray): String`
-- `Nip19.npubDecode(npub: String): ByteArray`
-- `Nip19.nsecDecode(nsec: String): ByteArray`
-
-**Not yet implemented:** nprofile, nevent, naddr TLV encoding/decoding.
+`Nip19.kt` encodes `npub`, `nsec`, `nprofile` and `nevent`. It decodes those plus `note` and `naddr`, and reads `nostr:` links with `decodeNostrUri()`.
 
 ## Common Pitfalls
 
-- `nsec` is a private key — NEVER display or transmit it without user consent
+- `nsec` is a private key - NEVER display or transmit it without user consent
 - Bech32 is case-insensitive but must be all-lowercase or all-uppercase (not mixed)
 - Basic types are simple byte encoding; shareable types use TLV
 - naddr uses the d-tag value (not event ID) as the special value

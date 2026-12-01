@@ -39,7 +39,8 @@ class BookmarkSetRepository(private val context: Context, pubkeyHex: String? = n
         val set = Nip51.parseBookmarkSet(event, decryptedContent) ?: return
         val key = "${event.pubkey}:${set.dTag}"
         val existing = bookmarkSets[key]
-        if (existing != null && existing.createdAt >= set.createdAt) return
+        if (existing != null && (existing.createdAt > set.createdAt ||
+                (existing.createdAt == set.createdAt && decryptedContent == null))) return
         bookmarkSets[key] = set
         refreshOwnSets()
     }

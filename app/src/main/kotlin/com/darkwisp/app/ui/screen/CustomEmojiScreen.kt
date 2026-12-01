@@ -72,7 +72,7 @@ fun CustomEmojiScreen(
     customEmojiRepo: CustomEmojiRepository,
     onBack: () -> Unit,
     onCreateSet: (String, List<CustomEmoji>) -> Unit,
-    onUpdateSet: (String, String, List<CustomEmoji>) -> Unit,
+    onUpdateSet: (com.darkwisp.app.nostr.EmojiSet, String, List<CustomEmoji>) -> Unit,
     onDeleteSet: (String) -> Unit,
     onPublishEmojiList: (List<CustomEmoji>, List<String>) -> Unit,
     onAddSet: (String, String) -> Unit,
@@ -465,8 +465,8 @@ fun CustomEmojiScreen(
     if (editingSet != null) {
         EditEmojiSetDialog(
             set = editingSet!!,
-            onConfirm = { dTag, title, emojis ->
-                onUpdateSet(dTag, title, emojis)
+            onConfirm = { _, title, emojis ->
+                onUpdateSet(editingSet!!, title, emojis)
                 editingSet = null
             },
             onDismiss = { editingSet = null },

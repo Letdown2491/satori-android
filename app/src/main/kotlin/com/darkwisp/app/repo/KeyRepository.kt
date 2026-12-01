@@ -39,6 +39,8 @@ class KeyRepository(private val context: Context) {
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
     )
 
+    private val accountStore = AccountStore(encPrefs)
+
     private var prefs: SharedPreferences =
         context.getSharedPreferences(prefsName(getPubkeyHex()), Context.MODE_PRIVATE)
 
@@ -73,220 +75,55 @@ class KeyRepository(private val context: Context) {
         }
     }
 
-    // --- Multi-account registry ---
+    // --- Accounts and keys (see AccountStore) ---
 
-    private val _accounts = MutableStateFlow(loadAccountList())
-    val accountsFlow: StateFlow<List<AccountInfo>> = _accounts
+    val accountsFlow: StateFlow<List<AccountInfo>> = accountStore.accounts
 
     init {
         prefs.registerOnSharedPreferenceChangeListener(prefsListener)
-        migrateToMultiAccount()
     }
 
-    /**
-     * One-time migration: if legacy keys exist but no account registry,
-     * wrap the current single account into the new format.
-     */
-    private fun migrateToMultiAccount() {
-        if (encPrefs.contains("accounts")) return
-        val pubkey = encPrefs.getString("pubkey", null) ?: return
-        val mode = getSigningMode()
-        val privkey = encPrefs.getString("privkey", null)
-        val signerPkg = encPrefs.getString("signer_package", null)
+    fun getAccountList(): List<AccountInfo> = accountStore.accounts.value
 
-        // Store indexed credentials
-        if (privkey != null) {
-            encPrefs.edit().putString("privkey_$pubkey", privkey).apply()
-        }
-        if (signerPkg != null) {
-            encPrefs.edit().putString("signer_package_$pubkey", signerPkg).apply()
-        }
+    fun switchToAccount(pubkeyHex: String) = accountStore.switchTo(pubkeyHex)
 
-        val account = AccountInfo(pubkey, mode)
-        encPrefs.edit()
-            .putString("accounts", json.encodeToString(listOf(account)))
-            .putString("active_pubkey", pubkey)
-            .apply()
-        _accounts.value = listOf(account)
-    }
+    fun removeAccount(pubkeyHex: String) = accountStore.remove(pubkeyHex)
 
-    fun getAccountList(): List<AccountInfo> = _accounts.value
+    fun updateAccountMetadata(pubkeyHex: String, displayName: String?, picture: String?) =
+        accountStore.updateMetadata(pubkeyHex, displayName, picture)
 
-    fun getAccountCount(): Int = _accounts.value.size
+    fun moveAccount(pubkeyHex: String, offset: Int) = accountStore.move(pubkeyHex, offset)
 
-    fun getActivePubkey(): String? = encPrefs.getString("active_pubkey", null)
+    fun saveKeypair(keypair: Keys.Keypair) =
+        accountStore.signInWithKey(keypair.pubkey.toHex(), keypair.privkey.toHex())
 
-    fun addAccount(pubkeyHex: String, signingMode: SigningMode, privkeyHex: String? = null, signerPackage: String? = null) {
-        val accounts = loadAccountList().toMutableList()
-        // Remove existing entry for this pubkey (re-login scenario)
-        accounts.removeAll { it.pubkeyHex == pubkeyHex }
-        accounts.add(AccountInfo(pubkeyHex, signingMode))
-
-        val editor = encPrefs.edit()
-            .putString("accounts", json.encodeToString(accounts))
-            .putString("active_pubkey", pubkeyHex)
-
-        // Store indexed credentials
-        if (privkeyHex != null) {
-            editor.putString("privkey_$pubkeyHex", privkeyHex)
-        } else {
-            editor.remove("privkey_$pubkeyHex")
-        }
-        if (signerPackage != null) {
-            editor.putString("signer_package_$pubkeyHex", signerPackage)
-        } else {
-            editor.remove("signer_package_$pubkeyHex")
-        }
-        editor.apply()
-        _accounts.value = accounts
-    }
-
-    fun switchToAccount(pubkeyHex: String) {
-        val accounts = loadAccountList()
-        val account = accounts.find { it.pubkeyHex == pubkeyHex } ?: return
-
-        // Sync legacy keys from indexed storage
-        val editor = encPrefs.edit()
-            .putString("pubkey", pubkeyHex)
-            .putString("active_pubkey", pubkeyHex)
-            .putString("signing_mode", account.signingMode.name)
-
-        when (account.signingMode) {
-            SigningMode.LOCAL -> {
-                val privkey = encPrefs.getString("privkey_$pubkeyHex", null)
-                editor.putString("privkey", privkey)
-                editor.remove("signer_package")
-            }
-            SigningMode.REMOTE -> {
-                val signerPkg = encPrefs.getString("signer_package_$pubkeyHex", null)
-                editor.remove("privkey")
-                editor.putString("signer_package", signerPkg)
-            }
-            SigningMode.READ_ONLY -> {
-                editor.remove("privkey")
-                editor.remove("signer_package")
-            }
-        }
-        editor.apply()
-    }
-
-    fun removeAccount(pubkeyHex: String) {
-        val accounts = loadAccountList().toMutableList()
-        accounts.removeAll { it.pubkeyHex == pubkeyHex }
-
-        val editor = encPrefs.edit()
-            .putString("accounts", json.encodeToString(accounts))
-
-        // Remove indexed credentials
-        editor.remove("privkey_$pubkeyHex")
-        editor.remove("signer_package_$pubkeyHex")
-
-        // If removing the active account, clear legacy keys
-        if (getPubkeyHex() == pubkeyHex) {
-            editor.remove("pubkey")
-                .remove("privkey")
-                .remove("signing_mode")
-                .remove("signer_package")
-                .remove("active_pubkey")
-        }
-        editor.apply()
-        _accounts.value = accounts
-    }
-
-    fun updateAccountMetadata(pubkeyHex: String, displayName: String?, picture: String?) {
-        val accounts = loadAccountList().toMutableList()
-        val index = accounts.indexOfFirst { it.pubkeyHex == pubkeyHex }
-        if (index < 0) return
-        val current = accounts[index]
-        if (current.displayName == displayName && current.picture == picture) return
-        accounts[index] = current.copy(displayName = displayName, picture = picture)
-        encPrefs.edit().putString("accounts", json.encodeToString(accounts)).apply()
-        _accounts.value = accounts
-    }
-
-    /**
-     * Move an account one position earlier (offset -1) or later (offset +1)
-     * in the persisted account list. No-op if already at that end.
-     */
-    fun moveAccount(pubkeyHex: String, offset: Int) {
-        val accounts = loadAccountList().toMutableList()
-        val index = accounts.indexOfFirst { it.pubkeyHex == pubkeyHex }
-        val target = index + offset
-        if (index < 0 || target < 0 || target >= accounts.size) return
-        val moved = accounts.removeAt(index)
-        accounts.add(target, moved)
-        encPrefs.edit().putString("accounts", json.encodeToString(accounts)).apply()
-        _accounts.value = accounts
-    }
-
-    private fun loadAccountList(): List<AccountInfo> {
-        val str = encPrefs.getString("accounts", null) ?: return emptyList()
-        return try {
-            json.decodeFromString<List<AccountInfo>>(str)
-        } catch (_: Exception) {
-            emptyList()
-        }
-    }
-
-    // --- Existing key methods (write to legacy keys + register in account list) ---
-
-    fun saveKeypair(keypair: Keys.Keypair) {
-        val pubHex = keypair.pubkey.toHex()
-        val privHex = keypair.privkey.toHex()
-        encPrefs.edit()
-            .putString("privkey", privHex)
-            .putString("pubkey", pubHex)
-            .putString("signing_mode", SigningMode.LOCAL.name)
-            .remove("signer_package")
-            .apply()
-        addAccount(pubHex, SigningMode.LOCAL, privkeyHex = privHex)
-    }
+    /** See [AccountStore.signInWithoutKey]. */
+    fun signInWithoutKey(
+        pubkeyHex: String,
+        mode: SigningMode,
+        signerPackage: String?,
+        deleteSavedKey: Boolean
+    ): Boolean = accountStore.signInWithoutKey(pubkeyHex, mode, signerPackage, deleteSavedKey)
 
     fun getKeypair(): Keys.Keypair? {
-        val privHex = encPrefs.getString("privkey", null) ?: return null
-        val pubHex = encPrefs.getString("pubkey", null) ?: return null
+        val privHex = accountStore.activePrivkey ?: return null
+        val pubHex = accountStore.activePubkey ?: return null
         return Keys.Keypair(privHex.hexToByteArray(), pubHex.hexToByteArray())
     }
 
-    fun savePubkeyOnly(pubkeyHex: String, signerPackage: String?) {
-        encPrefs.edit()
-            .putString("pubkey", pubkeyHex)
-            .putString("signing_mode", SigningMode.REMOTE.name)
-            .putString("signer_package", signerPackage)
-            .remove("privkey")
-            .apply()
-        addAccount(pubkeyHex, SigningMode.REMOTE, signerPackage = signerPackage)
-    }
+    /** The nsec saved for any account. Ask for the screen lock before showing or copying it. */
+    fun getSavedNsec(pubkeyHex: String): String? =
+        accountStore.savedKey(pubkeyHex)?.let { Nip19.nsecEncode(it.hexToByteArray()) }
 
-    fun savePubkeyReadOnly(pubkeyHex: String) {
-        encPrefs.edit()
-            .putString("pubkey", pubkeyHex)
-            .putString("signing_mode", SigningMode.READ_ONLY.name)
-            .remove("privkey")
-            .remove("signer_package")
-            .apply()
-        addAccount(pubkeyHex, SigningMode.READ_ONLY)
-    }
-
-    fun getSigningMode(): SigningMode {
-        val mode = encPrefs.getString("signing_mode", null) ?: return SigningMode.LOCAL
-        return try { SigningMode.valueOf(mode) } catch (_: Exception) { SigningMode.LOCAL }
-    }
+    fun getSigningMode(): SigningMode = accountStore.signingMode
 
     fun isReadOnly(): Boolean = getSigningMode() == SigningMode.READ_ONLY
 
-    fun getSignerPackage(): String? = encPrefs.getString("signer_package", null)
+    fun getSignerPackage(): String? = accountStore.signerPackage
 
-    fun getPubkeyHex(): String? = encPrefs.getString("pubkey", null)
+    fun getPubkeyHex(): String? = accountStore.activePubkey
 
-    fun clearKeypair() {
-        encPrefs.edit().clear().apply()
-        _accounts.value = emptyList()
-    }
-
-    fun isLoggedIn(): Boolean = encPrefs.getString("pubkey", null) != null
-
-    fun hasKeypair(): Boolean = encPrefs.getString("privkey", null) != null
+    fun isLoggedIn(): Boolean = getPubkeyHex() != null
 
     // --- Anon session tracking (plain prefs — not encrypted, no keys stored) ---
 
@@ -326,6 +163,10 @@ class KeyRepository(private val context: Context) {
         _blockedRelays.value = loadBlockedRelays()
         _localRelay.value = loadLocalRelay()
     }
+
+    /** True while the user has unpublished changes to this list. */
+    fun hasListDraft(event: com.darkwisp.app.nostr.NostrEvent): Boolean =
+        ListDrafts(context, event.pubkey).hasDraft(event.kind)
 
     fun saveRelays(relays: List<RelayConfig>) {
         prefs.edit().putString("relays", json.encodeToString(relays)).apply()

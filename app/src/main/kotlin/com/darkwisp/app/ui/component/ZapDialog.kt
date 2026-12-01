@@ -57,7 +57,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -93,9 +92,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.darkwisp.app.R
 import com.darkwisp.app.nostr.NipA3
 import com.darkwisp.app.nostr.ProfileData
-import com.darkwisp.app.repo.ExchangeRateRepository
-import com.darkwisp.app.repo.FiatCurrency
-import com.darkwisp.app.repo.FiatPreferences
 import com.darkwisp.app.repo.ZapPreferences
 import com.darkwisp.app.repo.ZapPreset
 import com.darkwisp.app.ui.theme.WispThemeColors
@@ -214,9 +210,6 @@ fun ZapDialog(
     val scope = rememberCoroutineScope()
     val accent = WispThemeColors.zapColor
 
-    val fiatPrefs = remember { FiatPreferences.get(context) }
-    val fiatMode by fiatPrefs.fiatMode.collectAsState()
-    val fiatCurrency by fiatPrefs.currency.collectAsState()
     val interfacePrefs = remember { com.darkwisp.app.repo.InterfacePreferences(context) }
     var presets by remember { mutableStateOf(zapPrefsRepo.getPresets().sortedBy { it.amountSats }) }
     var selectedPreset by remember { mutableStateOf<ZapPreset?>(presets.firstOrNull()) }
@@ -263,12 +256,7 @@ fun ZapDialog(
     // so the first keystroke replaces it entirely.
     LaunchedEffect(Unit) {
         if (initialSatsHint == null) {
-            val seedSats = if (fiatMode) {
-                val major = interfacePrefs.getQuickZapAmountFiat()
-                (major * 100.0).toLong().coerceAtLeast(0L)
-            } else {
-                interfacePrefs.getQuickZapAmountSats()
-            }
+            val seedSats = interfacePrefs.getQuickZapAmountSats()
             if (seedSats > 0) {
                 isCustom = true
                 seedCustomAmount(seedSats.toString()) { customAmountTfv = it }
@@ -280,12 +268,7 @@ fun ZapDialog(
     }
 
     val effectiveAmount: Long = if (isCustom) {
-        if (fiatMode) {
-            val cents = customAmount.toLongOrNull() ?: 0L
-            if (cents > 0) ExchangeRateRepository.fiatToSats(cents.toDouble() / 100.0, fiatCurrency) ?: 0L else 0L
-        } else {
-            customAmount.toLongOrNull() ?: 0L
-        }
+        customAmount.toLongOrNull() ?: 0L
     } else {
         selectedPreset?.amountSats ?: 0L
     }
@@ -386,8 +369,7 @@ fun ZapDialog(
             // ── 3. Hero amount (editable) ───────────────────────────
             // The hero IS the input — matches iOS. Typed digits update
             // the value directly; preset taps seed it; visual
-            // transformation inserts thousands separators in bitcoin
-            // mode so the displayed number stays readable while the
+            // transformation inserts thousands separators so the displayed number stays readable while the
             // underlying state stays as raw digits.
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -421,8 +403,7 @@ fun ZapDialog(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         cursorBrush = SolidColor(accent),
-                        visualTransformation = if (fiatMode) VisualTransformation.None
-                            else ThousandsSeparatorTransformation,
+                        visualTransformation = ThousandsSeparatorTransformation,
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(amountFocusRequester),
@@ -443,7 +424,7 @@ fun ZapDialog(
                     )
                 }
                 Text(
-                    if (fiatMode) ExchangeRateRepository.currencyFor(fiatCurrency).code else "sats",
+                    "sats",
                     color = accent.copy(alpha = 0.75f),
                     style = MaterialTheme.typography.titleSmall
                 )
@@ -458,7 +439,7 @@ fun ZapDialog(
                 presets.forEach { preset ->
                     val selected = !isCustom && selectedPreset?.amountSats == preset.amountSats
                     PresetPill(
-                        label = AmountFormatter.formatShort(preset.amountSats, context),
+                        label = AmountFormatter.formatShort(preset.amountSats),
                         selected = selected,
                         accent = accent,
                         onClick = {
@@ -479,7 +460,7 @@ fun ZapDialog(
                 }
                 CustomPlusPill(
                     label = if (isCustom && effectiveAmount > 0)
-                        AmountFormatter.formatShort(effectiveAmount, context)
+                        AmountFormatter.formatShort(effectiveAmount)
                     else "Custom",
                     selected = isCustom,
                     accent = accent,
@@ -617,7 +598,7 @@ fun ZapDialog(
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            if (fiatMode) "Instant payments" else "Instant zaps",
+                            "Instant zaps",
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.weight(1f),
                             color = MaterialTheme.colorScheme.onSurface
@@ -748,15 +729,14 @@ fun ZapDialog(
                 ) {
                     Icon(
                         painter = painterResource(
-                            if (fiatMode) R.drawable.ic_coin_stack else R.drawable.ic_bolt
+                            R.drawable.ic_bolt
                         ),
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (fiatMode) "Zap ${AmountFormatter.formatShort(effectiveAmount, context)}"
-                        else "Zap ${"%,d".format(effectiveAmount)} sats",
+                        "Zap ${"%,d".format(effectiveAmount)} sats",
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp
                     )
@@ -885,15 +865,6 @@ private fun PaymentTargetChip(target: NipA3.PaymentTarget, onClick: () -> Unit) 
         onClick = onClick
     )
 }
-
-/**
- * Register-style sanitiser: digits only. The fiat-mode amount field is
- * interpreted as integer cents (last two digits = cents place), so
- * decimal points and other punctuation in user input are stripped — the
- * decimal in the displayed string ("$0.21") is presentation-only.
- */
-private fun sanitizeFiatInput(text: String): String =
-    text.filter { it.isDigit() }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────
 

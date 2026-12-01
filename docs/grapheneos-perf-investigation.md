@@ -1,4 +1,6 @@
-# GrapheneOS performance regression — investigation & attribution guide
+# GrapheneOS performance regression: investigation & attribution guide
+
+> **Background:** this investigation is from June 2026, before the app became Satori. Wisp and Dark Wisp version numbers and package paths are kept as they were.
 
 ## Summary
 
@@ -9,15 +11,15 @@ userbase skews heavily GrapheneOS, so the negative evidence is weak).
 Wisp 1.0.2 contained commit `f68b40f` ("support 16 KB page size for Android 15+"),
 which changed exactly two things that survived to later releases:
 
-1. `jniLibs.useLegacyPackaging = true → false` — native libs stored uncompressed
+1. `jniLibs.useLegacyPackaging = true → false`: native libs stored uncompressed
    and mmap'd directly from the APK (`extractNativeLibs=false`)
-2. `secp256k1-kmp 0.16.0 → 0.19.0` — libsecp256k1 0.7.0 upstream, rebuilt with
+2. `secp256k1-kmp 0.16.0 → 0.19.0`: libsecp256k1 0.7.0 upstream, rebuilt with
    NDK 28 for 16 KB ELF alignment (this JNI lib runs once per relay event for
    Schnorr verification, plus 2 ECDH calls per DM gift wrap)
 
-Since Dark Wisp is distributed by direct APK download only (not Google Play),
-16 KB page-size packaging buys nothing — GrapheneOS doesn't ship 16 KB-page
-kernels — so **both halves of f68b40f were reverted** rather than spending a
+Since Dark Wisp was distributed by direct APK download only (not Google Play),
+16 KB page-size packaging buys nothing - GrapheneOS doesn't ship 16 KB-page
+kernels - so **both halves of f68b40f were reverted** rather than spending a
 release cycle attributing blame while users suffer.
 
 ## What the artifact audit established (2026-06-10)
@@ -34,19 +36,19 @@ the right call for direct-APK distribution regardless of the perf question.
 ## Why GrapheneOS would be hit harder
 
 GrapheneOS runs hardened_malloc and enables MTE (memory tagging) by default for
-user apps on Pixel 8/9 — both make native-heap allocation churn significantly more
+user apps on Pixel 8/9 - both make native-heap allocation churn significantly more
 expensive than stock Android. The app bundles ~13 native libs (secp256k1 JNI,
-ObjectBox, Breez Rust SDK, ML Kit/TFLite, Media3, CameraX), and event ingestion
+ObjectBox, Media3, CameraX; Breez and ML Kit have since been removed), and event ingestion
 performs one JNI Schnorr verify per relay event (`RelayPool` → `Event.verifySignature`).
 
 ## Attribution matrix (run when a GrapheneOS tester is available)
 
-Cheapest signal first — on the **existing slow build**, no rebuild needed:
+Cheapest signal first - on the **existing slow build**, no rebuild needed:
 
 1. App info → Exploit protection → disable **Memory tagging** → retest scroll +
    cold start. If this alone fixes it: cause is native-alloc churn under MTE;
    publish the per-app toggle as interim guidance and look at allocation-heavy
-   native paths (Breez, ObjectBox, secp256k1 JNI).
+   native paths (ObjectBox, secp256k1 JNI).
 2. Re-enable MTE, enable **Exploit protection compatibility mode** → retest.
 
 Then build variants (all release builds, installable sequentially):
@@ -85,10 +87,10 @@ re-applied if Play distribution or 16 KB-kernel devices ever matter.
 ## Related fixes shipped with the revert (this branch)
 
 - `app/src/main/baseline-prof.txt` rules updated `com/wisp/app` → `com/darkwisp/app`
-  (stale since the rebrand — would have shipped a no-op baseline profile, i.e.
+  (stale since the rebrand - would have shipped a no-op baseline profile, i.e.
   zero install-time AOT and JIT-heavy cold starts on every device)
 - Release signing moved into Gradle (`RELEASE_STORE_*` in local.properties or env)
-  so the published APK is exactly what `assembleRelease` produces — no manual
+  so the published APK is exactly what `assembleRelease` produces - no manual
   post-processing step to corrupt packaging
 - `tools/audit-apk.sh` added as a mandatory pre-release gate
 - `ProfileVerifier` status logged at startup (tag `ProfileVerifier`) and into

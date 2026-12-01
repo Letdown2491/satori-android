@@ -8,14 +8,15 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.darkwisp.app.nostr.ClientMessage
 import com.darkwisp.app.nostr.Filter
-import com.darkwisp.app.nostr.LocalSigner
-import com.darkwisp.app.nostr.Noffer
-import com.darkwisp.app.nostr.NostrEvent
 import com.darkwisp.app.nostr.NostrSigner
 import com.darkwisp.app.relay.RelayPool
 import com.darkwisp.app.repo.BlossomRepository
+import com.darkwisp.app.repo.EditResult
 import com.darkwisp.app.repo.EventRepository
-import com.darkwisp.app.nostr.toHex
+import com.darkwisp.app.repo.NewContent
+import com.darkwisp.app.repo.Replacement
+import com.darkwisp.app.repo.ReplaceableEventEditor
+import com.darkwisp.app.repo.ReplaceableEventSaver
 import com.darkwisp.app.repo.KeyRepository
 import com.darkwisp.app.ui.util.GifToMp4Converter
 import com.darkwisp.app.ui.util.MediaCompressor
@@ -23,8 +24,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
 
 class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     private val keyRepo = KeyRepository(app)
@@ -48,9 +51,6 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     private val _lud16 = MutableStateFlow("")
     val lud16: StateFlow<String> = _lud16
 
-    private val _clinkOffer = MutableStateFlow("")
-    val clinkOffer: StateFlow<String> = _clinkOffer
-
     private val _publishing = MutableStateFlow(false)
     val publishing: StateFlow<Boolean> = _publishing
 
@@ -63,7 +63,6 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     fun updateNip05(value: String) { _nip05.value = value }
     fun updateBanner(value: String) { _banner.value = value }
     fun updateLud16(value: String) { _lud16.value = value }
-    fun updateClinkOffer(value: String) { _clinkOffer.value = value }
 
     private val _uploading = MutableStateFlow<String?>(null)
     val uploading: StateFlow<String?> = _uploading
@@ -102,18 +101,11 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
 
     fun loadCurrentProfile(eventRepo: EventRepository, relayPool: RelayPool? = null) {
         val pubkeyHex = keyRepo.getPubkeyHex() ?: return
-
-        // Load from cache immediately
-        val profile = eventRepo.getProfileData(pubkeyHex)
-        if (profile != null) {
-            _name.value = profile.displayName?.ifBlank { null } ?: profile.name ?: ""
-            _about.value = profile.about ?: ""
-            _picture.value = profile.picture ?: ""
-            _nip05.value = profile.nip05 ?: ""
-            _banner.value = profile.banner ?: ""
-            _lud16.value = profile.lud16 ?: ""
-            _clinkOffer.value = profile.clinkOffer ?: ""
-        }
+        eventRepoRef = eventRepo
+        // Opening the form starts a new edit
+        shown = emptyMap()
+        fields.values.forEach { it.value = "" }
+        eventRepo.getProfileData(pubkeyHex)?.let(::show)
 
         // Request fresh profile from relays
         if (relayPool == null) return
@@ -128,55 +120,62 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
                 if (subscriptionId != subId) return@collect
                 if (event.kind == 0 && event.pubkey == pubkeyHex) {
                     eventRepo.addEvent(event)
-                    val updated = eventRepo.getProfileData(pubkeyHex) ?: return@collect
-                    _name.value = updated.displayName?.ifBlank { null } ?: updated.name ?: ""
-                    _about.value = updated.about ?: ""
-                    _picture.value = updated.picture ?: ""
-                    _nip05.value = updated.nip05 ?: ""
-                    _banner.value = updated.banner ?: ""
-                    _lud16.value = updated.lud16 ?: ""
-                    _clinkOffer.value = updated.clinkOffer ?: ""
+                    eventRepo.getProfileData(pubkeyHex)?.let(::show)
                 }
             }
         }
     }
 
-    fun publishProfile(relayPool: RelayPool, signer: NostrSigner? = null): Boolean {
-        val s = signer ?: keyRepo.getKeypair()?.let { LocalSigner(it.privkey, it.pubkey) }
-        if (s == null) {
+    /** Publishes only the fields the user changed. [onSaved] runs once a relay accepts it. */
+    fun publishProfile(saver: ReplaceableEventSaver, editor: ReplaceableEventEditor, signer: NostrSigner?, onSaved: () -> Unit) {
+        if (signer == null) {
             _error.value = "Not logged in"
-            return false
+            return
         }
-
-        return try {
-            _publishing.value = true
-            val content = buildJsonObject {
-                if (_name.value.isNotBlank()) {
-                    put("display_name", JsonPrimitive(_name.value))
-                    put("name", JsonPrimitive(_name.value))
+        val changed = fields.filter { (key, field) -> field.value != shown[key].orEmpty() }
+            .mapValues { it.value.value }
+        _publishing.value = true
+        viewModelScope.launch {
+            val result = editor.edit(signer, 0, create = true) { current ->
+                if (changed.isEmpty()) return@edit null
+                val content = current.event?.content?.let { Json.parseToJsonElement(it).jsonObject }.orEmpty().toMutableMap()
+                for ((key, value) in changed) {
+                    val names = if (key == "name") listOf("name", "display_name") else listOf(key)
+                    for (name in names) {
+                        if (value.isBlank()) content.remove(name) else content[name] = JsonPrimitive(value)
+                    }
                 }
-                if (_about.value.isNotBlank()) put("about", JsonPrimitive(_about.value))
-                if (_picture.value.isNotBlank()) put("picture", JsonPrimitive(_picture.value))
-                if (_nip05.value.isNotBlank()) put("nip05", JsonPrimitive(_nip05.value))
-                if (_banner.value.isNotBlank()) put("banner", JsonPrimitive(_banner.value))
-                if (_lud16.value.isNotBlank()) put("lud16", JsonPrimitive(_lud16.value))
-                if (_clinkOffer.value.isNotBlank()) {
-                    put("clink_offer", JsonPrimitive(Noffer.stripNostrPrefix(_clinkOffer.value)))
-                }
-            }.toString()
-
-            viewModelScope.launch {
-                val event = s.signEvent(kind = 0, content = content)
-                val msg = ClientMessage.event(event)
-                relayPool.sendToWriteRelays(msg)
-                _error.value = null
-                _publishing.value = false
+                Replacement(current.tags, NewContent.Plain(JsonObject(content).toString()))
             }
-            true
-        } catch (e: Exception) {
-            _error.value = "Failed to publish: ${e.message}"
             _publishing.value = false
-            false
+            if (result is EditResult.Saved || result is EditResult.Unchanged) {
+                (result as? EditResult.Saved)?.let { eventRepoRef?.addEvent(it.event) }
+                shown = fields.mapValues { it.value.value }
+                onSaved()
+            }
+            saver.report(result)
         }
+    }
+
+    private val fields by lazy {
+        mapOf("name" to _name, "about" to _about, "picture" to _picture,
+            "nip05" to _nip05, "banner" to _banner, "lud16" to _lud16)
+    }
+
+    /** What the form showed before the user's changes. */
+    private var shown: Map<String, String> = emptyMap()
+    private var eventRepoRef: EventRepository? = null
+
+    /** Updates the form from a loaded profile, without replacing anything the user has typed. */
+    private fun show(profile: com.darkwisp.app.nostr.ProfileData) {
+        val loaded = mapOf(
+            "name" to (profile.displayName?.ifBlank { null } ?: profile.name.orEmpty()),
+            "about" to profile.about.orEmpty(), "picture" to profile.picture.orEmpty(),
+            "nip05" to profile.nip05.orEmpty(), "banner" to profile.banner.orEmpty(),
+            "lud16" to profile.lud16.orEmpty()
+        )
+        val untouched = fields.filter { (key, field) -> field.value == shown[key].orEmpty() }
+        for ((key, field) in untouched) field.value = loaded.getValue(key)
+        shown = shown + loaded.filterKeys { it in untouched }
     }
 }

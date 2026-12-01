@@ -35,18 +35,6 @@ class BookmarkRepository(private val context: Context, pubkeyHex: String? = null
         saveToPrefs()
     }
 
-    fun addBookmark(eventId: String) {
-        idSet.add(eventId)
-        _bookmarkedIds.value = idSet.toSet()
-        saveToPrefs()
-    }
-
-    fun removeBookmark(eventId: String) {
-        idSet.remove(eventId)
-        _bookmarkedIds.value = idSet.toSet()
-        saveToPrefs()
-    }
-
     fun isBookmarked(eventId: String): Boolean = idSet.contains(eventId)
 
     fun getBookmarkedIds(): Set<String> = idSet.toSet()

@@ -11,20 +11,15 @@
     <string name="drawer_my_profile">내 프로필</string>
     <string name="drawer_feeds">피드</string>
     <string name="drawer_lists">리스트</string>
-    <string name="drawer_drafts">임시 저장 &amp; 예약됨</string>
+    <string name="drawer_drafts">임시 저장</string>
     <string name="drawer_settings">설정</string>
 
     <!-- Drafts & Scheduled -->
-    <string name="drafts_scheduled_title">임시 저장 &amp; 예약됨</string>
-    <string name="drafts_tab">임시 저장</string>
-    <string name="scheduled_tab">예약됨</string>
     <string name="no_drafts_saved">저장된 임시 저장글이 없습니다</string>
-    <string name="no_scheduled_posts">예약된 게시물이 없습니다</string>
     <string name="draft_label">임시 저장</string>
     <string name="reply_label">답글</string>
     <string name="delete_draft">임시 저장글 삭제</string>
     <string name="empty_content">(비어 있음)</string>
-    <string name="remove_from_schedule">예약 취소</string>
     <string name="drawer_interface">인터페이스</string>
     <string name="drawer_relays">릴레이</string>
     <string name="drawer_media_servers">미디어 서버</string>
@@ -199,7 +194,6 @@
     <string name="tab_notes">노트</string>
     <string name="tab_follows">팔로잉</string>
     <string name="tab_extended">확장</string>
-    <string name="tab_trending">트렌딩</string>
     <string name="tab_relay">릴레이</string>
     <string name="tab_list">리스트</string>
     <string name="tab_hashtags">해시태그</string>
@@ -381,8 +375,6 @@
     <string name="cd_lightning_address_qr_code">라이트닝 주소 QR 코드</string>
     <string name="cd_refresh_balance">잔액 새로고침</string>
     <string name="cd_transaction_history">거래 내역</string>
-    <string name="cd_spark">Spark</string>
-    <string name="cd_breez">Breez</string>
     <string name="cd_add_members">멤버 추가</string>
     <string name="cd_already_added">이미 추가됨</string>
     <string name="cd_close">닫기</string>
@@ -397,7 +389,7 @@
     <string name="onboarding_quick_follow">빠른 팔로우</string>
     <string name="onboarding_long_press_hint">프로필 사진을 길게 누르면 팔로우/언팔로우 가능</string>
     <string name="onboarding_try_it">사용해보세요— 위 사진을 길게 누르세요</string>
-    <string name="onboarding_lightning_wallet_info">Dark Wisp는 내장 라이트닝 지갑 또는 Nostr Wallet Connect를 통한 잽을 지원합니다. 지갑 화면에서 언제든지 설정할 수 있습니다.</string>
+    <string name="onboarding_lightning_wallet_info">Dark Wisp는 Nostr Wallet Connect를 통한 잽을 지원합니다. 지갑 화면에서 언제든지 설정할 수 있습니다.</string>
     <string name="onboarding_setting_things_up">설정 중</string>
     <string name="onboarding_youre_all_set">준비 완료!</string>
     <string name="onboarding_mapping_graph">소셜 그래프 매핑 중…</string>
@@ -483,14 +475,6 @@
     <string name="translate_tap_to_reveal">탭하여 표시</string>
     <string name="translate_show_more">더 보기</string>
     <string name="translate_show_less">줄이기</string>
-    <string name="translate_show_original">원본 표시</string>
-    <string name="translate_show_translation">번역 표시</string>
-    <string name="translate_same_language">같은 언어</string>
-    <string name="translate_translate">번역</string>
-    <string name="translate_detecting_language">언어 감지 중…</string>
-    <string name="translate_downloading_model">언어 모델 다운로드 중…</string>
-    <string name="translate_translating">번역 중…</string>
-    <string name="translate_translated_from">%s에서 번역됨</string>
 
     <!-- Loading -->
     <string name="loading_searching_profile">프로필 검색 중…</string>
@@ -555,11 +539,6 @@
     <string name="profile_tab_following">팔로잉</string>
     <string name="profile_tab_followers">팔로워</string>
     <string name="profile_tab_relays">릴레이</string>
-    <string name="profile_sort_recent">최신</string>
-    <string name="profile_sort_likes">좋아요</string>
-    <string name="profile_sort_reposts">리포스트</string>
-    <string name="profile_sort_zaps">재핑</string>
-    <string name="profile_sort_replies">답글</string>
     <string name="profile_edit">프로필 수정</string>
     <string name="profile_follows_you">팔로우함</string>
     <string name="profile_copy_json">프로필 JSON 복사</string>
@@ -579,18 +558,14 @@
     <string name="profile_json_copied">프로필 JSON이 복사됨</string>
     <string name="profile_send_message">메시지 보내기</string>
     <string name="profile_search_notes">노트 검색</string>
-    <string name="profile_crawling_still">아직 크롤링 중이거나 계정이 너무 새롭습니다</string>
-    <string name="profile_crawling_no_results">아직 순위 결과가 없습니다. 나중에 다시 확인하세요.</string>
 
     <!-- Wallet -->
     <string name="wallet_connect_wallet">지갑 연결</string>
     <string name="wallet_choose_how">사트를 보내고 받기 위한 라이트닝 지갑 연결 방법을 선택하세요.</string>
     <string name="wallet_create_new">새 지갑 만들기</string>
-    <string name="wallet_create_description">Dark Wisp에서 직접 새 지갑 만들기,资金은 Spark 제공자가 보호</string>
     <string name="wallet_nwc_description">NWC 연결 문자열을 사용하여 외부 라이트닝 지갑을 연결합니다.</string>
     <string name="wallet_nwc_connection_string">NWC 연결 문자열</string>
     <string name="wallet_connect">연결</string>
-    <string name="wallet_set_up_lightning">라이트닝 주소 설정</string>
     <string name="wallet_send">보내기</string>
     <string name="wallet_receive">받기</string>
     <string name="wallet_lightning_address_invoice">라이트닝 주소 또는 인보이스</string>
@@ -617,7 +592,6 @@
     <string name="wallet_received">수령</string>
     <string name="wallet_sent">전송</string>
     <string name="wallet_fee">수수료: %,d 사트</string>
-    <string name="wallet_spark_sdk">SDK v%s</string>
     <string name="wallet_not_supported">지갑에서 지원하지 않음</string>
     <string name="wallet_creating_invoice">인보이스 생성 중…</string>
 
@@ -633,8 +607,6 @@
     <string name="splash_log_in">로그인</string>
     <string name="online_now">현재 온라인</string>
     <string name="online_in_network">네트워크에서 %d명 온라인</string>
-    <string name="online_all_nostr">Nostr 전체에서 %d명 온라인</string>
-    <string name="splash_people_online">%d명 온라인</string>
     <string name="cd_wisp_logo">Dark Wisp 로고</string>
 
     <!-- NIP-29 Chat Rooms -->

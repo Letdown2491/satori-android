@@ -19,14 +19,12 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.darkwisp.app.nostr.Nip69
 import com.darkwisp.app.nostr.NostrEvent
 import com.darkwisp.app.repo.EventRepository
-import com.darkwisp.app.repo.TranslationRepository
 import com.darkwisp.app.ui.component.PostCard
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,14 +42,12 @@ fun BookmarksScreen(
     onRemoveBookmark: ((String) -> Unit)? = null,
     onToggleFollow: (String) -> Unit = {},
     onBlockUser: (String) -> Unit = {},
-    translationRepo: TranslationRepository? = null,
     onPollVote: (String, List<String>) -> Unit = { _, _ -> },
     onZapPollVote: (String, Int) -> Unit = { _, _ -> }
 ) {
     val profileVersion by eventRepo.profileVersion.collectAsState()
     val reactionVersion by eventRepo.reactionVersion.collectAsState()
     val eventCacheVersion by eventRepo.eventCacheVersion.collectAsState()
-    val translationVersion by translationRepo?.version?.collectAsState() ?: remember { mutableStateOf(0) }
     val pollVoteVersion by eventRepo.pollVoteVersion.collectAsState()
 
     val events = remember(bookmarkedIds, profileVersion, eventCacheVersion) {
@@ -105,9 +101,6 @@ fun BookmarksScreen(
                     val userEmojis = reactionVersion.let {
                         userPubkey?.let { eventRepo.getUserReactionEmojis(event.id, it) } ?: emptySet()
                     }
-                    val translationState = remember(translationVersion, event.id) {
-                        translationRepo?.getState(event.id) ?: com.darkwisp.app.repo.TranslationState()
-                    }
                     val bmPollVoteCounts = remember(pollVoteVersion, event.id) {
                         if (event.kind == 1068) eventRepo.getPollVoteCounts(event.id) else emptyMap()
                     }
@@ -141,8 +134,6 @@ fun BookmarksScreen(
                         onFollowAuthor = { onToggleFollow(event.pubkey) },
                         onBlockAuthor = { onBlockUser(event.pubkey) },
                         isOwnEvent = event.pubkey == userPubkey,
-                        translationState = translationState,
-                        onTranslate = { translationRepo?.translate(event.id, event.content) },
                         pollVoteCounts = bmPollVoteCounts,
                         pollTotalVotes = bmPollTotalVotes,
                         userPollVotes = bmUserPollVotes,

@@ -3,6 +3,9 @@ package com.darkwisp.app.nostr
 import android.content.Intent
 import android.util.Log
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -19,7 +22,12 @@ sealed class SignResult {
 data class SignRequest(
     val intent: Intent,
     val deferred: CompletableDeferred<SignResult>
-)
+) {
+    private val claimed = AtomicBoolean(false)
+
+    /** True only once, so recreating the screen can't open the signer again. */
+    fun claim(): Boolean = claimed.compareAndSet(false, true)
+}
 
 /**
  * Bridges the domain-layer RemoteSigner (which can't launch activities) with the
@@ -77,6 +85,11 @@ object SignerIntentBridge {
             Log.d(TAG, "requestSign($type) — got result: ${result::class.simpleName}")
             return result
         } finally {
+            // Replies don't say which request they answer. If the caller was cancelled with the
+            // signer open, wait for that reply and drop it, so the next request can't receive it.
+            if (!deferred.isCompleted && !request.claim()) {
+                withContext(NonCancellable) { deferred.await() }
+            }
             _pendingRequest.value = null
             Log.d(TAG, "requestSign($type) — cleared pending request")
         }

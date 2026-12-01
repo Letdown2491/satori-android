@@ -211,6 +211,14 @@ class Relay(
         }
     }
 
+    /** Like [send], but never queues the message for a later connection. */
+    fun sendIfConnected(message: String): Boolean {
+        val ws = webSocket ?: return false
+        if (!isConnected) return false
+        onBytesSent?.invoke(config.url, message.length)
+        return synchronized(sendLock) { ws.send(message) }
+    }
+
     fun send(message: String): Boolean {
         val ws = webSocket
         if (ws != null && isConnected) {

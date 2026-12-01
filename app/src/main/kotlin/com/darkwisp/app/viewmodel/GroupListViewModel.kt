@@ -10,14 +10,16 @@ import com.darkwisp.app.nostr.Nip29
 import com.darkwisp.app.nostr.Nip30
 import com.darkwisp.app.nostr.Nip51
 import com.darkwisp.app.nostr.NostrSigner
-import com.darkwisp.app.nostr.SimpleGroupEntry
 import com.darkwisp.app.relay.PublishResult
-import com.darkwisp.app.relay.RelayConfig
 import com.darkwisp.app.relay.RelayPool
 import com.darkwisp.app.repo.EventRepository
 import com.darkwisp.app.repo.GroupMessage
 import com.darkwisp.app.repo.GroupPreview
+import com.darkwisp.app.nostr.TagEdits
 import com.darkwisp.app.repo.GroupRepository
+import com.darkwisp.app.repo.NewContent
+import com.darkwisp.app.repo.Replacement
+import com.darkwisp.app.repo.ReplaceableEventSaver
 import com.darkwisp.app.repo.GroupRoom
 import com.darkwisp.app.repo.NotificationRepository
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +40,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
 
     private var groupRepo: GroupRepository? = null
     private var relayPool: RelayPool? = null
+    private var saver: ReplaceableEventSaver? = null
     private var eventRepo: EventRepository? = null
     private var notifRepo: NotificationRepository? = null
     private var myPubkey: String? = null
@@ -100,7 +103,8 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
         get() = groupRepo?.notifiedGroups ?: MutableStateFlow(emptySet())
 
     fun init(repository: GroupRepository, pool: RelayPool, evRepo: EventRepository? = null,
-             nRepo: NotificationRepository? = null, pubkey: String? = null) {
+             nRepo: NotificationRepository? = null, pubkey: String? = null,
+             eventSaver: ReplaceableEventSaver? = null) {
         if (groupRepo != null) return
         accountScope.start()
         groupRepo = repository
@@ -108,6 +112,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
         eventRepo = evRepo
         notifRepo = nRepo
         myPubkey = pubkey
+        saver = eventSaver
         collectRelayEvents()
         collectAuthCompleted()
         // Auto-subscribe to groups with notifications enabled so messages arrive in the background
@@ -338,7 +343,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
         repo.addGroup(normalizedUrl, groupId)
         applyCachedPreview(normalizedUrl, groupId)
         subscribeToGroup(normalizedUrl, groupId)
-        publishGroupList(signer)
+        addToGroupList(normalizedUrl, groupId)
     }
 
     fun joinGroup(relayUrl: String, groupId: String, signer: NostrSigner?, inviteCode: String? = null) {
@@ -515,7 +520,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
         repo.addGroup(relayUrl, groupId)
         applyCachedPreview(relayUrl, groupId)
         subscribeToGroup(relayUrl, groupId)
-        publishGroupList(signer)
+        addToGroupList(relayUrl, groupId)
         // Re-request all subscriptions after a short delay — private relays close the initial
         // REQs with "restricted: not a member" and only respond after the join is processed.
         accountScope.launch(Dispatchers.Default) {
@@ -553,7 +558,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
             isHidden = isHidden
         ))
         subscribeToGroup(relayUrl, groupId)
-        publishGroupList(signer)
+        addToGroupList(relayUrl, groupId)
         val anyFlagSet = isPrivate || isClosed || isRestricted || isHidden
         signer?.let { s ->
             accountScope.launch(Dispatchers.Default) {
@@ -728,7 +733,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
         }
         groupRepo?.removeGroup(relayUrl, groupId)
         unsubscribeFromGroup(relayUrl, groupId)
-        publishGroupList(signer)
+        removeFromGroupList(relayUrl, groupId)
     }
 
     /** Admin action: delete a group (kind 9008), remove locally, clean up relay, publish updated list. */
@@ -749,7 +754,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
         }
         groupRepo?.removeGroup(relayUrl, groupId)
         unsubscribeFromGroup(relayUrl, groupId)
-        publishGroupList(signer)
+        removeFromGroupList(relayUrl, groupId)
     }
 
     /** Admin action: remove a user from the group (kind 9001). */
@@ -948,32 +953,32 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
         _discoveredGroups.value = groups
     }
 
-    /**
-     * Publish the user's current group list as a kind 10009 replaceable event.
-     * Builds entries from GroupRepository's joined groups.
-     */
-    private fun publishGroupList(signer: NostrSigner?) {
-        val s = signer ?: return
-        val repo = groupRepo ?: return
-        val pool = relayPool ?: return
-        val entries = repo.getJoinedGroupKeys().map { (relayUrl, groupId) ->
-            val room = repo.getRoom(relayUrl, groupId)
-            SimpleGroupEntry(groupId, relayUrl, room?.metadata?.name)
-        }
-        val tags = Nip51.buildSimpleGroupsTags(entries)
-        accountScope.launch(Dispatchers.Default) {
-            try {
-                val event = s.signEvent(
-                    kind = Nip51.KIND_SIMPLE_GROUPS,
-                    content = "",
-                    tags = tags
-                )
-                val msg = ClientMessage.event(event)
-                pool.sendToWriteRelays(msg)
-                for (url in RelayConfig.DEFAULT_INDEXER_RELAYS) {
-                    pool.sendToRelayOrEphemeral(url, msg)
+    private fun isGroup(tag: List<String>, relayUrl: String, groupId: String) =
+        tag.size >= 3 && tag[0] == "group" && tag[1] == groupId &&
+            tag[2].trim().trimEnd('/').equals(relayUrl, ignoreCase = true)
+
+    /** Adds one group to the published list, next to any private groups already there. */
+    private fun addToGroupList(relayUrl: String, groupId: String) {
+        val name = groupRepo?.getRoom(relayUrl, groupId)?.metadata?.name
+        val entry = listOfNotNull("group", groupId, relayUrl, name)
+        saver?.save(Nip51.KIND_SIMPLE_GROUPS, create = true, onSaved = {}) { current ->
+            if (current.event?.content.isNullOrBlank()) {
+                if (current.tags.any { isGroup(it, relayUrl, groupId) }) null
+                else {
+                    val relay = listOf("r", relayUrl)
+                    Replacement(current.tags + listOf(entry) + listOf(relay).filter { it !in current.tags })
                 }
-            } catch (_: Exception) { }
+            } else {
+                val private = current.privateTags()
+                if ((current.tags + private).any { isGroup(it, relayUrl, groupId) }) null
+                else Replacement(current.tags, NewContent.Private(private + listOf(entry)))
+            }
+        }
+    }
+
+    private fun removeFromGroupList(relayUrl: String, groupId: String) {
+        saver?.save(Nip51.KIND_SIMPLE_GROUPS, onMissing = {}, onSaved = {}) { current ->
+            TagEdits.removeWhere(current) { isGroup(it, relayUrl, groupId) }
         }
     }
 

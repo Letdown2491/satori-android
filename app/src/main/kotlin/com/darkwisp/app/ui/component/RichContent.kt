@@ -108,8 +108,6 @@ import androidx.compose.material3.TextButton
 import com.darkwisp.app.R
 import com.darkwisp.app.nostr.Bolt11
 import com.darkwisp.app.nostr.BlossomUri
-import com.darkwisp.app.nostr.Noffer
-import com.darkwisp.app.nostr.NofferData
 import com.darkwisp.app.nostr.Nip19
 import com.darkwisp.app.nostr.Nip30
 import com.darkwisp.app.nostr.toHex
@@ -203,8 +201,6 @@ internal sealed interface ContentSegment {
     data class CustomEmojiSegment(val shortcode: String, val url: String) : ContentSegment
     data class HashtagSegment(val tag: String) : ContentSegment
     data class LightningInvoiceSegment(val invoice: String, val decoded: Bolt11.DecodedInvoice) : ContentSegment
-    /** CLINK payment offer (`noffer1…`) — rendered as a "Pay offer" card. */
-    data class NofferSegment(val noffer: NofferData) : ContentSegment
     data class GroupInviteSegment(val relayUrl: String, val groupId: String) : ContentSegment
 }
 
@@ -399,15 +395,7 @@ internal fun parseContent(content: String, emojiMap: Map<String, String> = empty
         }
     }
 
-    // Fourth pass: detect CLINK offers (noffer1…) in text segments
-    val finalResult = mutableListOf<ContentSegment>()
-    for (segment in afterInvoices) {
-        if (segment is ContentSegment.TextSegment) {
-            finalResult.addAll(splitTextForNoffers(segment.text))
-        } else {
-            finalResult.add(segment)
-        }
-    }
+    val finalResult = afterInvoices
 
     // Final pass: trim trailing blank lines from text segments that precede
     // block-level segments (links, images, embeds, etc.) to avoid extra vertical space
@@ -489,33 +477,6 @@ private fun splitTextForInvoices(text: String): List<ContentSegment> {
             result.add(ContentSegment.TextSegment(text.substring(lastEnd, match.range.first)))
         }
         result.add(ContentSegment.LightningInvoiceSegment(invoice, decoded))
-        lastEnd = match.range.last + 1
-    }
-    if (!anyFound) return listOf(ContentSegment.TextSegment(text))
-    if (lastEnd < text.length) {
-        result.add(ContentSegment.TextSegment(text.substring(lastEnd)))
-    }
-    return result
-}
-
-private val nofferRegex = Regex(
-    """(?:nostr:)?noffer1[023456789acdefghjklmnpqrstuvwxyz]{20,}""",
-    RegexOption.IGNORE_CASE
-)
-
-private fun splitTextForNoffers(text: String): List<ContentSegment> {
-    val matches = nofferRegex.findAll(text).toList()
-    if (matches.isEmpty()) return listOf(ContentSegment.TextSegment(text))
-    val result = mutableListOf<ContentSegment>()
-    var lastEnd = 0
-    var anyFound = false
-    for (match in matches) {
-        val decoded = Noffer.decodeOrNull(match.value) ?: continue
-        anyFound = true
-        if (match.range.first > lastEnd) {
-            result.add(ContentSegment.TextSegment(text.substring(lastEnd, match.range.first)))
-        }
-        result.add(ContentSegment.NofferSegment(decoded))
         lastEnd = match.range.last + 1
     }
     if (!anyFound) return listOf(ContentSegment.TextSegment(text))
@@ -624,7 +585,7 @@ private fun LightningInvoiceCard(
         ) {
             Icon(
                 painter = painterResource(
-                    if (com.darkwisp.app.ui.util.isFiatMode()) com.darkwisp.app.R.drawable.ic_coin_stack else com.darkwisp.app.R.drawable.ic_bolt
+                    com.darkwisp.app.R.drawable.ic_bolt
                 ),
                 contentDescription = null,
                 tint = primary,
@@ -701,10 +662,6 @@ fun RichContent(
     emojiMap: Map<String, String> = emptyMap(),
     imetaMap: Map<String, MediaMeta> = emptyMap(),
     plainLinks: Boolean = false,
-    // When true, a CLINK noffer renders as a compact inline label instead of
-    // the full Pay-offer card — used on the profile bio, where the offer is
-    // already payable via the profile's dedicated pay button.
-    plainNoffer: Boolean = false,
     eventRepo: EventRepository? = null,
     onProfileClick: ((String) -> Unit)? = null,
     onNoteClick: ((String) -> Unit)? = null,
@@ -1121,21 +1078,6 @@ fun RichContent(
                             decoded = segment.decoded,
                             onPayInvoice = noteActions?.onPayInvoice
                         )
-                    }
-                    is ContentSegment.NofferSegment -> {
-                        if (plainNoffer) {
-                            Text(
-                                text = "⚡ CLINK offer",
-                                style = style,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        } else {
-                            NofferCard(
-                                noffer = segment.noffer,
-                                eventRepo = eventRepo,
-                                onPayInvoice = noteActions?.onPayInvoice
-                            )
-                        }
                     }
                     is ContentSegment.GroupInviteSegment -> {
                         GroupInviteCard(

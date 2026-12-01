@@ -1,6 +1,5 @@
 # NIP-44: Versioned Encryption
 
-**Status in Wisp:** Not yet implemented
 **Depends on:** NIP-01
 **Required by:** NIP-17 (private DMs)
 
@@ -82,10 +81,10 @@ Cache it per `(my_privkey, their_pubkey)` pair to avoid repeated ECDH.
 
 ## Common Pitfalls
 
-- Version byte MUST be checked — future versions may use different algorithms
+- Version byte MUST be checked - future versions may use different algorithms
 - HMAC must be verified BEFORE decryption (encrypt-then-MAC)
-- Padding is mandatory — unpadded messages are invalid
-- The conversation key is symmetric — same key for both directions
+- Padding is mandatory - unpadded messages are invalid
+- The conversation key is symmetric - same key for both directions
 - Nonce MUST be random for each message (never reuse)
 - Don't confuse with NIP-04 encryption (AES-CBC, deprecated)
 - Maximum message size is 65535 bytes (2-byte length prefix limit)

@@ -10,14 +10,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.darkwisp.app.R
 
 @Composable
 fun CrashReportDialog(
     crashLog: String,
-    onSend: () -> Unit,
+    onCopy: () -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -38,8 +40,8 @@ fun CrashReportDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = onSend) {
-                Text("Send Report")
+            TextButton(onClick = onCopy) {
+                Text(stringResource(R.string.btn_copy))
             }
         },
         dismissButton = {

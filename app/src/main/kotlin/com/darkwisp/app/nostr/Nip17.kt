@@ -116,6 +116,9 @@ object Nip17 {
         return giftWrap
     }
 
+    internal fun isSealedBySender(rumorPubkey: String?, sealPubkey: String): Boolean =
+        rumorPubkey == null || rumorPubkey == sealPubkey
+
     /**
      * Unwrap a received gift wrap (kind 1059) to extract the inner rumor.
      */
@@ -146,8 +149,11 @@ object Nip17 {
                 tagArr.jsonArray.map { it.jsonPrimitive.content }
             } ?: emptyList()
 
+            // NIP-17: the sender named inside must be the one who sealed it
+            if (!isSealedBySender(rumorObj["pubkey"]?.jsonPrimitive?.content, seal.pubkey)) return null
+
             Rumor(
-                pubkey = rumorObj["pubkey"]?.jsonPrimitive?.content ?: seal.pubkey,
+                pubkey = seal.pubkey,
                 createdAt = rumorObj["created_at"]?.jsonPrimitive?.content?.toLongOrNull()
                     ?: seal.created_at,
                 kind = kind,
@@ -275,14 +281,23 @@ object Nip17 {
                 tagArr.jsonArray.map { it.jsonPrimitive.content }
             } ?: emptyList()
 
+            // NIP-17: the sender named inside must be the one who sealed it
+            if (!isSealedBySender(rumorObj["pubkey"]?.jsonPrimitive?.content, seal.pubkey)) return null
+
             Rumor(
-                pubkey = rumorObj["pubkey"]?.jsonPrimitive?.content ?: seal.pubkey,
+                pubkey = seal.pubkey,
                 createdAt = rumorObj["created_at"]?.jsonPrimitive?.content?.toLongOrNull()
                     ?: seal.created_at,
                 kind = kind,
                 content = rumorObj["content"]?.jsonPrimitive?.content ?: "",
                 tags = tags
             )
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: SignerRejectedException) {
+            throw e
+        } catch (e: SignerCancelledException) {
+            throw e
         } catch (_: Exception) {
             null
         }

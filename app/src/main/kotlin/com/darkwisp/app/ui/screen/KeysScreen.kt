@@ -1,15 +1,6 @@
 package com.darkwisp.app.ui.screen
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.ContextWrapper
-import android.os.Build
-import android.os.Handler
-import android.os.Looper
-import android.os.PersistableBundle
 import android.widget.Toast
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,24 +35,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import androidx.fragment.app.FragmentActivity
 import com.darkwisp.app.R
 import com.darkwisp.app.nostr.Nip19
 import com.darkwisp.app.nostr.hexToByteArray
 import com.darkwisp.app.repo.KeyRepository
 import com.darkwisp.app.repo.SigningMode
-
-private const val NSEC_CLIPBOARD_CLEAR_MS = 60_000L
-
-private fun android.content.Context.findFragmentActivity(): FragmentActivity? {
-    var ctx = this
-    while (ctx is ContextWrapper) {
-        if (ctx is FragmentActivity) return ctx
-        ctx = ctx.baseContext
-    }
-    return null
-}
+import com.darkwisp.app.ui.component.authenticateForPrivateKey
+import com.darkwisp.app.ui.component.copyPrivateKey
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,9 +58,6 @@ fun KeysScreen(
     var nsec by remember { mutableStateOf<String?>(null) }
     val clipboardManager = LocalClipboardManager.current
     val context = LocalContext.current
-
-    val revealPrivateKeyTitle = stringResource(R.string.btn_reveal_private_key)
-    val revealPrivateKeyDescription = stringResource(R.string.settings_authenticate_view_key)
 
     // Clear nsec from memory when the composable leaves composition
     DisposableEffect(Unit) {
@@ -203,37 +180,7 @@ fun KeysScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 IconButton(onClick = {
-                                    nsec?.let { key ->
-                                        val clip = ClipData.newPlainText("", key)
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                            clip.description.extras = PersistableBundle().apply {
-                                                putBoolean("android.content.extra.IS_SENSITIVE", true)
-                                            }
-                                        }
-                                        val cm = context.getSystemService(ClipboardManager::class.java)
-                                        cm.setPrimaryClip(clip)
-                                        Toast.makeText(context, context.getString(R.string.settings_private_key_copied_autoclear), Toast.LENGTH_SHORT).show()
-                                        // Auto-clear so the key doesn't sit on the clipboard
-                                        // indefinitely. Only clears if the clipboard still holds
-                                        // this key, leaving any newer copy alone. On Android 10+
-                                        // clipboard access requires focus, so if the app is in
-                                        // the background at that point the clear is skipped.
-                                        Handler(Looper.getMainLooper()).postDelayed({
-                                            val current = try {
-                                                cm.primaryClip?.takeIf { it.itemCount > 0 }
-                                                    ?.getItemAt(0)?.text?.toString()
-                                            } catch (_: SecurityException) {
-                                                null
-                                            }
-                                            if (current == key) {
-                                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                                                    cm.clearPrimaryClip()
-                                                } else {
-                                                    cm.setPrimaryClip(ClipData.newPlainText("", ""))
-                                                }
-                                            }
-                                        }, NSEC_CLIPBOARD_CLEAR_MS)
-                                    }
+                                    nsec?.let { copyPrivateKey(context, it) }
                                 }) {
                                     Icon(
                                         Icons.Outlined.ContentCopy,
@@ -246,40 +193,9 @@ fun KeysScreen(
                     } else {
                         Button(
                             onClick = {
-                                val activity = context.findFragmentActivity()
-                                    ?: return@Button
-
-                                val biometricManager = BiometricManager.from(context)
-                                val canAuth = biometricManager.canAuthenticate(
-                                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
-                                )
-                                if (canAuth != BiometricManager.BIOMETRIC_SUCCESS) {
+                                authenticateForPrivateKey(context) {
                                     keypair?.let { nsec = Nip19.nsecEncode(it.privkey) }
-                                    return@Button
                                 }
-
-                                val executor = ContextCompat.getMainExecutor(context)
-                                val callback = object : BiometricPrompt.AuthenticationCallback() {
-                                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                                        keypair?.let { nsec = Nip19.nsecEncode(it.privkey) }
-                                    }
-
-                                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                                        if (errorCode != BiometricPrompt.ERROR_USER_CANCELED &&
-                                            errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON
-                                        ) {
-                                            Toast.makeText(context, context.getString(R.string.settings_auth_failed, errString), Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
-                                }
-
-                                val promptInfo = BiometricPrompt.PromptInfo.Builder()
-                                    .setTitle(revealPrivateKeyTitle)
-                                    .setDescription(revealPrivateKeyDescription)
-                                    .setAllowedAuthenticators(BiometricManager.Authenticators.DEVICE_CREDENTIAL)
-                                    .build()
-
-                                BiometricPrompt(activity, executor, callback).authenticate(promptInfo)
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {

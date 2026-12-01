@@ -25,9 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,8 +50,7 @@ fun OnboardingTopicsScreen(
     onContinue: () -> Unit,
     onSkip: () -> Unit
 ) {
-    val popularTopics by viewModel.popularTopics.collectAsState()
-    val loadingPopular by viewModel.loadingPopular.collectAsState()
+    val popularTopics = viewModel.popularTopics
     val query by viewModel.query.collectAsState()
     val suggestions by viewModel.suggestions.collectAsState()
     val selectedTopics by viewModel.selectedTopics.collectAsState()
@@ -93,16 +90,14 @@ fun OnboardingTopicsScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { viewModel.updateQuery(it) },
-                placeholder = { Text("Search topics") },
+                placeholder = { Text("Search or add a topic") },
                 singleLine = true,
                 trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = {
-                            if (suggestions.isEmpty()) viewModel.updateQuery("") else viewModel.addCustomTopic()
-                        }) {
+                    if (query.isNotBlank()) {
+                        IconButton(onClick = { viewModel.addCustomTopic() }) {
                             Icon(
-                                imageVector = if (suggestions.isEmpty()) Icons.Default.Close else Icons.Default.Add,
-                                contentDescription = null
+                                imageVector = Icons.Default.Add,
+                                contentDescription = "Add topic"
                             )
                         }
                     }
@@ -169,33 +164,18 @@ fun OnboardingTopicsScreen(
             )
             Spacer(Modifier.height(8.dp))
 
-            if (loadingPopular) {
-                Box(
-                    modifier = Modifier.fillMaxWidth().height(120.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-                }
-            } else if (popularTopics.isEmpty()) {
-                Text(
-                    text = "Couldn't load trending topics — you can still search above.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    popularTopics.take(40).forEach { topic ->
-                        val isSelected = topic in selectedTopics
-                        FilterChip(
-                            selected = isSelected,
-                            onClick = { viewModel.toggleTopic(topic) },
-                            label = { Text("#$topic") }
-                        )
-                    }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                popularTopics.forEach { topic ->
+                    val isSelected = topic in selectedTopics
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { viewModel.toggleTopic(topic) },
+                        label = { Text("#$topic") }
+                    )
                 }
             }
 

@@ -19,14 +19,14 @@ git checkout -b <branch-name>
 ```
 
 Branch naming:
-- `feat/<short-description>` — new features
-- `fix/<short-description>` — bug fixes
-- `refactor/<short-description>` — refactoring
-- `docs/<short-description>` — documentation changes
+- `feat/<short-description>`: new features
+- `fix/<short-description>`: bug fixes
+- `refactor/<short-description>`: refactoring
+- `docs/<short-description>`: documentation changes
 
 ## Commits
 
-Commits must be **focused and atomic** — one logical change per commit.
+Commits must be **focused and atomic** - one logical change per commit.
 
 Commit message format:
 ```
@@ -67,10 +67,10 @@ EOF
 
 ### PR Standards
 
-- **Small and focused** — one concern per PR. If a PR touches unrelated areas, split it.
-- **Clear title** — follows the same `<type>: <summary>` format as commits
-- **Descriptive body** — reviewers should understand the change without reading every line of code
-- **No noise** — don't include formatting-only changes, unrelated refactors, or generated files unless that's the point of the PR
+- **Small and focused**: one concern per PR. If a PR touches unrelated areas, split it.
+- **Clear title**: follows the same `<type>: <summary>` format as commits
+- **Descriptive body**: reviewers should understand the change without reading every line of code
+- **No noise**: don't include formatting-only changes, unrelated refactors, or generated files unless that's the point of the PR
 
 ### Merging
 

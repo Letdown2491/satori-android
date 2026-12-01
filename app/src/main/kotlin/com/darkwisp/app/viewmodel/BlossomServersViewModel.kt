@@ -4,14 +4,15 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.darkwisp.app.nostr.Blossom
-import com.darkwisp.app.nostr.ClientMessage
-import com.darkwisp.app.nostr.LocalSigner
-import com.darkwisp.app.nostr.NostrEvent
 import com.darkwisp.app.nostr.NostrSigner
-import com.darkwisp.app.relay.RelayPool
-import com.darkwisp.app.nostr.toHex
 import com.darkwisp.app.repo.BlossomRepository
+import com.darkwisp.app.nostr.TagEdits
+import com.darkwisp.app.repo.EditResult
 import com.darkwisp.app.repo.KeyRepository
+import com.darkwisp.app.repo.ListDrafts
+import com.darkwisp.app.repo.Replacement
+import com.darkwisp.app.repo.ReplaceableEventEditor
+import com.darkwisp.app.repo.ReplaceableEventSaver
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -58,7 +59,7 @@ class BlossomServersViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         current.add(url)
-        blossomRepo.saveBlossomServers(current)
+        saveDraft(current)
         _newServerUrl.value = ""
         _error.value = null
     }
@@ -66,7 +67,7 @@ class BlossomServersViewModel(app: Application) : AndroidViewModel(app) {
     fun removeServer(url: String) {
         val current = servers.value.toMutableList()
         current.remove(url)
-        blossomRepo.saveBlossomServers(current)
+        saveDraft(current)
     }
 
     fun moveServer(from: Int, to: Int) {
@@ -74,22 +75,40 @@ class BlossomServersViewModel(app: Application) : AndroidViewModel(app) {
         if (from !in current.indices || to !in current.indices) return
         val item = current.removeAt(from)
         current.add(to, item)
-        blossomRepo.saveBlossomServers(current)
+        saveDraft(current)
     }
 
-    fun publishServerList(relayPool: RelayPool, signer: NostrSigner? = null) {
-        val s = signer ?: keyRepo.getKeypair()?.let { LocalSigner(it.privkey, it.pubkey) } ?: return
-        val tags = Blossom.buildServerListTags(servers.value)
+    private val drafts get() = ListDrafts(getApplication(), keyRepo.getPubkeyHex())
+
+    private fun saveDraft(updated: List<String>) {
+        drafts.begin(Blossom.KIND_SERVER_LIST, Blossom.buildServerListTags(servers.value))
+        blossomRepo.saveBlossomServers(updated)
+        _published.value = false
+    }
+
+    fun publishServerList(editor: ReplaceableEventEditor, saver: ReplaceableEventSaver, signer: NostrSigner?) {
+        if (signer == null) return
+        val drafts = drafts
+        val chosen = Blossom.buildServerListTags(servers.value)
+        val before = drafts.shown(Blossom.KIND_SERVER_LIST) ?: chosen
         _published.value = false
         viewModelScope.launch {
-            try {
-                val event = s.signEvent(kind = Blossom.KIND_SERVER_LIST, content = "", tags = tags)
-                relayPool.sendToWriteRelays(ClientMessage.event(event))
-                _published.value = true
-                _error.value = null
-            } catch (e: Exception) {
-                _error.value = "Failed to sign event: ${e.message}"
+            val result = editor.edit(signer, Blossom.KIND_SERVER_LIST, create = true) { current ->
+                if (current.event == null) Replacement(chosen)
+                else TagEdits.applyOrderedChanges(current, before, chosen)
             }
+            val published = when (result) {
+                is EditResult.Saved -> result.event
+                is EditResult.Unchanged -> result.event
+                else -> null
+            }
+            if (published != null && keyRepo.getPubkeyHex() == signer.pubkeyHex &&
+                Blossom.buildServerListTags(servers.value) == chosen) {
+                drafts.clear(Blossom.KIND_SERVER_LIST)
+                blossomRepo.updateFromEvent(published)
+                _published.value = true
+            }
+            saver.report(result)
         }
     }
 }

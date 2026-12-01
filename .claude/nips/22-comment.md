@@ -1,6 +1,5 @@
 # NIP-22: Comment
 
-**Status in Wisp:** Implemented (consume only — we publish kind 1)
 **File:** `Nip22.kt`
 **Depends on:** NIP-01, NIP-10
 
@@ -9,7 +8,7 @@
 Kind 1111 is a generic "comment" event that targets any other event
 (any kind) via NIP-10 reply tags. Many clients are migrating replies
 (long-form article comments, thread replies) from kind 1 to kind 1111.
-Wisp ingests 1111 as a reply everywhere but always publishes kind 1.
+Satori reads 1111 as a reply everywhere but always publishes kind 1.
 
 ## Event Format
 
@@ -26,21 +25,21 @@ Wisp ingests 1111 as a reply everywhere but always publishes kind 1.
 }
 ```
 
-- Threading uses the same NIP-10 marked e-tags as kind 1 — Nip10 helpers
+- Threading uses the same NIP-10 marked e-tags as kind 1 - Nip10 helpers
   (`getReplyTarget`, `getRootId`, `isReply`) work unchanged.
 - `k` tag carries the kind of the event being replied to (informational).
 - The target can be any kind: 1, 30023 (article), even another 1111.
 
 ## Client Rules
 
-- Comments MUST NOT appear in regular feeds — only in the thread/article
+- Comments MUST NOT appear in regular feeds - only in the thread/article
   view of the targeted event.
 - Comments count toward the targeted event's reply count.
 - A comment with a p-tag to me (or an e-tag to my event) is a reply
   notification.
 - Reactions (25) and zaps (9735) can target a 1111 like any event.
 
-## Wisp Implementation
+## Satori implementation
 
 - Fetched alongside kind 1 in thread/article/engagement/notification REQs
   (`ThreadViewModel`, `ArticleViewModel`, `OutboxRouter`,
@@ -54,5 +53,5 @@ Wisp ingests 1111 as a reply everywhere but always publishes kind 1.
 ## Common Pitfalls
 
 - Do not render 1111 as a standalone feed post.
-- Do not require a `k` tag when consuming — many senders omit it.
+- Do not require a `k` tag when consuming - many senders omit it.
 - Reply counts must dedup by reply event id (same as kind 1).

@@ -14,4 +14,5 @@ local.properties
 node_modules/
 app/temp/
 .kotlin/
+.env
 .vscode/

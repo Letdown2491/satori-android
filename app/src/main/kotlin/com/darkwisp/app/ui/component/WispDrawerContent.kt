@@ -63,7 +63,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
@@ -89,7 +88,6 @@ import com.darkwisp.app.nostr.ProfileData
 import com.darkwisp.app.nostr.toNpub
 import com.darkwisp.app.relay.TorManager
 import com.darkwisp.app.repo.AccountInfo
-import com.darkwisp.app.repo.FiatPreferences
 import com.darkwisp.app.repo.WalletBalanceDisplayMode
 import com.darkwisp.app.ui.util.AmountFormatter
 
@@ -133,7 +131,6 @@ fun WispDrawerContent(
     onLogout: () -> Unit,
     torState: TorManager.State = TorManager.State.Off,
     onToggleTor: () -> Unit = {},
-    hasEmbeddedWallet: Boolean = false,
     userStatus: String? = null,
     onUpdateStatus: ((String) -> Unit)? = null,
     onScanResult: (String) -> Unit = {},
@@ -452,7 +449,6 @@ fun WispDrawerContent(
                 pubkeyHex = pubkey,
                 avatarUrl = profile?.picture,
                 lud16 = profile?.lud16,
-                clinkOffer = profile?.clinkOffer,
                 onNavigate = { route ->
                     showProfileQr = false
                     onScanResult(route)
@@ -701,23 +697,6 @@ fun WispDrawerContent(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                        if (hasEmbeddedWallet) {
-                            Spacer(Modifier.height(14.dp))
-                            Row(verticalAlignment = Alignment.Top) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_wallet_outlined),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.error
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(
-                                    "Back up your wallet recovery phrase. Without it, your funds cannot be recovered.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
                     }
                 },
                 confirmButton = {
@@ -795,31 +774,9 @@ private fun DrawerMiniWalletRow(
     var displayMode by remember(pubkey) {
         mutableStateOf(WalletBalanceDisplayMode.read(prefs, pubkey))
     }
-    val fiatPrefs = remember { FiatPreferences.get(context) }
-    val fiatMode by fiatPrefs.fiatMode.collectAsState()
-    val fiatCurrency by fiatPrefs.currency.collectAsState()
-
-    // Hiding captures the current mode under the restore key; unhiding puts
-    // it back (SATS when nothing was captured), so a FIAT dashboard isn't
-    // reset by the drawer toggle.
     fun toggleHidden() {
-        if (displayMode == WalletBalanceDisplayMode.HIDDEN) {
-            val saved = pubkey?.let { prefs.getString(WalletBalanceDisplayMode.restoreStorageKey(it), null) }
-            val next = WalletBalanceDisplayMode.values()
-                .firstOrNull { it.name.equals(saved, ignoreCase = true) }
-                ?.takeIf { it != WalletBalanceDisplayMode.HIDDEN }
-                ?: WalletBalanceDisplayMode.SATS
-            displayMode = next
-            WalletBalanceDisplayMode.write(prefs, pubkey, next)
-        } else {
-            pubkey?.let {
-                prefs.edit()
-                    .putString(WalletBalanceDisplayMode.restoreStorageKey(it), displayMode.name.lowercase())
-                    .apply()
-            }
-            displayMode = WalletBalanceDisplayMode.HIDDEN
-            WalletBalanceDisplayMode.write(prefs, pubkey, WalletBalanceDisplayMode.HIDDEN)
-        }
+        displayMode = displayMode.next()
+        WalletBalanceDisplayMode.write(prefs, pubkey, displayMode)
     }
 
     val balanceText = when {
@@ -831,20 +788,9 @@ private fun DrawerMiniWalletRow(
             "\u2026"
         else -> {
             val sats = balanceMsats / 1000
-            // Wallet-scoped FIAT display mode (set on the dashboard) renders
-            // here too, like zap cooking android #267; app-wide fiat mode
-            // still applies when the wallet is in its default sats state,
-            // mirroring the dashboard's own precedence.
-            val fiat = if (fiatMode || displayMode == WalletBalanceDisplayMode.FIAT) {
-                AmountFormatter.formatFiat(sats, fiatCurrency)
-            } else null
-            if (fiat != null) {
-                fiat
-            } else {
-                val number = if (sats >= 1_000_000) AmountFormatter.formatSatsShort(sats)
-                else AmountFormatter.formatSatsOnly(sats)
-                stringResource(R.string.amount_sats_format, number)
-            }
+            val number = if (sats >= 1_000_000) AmountFormatter.formatSatsShort(sats)
+            else AmountFormatter.formatSatsOnly(sats)
+            stringResource(R.string.amount_sats_format, number)
         }
     }
 

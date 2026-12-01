@@ -13,10 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -42,6 +39,7 @@ import com.darkwisp.app.nostr.ProfileData
 import com.darkwisp.app.ui.component.FollowToggleButton
 import com.darkwisp.app.ui.component.ProfilePicture
 import com.darkwisp.app.ui.component.StackedAvatars
+import com.darkwisp.app.viewmodel.OnboardingViewModel
 import com.darkwisp.app.viewmodel.SectionType
 import com.darkwisp.app.viewmodel.SuggestionSection
 
@@ -49,7 +47,6 @@ import com.darkwisp.app.viewmodel.SuggestionSection
 fun OnboardingSuggestionsScreen(
     activeNow: SuggestionSection,
     creators: SuggestionSection,
-    news: SuggestionSection,
     selectedPubkeys: Set<String>,
     onToggleFollowAll: (SectionType) -> Unit,
     onTogglePubkey: (String) -> Unit,
@@ -57,6 +54,12 @@ fun OnboardingSuggestionsScreen(
     onContinue: () -> Unit,
     onSkip: () -> Unit = {}
 ) {
+    // Ask for 5 accounts, or every suggestion if fewer load, so sign-up can't get stuck.
+    val requiredCount = if (activeNow.isLoading) 5 else {
+        (activeNow.profiles.map { it.pubkey } + OnboardingViewModel.CREATOR_PUBKEYS)
+            .distinct().size.coerceAtMost(5)
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -85,7 +88,7 @@ fun OnboardingSuggestionsScreen(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Follow at least 5 accounts to build your feed",
+                text = "Follow at least $requiredCount account${if (requiredCount == 1) "" else "s"} to build your feed",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -111,14 +114,6 @@ fun OnboardingSuggestionsScreen(
 
             Spacer(Modifier.height(24.dp))
 
-            // Section: News
-            NewsSection(
-                section = news,
-                selectedPubkeys = selectedPubkeys,
-                onTogglePubkey = onTogglePubkey
-            )
-
-            Spacer(Modifier.height(24.dp))
         }
 
         // Bottom pinned button — above system nav bar
@@ -128,7 +123,7 @@ fun OnboardingSuggestionsScreen(
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
-            val enabled = totalSelected >= 5
+            val enabled = totalSelected >= requiredCount
             Button(
                 onClick = onContinue,
                 enabled = enabled,
@@ -136,7 +131,7 @@ fun OnboardingSuggestionsScreen(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    if (enabled) "Follow $totalSelected accounts" else "Select at least 5 ($totalSelected/5)",
+                    if (enabled) "Follow $totalSelected account${if (totalSelected == 1) "" else "s"}" else "Select at least $requiredCount ($totalSelected/$requiredCount)",
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -151,7 +146,7 @@ private fun CreatorsSection(
     onTogglePubkey: (String) -> Unit
 ) {
     Text(
-        text = "Meet the creators",
+        text = "Meet the creator",
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
         color = MaterialTheme.colorScheme.onSurface
     )
@@ -176,8 +171,7 @@ private fun CreatorCards(
     onTogglePubkey: (String) -> Unit
 ) {
     val creatorDescriptions = mapOf(
-        "3bf0c63fcb93463407af97a5e5ee64fa883d107ef9e558472c4eb9aaaefa459d" to "Creator of Nostr",
-        "e2ccf7cf20403f3f2a4a55b328f0de3be38558a7d5f33632fdaaefc726c1c8eb" to "Creator of Wisp"
+        "3bf0c63fcb93463407af97a5e5ee64fa883d107ef9e558472c4eb9aaaefa459d" to "Creator of Nostr"
     )
 
     Row(
@@ -291,90 +285,5 @@ private fun ActiveNowSection(
             selectedPubkeys = selectedPubkeys,
             onTogglePubkey = onTogglePubkey
         )
-    }
-}
-
-@Composable
-private fun NewsSection(
-    section: SuggestionSection,
-    selectedPubkeys: Set<String>,
-    onTogglePubkey: (String) -> Unit
-) {
-    Text(
-        text = "News sources",
-        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-        color = MaterialTheme.colorScheme.onSurface
-    )
-    Spacer(Modifier.height(4.dp))
-    Text(
-        text = "Pick the news sources you want to follow",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-    Spacer(Modifier.height(8.dp))
-
-    if (section.isLoading) {
-        Box(modifier = Modifier.fillMaxWidth().height(60.dp), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-        }
-    } else if (section.profiles.isEmpty()) {
-        Text(
-            text = "No news sources found",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(vertical = 8.dp)
-        )
-    } else {
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(vertical = 4.dp)
-        ) {
-            items(section.profiles, key = { it.pubkey }) { profile ->
-                NewsCard(
-                    profile = profile,
-                    isSelected = profile.pubkey in selectedPubkeys,
-                    onToggle = { onTogglePubkey(profile.pubkey) }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun NewsCard(
-    profile: ProfileData,
-    isSelected: Boolean,
-    onToggle: () -> Unit
-) {
-    Card(
-        modifier = Modifier.width(120.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        ),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp)
-        ) {
-            ProfilePicture(url = profile.picture, size = 56)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = profile.displayString,
-                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(8.dp))
-            FollowToggleButton(
-                isSelected = isSelected,
-                onClick = onToggle
-            )
-        }
     }
 }

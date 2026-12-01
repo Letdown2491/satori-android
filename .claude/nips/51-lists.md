@@ -1,6 +1,5 @@
 # NIP-51: Lists
 
-**Status in Wisp:** Not yet implemented
 **Depends on:** NIP-01
 
 ## Overview
@@ -59,7 +58,7 @@ Parameterized lists use a `d` tag for the list name/identifier.
 
 ## Public vs Private Items
 
-- **Public items:** In `tags` array — visible to everyone
+- **Public items:** In `tags` array - visible to everyone
 - **Private items:** NIP-44 encrypted in `content` field
   - Encrypted content is a JSON array of tags: `[["p","abc..."],["e","def..."]]`
   - Encrypted to self (own pubkey)
@@ -101,10 +100,10 @@ Like NIP-02, all list kinds are replaceable:
 
 ## Common Pitfalls
 
-- Lists are replaceable — publishing replaces the entire list
+- Lists are replaceable - publishing replaces the entire list
 - Always read-modify-write to avoid data loss
 - Private items require NIP-44 encryption
-- Parameterized lists (30000+) need a `d` tag — don't forget it
+- Parameterized lists (30000+) need a `d` tag - don't forget it
 - Some list kinds have specific tag type expectations
 - Large lists may hit relay tag limits
 - Kind 10002 (relay list) has its own spec in NIP-65

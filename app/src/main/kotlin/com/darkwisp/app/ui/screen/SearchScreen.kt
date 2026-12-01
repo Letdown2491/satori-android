@@ -74,8 +74,6 @@ import com.darkwisp.app.relay.RelayPool
 import com.darkwisp.app.repo.ContactRepository
 import com.darkwisp.app.repo.EventRepository
 import com.darkwisp.app.repo.MuteRepository
-import com.darkwisp.app.repo.TranslationRepository
-import com.darkwisp.app.repo.TranslationState
 import com.darkwisp.app.ui.component.FollowButton
 import com.darkwisp.app.ui.component.NoteActions
 import com.darkwisp.app.ui.component.NsecPasteGuard
@@ -112,7 +110,6 @@ fun SearchScreen(
     listedIds: Set<String> = emptySet(),
     onAddToList: (String) -> Unit = {},
     onDeleteEvent: (String, Int) -> Unit = { _, _ -> },
-    translationRepo: TranslationRepository? = null,
     onPollVote: (String, List<String>) -> Unit = { _, _ -> },
     onZapPollVote: (String, Int) -> Unit = { _, _ -> },
     onAddEmojiSet: ((String, String) -> Unit)? = null,
@@ -317,8 +314,6 @@ fun SearchScreen(
                 }
 
                 else -> {
-                    val translationVersion by translationRepo?.version?.collectAsState()
-                        ?: remember { androidx.compose.runtime.mutableIntStateOf(0) }
                     val pollVoteVersion by eventRepo.pollVoteVersion.collectAsState()
                     val sortedUsers = remember(users) {
                         users.sortedByDescending { contactRepo?.isFollowing(it.pubkey) == true }
@@ -335,9 +330,6 @@ fun SearchScreen(
                             }
                         } else {
                             items(notes, key = { it.id }, contentType = { "post" }) { event ->
-                                val translationState = remember(translationVersion, event.id) {
-                                    translationRepo?.getState(event.id) ?: TranslationState()
-                                }
                                 val pollVoteCounts = remember(pollVoteVersion, event.id) {
                                     if (event.kind == 1068) eventRepo.getPollVoteCounts(event.id) else emptyMap()
                                 }
@@ -383,8 +375,6 @@ fun SearchScreen(
                                     onAddToList = { onAddToList(event.id) },
                                     isInList = event.id in listedIds,
                                     onDelete = { onDeleteEvent(event.id, event.kind) },
-                                    translationState = translationState,
-                                    onTranslate = { translationRepo?.translate(event.id, event.content) },
                                     pollVoteCounts = pollVoteCounts,
                                     pollTotalVotes = pollTotalVotes,
                                     userPollVotes = userPollVotes,
@@ -470,8 +460,6 @@ private fun SearchNoteItem(
     onAddToList: () -> Unit,
     isInList: Boolean,
     onDelete: () -> Unit,
-    translationState: TranslationState,
-    onTranslate: () -> Unit,
     pollVoteCounts: Map<String, Int>,
     pollTotalVotes: Int,
     userPollVotes: List<String>,
@@ -522,8 +510,6 @@ private fun SearchNoteItem(
         onAddToList = onAddToList,
         isInList = isInList,
         onDelete = onDelete,
-        translationState = translationState,
-        onTranslate = onTranslate,
         pollVoteCounts = pollVoteCounts,
         pollTotalVotes = pollTotalVotes,
         userPollVotes = userPollVotes,

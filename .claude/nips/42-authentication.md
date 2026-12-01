@@ -1,6 +1,5 @@
 # NIP-42: Authentication
 
-**Status in Wisp:** Not yet implemented
 **Depends on:** NIP-01
 **Kind:** 22242 (regular, ephemeral-like)
 
@@ -89,8 +88,8 @@ Need a new client message format:
 ## Common Pitfalls
 
 - The `relay` tag must exactly match the relay URL (including trailing slash or not)
-- Auth events should have recent timestamps — old ones will be rejected
+- Auth events should have recent timestamps - old ones will be rejected
 - AUTH is the same message type name for both challenge (relay->client) and response (client->relay)
 - Some relays require auth for reading, others only for writing
-- Store the challenge and respond promptly — challenges may expire
-- Don't confuse with HTTP auth — this is WebSocket-level Nostr auth
+- Store the challenge and respond promptly - challenges may expire
+- Don't confuse with HTTP auth - this is WebSocket-level Nostr auth

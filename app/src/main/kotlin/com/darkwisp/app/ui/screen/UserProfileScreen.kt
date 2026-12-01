@@ -39,8 +39,6 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 
 import androidx.compose.material.icons.filled.PlayArrow
@@ -107,7 +105,6 @@ import com.darkwisp.app.repo.EventRepository
 import com.darkwisp.app.repo.Nip05Repository
 import com.darkwisp.app.repo.Nip05Status
 import com.darkwisp.app.repo.RelayInfoRepository
-import com.darkwisp.app.repo.TranslationRepository
 import com.darkwisp.app.ui.component.FollowButton
 import com.darkwisp.app.ui.component.ContentSegment
 import com.darkwisp.app.ui.component.FullScreenImageViewer
@@ -120,7 +117,6 @@ import com.darkwisp.app.ui.component.ProfileQrSheet
 import com.darkwisp.app.ui.component.ProfilePicture
 import com.darkwisp.app.ui.component.RichContent
 import com.darkwisp.app.ui.component.ZapDialog
-import com.darkwisp.app.viewmodel.ProfileSortMode
 import com.darkwisp.app.viewmodel.UserProfileViewModel
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -185,7 +181,6 @@ fun UserProfileScreen(
     onSendDm: (() -> Unit)? = null,
     onZapProfile: ((amountMsats: Long, message: String, isAnonymous: Boolean) -> Unit)? = null,
     signer: com.darkwisp.app.nostr.NostrSigner? = null,
-    translationRepo: TranslationRepository? = null,
     onArticleClick: ((Int, String, String) -> Unit)? = null,
     onPollVote: (String, List<String>) -> Unit = { _, _ -> },
     onZapPollVote: (String, Int) -> Unit = { _, _ -> },
@@ -222,7 +217,6 @@ fun UserProfileScreen(
         } else null
     }
     val profile by viewModel.profile.collectAsState()
-    val isFollowing by viewModel.isFollowing.collectAsState()
     val rootNotes by viewModel.rootNotes.collectAsState()
     val replies by viewModel.replies.collectAsState()
     val followList by viewModel.followList.collectAsState()
@@ -231,13 +225,13 @@ fun UserProfileScreen(
     val followedBy by viewModel.followedBy.collectAsState()
     val followProfileVersion by viewModel.followProfileVersion.collectAsState()
     val myFollowList by contactRepo.followList.collectAsState()
+    val isFollowing = myFollowList.any { it.pubkey == profilePubkey }
 
     val nip05Version by nip05Repo?.version?.collectAsState() ?: remember { mutableIntStateOf(0) }
     val reactionVersion by eventRepo?.reactionVersion?.collectAsState() ?: remember { mutableIntStateOf(0) }
     val replyCountVersion by eventRepo?.replyCountVersion?.collectAsState() ?: remember { mutableIntStateOf(0) }
     val repostVersion by eventRepo?.repostVersion?.collectAsState() ?: remember { mutableIntStateOf(0) }
     val zapVersion by eventRepo?.zapVersion?.collectAsState() ?: remember { mutableIntStateOf(0) }
-    val translationVersion by translationRepo?.version?.collectAsState() ?: remember { mutableIntStateOf(0) }
     val relaySourceVersion by eventRepo?.relaySourceVersion?.collectAsState() ?: remember { mutableIntStateOf(0) }
     val pollVoteVersion by eventRepo?.pollVoteVersion?.collectAsState() ?: remember { mutableIntStateOf(0) }
 
@@ -372,21 +366,7 @@ fun UserProfileScreen(
     var showQrDialog by remember { mutableStateOf(false) }
     var showAddToListDialog by remember { mutableStateOf(false) }
 
-    // Decoded CLINK offer advertised on the profile, when present and valid.
-    val profileClinkOffer = remember(profile?.clinkOffer) {
-        profile?.clinkOffer?.let { com.darkwisp.app.nostr.Noffer.decodeOrNull(it) }
-    }
-    var showOfferPaySheet by remember { mutableStateOf(false) }
     var showLightningSheet by remember { mutableStateOf(false) }
-
-    if (showOfferPaySheet && profileClinkOffer != null) {
-        com.darkwisp.app.ui.component.NofferPaySheet(
-            noffer = profileClinkOffer,
-            recipientProfile = profile,
-            onPayInvoice = onPayInvoice,
-            onDismiss = { showOfferPaySheet = false }
-        )
-    }
 
     // Fallback for tapping the lightning address with no wallet connected:
     // the same QR + copy sheet used for other payment targets.
@@ -403,7 +383,6 @@ fun UserProfileScreen(
             pubkeyHex = profilePubkey,
             avatarUrl = profile?.picture,
             lud16 = profile?.lud16,
-            clinkOffer = profile?.clinkOffer,
             onDismiss = { showQrDialog = false }
         )
     }
@@ -419,19 +398,12 @@ fun UserProfileScreen(
         )
     }
 
-    val notesSortMode by viewModel.notesSortMode.collectAsState()
-    val repliesSortMode by viewModel.repliesSortMode.collectAsState()
-    val sortedNotes by viewModel.sortedNotes.collectAsState()
-    val sortedNotesLoading by viewModel.sortedNotesLoading.collectAsState()
-    val sortedReplies by viewModel.sortedReplies.collectAsState()
-    val sortedRepliesLoading by viewModel.sortedRepliesLoading.collectAsState()
     val followers by viewModel.followers.collectAsState()
     val followersLoading by viewModel.followersLoading.collectAsState()
     val groups by viewModel.groups.collectAsState()
     val groupsLoading by viewModel.groupsLoading.collectAsState()
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-    var showSortDropdown by remember { mutableStateOf(false) }
 
     if (selectedTab == 5) {
         LaunchedEffect(Unit) { viewModel.loadFollowers() }
@@ -586,7 +558,7 @@ fun UserProfileScreen(
             // Reposting an old note moves its row to the top of this profile.
             // Remember the numeric viewport position so the row being moved does
             // not drag the user's scroll position along with it.
-            if (isOwnProfile && selectedTab == 0 && notesSortMode == ProfileSortMode.RECENCY) {
+            if (isOwnProfile && selectedTab == 0) {
                 pendingRepostScrollRestore = Triple(
                     repostedEvent.id,
                     listState.firstVisibleItemIndex,
@@ -595,11 +567,10 @@ fun UserProfileScreen(
             }
             onRepost(repostedEvent)
         }
-        LaunchedEffect(rootNotes, pendingRepostScrollRestore, selectedTab, notesSortMode) {
+        LaunchedEffect(rootNotes, pendingRepostScrollRestore, selectedTab) {
             val pending = pendingRepostScrollRestore ?: return@LaunchedEffect
             if (isOwnProfile &&
                 selectedTab == 0 &&
-                notesSortMode == ProfileSortMode.RECENCY &&
                 rootNotes.firstOrNull()?.id == pending.first
             ) {
                 withFrameNanos { }
@@ -647,14 +618,13 @@ fun UserProfileScreen(
                     isOwnProfile = isOwnProfile,
                     isFollowing = isFollowing,
                     onEditProfile = onEditProfile,
-                    onToggleFollow = { viewModel.toggleFollow(contactRepo, relayPool, signer) },
+                    onToggleFollow = { onToggleFollow?.invoke(profilePubkey) },
                     nip05Repo = nip05Repo,
                     pubkey = profilePubkey,
                     eventRepo = eventRepo,
                     onNavigateToProfile = onNavigateToProfile,
                     onSendDm = onSendDm,
                     onZapClick = if (onZapProfile != null) { { showProfileZapDialog = true } } else null,
-                    onPayOffer = if (profileClinkOffer != null) { { showOfferPaySheet = true } } else null,
                     isWalletConnected = isWalletConnected,
                     onLightningPay = { showLightningSheet = true },
                     followingCount = followList.size,
@@ -687,54 +657,6 @@ fun UserProfileScreen(
                 }
             }
 
-            if (selectedTab == 0 || selectedTab == 1) {
-                item {
-                    val currentSortMode = if (selectedTab == 0) notesSortMode else repliesSortMode
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.background)
-                            .padding(vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box {
-                            Surface(
-                                onClick = { showSortDropdown = true },
-                                shape = RoundedCornerShape(20.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(stringResource(currentSortMode.labelResId), style = MaterialTheme.typography.labelLarge)
-                                    Spacer(Modifier.width(2.dp))
-                                    Icon(Icons.Default.ArrowDropDown, contentDescription = "Sort", modifier = Modifier.size(16.dp))
-                                }
-                            }
-                            DropdownMenu(
-                                expanded = showSortDropdown,
-                                onDismissRequest = { showSortDropdown = false }
-                            ) {
-                                ProfileSortMode.entries.forEach { mode ->
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(mode.labelResId)) },
-                                        onClick = {
-                                            showSortDropdown = false
-                                            if (selectedTab == 0) viewModel.setNotesSortMode(mode)
-                                            else viewModel.setRepliesSortMode(mode)
-                                        },
-                                        trailingIcon = if (currentSortMode == mode) {{
-                                            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        }} else null
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
             when (selectedTab) {
                 0 -> if (isBlocked && !blockedContentRevealed) {
                     item { BlockedContentOverlay(onReveal = { blockedContentRevealed = true }) }
@@ -753,9 +675,6 @@ fun UserProfileScreen(
                         }
                         items(items = pinnedEvents, key = { "pinned-${it.id}" }) { event ->
                             val eventProfile = eventRepo?.getProfileData(event.pubkey)
-                            val pinnedTranslationState = remember(translationVersion, event.id) {
-                                translationRepo?.getState(event.id) ?: com.darkwisp.app.repo.TranslationState()
-                            }
                             val pinnedPollVoteCounts = remember(pollVoteVersion, event.id) {
                                 if (event.kind == 1068) eventRepo?.getPollVoteCounts(event.id) ?: emptyMap() else emptyMap()
                             }
@@ -791,8 +710,6 @@ fun UserProfileScreen(
                                 isPinned = true,
                                 onDelete = { onDeleteEvent(event.id, event.kind) },
                                 isOwnEvent = event.pubkey == userPubkey,
-                                translationState = pinnedTranslationState,
-                                onTranslate = { translationRepo?.translate(event.id, event.content) },
                                 pollVoteCounts = pinnedPollVoteCounts,
                                 pollTotalVotes = pinnedPollTotalVotes,
                                 userPollVotes = pinnedUserPollVotes,
@@ -809,19 +726,10 @@ fun UserProfileScreen(
                         }
                     }
 
-                    val displayNotes = if (notesSortMode == ProfileSortMode.RECENCY) rootNotes else sortedNotes
-                    if (notesSortMode != ProfileSortMode.RECENCY && sortedNotes.isEmpty() && sortedNotesLoading) {
-                        item {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().padding(32.dp)) {
-                                CircularProgressIndicator()
-                            }
-                        }
-                    } else if (notesSortMode != ProfileSortMode.RECENCY && sortedNotes.isEmpty() && !sortedNotesLoading) {
-                        item { FeedCrawlingMessage() }
-                    } else if (displayNotes.isEmpty() && pinnedEvents.isEmpty()) {
+                    if (rootNotes.isEmpty() && pinnedEvents.isEmpty()) {
                         item { EmptyTabContent(stringResource(R.string.profile_no_notes)) }
                     } else {
-                        items(items = displayNotes, key = { it.id }) { event ->
+                        items(items = rootNotes, key = { it.id }) { event ->
                             if (event.kind == 30023) {
                                 ProfileArticleCard(
                                     event = event,
@@ -855,9 +763,6 @@ fun UserProfileScreen(
                             val hasUserReposted = eventRepo?.hasUserReposted(event.id) == true
                             val hasUserZapped = zapVersion.let { eventRepo?.hasUserZapped(event.id) == true }
                             val eventReactionEmojiUrls = reactionVersion.let { eventRepo?.getReactionEmojiUrls(event.id) ?: emptyMap() }
-                            val rootTranslationState = remember(translationVersion, event.id) {
-                                translationRepo?.getState(event.id) ?: com.darkwisp.app.repo.TranslationState()
-                            }
                             val rootPollVoteCounts = remember(pollVoteVersion, event.id) {
                                 if (event.kind == 1068) eventRepo?.getPollVoteCounts(event.id) ?: emptyMap() else emptyMap()
                             }
@@ -914,8 +819,6 @@ fun UserProfileScreen(
                                 onPin = { onTogglePin(event.id) },
                                 isPinned = event.id in pinnedIds,
                                 onDelete = { onDeleteEvent(event.id, event.kind) },
-                                translationState = rootTranslationState,
-                                onTranslate = { translationRepo?.translate(event.id, event.content) },
                                 pollVoteCounts = rootPollVoteCounts,
                                 pollTotalVotes = rootPollTotalVotes,
                                 userPollVotes = rootUserPollVotes,
@@ -930,7 +833,7 @@ fun UserProfileScreen(
                                 noteActions = invoiceNoteActions
                             )
                         }
-                        if (rootNotes.isNotEmpty() && notesSortMode == ProfileSortMode.RECENCY) {
+                        if (rootNotes.isNotEmpty()) {
                             item {
                                 LoadMoreButton(onClick = { viewModel.loadMoreNotes() })
                             }
@@ -1008,19 +911,10 @@ fun UserProfileScreen(
                 1 -> if (isBlocked && !blockedContentRevealed) {
                     item { BlockedContentOverlay(onReveal = { blockedContentRevealed = true }) }
                 } else {
-                    val displayReplies = if (repliesSortMode == ProfileSortMode.RECENCY) replies else sortedReplies
-                    if (repliesSortMode != ProfileSortMode.RECENCY && sortedReplies.isEmpty() && sortedRepliesLoading) {
-                        item {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().padding(32.dp)) {
-                                CircularProgressIndicator()
-                            }
-                        }
-                    } else if (repliesSortMode != ProfileSortMode.RECENCY && sortedReplies.isEmpty() && !sortedRepliesLoading) {
-                        item { FeedCrawlingMessage() }
-                    } else if (displayReplies.isEmpty()) {
+                    if (replies.isEmpty()) {
                         item { EmptyTabContent(stringResource(R.string.profile_no_replies)) }
                     } else {
-                        items(items = displayReplies, key = { it.id }) { event ->
+                        items(items = replies, key = { it.id }) { event ->
                             val likeCount = reactionVersion.let { eventRepo?.getReactionCount(event.id) ?: 0 }
                             val replyCount = replyCountVersion.let { eventRepo?.getReplyCount(event.id) ?: 0 }
                             val repostCount2 = repostVersion.let { eventRepo?.getRepostCount(event.id) ?: 0 }
@@ -1040,9 +934,6 @@ fun UserProfileScreen(
                             val hasUserReposted2 = eventRepo?.hasUserReposted(event.id) == true
                             val hasUserZapped2 = zapVersion.let { eventRepo?.hasUserZapped(event.id) == true }
                             val eventReactionEmojiUrls2 = reactionVersion.let { eventRepo?.getReactionEmojiUrls(event.id) ?: emptyMap() }
-                            val replyTranslationState = remember(translationVersion, event.id) {
-                                translationRepo?.getState(event.id) ?: com.darkwisp.app.repo.TranslationState()
-                            }
                             val replyPollVoteCounts = remember(pollVoteVersion, event.id) {
                                 if (event.kind == 1068) eventRepo?.getPollVoteCounts(event.id) ?: emptyMap() else emptyMap()
                             }
@@ -1098,8 +989,6 @@ fun UserProfileScreen(
                                 onPin = { onTogglePin(event.id) },
                                 isPinned = event.id in pinnedIds,
                                 onDelete = { onDeleteEvent(event.id, event.kind) },
-                                translationState = replyTranslationState,
-                                onTranslate = { translationRepo?.translate(event.id, event.content) },
                                 pollVoteCounts = replyPollVoteCounts,
                                 pollTotalVotes = replyPollTotalVotes,
                                 userPollVotes = replyUserPollVotes,
@@ -1114,10 +1003,8 @@ fun UserProfileScreen(
                                 noteActions = invoiceNoteActions
                             )
                         }
-                        if (repliesSortMode == ProfileSortMode.RECENCY) {
-                            item {
-                                LoadMoreButton(onClick = { viewModel.loadMoreReplies() })
-                            }
+                        item {
+                            LoadMoreButton(onClick = { viewModel.loadMoreReplies() })
                         }
                     }
                 }
@@ -1163,12 +1050,16 @@ fun UserProfileScreen(
                     } else if (followers.isEmpty()) {
                         item { EmptyTabContent(stringResource(R.string.profile_no_followers)) }
                     } else {
-                        items(items = followers, key = { it.pubkey }) { followerProfile ->
-                            FollowerRow(
-                                profile = followerProfile,
-                                isFollowing = myFollowList.any { it.pubkey == followerProfile.pubkey },
-                                onToggleFollow = { onToggleFollow?.invoke(followerProfile.pubkey) },
-                                onClick = { onNavigateToProfile?.invoke(followerProfile.pubkey) }
+                        @Suppress("UNUSED_EXPRESSION")
+                        followProfileVersion
+                        items(items = followers, key = { it.pubkey }) { entry ->
+                            FollowEntryRow(
+                                entry = entry,
+                                eventRepo = eventRepo,
+                                isFollowing = myFollowList.any { it.pubkey == entry.pubkey },
+                                isOwnProfile = false,
+                                onToggleFollow = { onToggleFollow?.invoke(entry.pubkey) },
+                                onClick = { onNavigateToProfile?.invoke(entry.pubkey) }
                             )
                         }
                     }
@@ -1241,7 +1132,6 @@ private fun ProfileHeader(
     onNavigateToProfile: ((String) -> Unit)? = null,
     onSendDm: (() -> Unit)? = null,
     onZapClick: (() -> Unit)? = null,
-    onPayOffer: (() -> Unit)? = null,
     isWalletConnected: Boolean = false,
     onLightningPay: (() -> Unit)? = null,
     followingCount: Int = 0,
@@ -1319,9 +1209,7 @@ private fun ProfileHeader(
                             )
                         }
                     }
-                    // Zap button (lud16). The CLINK offer, if any, gets its own
-                    // explicit "Pay CLINK Offer" row in the payment section below
-                    // rather than sharing this button.
+                    // Zap button (lud16).
                     if (profile?.lud16 != null && onZapClick != null) {
                         Surface(
                             onClick = onZapClick,
@@ -1427,7 +1315,6 @@ private fun ProfileHeader(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         plainLinks = true,
-                        plainNoffer = true,
                         emojiMap = emojiMap,
                         imetaMap = imetaMap,
                         eventRepo = eventRepo,
@@ -1450,7 +1337,6 @@ private fun ProfileHeader(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     plainLinks = true,
-                    plainNoffer = true,
                     emojiMap = emojiMap,
                     imetaMap = imetaMap,
                     eventRepo = eventRepo,
@@ -1475,7 +1361,7 @@ private fun ProfileHeader(
         // row layout: a fixed-width leading icon/symbol column so labels align,
         // generous vertical padding so each is an easy, well-separated tap
         // target. Tapping opens the relevant pay/zap flow.
-        val hasAnyPaymentRow = profile?.lud16 != null || onPayOffer != null || paymentTargets.any {
+        val hasAnyPaymentRow = profile?.lud16 != null || paymentTargets.any {
             !it.type.equals("clink", ignoreCase = true) && !it.authority.startsWith("noffer1", ignoreCase = true)
         }
         if (hasAnyPaymentRow) Spacer(Modifier.height(8.dp))
@@ -1522,46 +1408,7 @@ private fun ProfileHeader(
             }
         }
 
-        // Explicit "Pay CLINK Offer" row so the offer is a visible, named option
-        // (matches the lightning/payment-target row style). Opens the offer sheet.
-        if (onPayOffer != null) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { onPayOffer.invoke() }
-                    .padding(vertical = 10.dp)
-            ) {
-                Box(modifier = Modifier.width(24.dp), contentAlignment = Alignment.Center) {
-                    if (com.darkwisp.app.ui.util.useBoltIcon()) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_bolt),
-                            contentDescription = null,
-                            tint = Color(0xFFFFC107),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    } else {
-                        Icon(
-                            Icons.Outlined.CurrencyBitcoin,
-                            contentDescription = null,
-                            tint = Color(0xFFFFC107),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.profile_pay_offer),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-
-        // NIP-A3 payment targets. CLINK offers are dropped here: they're already
-        // payable via the profile's dedicated pay button, so listing them again
-        // is redundant.
+        // NIP-A3 payment targets. CLINK offers are not supported, so they are hidden.
         val visibleTargets = paymentTargets.filterNot {
             it.type.equals("clink", ignoreCase = true) || it.authority.startsWith("noffer1", ignoreCase = true)
         }
@@ -1992,57 +1839,6 @@ private fun LoadMoreButton(onClick: () -> Unit) {
         OutlinedButton(onClick = onClick) {
             Text("Load More")
         }
-    }
-}
-
-@Composable
-private fun FollowerRow(
-    profile: ProfileData,
-    isFollowing: Boolean,
-    onToggleFollow: () -> Unit,
-    onClick: () -> Unit
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp)
-    ) {
-        ProfilePicture(url = profile.picture, size = 40)
-        Spacer(Modifier.width(12.dp))
-        Text(
-            text = profile.displayString,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        Spacer(Modifier.width(8.dp))
-        FollowButton(isFollowing = isFollowing, onClick = onToggleFollow)
-    }
-}
-
-@Composable
-private fun FeedCrawlingMessage() {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 32.dp, vertical = 40.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.profile_crawling_still),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
-            text = stringResource(R.string.profile_crawling_no_results),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 

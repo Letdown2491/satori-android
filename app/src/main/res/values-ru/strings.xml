@@ -8,20 +8,15 @@
     <string name="drawer_my_profile">Мой профиль</string>
     <string name="drawer_feeds">Ленты</string>
     <string name="drawer_lists">Списки</string>
-    <string name="drawer_drafts">Черновики &amp; Запланированные</string>
+    <string name="drawer_drafts">Черновики</string>
     <string name="drawer_settings">Настройки</string>
 
     <!-- Drafts & Scheduled -->
-    <string name="drafts_scheduled_title">Черновики &amp; Запланированные</string>
-    <string name="drafts_tab">Черновики</string>
-    <string name="scheduled_tab">Запланированные</string>
     <string name="no_drafts_saved">Нет сохранённых черновиков</string>
-    <string name="no_scheduled_posts">Нет запланированных постов</string>
     <string name="draft_label">Черновик</string>
     <string name="reply_label">Ответ</string>
     <string name="delete_draft">Удалить черновик</string>
     <string name="empty_content">(пусто)</string>
-    <string name="remove_from_schedule">Удалить из расписания</string>
     <string name="drawer_interface">Интерфейс</string>
     <string name="drawer_relays">Рилэи</string>
     <string name="drawer_media_servers">Медиа-серверы</string>
@@ -184,7 +179,6 @@
     <string name="tab_notes">Заметки</string>
     <string name="tab_follows">Подписки</string>
     <string name="tab_extended">Расширенный</string>
-    <string name="tab_trending">Тренды</string>
     <string name="tab_relay">Рилэй</string>
     <string name="tab_list">Список</string>
     <string name="tab_hashtags">Хештеги</string>
@@ -364,8 +358,6 @@
     <string name="cd_lightning_address_qr_code">QR-код Lightning-адреса</string>
     <string name="cd_refresh_balance">Обновить баланс</string>
     <string name="cd_transaction_history">История транзакций</string>
-    <string name="cd_spark">Spark</string>
-    <string name="cd_breez">Breez</string>
     <string name="cd_add_members">Добавить участников</string>
     <string name="cd_already_added">Уже добавлено</string>
     <string name="cd_close">Закрыть</string>
@@ -378,7 +370,7 @@
     <string name="onboarding_quick_follow">Быстрая подписка</string>
     <string name="onboarding_long_press_hint">Удерживайте аватар, чтобы подписаться или отписаться</string>
     <string name="onboarding_try_it">Попробуйте — удерживайте картинку выше</string>
-    <string name="onboarding_lightning_wallet_info">Dark Wisp поддерживает запы со встроенным Lightning-кошельком или Nostr Wallet Connect. Настроить можно в любой момент через экран кошелька.</string>
+    <string name="onboarding_lightning_wallet_info">Dark Wisp поддерживает запы через Nostr Wallet Connect. Настроить можно в любой момент через экран кошелька.</string>
     <string name="onboarding_setting_things_up">Настройка</string>
     <string name="onboarding_youre_all_set">Готово!</string>
     <string name="onboarding_mapping_graph">Составление социального графа…</string>
@@ -458,14 +450,6 @@
     <string name="translate_tap_to_reveal">Нажмите, чтобы показать</string>
     <string name="translate_show_more">Показать больше</string>
     <string name="translate_show_less">Показать меньше</string>
-    <string name="translate_show_original">Показать оригинал</string>
-    <string name="translate_show_translation">Показать перевод</string>
-    <string name="translate_same_language">Тот же язык</string>
-    <string name="translate_translate">Перевести</string>
-    <string name="translate_detecting_language">Определение языка…</string>
-    <string name="translate_downloading_model">Загрузка языковой модели…</string>
-    <string name="translate_translating">Перевод…</string>
-    <string name="translate_translated_from">Переведено с %s</string>
     <string name="error_social_graph_required">Требуется социальный граф</string>
     <string name="error_extended_feed_description">Расширенная лента показывает посты друзей друзей. Сначала нужно вычислить социальный граф.</string>
     <string name="error_couldnt_connect_relay">Не удалось подключиться к рилэю</string>
@@ -516,11 +500,6 @@
     <string name="profile_tab_following">Подписки</string>
     <string name="profile_tab_followers">Подписчики</string>
     <string name="profile_tab_relays">Реле</string>
-    <string name="profile_sort_recent">Недавние</string>
-    <string name="profile_sort_likes">Лайки</string>
-    <string name="profile_sort_reposts">Репосты</string>
-    <string name="profile_sort_zaps">Запы</string>
-    <string name="profile_sort_replies">Ответы</string>
     <string name="profile_edit">Редактировать Профиль</string>
     <string name="profile_follows_you">Подписан(а) на вас</string>
     <string name="profile_copy_json">Копировать Профиль JSON</string>
@@ -540,18 +519,14 @@
     <string name="profile_json_copied">Профиль JSON скопирован</string>
     <string name="profile_send_message">Отправить сообщение</string>
     <string name="profile_search_notes">Искать заметки</string>
-    <string name="profile_crawling_still">Ещё индексируется или аккаунт слишком новый</string>
-    <string name="profile_crawling_no_results">Результатов ранжирования пока нет. Проверьте позже.</string>
 
     <!-- Wallet -->
     <string name="wallet_connect_wallet">Подключить Кошелёк</string>
     <string name="wallet_choose_how">Выберите способ подключения кошелька Lightning для отправки и получения сат.</string>
     <string name="wallet_create_new">Создать Новый Кошелёк</string>
-    <string name="wallet_create_description">Создайте новый кошелёк прямо в Dark Wisp, средства защищены провайдерами Spark</string>
     <string name="wallet_nwc_description">Подключите внешний кошелёк Lightning с помощью строки подключения NWC.</string>
     <string name="wallet_nwc_connection_string">Строка Подключения NWC</string>
     <string name="wallet_connect">Подключить</string>
-    <string name="wallet_set_up_lightning">Настроить Адрес Lightning</string>
     <string name="wallet_send">Отправить</string>
     <string name="wallet_receive">Получить</string>
     <string name="wallet_lightning_address_invoice">Адрес Lightning или счёт</string>
@@ -578,7 +553,6 @@
     <string name="wallet_received">Получено</string>
     <string name="wallet_sent">Отправлено</string>
     <string name="wallet_fee">комиссия: %,d сат</string>
-    <string name="wallet_spark_sdk">SDK v%s</string>
     <string name="wallet_not_supported">Не поддерживается вашим кошельком</string>
     <string name="wallet_creating_invoice">Создание счёта…</string>
 
@@ -594,8 +568,6 @@
     <string name="splash_log_in">Войти</string>
     <string name="online_now">Сейчас онлайн</string>
     <string name="online_in_network">%d онлайн в вашей сети</string>
-    <string name="online_all_nostr">%d онлайн во всём Nostr</string>
-    <string name="splash_people_online">%d человек онлайн</string>
     <string name="cd_wisp_logo">Логотип Dark Wisp</string>
 
     <!-- NIP-29 Chat Rooms -->

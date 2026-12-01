@@ -2,10 +2,8 @@ package com.darkwisp.app.repo
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.darkwisp.app.nostr.MuteList
 import com.darkwisp.app.nostr.Nip51
 import com.darkwisp.app.nostr.NostrEvent
-import com.darkwisp.app.nostr.NostrSigner
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -31,63 +29,38 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
         loadFromPrefs()
     }
 
-    fun loadFromEvent(event: NostrEvent) {
-        if (event.kind != Nip51.KIND_MUTE_LIST) return
-        if (event.created_at <= lastUpdated) return
-        val muteList = Nip51.parseMuteList(event)
-        blockedSet = HashSet(muteList.pubkeys)
-        wordSet = HashSet(muteList.words)
+    /**
+     * Replaces the saved list. [privateTags] must be the decrypted private entries of this
+     * version. If they can't be decrypted, don't call this: the last complete version stays.
+     */
+    @Synchronized
+    fun loadFromEvent(event: NostrEvent, privateTags: List<List<String>>) {
+        if (!needsLoading(event)) return
+        val entries = (event.tags + privateTags).filter { it.size >= 2 }
+        blockedSet = entries.filter { it[0] == "p" }.mapTo(HashSet()) { it[1] }
+        wordSet = entries.filter { it[0] == "word" }.mapTo(HashSet()) { it[1].lowercase() }
         _blockedPubkeys.value = blockedSet.toSet()
         _mutedWords.value = wordSet.toSet()
         lastUpdated = event.created_at
         saveToPrefs()
     }
 
-    suspend fun loadFromEvent(event: NostrEvent, signer: NostrSigner) {
-        if (event.kind != Nip51.KIND_MUTE_LIST) return
-        if (event.created_at <= lastUpdated) return
-        val publicMutes = Nip51.parseMuteList(event)
-        val privateMutes = if (event.content.isNotBlank()) {
-            try {
-                val decrypted = signer.nip44Decrypt(event.content, signer.pubkeyHex)
-                Nip51.parsePrivateTags(decrypted)
-            } catch (_: Exception) {
-                MuteList()
-            }
-        } else MuteList()
-        blockedSet = HashSet(publicMutes.pubkeys + privateMutes.pubkeys)
-        wordSet = HashSet(publicMutes.words + privateMutes.words)
+    /** Applies public entries while the private ones can't be read. The list stays incomplete. */
+    @Synchronized
+    fun addPublicMutes(event: NostrEvent) {
+        for (tag in event.tags.filter { it.size >= 2 }) {
+            if (tag[0] == "p") blockedSet.add(tag[1])
+            if (tag[0] == "word") wordSet.add(tag[1].lowercase())
+        }
         _blockedPubkeys.value = blockedSet.toSet()
         _mutedWords.value = wordSet.toSet()
-        lastUpdated = event.created_at
         saveToPrefs()
     }
 
-    fun blockUser(pubkey: String) {
-        blockedSet.add(pubkey)
-        _blockedPubkeys.value = blockedSet.toSet()
-        saveToPrefs()
-    }
-
-    fun unblockUser(pubkey: String) {
-        blockedSet.remove(pubkey)
-        _blockedPubkeys.value = blockedSet.toSet()
-        saveToPrefs()
-    }
+    fun needsLoading(event: NostrEvent): Boolean =
+        event.kind == Nip51.KIND_MUTE_LIST && event.created_at > lastUpdated
 
     fun isBlocked(pubkey: String): Boolean = blockedSet.contains(pubkey)
-
-    fun addMutedWord(word: String) {
-        wordSet.add(word.lowercase())
-        _mutedWords.value = wordSet.toSet()
-        saveToPrefs()
-    }
-
-    fun removeMutedWord(word: String) {
-        wordSet.remove(word.lowercase())
-        _mutedWords.value = wordSet.toSet()
-        saveToPrefs()
-    }
 
     /**
      * True if [event] matches any muted word or hashtag rule:
@@ -162,12 +135,12 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
             .putStringSet("blocked_pubkeys", blockedSet.toSet())
             .putStringSet("muted_words", wordSet.toSet())
             .putStringSet("muted_threads", threadSet.toSet())
-            .putLong("mute_updated", lastUpdated)
+            .putLong(KEY_COMPLETE, lastUpdated)
             .apply()
     }
 
     private fun loadFromPrefs() {
-        lastUpdated = prefs.getLong("mute_updated", 0)
+        lastUpdated = prefs.getLong(KEY_COMPLETE, 0)
         val pubkeys = prefs.getStringSet("blocked_pubkeys", null)
         if (pubkeys != null) {
             blockedSet = HashSet(pubkeys)
@@ -186,6 +159,8 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
     }
 
     companion object {
+        // Not "mute_updated": older versions set that even when decryption had failed
+        private const val KEY_COMPLETE = "mute_complete_updated"
         private fun prefsName(pubkeyHex: String?): String =
             if (pubkeyHex != null) "wisp_mutes_$pubkeyHex" else "wisp_mutes"
     }

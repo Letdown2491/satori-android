@@ -203,7 +203,7 @@ fun ZapRow(
                 }
                 Icon(
                     painter = androidx.compose.ui.res.painterResource(
-                        if (com.darkwisp.app.ui.util.isFiatMode()) R.drawable.ic_coin_stack else R.drawable.ic_bolt
+                        R.drawable.ic_bolt
                     ),
                     contentDescription = null,
                     tint = Color(0xFFFF8C00),

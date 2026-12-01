@@ -53,10 +53,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.darkwisp.app.R
-import com.darkwisp.app.repo.FiatPreferences
 import com.darkwisp.app.ui.theme.WispThemeColors
 import com.darkwisp.app.ui.util.AmountFormatter
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.graphics.drawscope.translate
@@ -96,7 +94,6 @@ fun ActionBar(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val useZapBoltIcon = com.darkwisp.app.ui.util.useBoltIcon()
-    val fiatMode = com.darkwisp.app.ui.util.isFiatMode()
     var showEmojiPicker by remember { mutableStateOf(false) }
     var showRepostMenu by remember { mutableStateOf(false) }
 
@@ -259,13 +256,6 @@ fun ActionBar(
                 }
                 if (isZapInProgress) {
                     LightningAnimation(modifier = Modifier.size(width = 14.dp, height = 22.dp))
-                } else if (fiatMode) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_coin_stack),
-                        contentDescription = stringResource(R.string.cd_zaps),
-                        tint = zapTint,
-                        modifier = Modifier.size(22.dp)
-                    )
                 } else if (useZapBoltIcon) {
                     Icon(
                         painter = painterResource(R.drawable.ic_bolt),
@@ -295,12 +285,8 @@ fun ActionBar(
             }
         }
         if (!isZapInProgress && zapSats > 0) {
-            val context = LocalContext.current
-            val fiatPrefs = remember { FiatPreferences.get(context) }
-            fiatPrefs.fiatMode.collectAsState().value
-            fiatPrefs.currency.collectAsState().value
             Text(
-                text = AmountFormatter.formatShort(zapSats, context),
+                text = AmountFormatter.formatShort(zapSats),
                 style = MaterialTheme.typography.labelSmall,
                 color = if (hasUserZapped) WispThemeColors.zapColor else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

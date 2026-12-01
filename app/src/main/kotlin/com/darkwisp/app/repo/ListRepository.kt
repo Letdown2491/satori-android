@@ -39,7 +39,8 @@ class ListRepository(private val context: Context, pubkeyHex: String? = null) {
         val followSet = Nip51.parseFollowSet(event, decryptedContent) ?: return
         val key = "${event.pubkey}:${followSet.dTag}"
         val existing = followSets[key]
-        if (existing != null && existing.createdAt >= followSet.createdAt) return
+        if (existing != null && (existing.createdAt > followSet.createdAt ||
+                (existing.createdAt == followSet.createdAt && decryptedContent == null))) return
         followSets[key] = followSet
         refreshOwnLists()
         // Update selected list if it matches

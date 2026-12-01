@@ -1,5 +1,6 @@
 package com.darkwisp.app.repo
 
+import kotlinx.coroutines.sync.withLock
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.LruCache
@@ -465,21 +466,51 @@ class DmRepository(
         }
     }
 
+    private val decryptQueueMutex = kotlinx.coroutines.sync.Mutex()
+
+    /** Set when the user declines a request, until they open their DMs again. */
+    @Volatile
+    private var decryptionPaused = false
+
+    /**
+     * Decrypts queued messages one at a time across all screens. If the user declines, the
+     * message goes back in the queue and nothing else is requested until [userStarted] is true.
+     */
+    suspend fun processPendingGiftWraps(userStarted: Boolean, process: suspend (PendingGiftWrap) -> Unit) {
+        if (userStarted) decryptionPaused = false
+        if (decryptionPaused || pendingDecryptCount.value == 0) return
+        markDecryptingStart()
+        try {
+            decryptQueueMutex.withLock {
+                while (!decryptionPaused) {
+                    val wrap = takeNextPendingGiftWrap() ?: break
+                    try {
+                        process(wrap)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        addPendingGiftWrap(wrap.event, wrap.relayUrl)
+                        throw e
+                    } catch (e: com.darkwisp.app.nostr.SignerRejectedException) {
+                        decryptionPaused = true
+                        addPendingGiftWrap(wrap.event, wrap.relayUrl)
+                    } catch (e: com.darkwisp.app.nostr.SignerCancelledException) {
+                        decryptionPaused = true
+                        addPendingGiftWrap(wrap.event, wrap.relayUrl)
+                    } catch (_: Exception) {
+                        // This message can't be read. Continue with the rest.
+                    }
+                }
+            }
+        } finally {
+            markDecryptingEnd()
+        }
+    }
+
     /** Pop a single pending gift wrap for decryption. Returns null when empty. */
     fun takeNextPendingGiftWrap(): PendingGiftWrap? {
         return synchronized(pendingLock) {
             val wrap = pendingGiftWraps.removeFirstOrNull()
             _pendingDecryptCount.value = pendingGiftWraps.size
             wrap
-        }
-    }
-
-    fun takePendingGiftWraps(): List<PendingGiftWrap> {
-        return synchronized(pendingLock) {
-            val copy = pendingGiftWraps.toList()
-            pendingGiftWraps.clear()
-            _pendingDecryptCount.value = 0
-            copy
         }
     }
 

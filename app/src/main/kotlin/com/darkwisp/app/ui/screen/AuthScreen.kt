@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -29,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -66,8 +68,11 @@ import androidx.compose.ui.res.stringResource
 import com.darkwisp.app.R
 import com.darkwisp.app.nostr.RemoteSignerBridge
 import com.darkwisp.app.nostr.toHex
+import com.darkwisp.app.repo.SigningMode
 import com.darkwisp.app.ui.component.NsecPasteGuard
 import com.darkwisp.app.ui.component.TorCornerButton
+import com.darkwisp.app.ui.component.authenticateForPrivateKey
+import com.darkwisp.app.ui.component.copyPrivateKey
 import com.darkwisp.app.viewmodel.AuthViewModel
 
 @Composable
@@ -106,8 +111,8 @@ fun AuthScreen(
         } else {
             result
         }
-        viewModel.loginWithSigner(pubkeyHex, pkg)
-        signerLoginComplete = true
+        if (!Regex("[0-9a-f]{64}").matches(pubkeyHex)) return@rememberLauncherForActivityResult
+        if (viewModel.loginWithSigner(pubkeyHex, pkg)) signerLoginComplete = true
     }
 
     DisposableEffect(Unit) {
@@ -118,6 +123,34 @@ fun AuthScreen(
             // after the user backs out of this screen.
             viewModel.updateNsecInput("")
         }
+    }
+
+    val finishLogin = {
+        // npub/hex logins are watch-only; say so explicitly. A pasted hex private
+        // key is indistinguishable from a pubkey and would otherwise silently
+        // lack posting.
+        if (viewModel.keyRepo.isReadOnly()) {
+            Toast.makeText(
+                context,
+                context.getString(R.string.auth_read_only_notice),
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        onAuthenticated(false)
+    }
+
+    val keyRemovalRequest by viewModel.keyRemovalRequest.collectAsState()
+    keyRemovalRequest?.let { request ->
+        RemoveSavedKeyDialog(
+            readOnly = request.mode == SigningMode.READ_ONLY,
+            onCopyKey = {
+                authenticateForPrivateKey(context) {
+                    viewModel.keyRepo.getSavedNsec(request.pubkeyHex)?.let { copyPrivateKey(context, it) }
+                }
+            },
+            onConfirm = { if (viewModel.confirmKeyRemoval()) finishLogin() },
+            onDismiss = { viewModel.cancelKeyRemoval() }
+        )
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -213,19 +246,7 @@ fun AuthScreen(
     
             OutlinedButton(
                 onClick = {
-                    if (viewModel.logIn()) {
-                        // npub/hex logins are watch-only; say so explicitly. A
-                        // pasted hex private key is indistinguishable from a
-                        // pubkey and would otherwise silently lack posting.
-                        if (viewModel.keyRepo.isReadOnly()) {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.auth_read_only_notice),
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                        onAuthenticated(false)
-                    }
+                    if (viewModel.logIn()) finishLogin()
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -266,6 +287,45 @@ fun AuthScreen(
                 .padding(8.dp)
         )
     }
+}
+
+@Composable
+private fun RemoveSavedKeyDialog(
+    readOnly: Boolean,
+    onCopyKey: () -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = { Text(stringResource(R.string.remove_saved_key_title)) },
+        text = {
+            Column {
+                Text(
+                    stringResource(
+                        if (readOnly) R.string.remove_saved_key_text_read_only
+                        else R.string.remove_saved_key_text_signer
+                    )
+                )
+                Spacer(Modifier.height(16.dp))
+                OutlinedButton(onClick = onCopyKey, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.btn_copy_private_key))
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    stringResource(R.string.remove_saved_key_confirm),
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) }
+        }
+    )
 }
 
 /** Superellipse-based squircle shape (n≈5) for smooth continuous-curvature corners. */

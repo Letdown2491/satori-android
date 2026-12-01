@@ -1,6 +1,5 @@
 # NIP-11: Relay Information Document
 
-**Status in Wisp:** Not yet implemented
 **Depends on:** NIP-01
 
 ## Overview
@@ -57,7 +56,7 @@ All fields are optional.
 
 | Field | Use |
 |-------|-----|
-| `supported_nips` | Feature detection — check before using advanced features |
+| `supported_nips` | Feature detection - check before using advanced features |
 | `limitation.auth_required` | Whether NIP-42 auth is needed |
 | `limitation.max_message_length` | Max WebSocket message size |
 | `limitation.max_subscriptions` | How many concurrent REQs allowed |
@@ -65,7 +64,7 @@ All fields are optional.
 
 ## Implementation Notes
 
-- Cache relay info — it rarely changes (cache for hours/days)
+- Cache relay info - it rarely changes (cache for hours/days)
 - Use this to adapt client behavior per relay
 - Check `supported_nips` before sending NIP-specific messages
 - The `pubkey` field identifies the relay operator (for contacting about issues)
@@ -73,7 +72,7 @@ All fields are optional.
 ## Common Pitfalls
 
 - Not all relays implement NIP-11
-- The `Accept` header is required — omitting it gets HTML
+- The `Accept` header is required - omitting it gets HTML
 - URL conversion: `wss://relay.example.com` -> `https://relay.example.com`
 - Some relays behind reverse proxies may not handle the header correctly
 - `supported_nips` is self-reported and may not be accurate

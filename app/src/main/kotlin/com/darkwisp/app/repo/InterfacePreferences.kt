@@ -114,15 +114,6 @@ class InterfacePreferences(context: Context) {
         prefs.edit().putLong(quickZapKey("quick_zap_amount_sats"), clamped).apply()
     }
 
-    fun getQuickZapAmountFiat(): Double =
-        prefs.getString(quickZapKey("quick_zap_amount_fiat"), "0.10")?.toDoubleOrNull()?.coerceAtLeast(0.0) ?: 0.10
-    fun setQuickZapAmountFiat(amount: Double) {
-        // Fiat clamp happens at fire time against the cached exchange rate
-        // (callers in ZapSheet do `min(localFiat, sats→fiat(10_000))`).
-        val clamped = amount.coerceAtLeast(0.0)
-        prefs.edit().putString(quickZapKey("quick_zap_amount_fiat"), clamped.toString()).apply()
-    }
-
     fun getQuickZapMessage(): String = prefs.getString(quickZapKey("quick_zap_message"), "") ?: ""
     fun setQuickZapMessage(message: String) =
         prefs.edit().putString(quickZapKey("quick_zap_message"), message).apply()
@@ -146,8 +137,6 @@ class InterfacePreferences(context: Context) {
         val edit = prefs.edit().putBoolean(migKey, true)
         if (!prefs.contains("quick_zap_amount_sats_$pubkey") && prefs.contains("quick_zap_amount_sats"))
             edit.putLong("quick_zap_amount_sats_$pubkey", prefs.getLong("quick_zap_amount_sats", 21L))
-        if (!prefs.contains("quick_zap_amount_fiat_$pubkey") && prefs.contains("quick_zap_amount_fiat"))
-            prefs.getString("quick_zap_amount_fiat", null)?.let { edit.putString("quick_zap_amount_fiat_$pubkey", it) }
         if (!prefs.contains("quick_zap_enabled_$pubkey") && prefs.contains("quick_zap_enabled"))
             edit.putBoolean("quick_zap_enabled_$pubkey", prefs.getBoolean("quick_zap_enabled", false))
         if (!prefs.contains("quick_zap_message_$pubkey") && prefs.contains("quick_zap_message"))

@@ -66,15 +66,12 @@ import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
@@ -88,11 +85,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -139,11 +133,6 @@ import com.darkwisp.app.ui.theme.WispThemeColors
 import com.darkwisp.app.viewmodel.ComposeViewModel
 import com.darkwisp.app.viewmodel.PowManager
 import com.darkwisp.app.viewmodel.PowStatus
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
@@ -198,8 +187,6 @@ fun ComposeScreen(
     val zapPollMinSats by viewModel.zapPollMinSats.collectAsState()
     val zapPollMaxSats by viewModel.zapPollMaxSats.collectAsState()
     val zapPollConsensus by viewModel.zapPollConsensus.collectAsState()
-    val scheduleEnabled by viewModel.scheduleEnabled.collectAsState()
-    val scheduleTimestamp by viewModel.scheduleTimestamp.collectAsState()
     val privateReply by viewModel.privateReply.collectAsState()
     val privateReplyLocked by viewModel.privateReplyLocked.collectAsState()
 
@@ -210,9 +197,6 @@ fun ComposeScreen(
     val isMiningBusy = powStatus is PowStatus.Mining
     val context = LocalContext.current
 
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showTimePicker by remember { mutableStateOf(false) }
-    var pendingDateMillis by remember { mutableStateOf<Long?>(null) }
 
     val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
@@ -359,7 +343,7 @@ fun ComposeScreen(
                         maxLines = 8
                     )
 
-                    // Toolbar row: NSFW, PoW, Schedule only
+                    // Toolbar row: NSFW and PoW only
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -390,22 +374,6 @@ fun ComposeScreen(
                                 Icons.Outlined.Shield,
                                 contentDescription = "Proof of Work",
                                 tint = if (powEnabled) WispThemeColors.zapColor
-                                       else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        IconButton(onClick = {
-                            if (scheduleEnabled) {
-                                viewModel.toggleSchedule()
-                            } else {
-                                viewModel.toggleSchedule()
-                                showDatePicker = true
-                            }
-                        }) {
-                            Icon(
-                                Icons.Outlined.Schedule,
-                                contentDescription = "Schedule post",
-                                tint = if (scheduleEnabled) MaterialTheme.colorScheme.primary
                                        else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -441,53 +409,6 @@ fun ComposeScreen(
                                     text = stringResource(R.string.content_marked_nsfw),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onErrorContainer
-                                )
-                            }
-                        }
-                    }
-
-                    // Schedule info banner
-                    AnimatedVisibility(
-                        visible = scheduleEnabled && scheduleTimestamp != null,
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut()
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp)
-                                .clickable { showDatePicker = true }
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Schedule,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                val formattedTime = scheduleTimestamp?.let {
-                                    val fmt = SimpleDateFormat("MMM d, yyyy 'at' h:mm a", Locale.getDefault())
-                                    fmt.format(Date(it * 1000))
-                                } ?: ""
-                                Text(
-                                    text = "Scheduled for $formattedTime",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Icon(
-                                    Icons.Filled.Close,
-                                    contentDescription = "Remove schedule",
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier
-                                        .size(18.dp)
-                                        .clickable { viewModel.toggleSchedule() }
                                 )
                             }
                         }
@@ -810,8 +731,8 @@ fun ComposeScreen(
                         }
 
                         // Private reply toggle: only meaningful for replies in plain text mode
-                        // (private replies don't carry gallery/poll/schedule/quote payloads in v1).
-                        if (replyTo != null && quoteTo == null && !galleryMode && !pollEnabled && !scheduleEnabled) {
+                        // (private replies don't carry gallery/poll/quote payloads in v1).
+                        if (replyTo != null && quoteTo == null && !galleryMode && !pollEnabled) {
                             IconButton(onClick = {
                                 // Locked toggles short-circuit in the VM, so the state stays ON.
                                 val nextState = if (privateReplyLocked) true else !privateReply
@@ -825,22 +746,6 @@ fun ComposeScreen(
                                            else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                        }
-
-                        IconButton(onClick = {
-                            if (scheduleEnabled) {
-                                viewModel.toggleSchedule()
-                            } else {
-                                viewModel.toggleSchedule()
-                                showDatePicker = true
-                            }
-                        }) {
-                            Icon(
-                                Icons.Outlined.Schedule,
-                                contentDescription = "Schedule post",
-                                tint = if (scheduleEnabled) MaterialTheme.colorScheme.primary
-                                       else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
 
                         Spacer(Modifier.weight(1f))
@@ -1138,53 +1043,6 @@ fun ComposeScreen(
                         }
                     }
 
-                    // Schedule info banner
-                    AnimatedVisibility(
-                        visible = scheduleEnabled && scheduleTimestamp != null,
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut()
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp)
-                                .clickable { showDatePicker = true }
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Schedule,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                val formattedTime = scheduleTimestamp?.let {
-                                    val fmt = SimpleDateFormat("MMM d, yyyy 'at' h:mm a", Locale.getDefault())
-                                    fmt.format(Date(it * 1000))
-                                } ?: ""
-                                Text(
-                                    text = "Scheduled for $formattedTime",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Icon(
-                                    Icons.Filled.Close,
-                                    contentDescription = "Remove schedule",
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier
-                                        .size(18.dp)
-                                        .clickable { viewModel.toggleSchedule() }
-                                )
-                            }
-                        }
-                    }
-
                     // Live preview
                     AnimatedVisibility(
                         visible = !imeVisible && (content.text.isNotBlank() || (pollEnabled && pollOptions.any { it.isNotBlank() })) && eventRepo != null
@@ -1328,90 +1186,13 @@ fun ComposeScreen(
                         Text(
                             when {
                                 isMiningBusy -> stringResource(R.string.compose_mining)
-                                publishing && scheduleEnabled -> stringResource(R.string.compose_scheduling)
                                 publishing -> stringResource(R.string.compose_publishing)
-                                scheduleEnabled -> stringResource(R.string.compose_schedule_post)
                                 else -> stringResource(R.string.compose_publish)
                             }
                         )
                     }
                 }
             }
-        }
-
-        if (showDatePicker) {
-            val datePickerState = rememberDatePickerState(
-                initialSelectedDateMillis = (scheduleTimestamp ?: (System.currentTimeMillis() / 1000 + 3600)) * 1000
-            )
-            DatePickerDialog(
-                onDismissRequest = {
-                    showDatePicker = false
-                    if (scheduleTimestamp == null) viewModel.toggleSchedule()
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        val selectedDate = datePickerState.selectedDateMillis
-                        if (selectedDate != null) {
-                            pendingDateMillis = selectedDate
-                            showDatePicker = false
-                            showTimePicker = true
-                        }
-                    }) { Text("Next") }
-                },
-                dismissButton = {
-                    TextButton(onClick = {
-                        showDatePicker = false
-                        if (scheduleTimestamp == null) viewModel.toggleSchedule()
-                    }) { Text("Cancel") }
-                }
-            ) {
-                DatePicker(state = datePickerState)
-            }
-        }
-
-        if (showTimePicker) {
-            val cal = Calendar.getInstance().apply {
-                scheduleTimestamp?.let { timeInMillis = it * 1000 }
-            }
-            val timePickerState = rememberTimePickerState(
-                initialHour = cal.get(Calendar.HOUR_OF_DAY),
-                initialMinute = cal.get(Calendar.MINUTE)
-            )
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = {
-                    showTimePicker = false
-                    if (scheduleTimestamp == null) viewModel.toggleSchedule()
-                },
-                title = { Text("Select time") },
-                text = { TimePicker(state = timePickerState) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        val datePart = pendingDateMillis ?: return@TextButton
-                        val utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-                            timeInMillis = datePart
-                        }
-                        val calendar = Calendar.getInstance().apply {
-                            set(Calendar.YEAR, utcCal.get(Calendar.YEAR))
-                            set(Calendar.MONTH, utcCal.get(Calendar.MONTH))
-                            set(Calendar.DAY_OF_MONTH, utcCal.get(Calendar.DAY_OF_MONTH))
-                            set(Calendar.HOUR_OF_DAY, timePickerState.hour)
-                            set(Calendar.MINUTE, timePickerState.minute)
-                            set(Calendar.SECOND, 0)
-                            set(Calendar.MILLISECOND, 0)
-                        }
-                        viewModel.setScheduleTimestamp(calendar.timeInMillis / 1000)
-                        showTimePicker = false
-                        pendingDateMillis = null
-                    }) { Text("Confirm") }
-                },
-                dismissButton = {
-                    TextButton(onClick = {
-                        showTimePicker = false
-                        pendingDateMillis = null
-                        if (scheduleTimestamp == null) viewModel.toggleSchedule()
-                    }) { Text("Cancel") }
-                }
-            )
         }
     }
 }

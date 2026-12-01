@@ -11,20 +11,15 @@
     <string name="drawer_my_profile">我的资料</string>
     <string name="drawer_feeds">动态</string>
     <string name="drawer_lists">列表</string>
-    <string name="drawer_drafts">草稿 &amp; 定时</string>
+    <string name="drawer_drafts">草稿</string>
     <string name="drawer_settings">设置</string>
 
     <!-- Drafts & Scheduled -->
-    <string name="drafts_scheduled_title">草稿 &amp; 定时</string>
-    <string name="drafts_tab">草稿</string>
-    <string name="scheduled_tab">定时</string>
     <string name="no_drafts_saved">没有保存的草稿</string>
-    <string name="no_scheduled_posts">没有定时帖子</string>
     <string name="draft_label">草稿</string>
     <string name="reply_label">回复</string>
     <string name="delete_draft">删除草稿</string>
     <string name="empty_content">（空）</string>
-    <string name="remove_from_schedule">取消定时</string>
     <string name="drawer_interface">界面</string>
     <string name="drawer_relays">中继</string>
     <string name="drawer_media_servers">媒体服务器</string>
@@ -199,7 +194,6 @@
     <string name="tab_notes">笔记</string>
     <string name="tab_follows">关注</string>
     <string name="tab_extended">扩展</string>
-    <string name="tab_trending">热门</string>
     <string name="tab_relay">中继</string>
     <string name="tab_list">列表</string>
     <string name="tab_hashtags">话题</string>
@@ -381,8 +375,6 @@
     <string name="cd_lightning_address_qr_code">闪电地址二维码</string>
     <string name="cd_refresh_balance">刷新余额</string>
     <string name="cd_transaction_history">交易历史</string>
-    <string name="cd_spark">Spark</string>
-    <string name="cd_breez">Breez</string>
     <string name="cd_add_members">添加成员</string>
     <string name="cd_already_added">已添加</string>
     <string name="cd_close">关闭</string>
@@ -397,7 +389,7 @@
     <string name="onboarding_quick_follow">快速关注</string>
     <string name="onboarding_long_press_hint">长按任意头像可关注或取消关注</string>
     <string name="onboarding_try_it">试试看——长按上面的图片</string>
-    <string name="onboarding_lightning_wallet_info">Dark Wisp 支持通过内置闪电钱包或 Nostr Wallet Connect 进行闪电支付。你可以随时在钱包页面设置。</string>
+    <string name="onboarding_lightning_wallet_info">Dark Wisp 支持通过 Nostr Wallet Connect 进行闪电支付。你可以随时在钱包页面设置。</string>
     <string name="onboarding_setting_things_up">正在设置</string>
     <string name="onboarding_youre_all_set">一切就绪！</string>
     <string name="onboarding_mapping_graph">正在绘制你的社交图谱…</string>
@@ -483,14 +475,6 @@
     <string name="translate_tap_to_reveal">点击显示</string>
     <string name="translate_show_more">展开更多</string>
     <string name="translate_show_less">收起</string>
-    <string name="translate_show_original">显示原文</string>
-    <string name="translate_show_translation">显示翻译</string>
-    <string name="translate_same_language">相同语言</string>
-    <string name="translate_translate">翻译</string>
-    <string name="translate_detecting_language">正在检测语言…</string>
-    <string name="translate_downloading_model">正在下载语言模型…</string>
-    <string name="translate_translating">正在翻译…</string>
-    <string name="translate_translated_from">从 %s 翻译</string>
 
     <!-- Errors / Alerts -->
     <string name="error_social_graph_required">需要社交图谱</string>
@@ -555,11 +539,6 @@
     <string name="profile_tab_following">关注</string>
     <string name="profile_tab_followers">粉丝</string>
     <string name="profile_tab_relays">中继</string>
-    <string name="profile_sort_recent">最新</string>
-    <string name="profile_sort_likes">点赞</string>
-    <string name="profile_sort_reposts">转发</string>
-    <string name="profile_sort_zaps">打赏</string>
-    <string name="profile_sort_replies">回复</string>
     <string name="profile_edit">编辑资料</string>
     <string name="profile_follows_you">关注了你</string>
     <string name="profile_copy_json">复制资料JSON</string>
@@ -579,18 +558,14 @@
     <string name="profile_json_copied">资料JSON已复制</string>
     <string name="profile_send_message">发送消息</string>
     <string name="profile_search_notes">搜索帖子</string>
-    <string name="profile_crawling_still">仍在抓取或账户太新</string>
-    <string name="profile_crawling_no_results">暂无排名结果。请稍后再试。</string>
 
     <!-- Wallet -->
     <string name="wallet_connect_wallet">连接钱包</string>
     <string name="wallet_choose_how">选择如何连接Lightning钱包以发送和接收聪。</string>
     <string name="wallet_create_new">创建新钱包</string>
-    <string name="wallet_create_description">直接在Dark Wisp中创建新钱包，资金由Spark提供商保障</string>
     <string name="wallet_nwc_description">使用NWC连接字符串连接外部Lightning钱包。</string>
     <string name="wallet_nwc_connection_string">NWC连接字符串</string>
     <string name="wallet_connect">连接</string>
-    <string name="wallet_set_up_lightning">设置Lightning地址</string>
     <string name="wallet_send">发送</string>
     <string name="wallet_receive">接收</string>
     <string name="wallet_lightning_address_invoice">Lightning地址或发票</string>
@@ -617,7 +592,6 @@
     <string name="wallet_received">已接收</string>
     <string name="wallet_sent">已发送</string>
     <string name="wallet_fee">费用: %,d 聪</string>
-    <string name="wallet_spark_sdk">SDK v%s</string>
     <string name="wallet_not_supported">您的钱包不支持</string>
     <string name="wallet_creating_invoice">创建发票中…</string>
 
@@ -633,8 +607,6 @@
     <string name="splash_log_in">登录</string>
     <string name="online_now">当前在线</string>
     <string name="online_in_network">你的网络中有%d人在线</string>
-    <string name="online_all_nostr">整个Nostr有%d人在线</string>
-    <string name="splash_people_online">%d人在线</string>
     <string name="cd_wisp_logo">Dark Wisp标志</string>
 
     <!-- NIP-29 Chat Rooms -->

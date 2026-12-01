@@ -80,15 +80,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.CurrencyBitcoin
 import com.darkwisp.app.nostr.Nip30
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.CircularProgressIndicator
 import com.darkwisp.app.nostr.Nip69
 import com.darkwisp.app.nostr.Nip88
 import com.darkwisp.app.repo.EventRepository
 import com.darkwisp.app.repo.Nip05Repository
 import com.darkwisp.app.repo.ZapDetail
 import com.darkwisp.app.repo.Nip05Status
-import com.darkwisp.app.repo.TranslationState
-import com.darkwisp.app.repo.TranslationStatus
 import com.darkwisp.app.ui.theme.WispThemeColors
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -168,8 +165,6 @@ fun PostCard(
     zapPollTotalSats: Long = 0L,
     userZapPollVote: Int? = null,
     onZapPollVote: (Int) -> Unit = {},
-    translationState: TranslationState = TranslationState(),
-    onTranslate: () -> Unit = {},
     quoteDepth: Int = 0,
     modifier: Modifier = Modifier,
     showDivider: Boolean = true
@@ -204,7 +199,6 @@ fun PostCard(
 
     val hasReactionDetails = reactionDetails.isNotEmpty() || zapDetails.isNotEmpty() || repostDetails.isNotEmpty()
     var expandedDetails by remember { mutableStateOf(false) }
-    var showTranslation by remember { mutableStateOf(true) }
 
     // Wrap content + divider so the divider can run full-width while the
     // content keeps its 16dp horizontal padding. Tap-to-open lives on the
@@ -490,30 +484,6 @@ fun PostCard(
                             clipboardManager.setText(AnnotatedString(event.toJson()))
                         }
                     )
-                    val translating = translationState.status == TranslationStatus.IDENTIFYING_LANGUAGE ||
-                        translationState.status == TranslationStatus.DOWNLOADING_MODEL ||
-                        translationState.status == TranslationStatus.TRANSLATING
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                when {
-                                    translationState.status == TranslationStatus.DONE && showTranslation -> stringResource(R.string.translate_show_original)
-                                    translationState.status == TranslationStatus.DONE && !showTranslation -> stringResource(R.string.translate_show_translation)
-                                    translationState.status == TranslationStatus.SAME_LANGUAGE -> stringResource(R.string.translate_same_language)
-                                    else -> stringResource(R.string.translate_translate)
-                                }
-                            )
-                        },
-                        enabled = !translating && translationState.status != TranslationStatus.SAME_LANGUAGE,
-                        onClick = {
-                            menuExpanded = false
-                            if (translationState.status == TranslationStatus.DONE) {
-                                showTranslation = !showTranslation
-                            } else {
-                                onTranslate()
-                            }
-                        }
-                    )
                 }
                 if (showDeleteConfirm) {
                     AlertDialog(
@@ -681,73 +651,6 @@ fun PostCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            }
-
-            // Inline translation display
-            when (translationState.status) {
-                TranslationStatus.IDENTIFYING_LANGUAGE,
-                TranslationStatus.DOWNLOADING_MODEL,
-                TranslationStatus.TRANSLATING -> {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(14.dp),
-                            strokeWidth = 1.5.dp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = when (translationState.status) {
-                                TranslationStatus.IDENTIFYING_LANGUAGE -> stringResource(R.string.translate_detecting_language)
-                                TranslationStatus.DOWNLOADING_MODEL -> stringResource(R.string.translate_downloading_model)
-                                else -> stringResource(R.string.translate_translating)
-                            },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                TranslationStatus.DONE -> {
-                    if (showTranslation) {
-                        Column(modifier = Modifier.padding(top = 4.dp)) {
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                                thickness = 0.5.dp
-                            )
-                            Text(
-                                text = stringResource(R.string.translate_translated_from, translationState.sourceLanguage),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
-                            )
-                            val emojiMap = remember(event.id) { Nip30.parseEmojiTags(event) }
-                            val imetaMap = remember(event.id) { parseImetaTags(event.tags) }
-                            RichContent(
-                                content = translationState.translatedText,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                emojiMap = emojiMap,
-                                imetaMap = imetaMap,
-                                eventRepo = eventRepo,
-                                onProfileClick = onNavigateToProfile,
-                                onNoteClick = onQuotedNoteClick,
-                                noteActions = noteActions,
-                                quoteDepth = quoteDepth
-                            )
-                        }
-                    }
-                }
-                TranslationStatus.ERROR -> {
-                    Text(
-                        text = translationState.errorMessage,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    )
-                }
-                else -> {}
             }
 
             // Poll section
@@ -1234,15 +1137,7 @@ internal fun TopZapperBanner(
 
             // Zap icon
             val useZapBolt = com.darkwisp.app.ui.util.useBoltIcon()
-            val fiatMode = com.darkwisp.app.ui.util.isFiatMode()
-            if (fiatMode) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_coin_stack),
-                    contentDescription = null,
-                    tint = orange,
-                    modifier = Modifier.size(16.dp)
-                )
-            } else if (useZapBolt) {
+            if (useZapBolt) {
                 Icon(
                     painter = painterResource(R.drawable.ic_bolt),
                     contentDescription = null,
@@ -1260,10 +1155,7 @@ internal fun TopZapperBanner(
 
             // Amount
             Text(
-                text = com.darkwisp.app.ui.util.AmountFormatter.formatShort(
-                    sats,
-                    androidx.compose.ui.platform.LocalContext.current
-                ),
+                text = com.darkwisp.app.ui.util.AmountFormatter.formatShort(sats),
                 style = MaterialTheme.typography.labelSmall,
                 color = orange
             )

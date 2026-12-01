@@ -71,7 +71,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -101,7 +100,6 @@ import com.darkwisp.app.nostr.ProfileData
 import com.darkwisp.app.repo.EventRepository
 import com.darkwisp.app.repo.InterfacePreferences
 import com.darkwisp.app.repo.Nip05Repository
-import com.darkwisp.app.repo.TranslationRepository
 import com.darkwisp.app.ui.component.GalleryCard
 import com.darkwisp.app.ui.component.isGalleryEvent
 import com.darkwisp.app.ui.component.PostCard
@@ -173,7 +171,6 @@ fun NotificationsScreen(
     unicodeEmojis: List<String> = emptyList(),
     onOpenEmojiLibrary: (() -> Unit)? = null,
     zapError: SharedFlow<String>? = null,
-    translationRepo: TranslationRepository? = null,
     onPollVote: (String, List<String>) -> Unit = { _, _ -> },
     onZapPollVote: (String, Int) -> Unit = { _, _ -> },
     onUploadMedia: (List<Uri>, onUrl: (String) -> Unit) -> Unit = { _, _ -> },
@@ -271,7 +268,6 @@ fun NotificationsScreen(
             isZapAnimating = isZapAnimating,
             isZapInProgress = isZapInProgress,
             isInList = isInList,
-            translationRepo = translationRepo,
             pollVoteVersion = pollVoteVersion,
             onPollVote = onPollVote,
             onZapPollVote = onZapPollVote,
@@ -542,15 +538,7 @@ private fun NotificationFilterSheet(
                                    else MaterialTheme.colorScheme.outline
                     if (filter == NotificationFilter.ZAPS) {
                         val useBolt = com.darkwisp.app.ui.util.useBoltIcon()
-                        val fiatMode = com.darkwisp.app.ui.util.isFiatMode()
-                        if (fiatMode) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_coin_stack),
-                                contentDescription = null,
-                                tint = iconTint,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        } else if (useBolt) {
+                        if (useBolt) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_bolt),
                                 contentDescription = null,
@@ -926,14 +914,14 @@ private fun MergedZapsBreakdown(item: FlatNotificationItem) {
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
-            text = "${all.size} zaps · ${com.darkwisp.app.ui.util.AmountFormatter.formatShort(item.totalZapSats, context)} sats total",
+            text = "${all.size} zaps · ${com.darkwisp.app.ui.util.AmountFormatter.formatShort(item.totalZapSats)} sats total",
             style = MaterialTheme.typography.labelMedium,
             color = WispThemeColors.zapColor
         )
         all.forEach { entry ->
             Row(verticalAlignment = Alignment.Top) {
                 Text(
-                    text = "${com.darkwisp.app.ui.util.AmountFormatter.formatShort(entry.zapSats, context)} sats",
+                    text = "${com.darkwisp.app.ui.util.AmountFormatter.formatShort(entry.zapSats)} sats",
                     style = MaterialTheme.typography.labelMedium,
                     color = WispThemeColors.zapColor,
                     modifier = Modifier.widthIn(min = 56.dp)
@@ -1272,14 +1260,6 @@ private fun DmExpansion(
                 ) {
                     if (isDmZapInProgress) {
                         LightningAnimation(modifier = Modifier.size(18.dp))
-                    } else if (com.darkwisp.app.ui.util.isFiatMode()) {
-                        Icon(
-                            painter = androidx.compose.ui.res.painterResource(com.darkwisp.app.R.drawable.ic_coin_stack),
-                            contentDescription = "Zap",
-                            tint = if (dmZapSats > 0) WispThemeColors.zapColor
-                                   else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(15.dp)
-                        )
                     } else {
                         Icon(
                             painter = androidx.compose.ui.res.painterResource(com.darkwisp.app.R.drawable.ic_bolt),
@@ -1303,7 +1283,7 @@ private fun DmExpansion(
             }
             if (dmZapSats > 0 && !isDmZapInProgress) {
                 Text(
-                    text = com.darkwisp.app.ui.util.AmountFormatter.formatShort(dmZapSats, LocalContext.current),
+                    text = com.darkwisp.app.ui.util.AmountFormatter.formatShort(dmZapSats),
                     style = MaterialTheme.typography.labelSmall,
                     color = WispThemeColors.zapColor
                 )
@@ -1519,10 +1499,6 @@ private fun ReferencedNotePostCard(
     val eventReactionEmojiUrls = remember(params.reactionVersion, event.id) {
         eventRepo.getReactionEmojiUrls(event.id)
     }
-    val translationVersion by params.translationRepo?.version?.collectAsState() ?: remember { mutableIntStateOf(0) }
-    val translationState = remember(translationVersion, event.id) {
-        params.translationRepo?.getState(event.id) ?: com.darkwisp.app.repo.TranslationState()
-    }
     val pollVoteCounts = remember(params.pollVoteVersion, event.id) {
         if (event.kind == 1068) eventRepo.getPollVoteCounts(event.id) else emptyMap()
     }
@@ -1660,8 +1636,6 @@ private fun ReferencedNotePostCard(
             onAddToList = { params.onAddToList(event.id) },
             isInList = params.isInList(event.id),
             onQuotedNoteClick = params.onNoteClick,
-            translationState = translationState,
-            onTranslate = { params.translationRepo?.translate(event.id, event.content) },
             pollVoteCounts = pollVoteCounts,
             pollTotalVotes = pollTotalVotes,
             userPollVotes = userPollVotes,
@@ -1724,7 +1698,6 @@ private data class NotifPostCardParams(
     val isZapAnimating: (String) -> Boolean,
     val isZapInProgress: (String) -> Boolean,
     val isInList: (String) -> Boolean,
-    val translationRepo: TranslationRepository? = null,
     val pollVoteVersion: Int = 0,
     val onPollVote: (String, List<String>) -> Unit = { _, _ -> },
     val onZapPollVote: (String, Int) -> Unit = { _, _ -> },
@@ -2076,11 +2049,10 @@ private fun MentionCandidateRow(
 private fun NotificationTypeIcon(item: FlatNotificationItem, showSats: Boolean = false) {
     val iconSize = 28.dp
     if (item.type == NotificationType.ZAP || item.type == NotificationType.DM_ZAP || item.type == NotificationType.PROFILE_ZAP) {
-        val fiatMode = com.darkwisp.app.ui.util.isFiatMode()
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
                 painter = androidx.compose.ui.res.painterResource(
-                    if (fiatMode) com.darkwisp.app.R.drawable.ic_coin_stack else com.darkwisp.app.R.drawable.ic_bolt
+                    com.darkwisp.app.R.drawable.ic_bolt
                 ),
                 contentDescription = stringResource(R.string.cd_send_zap),
                 modifier = Modifier.size(iconSize - 4.dp),
@@ -2092,7 +2064,7 @@ private fun NotificationTypeIcon(item: FlatNotificationItem, showSats: Boolean =
             val displaySats = item.totalZapSats
             if (showSats && displaySats > 0) {
                 Text(
-                    text = com.darkwisp.app.ui.util.AmountFormatter.formatShort(displaySats, LocalContext.current),
+                    text = com.darkwisp.app.ui.util.AmountFormatter.formatShort(displaySats),
                     style = MaterialTheme.typography.labelSmall,
                     color = WispThemeColors.zapColor,
                     maxLines = 1
@@ -2251,14 +2223,9 @@ private fun DailySummaryBar(
                 onClick = { onFilterSelect(NotificationFilter.REACTIONS) })
             run {
                 val useZapBolt = com.darkwisp.app.ui.util.useBoltIcon()
-                val fiatMode = com.darkwisp.app.ui.util.isFiatMode()
                 val zapActive = isFiltered && NotificationFilter.ZAPS in enabledTypes
-                val zapCtx = LocalContext.current
-                val zapLabel = com.darkwisp.app.ui.util.AmountFormatter.formatShort(summary.zapSats, zapCtx)
-                if (fiatMode) {
-                    SummaryStatPainter(painterResource(R.drawable.ic_coin_stack), zapLabel,
-                        active = zapActive, onClick = { onFilterSelect(NotificationFilter.ZAPS) })
-                } else if (useZapBolt) {
+                val zapLabel = com.darkwisp.app.ui.util.AmountFormatter.formatShort(summary.zapSats)
+                if (useZapBolt) {
                     SummaryStatPainter(painterResource(R.drawable.ic_bolt), zapLabel,
                         active = zapActive, onClick = { onFilterSelect(NotificationFilter.ZAPS) })
                 } else {

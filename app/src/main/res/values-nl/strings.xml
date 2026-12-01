@@ -11,20 +11,15 @@
     <string name="drawer_my_profile">Mijn Profiel</string>
     <string name="drawer_feeds">Feeds</string>
     <string name="drawer_lists">Lijsten</string>
-    <string name="drawer_drafts">Concepten &amp; Gepland</string>
+    <string name="drawer_drafts">Concepten</string>
     <string name="drawer_settings">Instellingen</string>
 
     <!-- Drafts & Scheduled -->
-    <string name="drafts_scheduled_title">Concepten &amp; Gepland</string>
-    <string name="drafts_tab">Concepten</string>
-    <string name="scheduled_tab">Gepland</string>
     <string name="no_drafts_saved">Geen opgeslagen concepten</string>
-    <string name="no_scheduled_posts">Geen geplande berichten</string>
     <string name="draft_label">Concept</string>
     <string name="reply_label">Antwoord</string>
     <string name="delete_draft">Concept verwijderen</string>
     <string name="empty_content">(leeg)</string>
-    <string name="remove_from_schedule">Van planning verwijderen</string>
     <string name="drawer_interface">Interface</string>
     <string name="drawer_relays">Relays</string>
     <string name="drawer_media_servers">Mediaservers</string>
@@ -199,7 +194,6 @@
     <string name="tab_notes">Notities</string>
     <string name="tab_follows">Volgend</string>
     <string name="tab_extended">Uitgebreid</string>
-    <string name="tab_trending">Trending</string>
     <string name="tab_relay">Relay</string>
     <string name="tab_list">Lijst</string>
     <string name="tab_hashtags">Hashtags</string>
@@ -381,8 +375,6 @@
     <string name="cd_lightning_address_qr_code">Lightning Adres QR-code</string>
     <string name="cd_refresh_balance">Saldo Vernieuwen</string>
     <string name="cd_transaction_history">Transactiegeschiedenis</string>
-    <string name="cd_spark">Spark</string>
-    <string name="cd_breez">Breez</string>
     <string name="cd_add_members">Leden Toevoegen</string>
     <string name="cd_already_added">Al Toegevoegd</string>
     <string name="cd_close">Sluiten</string>
@@ -397,7 +389,7 @@
     <string name="onboarding_quick_follow">Snel Volgen</string>
     <string name="onboarding_long_press_hint">Houd een profielfoto lang ingedrukt om te volgen of te ontvolgen</string>
     <string name="onboarding_try_it">Probeer het — houd de afbeelding hierboven lang ingedrukt</string>
-    <string name="onboarding_lightning_wallet_info">Dark Wisp ondersteunt zaps met een ingebedde Lightning portemonnee of Nostr Wallet Connect. Je kunt dit altijd instellen via het Portemonnee scherm.</string>
+    <string name="onboarding_lightning_wallet_info">Dark Wisp ondersteunt zaps met Nostr Wallet Connect. Je kunt dit altijd instellen via het Portemonnee scherm.</string>
     <string name="onboarding_setting_things_up">Instellen bezig</string>
     <string name="onboarding_youre_all_set">Je bent klaar!</string>
     <string name="onboarding_mapping_graph">Je sociaal graaf in kaart brengen…</string>
@@ -483,14 +475,6 @@
     <string name="translate_tap_to_reveal">Tik om te onthullen</string>
     <string name="translate_show_more">Meer Tonen</string>
     <string name="translate_show_less">Minder Tonen</string>
-    <string name="translate_show_original">Origineel Tonen</string>
-    <string name="translate_show_translation">Vertaling Tonen</string>
-    <string name="translate_same_language">Zelfde Taal</string>
-    <string name="translate_translate">Vertalen</string>
-    <string name="translate_detecting_language">Taal detecteren…</string>
-    <string name="translate_downloading_model">Taalmodel downloaden…</string>
-    <string name="translate_translating">Vertalen…</string>
-    <string name="translate_translated_from">Vertaald uit het %s</string>
 
     <!-- Errors / Alerts -->
     <string name="error_social_graph_required">Sociaal graaf vereist</string>
@@ -555,11 +539,6 @@
     <string name="profile_tab_following">Volgend</string>
     <string name="profile_tab_followers">Volgers</string>
     <string name="profile_tab_relays">Relays</string>
-    <string name="profile_sort_recent">Recente</string>
-    <string name="profile_sort_likes">Vind ik leuk</string>
-    <string name="profile_sort_reposts">Gedeeld</string>
-    <string name="profile_sort_zaps">Zaps</string>
-    <string name="profile_sort_replies">Antwoorden</string>
     <string name="profile_edit">Profiel Bewerken</string>
     <string name="profile_follows_you">Volgt jou</string>
     <string name="profile_copy_json">Profiel JSON Kopiëren</string>
@@ -579,18 +558,14 @@
     <string name="profile_json_copied">Profiel JSON gekopieerd</string>
     <string name="profile_send_message">Bericht Sturen</string>
     <string name="profile_search_notes">Notities Zoeken</string>
-    <string name="profile_crawling_still">Nog aan het crawlen of account te nieuw</string>
-    <string name="profile_crawling_no_results">Nog geen gerangschikte resultaten. Kom later terug.</string>
 
     <!-- Wallet -->
     <string name="wallet_connect_wallet">Portemonnee Verbinden</string>
     <string name="wallet_choose_how">Kies hoe je een Lightning portemonnee verbindt voor het verzenden en ontvangen van sats.</string>
     <string name="wallet_create_new">Nieuwe Portemonnee Maken</string>
-    <string name="wallet_create_description">Maak een nieuwe portemonnee direct in Dark Wisp, fondsen zijn beveiligd door Spark providers</string>
     <string name="wallet_nwc_description">Verbind een externe Lightning portemonnee met een NWC verbindingsreeks.</string>
     <string name="wallet_nwc_connection_string">NWC Verbindingsreeks</string>
     <string name="wallet_connect">Verbinden</string>
-    <string name="wallet_set_up_lightning">Lightning Adres Instellen</string>
     <string name="wallet_send">Verzenden</string>
     <string name="wallet_receive">Ontvangen</string>
     <string name="wallet_lightning_address_invoice">Lightning adres of factuur</string>
@@ -617,7 +592,6 @@
     <string name="wallet_received">Ontvangen</string>
     <string name="wallet_sent">Verzonden</string>
     <string name="wallet_fee">kosten: %,d sats</string>
-    <string name="wallet_spark_sdk">SDK v%s</string>
     <string name="wallet_not_supported">Niet ondersteund door je portemonnee</string>
     <string name="wallet_creating_invoice">Factuur maken…</string>
 
@@ -633,8 +607,6 @@
     <string name="splash_log_in">Inloggen</string>
     <string name="online_now">Nu online</string>
     <string name="online_in_network">%d online in je netwerk</string>
-    <string name="online_all_nostr">%d online overal op Nostr</string>
-    <string name="splash_people_online">%d mensen online</string>
     <string name="cd_wisp_logo">Dark Wisp-logo</string>
 
     <!-- NIP-29 Chat Rooms -->

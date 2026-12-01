@@ -1,6 +1,5 @@
 # NIP-65: Relay List Metadata
 
-**Status in Wisp:** Not yet implemented
 **Depends on:** NIP-01
 **Kind:** 10002 (replaceable)
 
@@ -74,7 +73,7 @@ Alice wants to see Bob's posts:
 
 ## Implementation Considerations
 
-- Cache relay lists — they rarely change
+- Cache relay lists - they rarely change
 - Limit relay connections (don't connect to 50 relays per user)
 - Fallback: if no kind 10002, use default relays
 - Recommended: 2-4 write relays, 4-8 read relays per user
@@ -88,7 +87,7 @@ Alice wants to see Bob's posts:
 
 ## Read-Modify-Write
 
-Kind 10002 is replaceable — same pattern as NIP-02:
+Kind 10002 is replaceable - same pattern as NIP-02:
 1. Fetch current kind 10002
 2. Parse r-tags
 3. Add/remove/modify relays
@@ -96,10 +95,9 @@ Kind 10002 is replaceable — same pattern as NIP-02:
 
 ## Common Pitfalls
 
-- Don't add too many relays — each costs a WebSocket connection
+- Don't add too many relays - each costs a WebSocket connection
 - Relay URLs should be normalized (lowercase, trailing slash consistency)
 - An empty kind 10002 means the user has no preferred relays (use defaults)
 - The outbox model requires fetching relay lists for every user you want to follow
 - Batch relay list fetches to avoid N+1 query patterns
 - Some relays may not store kind 10002 events
-- Wisp currently uses hardcoded default relays — kind 10002 would make this dynamic

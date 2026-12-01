@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.util.Log
 import com.darkwisp.app.nostr.NostrEvent
 import com.darkwisp.app.nostr.ProfileData
+import com.darkwisp.app.relay.HttpClientFactory
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -18,7 +19,7 @@ class ProfileRepository internal constructor(prefs: SharedPreferences, val avata
 
         /**
          * Cached ProfileData is parsed JSON, so profiles stored before a new
-         * field existed (e.g. clinkOffer) deserialize without it — and the
+         * field existed deserialize without it: and the
          * timestamp guard in [PersistedMetadataCache.update] blocks re-parsing an
          * unchanged kind-0. On schema bump, drop the stored timestamps (keeping the
          * profiles) so the next received event re-parses with the new fields.
@@ -81,27 +82,14 @@ class ProfileRepository internal constructor(prefs: SharedPreferences, val avata
         return if (file.exists() && file.length() > 0) file else null
     }
 
-    /**
-     * Downloads the avatar from [url] and saves it to local storage.
-     * Call from a coroutine — runs on IO dispatcher.
-     */
-    suspend fun cacheAvatar(pubkey: String, url: String) {
-        withContext(Dispatchers.IO) {
-            try {
-                val file = File(avatarDir, pubkey)
-                val connection = java.net.URL(url).openConnection()
-                connection.connectTimeout = 5_000
-                connection.readTimeout = 5_000
-                connection.getInputStream().use { input ->
-                    file.outputStream().use { output ->
-                        input.copyTo(output)
-                    }
-                }
-                Log.d("ProfileRepository", "Cached avatar for ${pubkey.take(8)} (${file.length()} bytes)")
-            } catch (e: Exception) {
-                Log.e("ProfileRepository", "Failed to cache avatar for ${pubkey.take(8)}", e)
-            }
+    /** Downloads the avatar. Returns false, and keeps the old one, if that fails. */
+    suspend fun cacheAvatar(pubkey: String, url: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            HttpClientFactory.download(url, File(avatarDir, pubkey))
+            true
+        } catch (e: Exception) {
+            Log.e("ProfileRepository", "Failed to cache avatar for ${pubkey.take(8)}", e)
+            false
         }
     }
-
 }

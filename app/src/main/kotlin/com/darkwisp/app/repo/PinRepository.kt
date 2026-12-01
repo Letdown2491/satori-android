@@ -30,18 +30,6 @@ class PinRepository(private val context: Context, pubkeyHex: String? = null) {
         saveToPrefs()
     }
 
-    fun pinEvent(eventId: String) {
-        idSet.add(eventId)
-        _pinnedIds.value = idSet.toSet()
-        saveToPrefs()
-    }
-
-    fun unpinEvent(eventId: String) {
-        idSet.remove(eventId)
-        _pinnedIds.value = idSet.toSet()
-        saveToPrefs()
-    }
-
     fun isPinned(eventId: String): Boolean = idSet.contains(eventId)
 
     fun getPinnedIds(): Set<String> = idSet.toSet()

@@ -32,7 +32,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import com.darkwisp.app.relay.LocalRelayConfig
 import com.darkwisp.app.relay.LocalRelayWritePolicy
 import com.darkwisp.app.relay.RelayConfig
-import com.darkwisp.app.relay.RelayPool
 import com.darkwisp.app.relay.RelaySetType
 import com.darkwisp.app.R
 import com.darkwisp.app.ui.component.NsecPasteGuard
@@ -59,12 +57,12 @@ import com.darkwisp.app.viewmodel.RelayViewModel
 @Composable
 fun RelayScreen(
     viewModel: RelayViewModel,
-    relayPool: RelayPool? = null,
-    onBack: () -> Unit,
-    signer: com.darkwisp.app.nostr.NostrSigner? = null
+    onPublish: () -> Unit,
+    onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val selectedTab by viewModel.selectedTab.collectAsState()
+    val publishing by viewModel.publishing.collectAsState()
     val relays by viewModel.relays.collectAsState()
     val dmRelays by viewModel.dmRelays.collectAsState()
     val searchRelays by viewModel.searchRelays.collectAsState()
@@ -153,7 +151,7 @@ fun RelayScreen(
 
                     Spacer(Modifier.height(8.dp))
 
-                    if (relayPool != null) {
+                    if (selectedTab != RelaySetType.LOCAL) {
                         val buttonLabel = when (selectedTab) {
                             RelaySetType.GENERAL -> stringResource(R.string.broadcast_nip65)
                             RelaySetType.DM -> stringResource(R.string.broadcast_dm_relays)
@@ -161,14 +159,9 @@ fun RelayScreen(
                             RelaySetType.BLOCKED -> stringResource(R.string.broadcast_blocked_relays)
                             RelaySetType.LOCAL -> "" // unreachable
                         }
-                        val successMsg = stringResource(R.string.error_relay_broadcast)
-                        val failureMsg = stringResource(R.string.error_broadcast_failed)
                         Button(
-                            onClick = {
-                                val ok = viewModel.publishRelayList(relayPool, signer = signer)
-                                val msg = if (ok) successMsg else failureMsg
-                                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                            },
+                            onClick = onPublish,
+                            enabled = !publishing,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(buttonLabel)

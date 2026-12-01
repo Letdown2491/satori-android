@@ -165,7 +165,7 @@ class ZapSender(
                 val s = signer
                 val keypair = keyRepo.getKeypair()
                 when {
-                    s != null -> Nip57.buildZapRequestWithSigner(
+                    s != null -> try { Nip57.buildZapRequestWithSigner(
                         signer = s,
                         recipientPubkey = recipientPubkey,
                         eventId = eventId,
@@ -174,7 +174,11 @@ class ZapSender(
                         lnurl = recipientLud16,
                         message = message,
                         extraTags = allExtraTags
-                    )
+                    ) } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        return Result.failure(e)
+                    }
                     keypair != null -> Nip57.buildZapRequest(
                         senderPrivkey = keypair.privkey,
                         senderPubkey = keypair.pubkey,
