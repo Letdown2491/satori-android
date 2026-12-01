@@ -1,6 +1,5 @@
 package io.github.letdown2491.satori.repo
 
-import kotlinx.coroutines.sync.withLock
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.LruCache
@@ -38,7 +37,10 @@ class DmRepository(
             participants.toSortedSet().joinToString(",")
     }
 
-    private var myPubkey: String? = pubkeyHex
+    /** Only changed while holding [lock]. */
+    @Volatile private var myPubkey: String? = pubkeyHex
+    /** False for anonymous sessions, whose messages only stay in memory. */
+    @Volatile private var savesMessages = true
     @Volatile private var accountGeneration = 0L
     private var prefs: SharedPreferences? =
         context?.getSharedPreferences("satori_dm_${pubkeyHex ?: "anon"}", Context.MODE_PRIVATE)
@@ -61,10 +63,8 @@ class DmRepository(
     private val rumorIdIndex = ConcurrentHashMap<String, Pair<String, String>>()
     private val dmRelayCache = LruCache<String, List<String>>(200)
 
-    // Pending gift wraps for remote signer mode (stored raw, decrypted on demand)
-    data class PendingGiftWrap(val event: NostrEvent, val relayUrl: String)
-    private val pendingGiftWraps = mutableListOf<PendingGiftWrap>()
-    private val pendingLock = Any()
+    // Waiting for a signer app, which decrypts them one at a time
+    private val giftWrapQueue = GiftWrapQueue(pubkeyHex)
 
     private val _conversationList = MutableStateFlow<List<DmConversation>>(emptyList())
     val conversationList: StateFlow<List<DmConversation>> = _conversationList
@@ -73,13 +73,10 @@ class DmRepository(
     val hasUnreadDms: StateFlow<Boolean> = _hasUnreadDms
 
     /** Number of gift wraps waiting to be decrypted (remote signer mode). */
-    private val _pendingDecryptCount = MutableStateFlow(0)
-    val pendingDecryptCount: StateFlow<Int> = _pendingDecryptCount
+    val pendingDecryptCount: StateFlow<Int> = giftWrapQueue.count
 
     /** True while any coroutine is actively decrypting pending gift wraps. */
-    private val _decrypting = MutableStateFlow(false)
-    val decrypting: StateFlow<Boolean> = _decrypting
-    private val decryptingRefCount = java.util.concurrent.atomic.AtomicInteger(0)
+    val decrypting: StateFlow<Boolean> = giftWrapQueue.decrypting
 
     /** Only play sounds for DMs created after this timestamp (set at subscription time). */
     @Volatile var soundEligibleAfter: Long = System.currentTimeMillis() / 1000
@@ -198,20 +195,11 @@ class DmRepository(
         }
     }
 
-    fun markDecryptingStart() {
-        decryptingRefCount.incrementAndGet()
-        _decrypting.value = true
-    }
-
-    fun markDecryptingEnd() {
-        if (decryptingRefCount.decrementAndGet() <= 0) {
-            _decrypting.value = false
-        }
-    }
-
-    fun addMessage(msg: DmMessage, convKey: String) {
+    /** Ignored unless [owner] is the current account, because signing can finish after a switch. */
+    fun addMessage(owner: String, msg: DmMessage, convKey: String) {
         var isNewIncoming = false
         synchronized(lock) {
+            if (owner != myPubkey) return
             val existingMsgId = seenGiftWraps.get(msg.giftWrapId)
             if (existingMsgId != null) {
                 if (msg.relayUrls.isNotEmpty()) {
@@ -259,8 +247,8 @@ class DmRepository(
             }
             messages.add(msg)
             messages.sortBy { it.createdAt }
+            saveLocked(msg)
         }
-        myPubkey?.let { persistence?.queueMessage(it, msg) }
         if (isNewIncoming) {
             _dmReceived.tryEmit(Unit)
         }
@@ -275,7 +263,6 @@ class DmRepository(
      * in conversation [convKey].
      */
     fun addZap(convKey: String, messageId: String, zap: DmZap) {
-        var updated: DmMessage? = null
         synchronized(lock) {
             val messages = conversations.get(convKey) ?: return
             val idx = messages.indexOfFirst { it.rumorId == messageId || it.id == messageId }
@@ -284,7 +271,7 @@ class DmRepository(
             // Dedupe by zapperPubkey + timestamp
             if (existing.zaps.any { it.zapperPubkey == zap.zapperPubkey && it.timestamp == zap.timestamp }) return
             messages[idx] = existing.copy(zaps = existing.zaps + zap)
-            updated = messages[idx]
+            saveLocked(messages[idx])
 
             // Notify if the original message was sent by the local user
             val isMine = myPubkey != null && existing.senderPubkey == myPubkey
@@ -307,17 +294,17 @@ class DmRepository(
                 }
             }
         }
-        updated?.let { msg -> myPubkey?.let { persistence?.queueMessage(it, msg) } }
         updateConversationList()
     }
 
     /**
      * Add a private DM reaction to the message with [messageId] in conversation [convKey].
      * If the original message was sent by the local user, also emits a DM_REACTION notification.
+     * Ignored unless [owner] is the current account.
      */
-    fun addReaction(convKey: String, messageId: String, reaction: DmReaction) {
-        var updated: DmMessage? = null
+    fun addReaction(owner: String, convKey: String, messageId: String, reaction: DmReaction) {
         synchronized(lock) {
+            if (owner != myPubkey) return
             val messages = conversations.get(convKey) ?: return
             val idx = messages.indexOfFirst { it.rumorId == messageId || it.id == messageId }
             if (idx < 0) return
@@ -327,7 +314,7 @@ class DmRepository(
             }
             if (alreadyReacted) return
             messages[idx] = existing.copy(reactions = existing.reactions + reaction)
-            updated = messages[idx]
+            saveLocked(messages[idx])
 
             // Notify if the original message was sent by the local user
             val isMine = myPubkey != null && existing.senderPubkey == myPubkey
@@ -352,8 +339,12 @@ class DmRepository(
                 }
             }
         }
-        updated?.let { msg -> myPubkey?.let { persistence?.queueMessage(it, msg) } }
         updateConversationList()
+    }
+
+    /** Must be called while holding [lock], so a message can't be saved under the next account. */
+    private fun saveLocked(msg: DmMessage) {
+        if (savesMessages) myPubkey?.let { persistence?.queueMessage(it, msg) }
     }
 
     /** Must be called while holding [lock]. */
@@ -379,8 +370,9 @@ class DmRepository(
     }
 
     /** Pre-register a gift wrap ID as seen so it gets deduped when received from relays. */
-    fun markGiftWrapSeen(giftWrapId: String, messageId: String) {
+    fun markGiftWrapSeen(owner: String, giftWrapId: String, messageId: String) {
         synchronized(lock) {
+            if (owner != myPubkey) return
             seenGiftWraps.put(giftWrapId, messageId)
         }
     }
@@ -458,66 +450,22 @@ class DmRepository(
             }
             return
         }
-        synchronized(pendingLock) {
-            // Dedup by event id
-            if (pendingGiftWraps.any { it.event.id == event.id }) return
-            pendingGiftWraps.add(PendingGiftWrap(event, relayUrl))
-            _pendingDecryptCount.value = pendingGiftWraps.size
-        }
+        giftWrapQueue.add(event, relayUrl)
     }
 
-    private val decryptQueueMutex = kotlinx.coroutines.sync.Mutex()
-
-    /** Set when the user declines a request, until they open their DMs again. */
-    @Volatile
-    private var decryptionPaused = false
-
-    /**
-     * Decrypts queued messages one at a time across all screens. If the user declines, the
-     * message goes back in the queue and nothing else is requested until [userStarted] is true.
-     */
-    suspend fun processPendingGiftWraps(userStarted: Boolean, process: suspend (PendingGiftWrap) -> Unit) {
-        if (userStarted) decryptionPaused = false
-        if (decryptionPaused || pendingDecryptCount.value == 0) return
-        markDecryptingStart()
-        try {
-            decryptQueueMutex.withLock {
-                while (!decryptionPaused) {
-                    val wrap = takeNextPendingGiftWrap() ?: break
-                    try {
-                        process(wrap)
-                    } catch (e: kotlinx.coroutines.CancellationException) {
-                        addPendingGiftWrap(wrap.event, wrap.relayUrl)
-                        throw e
-                    } catch (e: io.github.letdown2491.satori.nostr.SignerRejectedException) {
-                        decryptionPaused = true
-                        addPendingGiftWrap(wrap.event, wrap.relayUrl)
-                    } catch (e: io.github.letdown2491.satori.nostr.SignerCancelledException) {
-                        decryptionPaused = true
-                        addPendingGiftWrap(wrap.event, wrap.relayUrl)
-                    } catch (_: Exception) {
-                        // This message can't be read. Continue with the rest.
-                    }
-                }
-            }
-        } finally {
-            markDecryptingEnd()
-        }
-    }
-
-    /** Pop a single pending gift wrap for decryption. Returns null when empty. */
-    fun takeNextPendingGiftWrap(): PendingGiftWrap? {
-        return synchronized(pendingLock) {
-            val wrap = pendingGiftWraps.removeFirstOrNull()
-            _pendingDecryptCount.value = pendingGiftWraps.size
-            wrap
-        }
-    }
+    /** See [GiftWrapQueue.process]. */
+    suspend fun <T : Any> processPendingGiftWraps(
+        owner: String,
+        userStarted: Boolean,
+        decrypt: suspend (PendingGiftWrap) -> T?,
+        deliver: (PendingGiftWrap, T) -> Unit
+    ) = giftWrapQueue.process(owner, userStarted, decrypt, deliver)
 
     /** Call when switching accounts — clears all state and re-keys to the new pubkey. */
     fun reload(pubkeyHex: String) {
         clear(clearPersisted = false)
-        myPubkey = pubkeyHex
+        synchronized(lock) { myPubkey = pubkeyHex }
+        giftWrapQueue.switchTo(pubkeyHex)
         prefs = context?.getSharedPreferences("satori_dm_$pubkeyHex", Context.MODE_PRIVATE)
         lastReadDmTimestamp = prefs?.getLong("last_read_dm", 0L) ?: 0L
         latestGiftWrapTs = prefs?.getLong("latest_gwrap_ts", 0L) ?: 0L
@@ -526,11 +474,22 @@ class DmRepository(
         ioScope.launch { seedFromPersistence(pubkeyHex, generation) }
     }
 
+    /** Starts an anonymous session. Its messages are never saved on the phone. */
+    fun startAnonymous(pubkeyHex: String) {
+        clear(clearPersisted = false)
+        synchronized(lock) {
+            myPubkey = pubkeyHex
+            savesMessages = false
+        }
+        prefs = null
+    }
+
     fun clear(clearPersisted: Boolean = true) {
         synchronized(lock) {
             accountGeneration++
             if (clearPersisted) myPubkey?.let { persistence?.deleteAllForOwner(it) }
             myPubkey = null
+            savesMessages = true
             conversations.clear()
             conversationParticipants.clear()
             conversationKeyCache.evictAll()
@@ -540,15 +499,10 @@ class DmRepository(
             dmNotifItems.clear()
             dmNotifIds.clear()
         }
-        synchronized(pendingLock) {
-            pendingGiftWraps.clear()
-            _pendingDecryptCount.value = 0
-        }
+        giftWrapQueue.switchTo(null)
         _conversationList.value = emptyList()
         _hasUnreadDms.value = false
-        _decrypting.value = false
         _dmNotifications.value = emptyList()
-        decryptingRefCount.set(0)
         soundEligibleAfter = System.currentTimeMillis() / 1000
         latestGiftWrapTs = 0L
         lastReadDmTimestamp = 0L

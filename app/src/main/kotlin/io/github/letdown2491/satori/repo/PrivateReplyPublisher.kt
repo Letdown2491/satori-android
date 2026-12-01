@@ -117,7 +117,7 @@ object PrivateReplyPublisher {
         Nip10.getRootId(replyTo)?.takeIf { it != replyTo.id }?.let { rootId ->
             eventRepo?.addReplyCount(rootId, rumorId)
         }
-        dmRepo.markGiftWrapSeen(selfWrap.id, rumorId)
+        dmRepo.markGiftWrapSeen(userPubkey, selfWrap.id, rumorId)
 
         return Result(sentCount, rumorId)
     }

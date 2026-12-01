@@ -613,8 +613,8 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                         relayUrls = sentRelayUrls,
                         participants = listOf(peerPubkey)
                     )
-                    repo.addMessage(dmMsg, convKey)
-                    repo.markGiftWrapSeen(selfWrap.id, dmMsg.id)
+                    repo.addMessage(dmMsg.senderPubkey, dmMsg, convKey)
+                    repo.markGiftWrapSeen(dmMsg.senderPubkey, selfWrap.id, dmMsg.id)
                 } else {
                     // Local signer mode
                     val keypair = keyRepo.getKeypair() ?: return@launch
@@ -652,8 +652,8 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                         relayUrls = sentRelayUrls,
                         participants = listOf(peerPubkey)
                     )
-                    repo.addMessage(dmMsg, convKey)
-                    repo.markGiftWrapSeen(selfWrap.id, dmMsg.id)
+                    repo.addMessage(dmMsg.senderPubkey, dmMsg, convKey)
+                    repo.markGiftWrapSeen(dmMsg.senderPubkey, selfWrap.id, dmMsg.id)
                 }
             } catch (e: SignerCancelledException) {
                 Log.w("NotifVM", "DM signing cancelled", e)

@@ -667,7 +667,7 @@ class EventRouter(
             val emojiUrl = if (emojiContent.startsWith(":") && emojiContent.endsWith(":")) {
                 Nip30.parseEmojiTags(rumor.tags)[emojiContent.removeSurrounding(":")]
             } else null
-            dmRepo.addReaction(convKey, targetId, DmReaction(rumor.pubkey, emojiContent, rumor.createdAt, emojiUrl))
+            dmRepo.addReaction(myPubkey, convKey, targetId, DmReaction(rumor.pubkey, emojiContent, rumor.createdAt, emojiUrl))
             return
         }
 
@@ -703,7 +703,7 @@ class EventRouter(
             debugGiftWrapJson = event.toJson(),
             debugRumorJson = Nip17.rumorToJson(rumor)
         )
-        dmRepo.addMessage(msg, convKey)
+        dmRepo.addMessage(myPubkey, msg, convKey)
     }
 
     private fun handlePrivateReplyReaction(rumor: Nip17.Rumor, myPubkey: String) {

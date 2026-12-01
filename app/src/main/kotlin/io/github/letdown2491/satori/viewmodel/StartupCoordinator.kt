@@ -217,6 +217,7 @@ class StartupCoordinator(
         // Lightweight init that subscribes a global feed without self-data or DMs/notifications.
         // Uses only default relays — no account-specific relay config.
         if (relaysInitialized) return
+        keyRepo.getAnonSessionPubkey()?.let { dmRepo.startAnonymous(it) }
 
         // Set up relay pool with default relays only (no account-specific relay config)
         relayPool.healthTracker = healthTracker

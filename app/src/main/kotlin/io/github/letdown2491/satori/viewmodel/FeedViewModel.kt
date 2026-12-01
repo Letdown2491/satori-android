@@ -64,6 +64,7 @@ import io.github.letdown2491.satori.repo.PaymentTargetRepository
 import io.github.letdown2491.satori.repo.RelayListRepository
 import io.github.letdown2491.satori.repo.RelaySetRepository
 import io.github.letdown2491.satori.repo.ZapSender
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Nip51
@@ -125,6 +126,8 @@ data class AnonSession(
 
 class FeedViewModel(app: Application) : AndroidViewModel(app) {
     private val accountScope = AccountSessionScope(viewModelScope)
+    /** For work that must finish or stop before the account changes. */
+    val accountWork: CoroutineScope get() = accountScope
     private val _accountSwitching = MutableStateFlow(false)
     val accountSwitching: StateFlow<Boolean> = _accountSwitching
     private val _accountGeneration = MutableStateFlow(0L)

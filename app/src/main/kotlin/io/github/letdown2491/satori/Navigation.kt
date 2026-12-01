@@ -602,7 +602,7 @@ fun SatoriNavHost(
     val pendingDmCount by dmListViewModel.pendingDecryptCount.collectAsState()
     LaunchedEffect(pendingDmCount, activeSigner) {
         if (pendingDmCount > 0) {
-            activeSigner?.let { dmListViewModel.decryptPending(it, userStarted = false) }
+            activeSigner?.let { dmListViewModel.decryptPending(feedViewModel.accountWork, it, userStarted = false) }
         }
     }
     LaunchedEffect(Unit) {
@@ -1445,7 +1445,7 @@ fun SatoriNavHost(
             LaunchedEffect(Unit) {
                 refreshInboxSubscriptionsIfStale()
                 // Decrypt pending gift wraps when signer is available
-                activeSigner?.let { dmListViewModel.decryptPending(it, userStarted = true) }
+                activeSigner?.let { dmListViewModel.decryptPending(feedViewModel.accountWork, it, userStarted = true) }
                 dmListViewModel.markDmsRead()
                 // Fetch profile metadata for all DM peers
                 val allParticipants = dmListViewModel.conversationList.value.flatMap { it.participants }
@@ -1512,7 +1512,7 @@ fun SatoriNavHost(
                     powPreferences = feedViewModel.powPrefs,
                     myPubkeyHex = userPubkey
                 )
-                activeSigner?.let { dmConvoViewModel.decryptPending(it, feedViewModel.muteRepo, feedViewModel.eventRepo, feedViewModel.notifRepo) }
+                activeSigner?.let { dmConvoViewModel.decryptPending(feedViewModel.accountWork, it, feedViewModel.muteRepo, feedViewModel.eventRepo, feedViewModel.notifRepo) }
             }
             val peerProfile = feedViewModel.eventRepo.getProfileData(pubkey)
             val userProfile = userPubkey?.let { feedViewModel.eventRepo.getProfileData(it) }
@@ -1598,7 +1598,7 @@ fun SatoriNavHost(
                     myPubkeyHex = userPubkey,
                     participantPubkeys = participantList
                 )
-                activeSigner?.let { dmConvoViewModel.decryptPending(it, feedViewModel.muteRepo, feedViewModel.eventRepo, feedViewModel.notifRepo) }
+                activeSigner?.let { dmConvoViewModel.decryptPending(feedViewModel.accountWork, it, feedViewModel.muteRepo, feedViewModel.eventRepo, feedViewModel.notifRepo) }
                 for (pubkey in participantList) {
                     feedViewModel.metadataFetcher.queueProfileFetch(pubkey)
                 }

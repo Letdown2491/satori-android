@@ -225,8 +225,10 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
      * Decrypt pending gift wraps using the remote signer.
      * Shares the same pending queue as DmListViewModel — both screens can drive
      * decryption and progress is visible from either.
+     * [scope] must stop before the account changes.
      */
     fun decryptPending(
+        scope: kotlinx.coroutines.CoroutineScope,
         signer: NostrSigner,
         muteRepo: MuteRepository? = null,
         eventRepo: io.github.letdown2491.satori.repo.EventRepository? = null,
@@ -235,9 +237,12 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
         val repo = dmRepo ?: return
         val myPubkey = signer.pubkeyHex
 
-        viewModelScope.launch(Dispatchers.Default) {
-            repo.processPendingGiftWraps(userStarted = true) { wrap ->
-                val rumor = Nip17.unwrapGiftWrapRemote(signer, wrap.event) ?: return@processPendingGiftWraps
+        scope.launch(Dispatchers.Default) {
+            repo.processPendingGiftWraps(
+                owner = myPubkey,
+                userStarted = true,
+                decrypt = { Nip17.unwrapGiftWrapRemote(signer, it.event) }
+            ) { wrap, rumor ->
 
                 // NIP-17 private reply (kind 1 rumor) or a reaction on one (k=1),
                 // belongs in threads, not DMs
@@ -267,7 +272,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                     val emojiUrl = if (emojiContent.startsWith(":") && emojiContent.endsWith(":")) {
                         io.github.letdown2491.satori.nostr.Nip30.parseEmojiTags(rumor.tags)[emojiContent.removeSurrounding(":")]
                     } else null
-                    repo.addReaction(convKey, targetId, DmReaction(rumor.pubkey, emojiContent, rumor.createdAt, emojiUrl))
+                    repo.addReaction(myPubkey, convKey, targetId, DmReaction(rumor.pubkey, emojiContent, rumor.createdAt, emojiUrl))
                     return@processPendingGiftWraps
                 }
 
@@ -296,7 +301,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                     debugGiftWrapJson = wrap.event.toJson(),
                     debugRumorJson = Nip17.rumorToJson(rumor)
                 )
-                repo.addMessage(msg, convKey)
+                repo.addMessage(myPubkey, msg, convKey)
             }
         }
     }
@@ -466,8 +471,8 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                 participants = participants,
                 encryptedFileMetadata = fileMetadata
             )
-            dmRepo?.addMessage(dmMsg, conversationKey)
-            dmRepo?.markGiftWrapSeen(selfWrap.id, dmMsg.id)
+            dmRepo?.addMessage(dmMsg.senderPubkey, dmMsg, conversationKey)
+            dmRepo?.markGiftWrapSeen(dmMsg.senderPubkey, selfWrap.id, dmMsg.id)
         } else {
             // Local signer path
             val keypair = keyRepo.getKeypair() ?: return
@@ -533,8 +538,8 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                 participants = participants,
                 encryptedFileMetadata = fileMetadata
             )
-            dmRepo?.addMessage(dmMsg, conversationKey)
-            dmRepo?.markGiftWrapSeen(selfWrap.id, dmMsg.id)
+            dmRepo?.addMessage(dmMsg.senderPubkey, dmMsg, conversationKey)
+            dmRepo?.markGiftWrapSeen(dmMsg.senderPubkey, selfWrap.id, dmMsg.id)
         }
     }
 
@@ -736,8 +741,8 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                         participants = participants,
                         emojiMap = sentEmojiMap
                     )
-                    dmRepo?.addMessage(dmMsg, conversationKey)
-                    dmRepo?.markGiftWrapSeen(selfWrap.id, dmMsg.id)
+                    dmRepo?.addMessage(dmMsg.senderPubkey, dmMsg, conversationKey)
+                    dmRepo?.markGiftWrapSeen(dmMsg.senderPubkey, selfWrap.id, dmMsg.id)
                     clearReply()
                 } catch (e: SignerCancelledException) {
                     _messageText.value = text
@@ -852,8 +857,8 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                     participants = participants,
                     emojiMap = sentEmojiMap
                 )
-                dmRepo?.addMessage(dmMsg, conversationKey)
-                dmRepo?.markGiftWrapSeen(selfWrap.id, dmMsg.id)
+                dmRepo?.addMessage(dmMsg.senderPubkey, dmMsg, conversationKey)
+                dmRepo?.markGiftWrapSeen(dmMsg.senderPubkey, selfWrap.id, dmMsg.id)
                 clearReply()
             } catch (e: Exception) {
                 _messageText.value = text
@@ -881,7 +886,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                     resolvedEmojis[emoji.removeSurrounding(":")]
                 } else null
                 // Optimistic local update — show the reaction immediately
-                dmRepo?.addReaction(conversationKey, targetRumorId, DmReaction(myPubkey, emoji, System.currentTimeMillis() / 1000))
+                dmRepo?.addReaction(myPubkey, conversationKey, targetRumorId, DmReaction(myPubkey, emoji, System.currentTimeMillis() / 1000))
 
                 if (signer != null) {
                     for (recipient in participants) {
