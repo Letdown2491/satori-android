@@ -12,7 +12,7 @@ android {
     val baseApplicationId = rootProject.extra["baseApplicationId"] as String
     val debugApplicationIdSuffix = rootProject.extra["debugApplicationIdSuffix"] as String
 
-    namespace = "com.darkwisp.app"
+    namespace = "io.github.letdown2491.satori"
     compileSdk = 35
 
     val localProps = Properties().apply {
@@ -28,7 +28,7 @@ android {
         targetSdk = 35
         versionCode = 9
         versionName = "1.3.0"
-        resValue("string", "app_name", "Dark Wisp")
+        resValue("string", "app_name", "Satori")
 
         ndk {
             abiFilters += "arm64-v8a"
@@ -49,7 +49,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = debugApplicationIdSuffix
-            resValue("string", "app_name", "Dark Wisp Debug")
+            resValue("string", "app_name", "Satori Debug")
         }
 
         release {
@@ -70,7 +70,7 @@ android {
             // it without the release keystore. Installs alongside debug/release.
             initWith(getByName("release"))
             applicationIdSuffix = ".staging"
-            resValue("string", "app_name", "Dark Wisp Staging")
+            resValue("string", "app_name", "Satori Staging")
             signingConfig = signingConfigs.getByName("debug")
         }
     }

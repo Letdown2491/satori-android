@@ -1,13 +1,13 @@
-HSPLcom/darkwisp/app/MainActivity;->**(**)**
-HSPLcom/darkwisp/app/MainActivityKt;->**(**)**
+HSPLio/github/letdown2491/satori/MainActivity;->**(**)**
+HSPLio/github/letdown2491/satori/MainActivityKt;->**(**)**
 
-HSPLcom/darkwisp/app/viewmodel/**;->**(**)**
-HSPLcom/darkwisp/app/repo/**;->**(**)**
-HSPLcom/darkwisp/app/relay/**;->**(**)**
-HSPLcom/darkwisp/app/nostr/**;->**(**)**
+HSPLio/github/letdown2491/satori/viewmodel/**;->**(**)**
+HSPLio/github/letdown2491/satori/repo/**;->**(**)**
+HSPLio/github/letdown2491/satori/relay/**;->**(**)**
+HSPLio/github/letdown2491/satori/nostr/**;->**(**)**
 
-HSPLcom/darkwisp/app/ui/screen/FeedScreenKt;->**(**)**
-HSPLcom/darkwisp/app/ui/screen/AuthScreenKt;->**(**)**
-HSPLcom/darkwisp/app/ui/screen/LoadingScreenKt;->**(**)**
-HSPLcom/darkwisp/app/ui/component/**;->**(**)**
-HSPLcom/darkwisp/app/ui/navigation/**;->**(**)**
+HSPLio/github/letdown2491/satori/ui/screen/FeedScreenKt;->**(**)**
+HSPLio/github/letdown2491/satori/ui/screen/AuthScreenKt;->**(**)**
+HSPLio/github/letdown2491/satori/ui/screen/LoadingScreenKt;->**(**)**
+HSPLio/github/letdown2491/satori/ui/component/**;->**(**)**
+HSPLio/github/letdown2491/satori/ui/navigation/**;->**(**)**

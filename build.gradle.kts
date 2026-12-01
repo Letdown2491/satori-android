@@ -1,4 +1,4 @@
-extra["baseApplicationId"] = "com.darkwisp.app"
+extra["baseApplicationId"] = "io.github.letdown2491.satori.android"
 extra["debugApplicationIdSuffix"] = ".debug"
 
 plugins {

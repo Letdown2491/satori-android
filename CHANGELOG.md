@@ -16,6 +16,8 @@ The first version since Satori took over from Dark Wisp.
 - Everything that used `nostrarchives.com`: Trending feeds and trending posts in For You, live user counts, post scheduling, its indexer relay, and sorting profiles by likes, reposts, zaps or replies. A saved Trending feed opens as For You. **Before updating, cancel any scheduled posts you don't want published**: this version cannot show or cancel them. Drafts are unaffected.
 
 ### Changed
+- Renamed the app to Satori, with the same icon as Satori for desktop. The launch, sign-in and other app screens use it too. Posts, zaps and wallet backups now use `Satori` as the client name. The new tagline is "Nostr, with clarity."
+- **Satori installs as a separate app from Dark Wisp.** The new ID is `io.github.letdown2491.satori.android`. Accounts and settings don't carry over, so **back up any private keys saved in Dark Wisp before removing it**.
 - Rewrote the documentation for Satori, corrected outdated details and added a contributing guide.
 - QR codes are now scanned on the device with ZXing.
 - Search and hashtag feeds use `relay.ditto.pub` by default.

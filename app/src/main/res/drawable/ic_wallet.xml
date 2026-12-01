@@ -5,7 +5,7 @@
     android:viewportHeight="24"
     android:tint="?attr/colorControlNormal">
     <!--
-        Wisp wallet icon — credit-card silhouette matching iOS
+        Satori wallet icon — credit-card silhouette matching iOS
         `creditcard.fill`. Three subpaths combined under evenOdd fill:
           1. Outer card body (solid, rounded corners).
           2. Horizontal magnetic stripe near the top (cut out).

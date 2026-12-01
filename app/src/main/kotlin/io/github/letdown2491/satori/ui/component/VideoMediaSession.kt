@@ -1,0 +1,36 @@
+package io.github.letdown2491.satori.ui.component
+
+import android.content.Context
+import android.content.Intent
+import androidx.media3.common.Player
+import androidx.media3.session.MediaSession
+import io.github.letdown2491.satori.relay.HttpClientFactory
+
+object VideoMediaSession {
+    internal var session: MediaSession? = null
+        private set
+    private var appContext: Context? = null
+
+    fun attach(context: Context, player: Player) {
+        if (session?.player === player) return
+        val ctx = context.applicationContext
+        release()
+        appContext = ctx
+        session = MediaSession.Builder(ctx, player)
+            .setBitmapLoader(HttpClientFactory.createSessionBitmapLoader())
+            .build()
+        ctx.startService(Intent(ctx, SatoriPlaybackService::class.java))
+    }
+
+    fun release() {
+        session?.release()
+        session = null
+        appContext?.let {
+            // Only stop the service if audio isn't also holding it.
+            if (AudioMediaSession.session == null) {
+                it.stopService(Intent(it, SatoriPlaybackService::class.java))
+            }
+        }
+        appContext = null
+    }
+}

@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "dark-wisp-android"
+rootProject.name = "satori-android"
 include(":app")

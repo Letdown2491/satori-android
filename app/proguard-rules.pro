@@ -50,7 +50,7 @@
 # ObjectBox
 -keep class io.objectbox.** { *; }
 -dontwarn io.objectbox.**
--keep class com.darkwisp.app.db.** { *; }
+-keep class io.github.letdown2491.satori.db.** { *; }
 
 # kmp-tor (embedded Tor) — kmp-process probes JVM-only management APIs behind
 # runtime guards; the classes don't exist on Android by design.

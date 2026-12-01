@@ -1,0 +1,857 @@
+package io.github.letdown2491.satori.viewmodel
+
+import android.app.Application
+import android.util.Log
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.letdown2491.satori.nostr.Keys
+import io.github.letdown2491.satori.nostr.LocalSigner
+import io.github.letdown2491.satori.nostr.NostrEvent
+import io.github.letdown2491.satori.nostr.NostrSigner
+import io.github.letdown2491.satori.util.AnonNameGenerator
+import io.github.letdown2491.satori.relay.HttpClientFactory
+import io.github.letdown2491.satori.relay.Relay
+import io.github.letdown2491.satori.relay.RelayLifecycleManager
+import io.github.letdown2491.satori.relay.OutboxRouter
+import io.github.letdown2491.satori.relay.RelayConfig
+import io.github.letdown2491.satori.relay.RelayHealthTracker
+import io.github.letdown2491.satori.nostr.TagEdits
+import io.github.letdown2491.satori.relay.PoolReplaceableEventRelays
+import io.github.letdown2491.satori.relay.RelayPool
+import io.github.letdown2491.satori.repo.AlreadyExistsException
+import io.github.letdown2491.satori.repo.CurrentRevision
+import io.github.letdown2491.satori.repo.EditResult
+import io.github.letdown2491.satori.repo.Replacement
+import io.github.letdown2491.satori.repo.ReplaceableEventEditor
+import io.github.letdown2491.satori.repo.ReplaceableEventSaver
+import io.github.letdown2491.satori.repo.RevisionPreferences
+import io.github.letdown2491.satori.relay.RelayScoreBoard
+import io.github.letdown2491.satori.relay.ScoredRelay
+import io.github.letdown2491.satori.relay.SubscriptionManager
+import io.github.letdown2491.satori.repo.BlossomRepository
+import io.github.letdown2491.satori.repo.BookmarkRepository
+import io.github.letdown2491.satori.repo.BookmarkSetRepository
+import io.github.letdown2491.satori.repo.ContactRepository
+import io.github.letdown2491.satori.repo.DmRepository
+import io.github.letdown2491.satori.repo.GroupRepository
+import io.github.letdown2491.satori.db.EventPersistence
+import io.github.letdown2491.satori.db.SatoriObjectBox
+import io.github.letdown2491.satori.repo.EventRepository
+import io.github.letdown2491.satori.repo.ExtendedNetworkRepository
+import io.github.letdown2491.satori.repo.SocialGraphDb
+import io.github.letdown2491.satori.repo.Nip05Repository
+import io.github.letdown2491.satori.repo.KeyRepository
+import io.github.letdown2491.satori.repo.InterestRepository
+import io.github.letdown2491.satori.repo.ListRepository
+import io.github.letdown2491.satori.repo.MetadataFetcher
+import io.github.letdown2491.satori.repo.DeletedEventsRepository
+import io.github.letdown2491.satori.repo.LiveStreamRepository
+import io.github.letdown2491.satori.repo.MuteRepository
+import io.github.letdown2491.satori.repo.NotificationRepository
+import io.github.letdown2491.satori.repo.PinRepository
+import io.github.letdown2491.satori.repo.ProfileRepository
+import io.github.letdown2491.satori.repo.NwcRepository
+import io.github.letdown2491.satori.repo.WalletModeRepository
+import io.github.letdown2491.satori.repo.WalletProvider
+import io.github.letdown2491.satori.repo.CustomEmojiRepository
+import io.github.letdown2491.satori.repo.InterfacePreferences
+import io.github.letdown2491.satori.repo.PowPreferences
+import io.github.letdown2491.satori.repo.SafetyPreferences
+import io.github.letdown2491.satori.repo.ZapPreferences
+import io.github.letdown2491.satori.repo.RelayHintStore
+import io.github.letdown2491.satori.repo.RelayInfoRepository
+import io.github.letdown2491.satori.repo.PaymentTargetRepository
+import io.github.letdown2491.satori.repo.RelayListRepository
+import io.github.letdown2491.satori.repo.RelaySetRepository
+import io.github.letdown2491.satori.repo.ZapSender
+import kotlinx.coroutines.Dispatchers
+import io.github.letdown2491.satori.nostr.ClientMessage
+import io.github.letdown2491.satori.nostr.Nip51
+import io.github.letdown2491.satori.nostr.NipA3
+import io.github.letdown2491.satori.nostr.RelaySet
+import android.content.Context
+import io.github.letdown2491.satori.nostr.Filter
+import io.github.letdown2491.satori.nostr.toHex
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+enum class FeedType { FOR_YOU, FOLLOWS, EXTENDED_FOLLOWS, RELAY, LIST }
+
+
+sealed interface RelayFeedStatus {
+    data object Idle : RelayFeedStatus
+    data object Connecting : RelayFeedStatus
+    data object Subscribing : RelayFeedStatus
+    data object Streaming : RelayFeedStatus
+    data object NoEvents : RelayFeedStatus
+    data object TimedOut : RelayFeedStatus
+    data object RateLimited : RelayFeedStatus
+    data class BadRelay(val reason: String) : RelayFeedStatus
+    data class Cooldown(val remainingSeconds: Int) : RelayFeedStatus
+    data class ConnectionFailed(val message: String) : RelayFeedStatus
+    data object Disconnected : RelayFeedStatus
+}
+
+sealed class InitLoadingState {
+    // Cold-start only (skipped when cached):
+    data object SearchingProfile : InitLoadingState()
+    data class FoundProfile(val name: String, val picture: String?) : InitLoadingState()
+    data class FindingFriends(val found: Int, val total: Int) : InitLoadingState()
+
+    // Common path (both cold and warm):
+    data class DiscoveringNetwork(val fetched: Int, val total: Int) : InitLoadingState()
+    data class ExpandingRelays(val relayCount: Int) : InitLoadingState()
+
+    // Warm-start path (no progress bar, rotating text):
+    data object WarmLoading : InitLoadingState()
+
+    data object Subscribing : InitLoadingState()
+    data object Done : InitLoadingState()
+}
+
+data class AnonSession(
+    val keypair: Keys.Keypair,
+    val name: String
+)
+
+class FeedViewModel(app: Application) : AndroidViewModel(app) {
+    private val accountScope = AccountSessionScope(viewModelScope)
+    private val _accountSwitching = MutableStateFlow(false)
+    val accountSwitching: StateFlow<Boolean> = _accountSwitching
+    private val _accountGeneration = MutableStateFlow(0L)
+    val accountGeneration: StateFlow<Long> = _accountGeneration
+    // -- Infrastructure --
+    val keyRepo = KeyRepository(app)
+    private val pubkeyHex: String? = keyRepo.getPubkeyHex()
+
+    /** True when the account has a local private key (i.e. not a remote/NIP-07 signer).
+     *  DIP-03 private zaps require local signing for both ephemeral derivation and
+     *  ECDH decryption, so this gates the UI toggle. Read live so account switches
+     *  with different signing modes report correctly. */
+    val hasLocalKeypair: Boolean get() = keyRepo.getKeypair() != null
+
+    var signer: NostrSigner? = null
+        private set
+
+    private var savedSigner: NostrSigner? = null
+
+    private val _anonMode = MutableStateFlow<AnonSession?>(null)
+    val anonMode: StateFlow<AnonSession?> = _anonMode.asStateFlow()
+
+    fun setSigner(s: NostrSigner) {
+        if (_accountSwitching.value) return
+        // Anon sessions sign with an ephemeral key that differs from the stored account pubkey.
+        if (_anonMode.value == null && s.pubkeyHex != getUserPubkey()) return
+        signer = s
+        zapSender.signer = s
+        registerAuthSigner()
+        eventRouter.onSignerAvailable()
+    }
+
+    fun clearSigner() {
+        signer = null
+        zapSender.signer = null
+        relayPool.setAuthSigner(null)
+    }
+
+    fun enterAnonMode() {
+        if (_anonMode.value != null) return
+        val anonKeypair = Keys.generate()
+        val anonName = AnonNameGenerator.generate()
+        if (savedSigner == null) {
+            savedSigner = signer
+        }
+        val anonSigner = LocalSigner(anonKeypair.privkey, anonKeypair.pubkey)
+        setSigner(anonSigner)
+        _anonMode.value = AnonSession(anonKeypair, anonName)
+        keyRepo.setAnonSessionActive(anonKeypair.pubkey.toHex(), anonName)
+    }
+
+    fun exitAnonMode() {
+        val session = _anonMode.value ?: return
+        session.keypair.wipe()
+        _anonMode.value = null
+        keyRepo.clearAnonSession()
+        savedSigner?.let { setSigner(it) }
+        savedSigner = null
+    }
+
+    private fun registerAuthSigner() {
+        val s = signer ?: return
+        relayPool.setAuthSigner { relayUrl, challenge ->
+            s.signEvent(
+                kind = 22242,
+                content = "",
+                tags = listOf(
+                    listOf("relay", relayUrl),
+                    listOf("challenge", challenge)
+                )
+            )
+        }
+    }
+
+    val relayPool = RelayPool(
+        prefs = app.getSharedPreferences("relay_auth_prefs_$pubkeyHex", android.content.Context.MODE_PRIVATE)
+    )
+    val healthTracker = RelayHealthTracker(app, pubkeyHex)
+    val profileRepo = ProfileRepository(app)
+    val muteRepo = MuteRepository(app, pubkeyHex)
+    val nip05Repo = Nip05Repository()
+    val relayHintStore = RelayHintStore(app)
+    val deletedEventsRepo = DeletedEventsRepository(app, pubkeyHex)
+    val eventPersistence: EventPersistence? = if (SatoriObjectBox.isInitialized) {
+        EventPersistence(pubkeyHex)
+    } else null
+    val dmPersistence: io.github.letdown2491.satori.db.DmPersistence? = if (SatoriObjectBox.isInitialized) {
+        io.github.letdown2491.satori.db.DmPersistence()
+    } else null
+    val eventRepo = EventRepository(profileRepo, muteRepo, relayHintStore).also {
+        it.currentUserPubkey = pubkeyHex
+        it.deletedEventsRepo = deletedEventsRepo
+        it.eventPersistence = eventPersistence
+        it.keyRepo = keyRepo
+    }
+    val contactRepo = ContactRepository(app, pubkeyHex).also {
+        eventRepo.contactRepo = it
+    }
+    val listRepo = ListRepository(app, pubkeyHex)
+    val dmRepo = DmRepository(app, pubkeyHex, dmPersistence)
+    val groupRepo = GroupRepository(app, pubkeyHex)
+    val liveStreamRepo = LiveStreamRepository()
+    val notifRepo = NotificationRepository(app, pubkeyHex, muteRepo, eventRepo)
+    val relayListRepo = RelayListRepository(app)
+    val paymentTargetRepo = PaymentTargetRepository(app)
+    val bookmarkRepo = BookmarkRepository(app, pubkeyHex)
+    val bookmarkSetRepo = BookmarkSetRepository(app, pubkeyHex)
+    val relaySetRepo = RelaySetRepository(app, pubkeyHex)
+    val pinRepo = PinRepository(app, pubkeyHex)
+    val blossomRepo = BlossomRepository(app, pubkeyHex)
+    val interestRepo = InterestRepository(app, pubkeyHex, deletedEventsRepo)
+    val relayInfoRepo = RelayInfoRepository()
+    val relayScoreBoard = RelayScoreBoard(app, relayListRepo, contactRepo, pubkeyHex)
+    val outboxRouter = OutboxRouter(relayPool, relayListRepo, relayHintStore, relayScoreBoard)
+    val subManager = SubscriptionManager(relayPool)
+    val lifecycleManager = RelayLifecycleManager(
+        context = app,
+        relayPool = relayPool,
+        scope = viewModelScope,
+        onReconnected = { force ->
+            Log.d("RLC", "[FeedVM] onReconnected(force=$force) feedType=${feedSub.feedType.value} selectedRelay=${feedSub.selectedRelay.value} feedSize=${eventRepo.feed.value.size}")
+            feedSub.subscribeFeed()
+            val myPubkey = getUserPubkey()
+            if (myPubkey != null) startup.subscribeDmsAndNotifications(myPubkey)
+            if (force) {
+                startup.fetchRelayListsForFollows()
+                // After a long pause, NIP-51 lists (bookmarks, hashtag sets, media servers, etc.)
+                // may be stale. Re-fetch self-data so they're up to date.
+                startup.refreshSelfData()
+            }
+            onGroupReconnect?.invoke()
+        }
+    )
+    val socialGraphDb = SocialGraphDb(app, pubkeyHex)
+    val extendedNetworkRepo = ExtendedNetworkRepository(
+        app, contactRepo, muteRepo, relayListRepo, relayPool, subManager, relayScoreBoard, pubkeyHex, socialGraphDb
+    )
+    val safetyPrefs = SafetyPreferences(app, pubkeyHex)
+    val spamAuthorCache = io.github.letdown2491.satori.repo.SpamAuthorCache()
+    @Volatile
+    var nspamClassifier: io.github.letdown2491.satori.ml.NSpamClassifier? = null
+        private set
+
+    init {
+        eventRepo.safetyPrefs = safetyPrefs
+        eventRepo.extendedNetworkRepo = extendedNetworkRepo
+        notifRepo.spamAuthorCache = spamAuthorCache
+        notifRepo.safetyPrefs = safetyPrefs
+        notifRepo.contactRepo = contactRepo
+        notifRepo.extendedNetworkRepo = extendedNetworkRepo
+        viewModelScope.launch(Dispatchers.Default) {
+            nspamClassifier = try {
+                val weights = io.github.letdown2491.satori.ml.NSpamWeights.loadFromAssets(app)
+                io.github.letdown2491.satori.ml.NSpamClassifier(weights)
+            } catch (e: Exception) {
+                Log.e("FeedVM", "Failed to load nspam weights", e)
+                null
+            }
+            notifRepo.spamClassifier = nspamClassifier
+        }
+    }
+    val customEmojiRepo = CustomEmojiRepository(app, pubkeyHex)
+    val zapPrefs = ZapPreferences(app, pubkeyHex)
+    val powPrefs = PowPreferences(app)
+    private val processingDispatcher = Dispatchers.Default
+
+    val metadataFetcher = MetadataFetcher(
+        relayPool, outboxRouter, subManager, profileRepo, eventRepo,
+        accountScope, processingDispatcher
+    ).also {
+        eventRepo.metadataFetcher = it
+        it.quoteRelayProvider = {
+            relayScoreBoard.getScoredRelays().take(5).map { sr -> sr.url }
+        }
+    }
+
+    val interfacePrefs = InterfacePreferences(app)
+    val nwcRepo = NwcRepository(app, relayPool, pubkeyHex)
+    val walletModeRepo = WalletModeRepository(app, pubkeyHex)
+
+    val activeWalletProvider: WalletProvider
+        get() = nwcRepo
+
+    val zapSender = ZapSender(keyRepo, { activeWalletProvider }, relayPool, relayListRepo, { HttpClientFactory.getGeneralClient() }, interfacePrefs)
+    val powManager = PowManager(powPrefs, relayPool, outboxRouter, eventRepo, accountScope)
+
+    // -- Manager classes --
+    val feedSub: FeedSubscriptionManager = FeedSubscriptionManager(
+        relayPool, outboxRouter, subManager, eventRepo, contactRepo, listRepo, notifRepo,
+        extendedNetworkRepo, interestRepo, keyRepo, healthTracker, relayScoreBoard, profileRepo,
+        metadataFetcher, accountScope, processingDispatcher, pubkeyHex,
+        getApplication<Application>().getSharedPreferences("satori_feed", android.content.Context.MODE_PRIVATE)
+    )
+
+    val eventRouter: EventRouter = EventRouter(
+        relayPool, eventRepo, contactRepo, muteRepo, notifRepo, listRepo, bookmarkRepo,
+        bookmarkSetRepo, pinRepo, blossomRepo, customEmojiRepo, relayListRepo, paymentTargetRepo, interestRepo, relaySetRepo,
+        relayScoreBoard, relayHintStore, keyRepo, dmRepo, extendedNetworkRepo, groupRepo, liveStreamRepo, metadataFetcher,
+        getUserPubkey = { getUserPubkey() },
+        getSigner = { signer },
+        decryptScope = accountScope,
+        getFeedSubId = { feedSub.feedSubId },
+        getRelayFeedSubId = { feedSub.relayFeedSubId },
+        onRelayFeedEventReceived = { feedSub.onRelayFeedEventReceived() }
+    )
+
+    val replaceableEditor = ReplaceableEventEditor(
+        PoolReplaceableEventRelays(relayPool), RevisionPreferences(app)
+    )
+    val saver = ReplaceableEventSaver(replaceableEditor, accountScope) { signer }
+
+    val socialActions: SocialActionManager = SocialActionManager(
+        relayPool, outboxRouter, eventRepo, contactRepo, muteRepo, notifRepo, dmRepo,
+        pinRepo, deletedEventsRepo, { activeWalletProvider }, customEmojiRepo, zapSender, powPrefs, interfacePrefs,
+        relayListRepo, accountScope, saver,
+        getSigner = { signer },
+        getUserPubkey = { getUserPubkey() }
+    )
+
+    val listCrud: ListCrudManager = ListCrudManager(
+        relayPool, subManager, eventRepo, listRepo, interestRepo, bookmarkSetRepo, customEmojiRepo,
+        metadataFetcher, outboxRouter, accountScope, processingDispatcher, saver,
+        getSigner = { signer },
+        getUserPubkey = { getUserPubkey() }
+    )
+
+    val startup: StartupCoordinator = StartupCoordinator(
+        relayPool, outboxRouter, subManager, eventRepo, eventPersistence, contactRepo, muteRepo, notifRepo,
+        listRepo, bookmarkRepo, bookmarkSetRepo, relaySetRepo, pinRepo, blossomRepo, deletedEventsRepo, interestRepo, customEmojiRepo,
+        relayListRepo, relayScoreBoard, relayHintStore, healthTracker, keyRepo,
+        extendedNetworkRepo, metadataFetcher, profileRepo, relayInfoRepo, nip05Repo,
+        nwcRepo, walletModeRepo, dmRepo, liveStreamRepo, zapPrefs, lifecycleManager, eventRouter, feedSub,
+        accountScope, processingDispatcher,
+        getUserPubkey = { getUserPubkey() },
+        registerAuthSigner = { registerAuthSigner() },
+        fetchEmojiSets = { listCrud.fetchEmojiSets() },
+        getSigner = { signer }
+    )
+
+    // -- Exposed state --
+    val feed: StateFlow<List<NostrEvent>> = combine(
+        feedSub.feedType, eventRepo.feed, eventRepo.relayFeed, accountSwitching
+    ) { type, main, relay, switching ->
+        if (switching) emptyList()
+        else if (type == FeedType.RELAY) relay else main
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val liveNowStreams: StateFlow<List<io.github.letdown2491.satori.repo.LiveStream>> = liveStreamRepo.liveStreams
+        .map { streams ->
+            streams.values
+                .filter { it.chatters.isNotEmpty() }
+                .sortedByDescending { it.chatters.size }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val newNoteCount: StateFlow<Int> = eventRepo.newNoteCount
+
+    // -- New notes button visibility --
+    private val settingsPrefs = app.getSharedPreferences("satori_settings", Context.MODE_PRIVATE)
+    private val _newNotesButtonHidden = MutableStateFlow(
+        settingsPrefs.getBoolean("new_notes_button_hidden", false)
+    )
+    val newNotesButtonHidden: StateFlow<Boolean> = _newNotesButtonHidden
+
+    fun hideNewNotesButton(permanent: Boolean) {
+        _newNotesButtonHidden.value = true
+        if (permanent) {
+            settingsPrefs.edit().putBoolean("new_notes_button_hidden", true).apply()
+        }
+    }
+
+    fun showNewNotesButton() {
+        _newNotesButtonHidden.value = false
+        settingsPrefs.edit().putBoolean("new_notes_button_hidden", false).apply()
+    }
+
+    val initialLoadDone: StateFlow<Boolean> = feedSub.initialLoadDone
+    val initLoadingState: StateFlow<InitLoadingState> = feedSub.initLoadingState
+    val feedType: StateFlow<FeedType> = feedSub.feedType
+    val selectedRelay: StateFlow<String?> = feedSub.selectedRelay
+    val selectedRelaySet: StateFlow<RelaySet?> = feedSub.selectedRelaySet
+    val isRefreshing: StateFlow<Boolean> = feedSub.isRefreshing
+    val relayFeedStatus: StateFlow<RelayFeedStatus> = feedSub.relayFeedStatus
+    val loadingScreenComplete: StateFlow<Boolean> = feedSub.loadingScreenComplete
+    val feedContentFilter: StateFlow<FeedContentFilter> = feedSub.feedContentFilter
+    val selectedList: StateFlow<io.github.letdown2491.satori.nostr.FollowSet?> = listRepo.selectedList
+    val zapInProgress: StateFlow<Set<String>> = socialActions.zapInProgress
+    val zapSuccess: SharedFlow<String> = socialActions.zapSuccess
+    val zapError: SharedFlow<String> = socialActions.zapError
+    val reactionSent: SharedFlow<Unit> = socialActions.reactionSent
+
+    suspend fun payInvoice(bolt11: String): Boolean =
+        activeWalletProvider.payInvoice(bolt11).isSuccess
+    val pendingFirstFollow: StateFlow<Set<String>> = socialActions.pendingFirstFollow
+
+    fun getUserPubkey(): String? = keyRepo.getPubkeyHex()
+    fun resetNewNoteCount() = eventRepo.resetNewNoteCount()
+    fun queueProfileFetch(pubkey: String) = metadataFetcher.queueProfileFetch(pubkey)
+    fun forceProfileFetch(pubkey: String) = metadataFetcher.forceProfileFetch(pubkey)
+    fun markLoadingComplete() = feedSub.markLoadingComplete()
+
+    // -- Startup delegates --
+    fun initRelays() {
+        if (_accountSwitching.value) return
+        interfacePrefs.reload(getUserPubkey())
+        startup.initRelays()
+    }
+    fun setTorEnabled(enabled: Boolean) = startup.setTorEnabled(enabled)
+    fun resetForAccountSwitch(clearPersisted: Boolean = false) {
+        startup.resetForAccountSwitch(clearPersisted)
+        groupRepo.clear()
+        liveStreamRepo.clear()
+    }
+    fun resetForAnonSwitch() {
+        startup.resetForAnonSwitch()
+        groupRepo.clear()
+        liveStreamRepo.clear()
+    }
+    fun reloadForNewAccount() {
+        safetyPrefs.reload(getUserPubkey())
+        interfacePrefs.reload(getUserPubkey())
+        startup.reloadForNewAccount()
+        groupRepo.reload(getUserPubkey())
+        val pk = getUserPubkey()
+        relayPool.rekeyAuthPrefs(
+            getApplication<Application>().getSharedPreferences("relay_auth_prefs_$pk", Context.MODE_PRIVATE)
+        )
+        accountScope.start()
+    }
+
+    /** Blocks until every queued batch write is durable; failures are logged, not fatal. */
+    private suspend fun flushPersistedWrites() {
+        for ((name, block) in listOf<Pair<String, suspend () -> Unit>>(
+            "events" to { eventPersistence?.flush() },
+            "profiles" to { profileRepo.flush() },
+            "relay lists" to { relayListRepo.flush() }
+        )) {
+            try {
+                block()
+            } catch (e: Exception) {
+                Log.w("FeedVM", "Persisted write flush failed for $name during account switch", e)
+            }
+        }
+    }
+
+    private var pendingSwitchJob: kotlinx.coroutines.Job? = null
+
+    /** UI callbacks stay on Main; only repository reloads move off-thread. */
+    fun beginAccountSwitch(
+        beforeKeySwap: suspend () -> Unit,
+        swapKey: () -> Unit,
+        clearPersisted: Boolean = false,
+        afterReload: () -> Unit = {}
+    ): Boolean {
+        if (_accountSwitching.value) return false
+        _accountSwitching.value = true
+        _accountGeneration.value++
+        clearSigner()
+        pendingSwitchJob = viewModelScope.launch {
+            // Join every old producer before changing the key or any repository owner.
+            lifecycleManager.stopAndJoin()
+            accountScope.stop()
+            // Drain batched writes under the OLD owner before any repo is cleared or rekeyed.
+            kotlinx.coroutines.withContext(Dispatchers.IO) { flushPersistedWrites() }
+            beforeKeySwap()
+            kotlinx.coroutines.withContext(Dispatchers.IO) { resetForAccountSwitch(clearPersisted) }
+            swapKey()
+            kotlinx.coroutines.withContext(Dispatchers.IO) { reloadForNewAccount() }
+            _accountSwitching.value = false
+            afterReload()
+        }
+        return true
+    }
+
+    suspend fun awaitAccountSwitch() { pendingSwitchJob?.join() }
+    /** Called after relay reconnect to re-subscribe notified group channels. */
+    var onGroupReconnect: (() -> Unit)? = null
+    fun onAppPause() = startup.onAppPause()
+    fun onAppResume(pausedMs: Long) = startup.onAppResume(pausedMs)
+    fun refreshRelays() = startup.refreshRelays()
+    fun refreshDmsAndNotifications() = startup.refreshDmsAndNotifications()
+    fun integrateExtendedNetwork() = startup.integrateExtendedNetwork()
+    fun refreshNotifRepliesEtag() = startup.refreshNotifRepliesEtag()
+
+    // -- Feed subscription delegates --
+    fun setFeedType(type: FeedType) = feedSub.setFeedType(type)
+    fun setSelectedRelay(url: String) = feedSub.setSelectedRelay(url)
+    fun refreshFeed() = feedSub.refreshFeed()
+    fun retryRelayFeed() = feedSub.retryRelayFeed()
+    fun loadMore() = feedSub.loadMore()
+    fun onVisibleRangeChanged(first: Int, last: Int) = feedSub.onViewportChanged(first, last)
+    fun onViewportChanged(visibleEventIds: List<String>) = feedSub.onViewportChanged(visibleEventIds)
+    fun setFeedContentFilter(filter: FeedContentFilter) = feedSub.setFeedContentFilter(filter)
+    fun pauseEngagement() = feedSub.pauseEngagement()
+    fun resumeEngagement() = feedSub.resumeEngagement()
+
+    // -- Relay info delegates --
+    fun getRelayUrls(): List<String> = relayPool.getRelayUrls()
+    fun getScoredRelays(): List<ScoredRelay> = relayScoreBoard.getScoredRelays()
+
+    fun getRelayCoverageCounts(): Map<String, Int> {
+        val counts = mutableMapOf<String, Int>()
+        for ((url, count) in relayScoreBoard.getCoverageCounts()) {
+            counts[url] = (counts[url] ?: 0) + count
+        }
+        for ((url, count) in extendedNetworkRepo.getCoverageCounts()) {
+            counts[url] = (counts[url] ?: 0) + count
+        }
+        return counts
+    }
+
+    suspend fun probeRelay(input: String): String? {
+        // If the caller already provided a full URL, try only that
+        if (input.startsWith("ws://") || input.startsWith("wss://")) {
+            return if (tryConnect(input)) input else null
+        }
+        // Bare domain — try wss:// first, fall back to ws://
+        val wssUrl = "wss://$input"
+        if (tryConnect(wssUrl)) return wssUrl
+        val wsUrl = "ws://$input"
+        if (tryConnect(wsUrl)) return wsUrl
+        return null
+    }
+
+    private suspend fun tryConnect(url: String): Boolean {
+        val client = HttpClientFactory.createRelayClient()
+        val relay = Relay(RelayConfig(url, read = true, write = false), { client })
+        relay.autoReconnect = false
+        return try {
+            relay.connect()
+            val connected = relay.awaitConnected(timeoutMs = 4_000L)
+            relay.disconnect()
+            connected
+        } catch (e: Exception) {
+            relay.disconnect()
+            false
+        }
+    }
+
+    // -- Social action delegates --
+    fun toggleFollow(pubkey: String) = socialActions.toggleFollow(pubkey)
+    fun confirmFirstFollow() = socialActions.confirmFirstFollow()
+    fun dismissFirstFollow() = socialActions.dismissFirstFollow()
+    fun blockUser(pubkey: String) = socialActions.blockUser(pubkey)
+    fun unblockUser(pubkey: String) = socialActions.unblockUser(pubkey)
+    fun addMutedWord(word: String) = socialActions.addMutedWord(word)
+    fun removeMutedWord(word: String) = socialActions.removeMutedWord(word)
+    fun sendRepost(event: NostrEvent) = socialActions.sendRepost(event)
+    fun sendReaction(event: NostrEvent, content: String = "+") = socialActions.toggleReaction(event, content)
+    fun toggleReaction(event: NostrEvent, emoji: String) = socialActions.toggleReaction(event, emoji)
+    fun sendZap(event: NostrEvent, amountMsats: Long, message: String = "", isAnonymous: Boolean = false, isPrivate: Boolean = false, extraRelayHints: List<String> = emptyList(), recipientOverride: String? = null, eventATag: String? = null) = socialActions.sendZap(event, amountMsats, message, isAnonymous, isPrivate, extraRelayHints, recipientOverride, eventATag)
+    fun togglePin(eventId: String) = socialActions.togglePin(eventId)
+    fun deleteEvent(eventId: String, kind: Int) = socialActions.deleteEvent(eventId, kind)
+    fun followAll(pubkeys: Set<String>) = socialActions.followAll(pubkeys)
+    fun muteThread(rootEventId: String) = socialActions.muteThread(rootEventId)
+    fun publishPollVote(pollEventId: String, optionIds: List<String>) = socialActions.publishPollVote(pollEventId, optionIds)
+    fun sendZapPollVote(pollEvent: NostrEvent, optionIndex: Int, amountMsats: Long, message: String = "", isAnonymous: Boolean = false) =
+        socialActions.sendZapPollVote(pollEvent, optionIndex, amountMsats, message, isAnonymous)
+
+    /** Publish a NIP-38 user status (kind 30315). Empty string clears the status. */
+    fun publishUserStatus(status: String) {
+        val pubkey = getUserPubkey() ?: return
+        saver.withSigner { s ->
+            val event = s.signEvent(kind = 30315, content = status, tags = listOf(listOf("d", "general")))
+            relayPool.sendToWriteRelays(ClientMessage.event(event))
+            eventRepo.setUserStatus(pubkey, status.ifBlank { null })
+            eventRepo.addEvent(event)
+        }
+    }
+
+    // -- List CRUD delegates --
+    fun createList(name: String, isPrivate: Boolean = false) = listCrud.createList(name, isPrivate)
+    fun addToList(dTag: String, pubkey: String) = listCrud.addToList(dTag, pubkey)
+    fun removeFromList(dTag: String, pubkey: String) = listCrud.removeFromList(dTag, pubkey)
+    fun deleteList(dTag: String) = listCrud.deleteList(dTag)
+    fun fetchUserLists(pubkey: String) = listCrud.fetchUserLists(pubkey)
+    fun createBookmarkSet(name: String, isPrivate: Boolean = false) = listCrud.createBookmarkSet(name, isPrivate)
+    fun addNoteToBookmarkSet(dTag: String, eventId: String) = listCrud.addNoteToBookmarkSet(dTag, eventId)
+    fun removeNoteFromBookmarkSet(dTag: String, eventId: String) = listCrud.removeNoteFromBookmarkSet(dTag, eventId)
+    fun deleteBookmarkSet(dTag: String) = listCrud.deleteBookmarkSet(dTag)
+    fun fetchBookmarkSetEvents(dTag: String) = listCrud.fetchBookmarkSetEvents(dTag)
+
+    fun fetchBookmarkEvents() {
+        val ids = bookmarkRepo.getBookmarkedIds().toList()
+        if (ids.isEmpty()) return
+        val missing = ids.filter { eventRepo.getEvent(it) == null }
+        if (missing.isEmpty()) return
+        val subId = "fetch-bookmarks"
+        val filter = io.github.letdown2491.satori.nostr.Filter(ids = missing)
+        relayPool.sendToTopRelays(io.github.letdown2491.satori.nostr.ClientMessage.req(subId, filter))
+        accountScope.launch {
+            subManager.awaitEoseWithTimeout(subId)
+            subManager.closeSubscription(subId)
+            eventRepo.bumpEventCacheVersion()
+            kotlinx.coroutines.withContext(processingDispatcher) {
+                metadataFetcher.sweepMissingProfiles()
+            }
+        }
+    }
+
+    fun toggleBookmark(eventId: String) {
+        if (bookmarkRepo.isBookmarked(eventId)) return removeBookmark(eventId)
+        val tag = TagEdits.eventTag(eventId, eventRepo.getRelayHintsForEvents(setOf(eventId)))
+        saver.save(Nip51.KIND_BOOKMARK_LIST, create = true, onSaved = ::showBookmarks) {
+            TagEdits.addPublic(it, listOf(tag))
+        }
+    }
+
+    /** The app only shows public bookmarks, so private ones are kept without being decrypted. */
+    fun removeBookmark(eventId: String) =
+        saver.save(Nip51.KIND_BOOKMARK_LIST, onSaved = ::showBookmarks) {
+            TagEdits.removePublic(it, "e", setOf(eventId))
+        }
+
+    private fun showBookmarks(saved: EditResult.Saved) {
+        eventRepo.cacheEvent(saved.event)
+        bookmarkRepo.loadFromEvent(saved.event)
+    }
+
+    fun createEmojiSet(name: String, emojis: List<io.github.letdown2491.satori.nostr.CustomEmoji>) = listCrud.createEmojiSet(name, emojis)
+    fun updateEmojiSet(shown: io.github.letdown2491.satori.nostr.EmojiSet, title: String, emojis: List<io.github.letdown2491.satori.nostr.CustomEmoji>) = listCrud.updateEmojiSet(shown, title, emojis)
+    fun deleteEmojiSet(dTag: String) = listCrud.deleteEmojiSet(dTag)
+    fun publishUserEmojiList(emojis: List<io.github.letdown2491.satori.nostr.CustomEmoji>, setRefs: List<String>) = listCrud.publishUserEmojiList(emojis, setRefs)
+    fun addSetToEmojiList(pubkey: String, dTag: String) = listCrud.addSetToEmojiList(pubkey, dTag)
+    fun removeSetFromEmojiList(pubkey: String, dTag: String) = listCrud.removeSetFromEmojiList(pubkey, dTag)
+
+    // -- Interest set CRUD delegates --
+    fun followHashtag(tag: String, dTag: String) = listCrud.followHashtag(tag, dTag)
+    fun followHashtags(tags: Set<String>, dTag: String, setTitle: String? = null) =
+        listCrud.followHashtags(tags, dTag, setTitle)
+    fun unfollowHashtag(tag: String, dTag: String) = listCrud.unfollowHashtag(tag, dTag)
+    fun createInterestSet(name: String) = listCrud.createInterestSet(name)
+    fun renameInterestSet(dTag: String, newName: String) = listCrud.renameInterestSet(dTag, newName)
+    fun deleteInterestSet(dTag: String) = listCrud.deleteInterestSet(dTag)
+
+    private val _interestSetsFetched = MutableStateFlow(false)
+    val interestSetsFetched: StateFlow<Boolean> = _interestSetsFetched
+
+    private val _hashtagPickerRequested = MutableStateFlow(false)
+    val hashtagPickerRequested: StateFlow<Boolean> = _hashtagPickerRequested
+    fun requestHashtagPicker() { _hashtagPickerRequested.value = true }
+    fun clearHashtagPickerRequest() { _hashtagPickerRequested.value = false }
+
+    /**
+     * Fetch interest sets (kind 30015) from relays if none are cached locally.
+     * Called when entering hashtag feed to ensure we have up-to-date data.
+     */
+    suspend fun fetchInterestSetsIfMissing() {
+        if (interestRepo.sets.value.isNotEmpty()) {
+            _interestSetsFetched.value = true
+            return
+        }
+        val myPubkey = getUserPubkey() ?: run {
+            _interestSetsFetched.value = true
+            return
+        }
+
+        val subId = "interest_fetch_${myPubkey.take(8)}"
+        val filter = Filter(
+            kinds = listOf(Nip51.KIND_INTEREST_SET),
+            authors = listOf(myPubkey),
+            limit = 50
+        )
+
+        // Query own write (outbox) relays first, with fallback to all connected relays
+        outboxRouter.subscribeToUserWriteRelays(subId, myPubkey, filter)
+        // Also try indexer relays as safety net
+        val reqMsg = ClientMessage.req(subId, filter)
+        for (url in RelayConfig.DEFAULT_INDEXER_RELAYS) {
+            relayPool.sendToRelayOrEphemeral(url, reqMsg, skipBadCheck = true)
+        }
+
+        // Wait for events or timeout
+        withTimeoutOrNull(4000L) {
+            relayPool.relayEvents.first { it.subscriptionId == subId }
+        }
+
+        val closeMsg = ClientMessage.close(subId)
+        relayPool.closeOnAllRelays(subId)
+        for (url in RelayConfig.DEFAULT_INDEXER_RELAYS) {
+            relayPool.sendToRelay(url, closeMsg)
+        }
+        _interestSetsFetched.value = true
+    }
+
+    fun setSelectedList(followSet: io.github.letdown2491.satori.nostr.FollowSet) {
+        listRepo.selectList(followSet)
+    }
+
+    // -- Relay set delegates --
+    fun setSelectedRelaySet(relaySet: RelaySet) = feedSub.setSelectedRelaySet(relaySet)
+
+    fun toggleFavoriteRelay(url: String) {
+        val favorite = relaySetRepo.isFavorite(url)
+        saver.save(
+            Nip51.KIND_FAVORITE_RELAYS,
+            create = !favorite,
+            onSaved = { relaySetRepo.updateFavoriteRelaysFromEvent(it.event) }
+        ) { if (favorite) removeRelay(it, url) else addRelay(it, url) }
+    }
+
+    fun addRelayToSet(url: String, dTag: String) =
+        saver.save(Nip51.KIND_RELAY_SET, dTag, onSaved = ::showRelaySet) { addRelay(it, url) }
+
+    fun removeRelayFromSet(url: String, dTag: String) =
+        saver.save(Nip51.KIND_RELAY_SET, dTag, onSaved = ::showRelaySet) { removeRelay(it, url) }
+
+    fun createRelaySet(name: String, relays: Set<String> = emptySet()) {
+        val dTag = name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+        val urls = relays.map { it.trim().trimEnd('/') }.filter { RelayConfig.isValidUrl(it) }.toSet()
+        saver.save(Nip51.KIND_RELAY_SET, dTag, create = true, onSaved = ::showRelaySet) { current ->
+            if (current.event != null) throw AlreadyExistsException()
+            Replacement(Nip51.buildRelaySetNamedTags(dTag, urls, name))
+        }
+    }
+
+    fun removeRelaySet(dTag: String) {
+        relaySetRepo.removeRelaySet(dTag)
+    }
+
+    private fun showRelaySet(saved: EditResult.Saved) = relaySetRepo.updateRelaySetFromEvent(saved.event)
+
+    private fun savedSpellings(current: CurrentRevision, url: String): Set<String> =
+        current.tags.filter { it.size >= 2 && it[0] in setOf("relay", "r") }
+            .map { it[1] }
+            .filterTo(mutableSetOf()) { it.trim().trimEnd('/') == url.trim().trimEnd('/') }
+
+    private fun addRelay(current: CurrentRevision, url: String): Replacement? =
+        if (savedSpellings(current, url).isNotEmpty()) null
+        else TagEdits.addPublic(current, listOf(listOf("relay", url.trim().trimEnd('/'))))
+
+    private fun removeRelay(current: CurrentRevision, url: String): Replacement? {
+        val spellings = savedSpellings(current, url)
+        val kept = current.tags.filterNot {
+            it.size >= 2 && it[0] in setOf("relay", "r") && it[1] in spellings
+        }
+        return if (kept.size == current.tags.size) null else Replacement(kept)
+    }
+
+    /**
+     * Fetch DM relays (kind 10050) for a pubkey if not already cached.
+     * Returns true if the pubkey has DM relays (from cache or fresh fetch).
+     */
+    suspend fun fetchDmRelaysIfMissing(pubkey: String): Boolean {
+        if (relayListRepo.hasDmRelays(pubkey)) return true
+
+        val subId = "zap_dm_relay_${pubkey.take(8)}"
+        val filter = Filter(
+            kinds = listOf(Nip51.KIND_DM_RELAYS),
+            authors = listOf(pubkey),
+            limit = 1
+        )
+        val reqMsg = ClientMessage.req(subId, filter)
+        for (url in RelayConfig.DEFAULT_INDEXER_RELAYS) {
+            relayPool.sendToRelayOrEphemeral(url, reqMsg, skipBadCheck = true)
+        }
+        relayPool.sendToAll(reqMsg)
+
+        val result = withTimeoutOrNull(4000L) {
+            relayPool.relayEvents.first { it.subscriptionId == subId }
+        }
+
+        val closeMsg = ClientMessage.close(subId)
+        for (url in RelayConfig.DEFAULT_INDEXER_RELAYS) {
+            relayPool.sendToRelay(url, closeMsg)
+        }
+        relayPool.sendToAll(closeMsg)
+
+        if (result != null) {
+            relayListRepo.updateDmRelaysFromEvent(result.event)
+        }
+
+        return relayListRepo.hasDmRelays(pubkey)
+    }
+
+    private val paymentTargetFetchAttempted =
+        java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    /**
+     * Returns the author's NIP-A3 payment targets, fetching their kind 10133 event
+     * on demand (write relays + indexers) the first time it's needed this session.
+     */
+    suspend fun fetchPaymentTargets(pubkey: String): List<NipA3.PaymentTarget> {
+        paymentTargetRepo.getTargets(pubkey)?.let { return it }
+        if (!paymentTargetFetchAttempted.add(pubkey)) return emptyList()
+
+        val subId = "paytgt_${pubkey.take(8)}"
+        val filter = Filter(
+            kinds = listOf(NipA3.KIND),
+            authors = listOf(pubkey),
+            limit = 1
+        )
+        outboxRouter.subscribeToUserWriteRelays(subId, pubkey, filter)
+        val reqMsg = ClientMessage.req(subId, filter)
+        for (url in RelayConfig.DEFAULT_INDEXER_RELAYS) {
+            relayPool.sendToRelayOrEphemeral(url, reqMsg, skipBadCheck = true)
+        }
+
+        val result = withTimeoutOrNull(4000L) {
+            relayPool.relayEvents.first {
+                it.subscriptionId == subId && it.event.kind == NipA3.KIND && it.event.pubkey == pubkey
+            }
+        }
+
+        val closeMsg = ClientMessage.close(subId)
+        for (url in RelayConfig.DEFAULT_INDEXER_RELAYS) {
+            relayPool.sendToRelay(url, closeMsg)
+        }
+        relayPool.sendToAll(closeMsg)
+
+        if (result != null) {
+            paymentTargetRepo.updateFromEvent(result.event)
+        }
+        return paymentTargetRepo.getTargets(pubkey) ?: emptyList()
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        nwcRepo.disconnect()
+        relayPool.disconnectAll()
+        notifRepo.shutdown()
+        eventRepo.shutdown()
+        // viewModelScope is already cancelled here, so drain writers on a detached IO scope.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()).launch(kotlinx.coroutines.Dispatchers.IO) {
+            try { eventPersistence?.shutdown() } catch (e: Exception) { Log.w("FeedVM", "Event persistence shutdown failed", e) }
+            try { profileRepo.shutdown() } catch (e: Exception) { Log.w("FeedVM", "Profile persistence shutdown failed", e) }
+            try { relayListRepo.shutdown() } catch (e: Exception) { Log.w("FeedVM", "Relay list persistence shutdown failed", e) }
+        }
+    }
+}

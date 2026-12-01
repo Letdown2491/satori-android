@@ -55,8 +55,7 @@
     <string name="auth_login_with_signer">Inloggen met Signer</string>
     <string name="auth_or_log_in_with_key">Of log in met je sleutel</string>
     <string name="auth_nsec_or_npub">nsec of npub…</string>
-    <string name="auth_wisp">dark wisp</string>
-    <string name="auth_tagline">een kleine interface om door posts te scrollen</string>
+    <string name="auth_satori">Satori</string>
     <string name="auth_hide_key">Sleutel verbergen</string>
     <string name="auth_show_key">Sleutel tonen</string>
 
@@ -385,11 +384,11 @@
     <string name="onboarding_welcome_back">Welkom terug</string>
     <string name="onboarding_lets_get_set_up">Laten we je account instellen</string>
     <string name="onboarding_your_network_relays">Jouw netwerk, jouw relays</string>
-    <string name="onboarding_network_description">Dark Wisp ontdekt welke relays je vrienden daadwerkelijk gebruiken en maakt rechtstreeks verbinding met die relays. Dit betekent snellere levering en minder gemiste posts — geen centrale server nodig.</string>
+    <string name="onboarding_network_description">Satori ontdekt welke relays je vrienden daadwerkelijk gebruiken en maakt rechtstreeks verbinding met die relays. Dit betekent snellere levering en minder gemiste posts — geen centrale server nodig.</string>
     <string name="onboarding_quick_follow">Snel Volgen</string>
     <string name="onboarding_long_press_hint">Houd een profielfoto lang ingedrukt om te volgen of te ontvolgen</string>
     <string name="onboarding_try_it">Probeer het — houd de afbeelding hierboven lang ingedrukt</string>
-    <string name="onboarding_lightning_wallet_info">Dark Wisp ondersteunt zaps met Nostr Wallet Connect. Je kunt dit altijd instellen via het Portemonnee scherm.</string>
+    <string name="onboarding_lightning_wallet_info">Satori ondersteunt zaps met Nostr Wallet Connect. Je kunt dit altijd instellen via het Portemonnee scherm.</string>
     <string name="onboarding_setting_things_up">Instellen bezig</string>
     <string name="onboarding_youre_all_set">Je bent klaar!</string>
     <string name="onboarding_mapping_graph">Je sociaal graaf in kaart brengen…</string>
@@ -402,7 +401,7 @@
     <string name="onboarding_almost_there">Bijna klaar…</string>
     <string name="onboarding_please_wait">Even geduld…</string>
     <string name="onboarding_publishing">Publiceren…</string>
-    <string name="onboarding_wisp_logo">Dark Wisp logo</string>
+    <string name="onboarding_satori_logo">Satori logo</string>
     <string name="onboarding_follow_all_x">Allen Volgen (%d)</string>
 
     <!-- Zap / Wallet -->
@@ -456,8 +455,8 @@
     <string name="settings_hide_live_streams">Livestreams verbergen</string>
     <string name="settings_hide_live_streams_description">De livestream-rij bovenaan je feed verbergen</string>
     <string name="settings_client_tag">Client Tag</string>
-    <string name="settings_tag_notes">Notities taggen met Dark Wisp</string>
-    <string name="settings_tag_notes_description">Voeg een tag toe die Dark Wisp als client identificeert. Dit is zichtbaar voor anderen.</string>
+    <string name="settings_tag_notes">Notities taggen met Satori</string>
+    <string name="settings_tag_notes_description">Voeg een tag toe die Satori als client identificeert. Dit is zichtbaar voor anderen.</string>
     <string name="settings_public_key">Publieke Sleutel</string>
     <string name="settings_private_key">Privésleutel</string>
     <string name="settings_public_key_copied">Publieke sleutel gekopieerd</string>
@@ -607,7 +606,7 @@
     <string name="splash_log_in">Inloggen</string>
     <string name="online_now">Nu online</string>
     <string name="online_in_network">%d online in je netwerk</string>
-    <string name="cd_wisp_logo">Dark Wisp-logo</string>
+    <string name="cd_satori_logo">Satori-logo</string>
 
     <!-- NIP-29 Chat Rooms -->
     <string name="tab_direct_messages">Directe berichten</string>

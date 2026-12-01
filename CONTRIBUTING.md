@@ -20,13 +20,13 @@ The APK is saved as `app/build/outputs/apk/debug/app-debug.apk`.
 | Run unit tests | `./gradlew testDebugUnitTest` |
 | Run lint | `./gradlew lintDebug` |
 
-The debug app uses the ID `com.darkwisp.app.debug` and keeps its data separate from other versions. Debug builds are slower. To test performance, use `./gradlew assembleStaging`, which is optimized like a release but signed with your debug key.
+The debug app uses the ID `io.github.letdown2491.satori.android.debug` and keeps its data separate from other versions. Debug builds are slower. To test performance, use `./gradlew assembleStaging`, which is optimized like a release but signed with your debug key.
 
 Only maintainers make releases. They set the `RELEASE_*` signing values from `app/build.gradle.kts`, run `./gradlew assembleRelease`, then check the APK with `tools/audit-apk.sh <apk>`.
 
 ## How the code is organized
 
-The code is in `app/src/main/kotlin/com/darkwisp/app/`. The `darkwisp` name stays until the package is renamed.
+The code is in `app/src/main/kotlin/io/github/letdown2491/satori/`.
 
 | Folder | Contents |
 |---|---|

@@ -6,7 +6,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first for build commands, code layout an
 
 - **Don't make release builds unless the maintainer asks.**
 - Test signing and publishing with a throwaway account.
-- The app is called Satori, but the code still uses `com.darkwisp.app`. Don't rename IDs, packages, saved data keys or Nostr d-tags as part of another change.
+- The app ID is `io.github.letdown2491.satori.android`, and the Kotlin package is `io.github.letdown2491.satori`. Don't rename IDs, saved data keys or Nostr d-tags as part of another change.
 - Keep docs short and clear, and don't use em or en dashes.
 
 ## How it works
