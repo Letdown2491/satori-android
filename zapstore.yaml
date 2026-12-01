@@ -1,17 +1,23 @@
 repository: https://github.com/Letdown2491/satori-android
+name: Satori
 description: Satori is a Nostr app for Android with private messages, group chats, live streams, zaps, search and on-device spam filtering.
 summary: A Nostr app for Android
 tags:
     - nostr
     - client
-    - nip29
+    - social
+    - messaging
     - groups
-    - chat
-    - hashtag
     - streams
-    - nip17
-    - dms
+    - privacy
 license: MIT
+icon: ./app/src/main/ic_launcher-playstore.png
+images:
+    - ./docs/screenshots/timeline.png
+    - ./docs/screenshots/thread.png
+    - ./docs/screenshots/login.png
+    - ./docs/screenshots/wallet.png
+release_notes: ./CHANGELOG.md
 supported_nips:
     - "01"
     - "02"
@@ -39,7 +45,6 @@ supported_nips:
     - "57"
     - "65"
     - "68"
-    - "69"
     - "71"
     - "78"
     - "88"
