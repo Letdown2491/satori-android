@@ -1,10 +1,19 @@
 name: CI
 
+# Skipped when every changed file is documentation. If anything else changed, it runs.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
 
 jobs:
   build:
