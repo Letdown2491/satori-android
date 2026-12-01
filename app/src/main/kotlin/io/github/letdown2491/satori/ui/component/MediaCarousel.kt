@@ -65,7 +65,12 @@ internal fun MediaCarousel(
     val peekWidth = 48.dp
     val pageSpacing = 8.dp
 
-    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+    BoxWithConstraints(
+        modifier = modifier
+            // Tiles are 4:5.
+            .pagerIntrinsics { width -> (width - (peekWidth + pageSpacing).roundToPx()) * 5 / 4 }
+            .fillMaxWidth()
+    ) {
         val tileWidth = maxWidth - peekWidth - pageSpacing
         HorizontalPager(
             state = pagerState,

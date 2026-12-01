@@ -1,5 +1,13 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.LayoutModifier
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.IntrinsicMeasurable
 import io.github.letdown2491.satori.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
@@ -42,6 +50,33 @@ internal fun Modifier.bleed(start: Dp = 0.dp, end: Dp = 0.dp): Modifier = layout
     layout((placeable.width - extra).coerceAtLeast(0), placeable.height) {
         placeable.placeRelative(-startPx, 0)
     }
+}
+
+/**
+ * Lets swipeable media go inside layouts that measure their content first, such
+ * as chat bubbles. Compose can't do that with pagers, and the app would crash.
+ * Put this before the media's other size modifiers. [heightFor] returns the
+ * height for a given width, both in pixels.
+ */
+internal fun Modifier.pagerIntrinsics(heightFor: Density.(width: Int) -> Int): Modifier =
+    this then PagerIntrinsics(heightFor)
+
+internal class PagerIntrinsics(private val heightFor: Density.(width: Int) -> Int) : LayoutModifier {
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        return layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
+    }
+
+    // The media fills the width it gets, so this is only its preferred width.
+    private fun Density.preferredWidth() = 320.dp.roundToPx()
+
+    private fun Density.height(width: Int) =
+        heightFor(if (width == Constraints.Infinity) preferredWidth() else width).coerceAtLeast(0)
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int) = 0
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int) = preferredWidth()
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int) = height(width)
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int) = height(width)
 }
 
 /** A quoted post or embed: a thin accent line at the start and no box. */

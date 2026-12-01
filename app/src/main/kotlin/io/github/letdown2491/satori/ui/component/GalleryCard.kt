@@ -517,6 +517,7 @@ fun GalleryCard(
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier
+                        .pagerIntrinsics { width -> (width / aspectRatio).toInt() }
                         .fillMaxWidth()
                         .aspectRatio(aspectRatio)
                         .clip(RoundedCornerShape(12.dp))
