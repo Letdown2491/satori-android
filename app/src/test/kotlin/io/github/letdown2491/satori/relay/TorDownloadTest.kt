@@ -46,7 +46,11 @@ class TorDownloadTest {
         web.close()
     }
 
-    private fun download() = HttpClientFactory.download("http://127.0.0.1:${web.localPort}/a.png", target)
+    private val url get() = "http://127.0.0.1:${web.localPort}/a.png"
+
+    // The test server is local and uses plain HTTP, which the default client refuses, so these
+    // tests use a client without that protection. It's built at call time, after any Tor change.
+    private fun download() = HttpClientFactory.download(url, target, HttpClientFactory.createHttpClient())
 
     private fun assertOldFileKept() {
         assertEquals("old", target.readText())
@@ -57,6 +61,19 @@ class TorDownloadTest {
         download()
         assertEquals("new", target.readText())
         assertEquals(listOf("avatar"), folder.root.list()!!.toList())
+    }
+
+    @Test fun `the default client refuses local addresses`() {
+        assertThrows(IOException::class.java) { HttpClientFactory.download(url, target) }
+        assertFalse(webReached.await(200, TimeUnit.MILLISECONDS))
+        assertOldFileKept()
+    }
+
+    @Test fun `the default client doesn't connect to a local IP address over HTTPS`() {
+        val https = "https://127.0.0.1:${web.localPort}/a.png"
+        assertThrows(IOException::class.java) { HttpClientFactory.download(https, target) }
+        assertFalse(webReached.await(200, TimeUnit.MILLISECONDS))
+        assertOldFileKept()
     }
 
     @Test fun `an error page doesn't replace the old file`() {

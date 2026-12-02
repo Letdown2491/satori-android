@@ -1910,7 +1910,10 @@ private fun UnknownMediaContent(
 ) {
     val url = meta.url
     var resolved by remember(url) { mutableStateOf(contentTypeCache.get(url)?.let { classifyByMime(it) }) }
-    var loading by remember(url) { mutableStateOf(resolved == null) }
+    // Checking the type contacts the server, so it follows the media setting. Without it, the
+    // link is shown as an image that loads when tapped.
+    val autoLoad = LocalMediaSettings.current.autoLoadMedia
+    var loading by remember(url) { mutableStateOf(resolved == null && autoLoad) }
 
     if (loading) {
         LaunchedEffect(url) {
@@ -3082,9 +3085,11 @@ private fun decodeEntity(body: String, named: Map<String, String>): String? {
 private fun LinkPreview(url: String) {
     var ogData by remember(url) { mutableStateOf(ogCache.get(url)) }
     val uriHandler = LocalUriHandler.current
+    // Fetching a preview contacts the linked site, so it follows the media setting.
+    val autoLoad = LocalMediaSettings.current.autoLoadMedia
 
-    LaunchedEffect(url) {
-        if (ogData == null) {
+    LaunchedEffect(url, autoLoad) {
+        if (ogData == null && autoLoad) {
             ogData = fetchOgData(url)
         }
     }

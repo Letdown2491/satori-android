@@ -784,11 +784,14 @@ private fun EncryptedMediaContent(
 
     if (isImage) {
         var bitmap by remember(messageId) { mutableStateOf(decryptedBitmapCache.get(messageId)) }
-        var loading by remember(messageId) { mutableStateOf(bitmap == null) }
+        // The file is on a server the sender chose, so only download it automatically if allowed.
+        val autoLoad = LocalMediaSettings.current.autoLoadMedia
+        var requested by remember(messageId) { mutableStateOf(bitmap != null || autoLoad) }
+        var loading by remember(messageId) { mutableStateOf(bitmap == null && requested) }
         var error by remember(messageId) { mutableStateOf<String?>(null) }
 
-        LaunchedEffect(messageId) {
-            if (bitmap != null) return@LaunchedEffect
+        LaunchedEffect(messageId, requested) {
+            if (bitmap != null || !requested) return@LaunchedEffect
             loading = true
             try {
                 val decrypted = withContext(Dispatchers.IO) {
@@ -813,6 +816,22 @@ private fun EncryptedMediaContent(
         }
 
         when {
+            !requested -> {
+                Box(
+                    modifier = Modifier
+                        .size(200.dp, 150.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(tintColor.copy(alpha = 0.1f))
+                        .clickable { requested = true },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "Tap to load",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = tintColor.copy(alpha = 0.6f)
+                    )
+                }
+            }
             loading -> {
                 Box(
                     modifier = Modifier

@@ -9,6 +9,7 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.CacheBitmapLoader
+import io.github.letdown2491.satori.relay.PublicOnly.publicOnly
 import okhttp3.Call
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
@@ -153,7 +154,8 @@ object HttpClientFactory {
         return synchronized(this) {
             imageClient ?: createHttpClient(
                 connectTimeoutSeconds = 10,
-                readTimeoutSeconds = 30
+                readTimeoutSeconds = 30,
+                publicOnly = true
             ).also { imageClient = it }
         }
     }
@@ -173,7 +175,8 @@ object HttpClientFactory {
         return synchronized(this) {
             shortTimeoutClient ?: createHttpClient(
                 connectTimeoutSeconds = 5,
-                readTimeoutSeconds = 5
+                readTimeoutSeconds = 5,
+                publicOnly = true
             ).also { shortTimeoutClient = it }
         }
     }
@@ -185,7 +188,8 @@ object HttpClientFactory {
         return synchronized(this) {
             nip05Client ?: createHttpClient(
                 connectTimeoutSeconds = 5,
-                readTimeoutSeconds = 10
+                readTimeoutSeconds = 10,
+                publicOnly = true
             ).also { nip05Client = it }
         }
     }
@@ -195,7 +199,8 @@ object HttpClientFactory {
         return synchronized(this) {
             mediaClient ?: createHttpClient(
                 connectTimeoutSeconds = 10,
-                readTimeoutSeconds = 30
+                readTimeoutSeconds = 30,
+                publicOnly = true
             ).also { mediaClient = it }
         }
     }
@@ -207,7 +212,8 @@ object HttpClientFactory {
         return synchronized(this) {
             downloadClient ?: createHttpClient(
                 connectTimeoutSeconds = 30,
-                readTimeoutSeconds = 60
+                readTimeoutSeconds = 60,
+                publicOnly = true
             ).also { downloadClient = it }
         }
     }
@@ -219,7 +225,8 @@ object HttpClientFactory {
             dmMediaClient ?: createHttpClient(
                 connectTimeoutSeconds = 15,
                 readTimeoutSeconds = 60,
-                writeTimeoutSeconds = 15
+                writeTimeoutSeconds = 15,
+                publicOnly = true
             ).also { dmMediaClient = it }
         }
     }
@@ -250,11 +257,11 @@ object HttpClientFactory {
 
     /** Downloads [url], and only replaces [target] once the whole file has arrived. */
     @Throws(IOException::class)
-    fun download(url: String, target: File) {
+    fun download(url: String, target: File, client: OkHttpClient = getShortTimeoutClient()) {
         val request = Request.Builder().url(url).build()
         val partial = File.createTempFile("download", null, target.parentFile)
         try {
-            getShortTimeoutClient().newCall(request).execute().use { response ->
+            client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                 val body = response.body ?: throw IOException("Empty response")
                 partial.outputStream().use { output -> body.byteStream().copyTo(output) }
@@ -278,17 +285,24 @@ object HttpClientFactory {
         }
     }
 
+    /**
+     * @param publicOnly for addresses that other people chose: only connect to public addresses,
+     * over HTTPS or to `.onion` addresses. See [PublicOnly].
+     */
     fun createHttpClient(
         connectTimeoutSeconds: Long = 10,
         readTimeoutSeconds: Long = 10,
         writeTimeoutSeconds: Long = 0,
-        followRedirects: Boolean = true
+        followRedirects: Boolean = true,
+        publicOnly: Boolean = false
     ): OkHttpClient {
         val builder = OkHttpClient.Builder()
             .connectTimeout(connectTimeoutSeconds, TimeUnit.SECONDS)
             .readTimeout(readTimeoutSeconds, TimeUnit.SECONDS)
             .followRedirects(followRedirects)
             .applyProxy()
+
+        if (publicOnly) builder.publicOnly(direct = torSocks == TorSocks.Off)
 
         if (writeTimeoutSeconds > 0) {
             builder.writeTimeout(writeTimeoutSeconds, TimeUnit.SECONDS)

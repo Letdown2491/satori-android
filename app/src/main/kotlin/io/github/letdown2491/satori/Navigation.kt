@@ -50,6 +50,7 @@ import io.github.letdown2491.satori.nostr.SignerIntentBridge
 import io.github.letdown2491.satori.nostr.SignResult
 import io.github.letdown2491.satori.repo.SigningMode
 import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import io.github.letdown2491.satori.ui.component.HapticHelper
@@ -125,6 +126,7 @@ import io.github.letdown2491.satori.viewmodel.RelayViewModel
 import io.github.letdown2491.satori.viewmodel.ThreadViewModel
 import io.github.letdown2491.satori.viewmodel.UserProfileViewModel
 import io.github.letdown2491.satori.nostr.Nip88
+import io.github.letdown2491.satori.ui.component.LocalMediaSettings
 import io.github.letdown2491.satori.viewmodel.NotificationFilter
 import io.github.letdown2491.satori.viewmodel.NotificationsViewModel
 import io.github.letdown2491.satori.viewmodel.ConsoleViewModel
@@ -1590,44 +1592,49 @@ fun SatoriNavHost(
             val dmResolvedEmojis by feedViewModel.customEmojiRepo.resolvedEmojis.collectAsState()
             val dmUnicodeEmojis by feedViewModel.customEmojiRepo.sortedUnicodeEmojis.collectAsState()
             var showDmEmojiLibrary by remember { mutableStateOf(false) }
-            DmConversationScreen(
-                viewModel = dmConvoViewModel,
-                relayPool = feedViewModel.relayPool,
-                peerProfile = peerProfile,
-                userProfile = userProfile,
-                userPubkey = userPubkey,
-                eventRepo = feedViewModel.eventRepo,
-                relayInfoRepo = feedViewModel.relayInfoRepo,
-                onBack = { navController.popBackStack() },
-                onProfileClick = { pk -> navController.navigate("profile/$pk") },
-                onNoteClick = { eventId -> navController.navigate("thread/$eventId") },
-                peerPubkey = pubkey,
-                signer = activeSigner,
-                socialActionManager = feedViewModel.socialActions,
-                fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
-                isWalletConnected = feedViewModel.activeWalletProvider.hasConnection(),
-                onGoToWallet = openWallet,
-                zapPrefs = feedViewModel.zapPrefs,
-                noteActions = remember {
-                    io.github.letdown2491.satori.ui.component.NoteActions(
-                        nip05Repo = feedViewModel.nip05Repo,
-                        onPayInvoice = { bolt11 -> feedViewModel.payInvoice(bolt11) },
-                        onAddEmojiSet = { pk, dTag -> feedViewModel.addSetToEmojiList(pk, dTag) },
-                        onRemoveEmojiSet = { pk, dTag -> feedViewModel.removeSetFromEmojiList(pk, dTag) },
-                        isEmojiSetAdded = { pk, dTag ->
-                            val ref = io.github.letdown2491.satori.nostr.Nip30.buildSetReference(pk, dTag)
-                            feedViewModel.customEmojiRepo.userEmojiList.value?.setReferences?.contains(ref) ?: false
-                        },
-                        resolvedEmojisProvider = { feedViewModel.customEmojiRepo.resolvedEmojis.value },
-                        unicodeEmojisProvider = { feedViewModel.customEmojiRepo.sortedUnicodeEmojis.value },
-                        onOpenEmojiLibrary = { showDmEmojiLibrary = true }
-                    )
-                },
-                resolvedEmojis = dmResolvedEmojis,
-                unicodeEmojis = dmUnicodeEmojis,
-                onOpenEmojiLibrary = { showDmEmojiLibrary = true },
-                onEmojiUsed = { feedViewModel.customEmojiRepo.recordEmojiUsage(it) }
-            )
+            // Media in DMs comes from whoever sent it, so nothing loads until the user taps it.
+            CompositionLocalProvider(
+                LocalMediaSettings provides LocalMediaSettings.current.copy(autoLoadMedia = false)
+            ) {
+                DmConversationScreen(
+                    viewModel = dmConvoViewModel,
+                    relayPool = feedViewModel.relayPool,
+                    peerProfile = peerProfile,
+                    userProfile = userProfile,
+                    userPubkey = userPubkey,
+                    eventRepo = feedViewModel.eventRepo,
+                    relayInfoRepo = feedViewModel.relayInfoRepo,
+                    onBack = { navController.popBackStack() },
+                    onProfileClick = { pk -> navController.navigate("profile/$pk") },
+                    onNoteClick = { eventId -> navController.navigate("thread/$eventId") },
+                    peerPubkey = pubkey,
+                    signer = activeSigner,
+                    socialActionManager = feedViewModel.socialActions,
+                    fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
+                    isWalletConnected = feedViewModel.activeWalletProvider.hasConnection(),
+                    onGoToWallet = openWallet,
+                    zapPrefs = feedViewModel.zapPrefs,
+                    noteActions = remember {
+                        io.github.letdown2491.satori.ui.component.NoteActions(
+                            nip05Repo = feedViewModel.nip05Repo,
+                            onPayInvoice = { bolt11 -> feedViewModel.payInvoice(bolt11) },
+                            onAddEmojiSet = { pk, dTag -> feedViewModel.addSetToEmojiList(pk, dTag) },
+                            onRemoveEmojiSet = { pk, dTag -> feedViewModel.removeSetFromEmojiList(pk, dTag) },
+                            isEmojiSetAdded = { pk, dTag ->
+                                val ref = io.github.letdown2491.satori.nostr.Nip30.buildSetReference(pk, dTag)
+                                feedViewModel.customEmojiRepo.userEmojiList.value?.setReferences?.contains(ref) ?: false
+                            },
+                            resolvedEmojisProvider = { feedViewModel.customEmojiRepo.resolvedEmojis.value },
+                            unicodeEmojisProvider = { feedViewModel.customEmojiRepo.sortedUnicodeEmojis.value },
+                            onOpenEmojiLibrary = { showDmEmojiLibrary = true }
+                        )
+                    },
+                    resolvedEmojis = dmResolvedEmojis,
+                    unicodeEmojis = dmUnicodeEmojis,
+                    onOpenEmojiLibrary = { showDmEmojiLibrary = true },
+                    onEmojiUsed = { feedViewModel.customEmojiRepo.recordEmojiUsage(it) }
+                )
+            }
             if (showDmEmojiLibrary) {
                 val dmSheetUnicodeEmojis by feedViewModel.customEmojiRepo.unicodeEmojis.collectAsState()
                 val dmSheetResolvedEmojis by feedViewModel.customEmojiRepo.resolvedEmojis.collectAsState()
@@ -1679,45 +1686,50 @@ fun SatoriNavHost(
             val dmGroupResolvedEmojis by feedViewModel.customEmojiRepo.resolvedEmojis.collectAsState()
             val dmGroupUnicodeEmojis by feedViewModel.customEmojiRepo.sortedUnicodeEmojis.collectAsState()
             var showDmGroupEmojiLibrary by remember { mutableStateOf(false) }
-            DmConversationScreen(
-                viewModel = dmConvoViewModel,
-                relayPool = feedViewModel.relayPool,
-                peerProfile = peerProfile,
-                userProfile = userProfile,
-                userPubkey = userPubkey,
-                eventRepo = feedViewModel.eventRepo,
-                relayInfoRepo = feedViewModel.relayInfoRepo,
-                onBack = { navController.popBackStack() },
-                onProfileClick = { pk -> navController.navigate("profile/$pk") },
-                onNoteClick = { eventId -> navController.navigate("thread/$eventId") },
-                peerPubkey = participantList.firstOrNull() ?: "",
-                participants = participantList,
-                signer = activeSigner,
-                socialActionManager = feedViewModel.socialActions,
-                fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
-                isWalletConnected = feedViewModel.activeWalletProvider.hasConnection(),
-                onGoToWallet = openWallet,
-                zapPrefs = feedViewModel.zapPrefs,
-                noteActions = remember {
-                    io.github.letdown2491.satori.ui.component.NoteActions(
-                        nip05Repo = feedViewModel.nip05Repo,
-                        onPayInvoice = { bolt11 -> feedViewModel.payInvoice(bolt11) },
-                        onAddEmojiSet = { pk, dTag -> feedViewModel.addSetToEmojiList(pk, dTag) },
-                        onRemoveEmojiSet = { pk, dTag -> feedViewModel.removeSetFromEmojiList(pk, dTag) },
-                        isEmojiSetAdded = { pk, dTag ->
-                            val ref = io.github.letdown2491.satori.nostr.Nip30.buildSetReference(pk, dTag)
-                            feedViewModel.customEmojiRepo.userEmojiList.value?.setReferences?.contains(ref) ?: false
-                        },
-                        resolvedEmojisProvider = { feedViewModel.customEmojiRepo.resolvedEmojis.value },
-                        unicodeEmojisProvider = { feedViewModel.customEmojiRepo.sortedUnicodeEmojis.value },
-                        onOpenEmojiLibrary = { showDmGroupEmojiLibrary = true }
-                    )
-                },
-                resolvedEmojis = dmGroupResolvedEmojis,
-                unicodeEmojis = dmGroupUnicodeEmojis,
-                onOpenEmojiLibrary = { showDmGroupEmojiLibrary = true },
-                onEmojiUsed = { feedViewModel.customEmojiRepo.recordEmojiUsage(it) }
-            )
+            // Media in DMs comes from whoever sent it, so nothing loads until the user taps it.
+            CompositionLocalProvider(
+                LocalMediaSettings provides LocalMediaSettings.current.copy(autoLoadMedia = false)
+            ) {
+                DmConversationScreen(
+                    viewModel = dmConvoViewModel,
+                    relayPool = feedViewModel.relayPool,
+                    peerProfile = peerProfile,
+                    userProfile = userProfile,
+                    userPubkey = userPubkey,
+                    eventRepo = feedViewModel.eventRepo,
+                    relayInfoRepo = feedViewModel.relayInfoRepo,
+                    onBack = { navController.popBackStack() },
+                    onProfileClick = { pk -> navController.navigate("profile/$pk") },
+                    onNoteClick = { eventId -> navController.navigate("thread/$eventId") },
+                    peerPubkey = participantList.firstOrNull() ?: "",
+                    participants = participantList,
+                    signer = activeSigner,
+                    socialActionManager = feedViewModel.socialActions,
+                    fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
+                    isWalletConnected = feedViewModel.activeWalletProvider.hasConnection(),
+                    onGoToWallet = openWallet,
+                    zapPrefs = feedViewModel.zapPrefs,
+                    noteActions = remember {
+                        io.github.letdown2491.satori.ui.component.NoteActions(
+                            nip05Repo = feedViewModel.nip05Repo,
+                            onPayInvoice = { bolt11 -> feedViewModel.payInvoice(bolt11) },
+                            onAddEmojiSet = { pk, dTag -> feedViewModel.addSetToEmojiList(pk, dTag) },
+                            onRemoveEmojiSet = { pk, dTag -> feedViewModel.removeSetFromEmojiList(pk, dTag) },
+                            isEmojiSetAdded = { pk, dTag ->
+                                val ref = io.github.letdown2491.satori.nostr.Nip30.buildSetReference(pk, dTag)
+                                feedViewModel.customEmojiRepo.userEmojiList.value?.setReferences?.contains(ref) ?: false
+                            },
+                            resolvedEmojisProvider = { feedViewModel.customEmojiRepo.resolvedEmojis.value },
+                            unicodeEmojisProvider = { feedViewModel.customEmojiRepo.sortedUnicodeEmojis.value },
+                            onOpenEmojiLibrary = { showDmGroupEmojiLibrary = true }
+                        )
+                    },
+                    resolvedEmojis = dmGroupResolvedEmojis,
+                    unicodeEmojis = dmGroupUnicodeEmojis,
+                    onOpenEmojiLibrary = { showDmGroupEmojiLibrary = true },
+                    onEmojiUsed = { feedViewModel.customEmojiRepo.recordEmojiUsage(it) }
+                )
+            }
             if (showDmGroupEmojiLibrary) {
                 val dmGroupSheetUnicodeEmojis by feedViewModel.customEmojiRepo.unicodeEmojis.collectAsState()
                 val dmGroupSheetResolvedEmojis by feedViewModel.customEmojiRepo.resolvedEmojis.collectAsState()
