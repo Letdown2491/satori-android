@@ -7,7 +7,9 @@ internal class FakePrefs : SharedPreferences {
 
     override fun getAll(): MutableMap<String, *> = HashMap(values)
     override fun getString(key: String, defValue: String?): String? = values[key] as String? ?: defValue
-    override fun getStringSet(key: String, defValues: MutableSet<String>?): MutableSet<String>? = defValues
+    @Suppress("UNCHECKED_CAST")
+    override fun getStringSet(key: String, defValues: MutableSet<String>?): MutableSet<String>? =
+        (values[key] as? Set<String>)?.toMutableSet() ?: defValues
     override fun getInt(key: String, defValue: Int): Int = defValue
     override fun getLong(key: String, defValue: Long): Long = values[key] as? Long ?: defValue
     override fun getFloat(key: String, defValue: Float): Float = defValue

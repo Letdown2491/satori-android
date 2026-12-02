@@ -4,9 +4,15 @@ import android.content.Context
 import android.content.SharedPreferences
 import io.github.letdown2491.satori.nostr.NostrEvent
 
-class DeletedEventsRepository(private val context: Context, pubkeyHex: String? = null) {
-    private var prefs: SharedPreferences =
-        context.getSharedPreferences(prefsName(pubkeyHex), Context.MODE_PRIVATE)
+/** Posts, drafts and sets deleted on this phone, saved for each account. */
+class DeletedEventsRepository(
+    private val prefsFor: (String) -> SharedPreferences,
+    pubkeyHex: String? = null
+) {
+    constructor(context: Context, pubkeyHex: String? = null) :
+        this({ name -> context.getSharedPreferences(name, Context.MODE_PRIVATE) }, pubkeyHex)
+
+    private var prefs: SharedPreferences = prefsFor(prefsName(pubkeyHex))
 
     private var deletedIds = HashSet<String>()
     private var deletedAddresses = HashSet<String>()
@@ -45,15 +51,20 @@ class DeletedEventsRepository(private val context: Context, pubkeyHex: String? =
         return false
     }
 
-    fun clear() {
+    /**
+     * Forgets the list in memory. The saved list is only erased if [clearPersisted] is true,
+     * when the account's data is meant to be deleted.
+     */
+    fun clear(clearPersisted: Boolean = false) {
         deletedIds = HashSet()
         deletedAddresses = HashSet()
-        prefs.edit().clear().apply()
+        if (clearPersisted) prefs.edit().clear().apply()
     }
 
+    /** Opens another account's list. The current account's saved list is kept. */
     fun reload(pubkeyHex: String?) {
         clear()
-        prefs = context.getSharedPreferences(prefsName(pubkeyHex), Context.MODE_PRIVATE)
+        prefs = prefsFor(prefsName(pubkeyHex))
         loadFromPrefs()
     }
 

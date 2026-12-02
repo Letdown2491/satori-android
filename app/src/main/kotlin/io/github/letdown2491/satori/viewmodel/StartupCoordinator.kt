@@ -150,6 +150,7 @@ class StartupCoordinator(
         notifRepo.clear(clearPersisted)
         contactRepo.clear(clearPersisted)
         muteRepo.clear(clearPersisted)
+        deletedEventsRepo.clear(clearPersisted)
         bookmarkRepo.clear()
         bookmarkSetRepo.clear()
         relaySetRepo.clear()
