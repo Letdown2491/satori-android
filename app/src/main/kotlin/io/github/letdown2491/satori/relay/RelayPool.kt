@@ -5,6 +5,7 @@ import android.util.Log
 import android.util.LruCache
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Filter
+import io.github.letdown2491.satori.nostr.Nip57
 import io.github.letdown2491.satori.repo.DiagnosticLogger
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.RelayMessage
@@ -143,7 +144,10 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     // NostrEvent equality includes the complete payload and signature, not just the supplied ID.
-    private val signatureVerifier = BoundedVerification<NostrEvent>(scope, verify = NostrEvent::verifySignature)
+    // Zap receipts are also checked against the zap request inside them, so fake ones never get in.
+    private val signatureVerifier = BoundedVerification<NostrEvent>(scope) { event ->
+        event.verifySignature() && (event.kind != 9735 || Nip57.isValidReceipt(event))
+    }
     val subscriptionTracker = SubscriptionTracker()
     private val seenEvents = LruCache<String, Boolean>(10000)
     private val seenLock = Any()

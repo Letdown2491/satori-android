@@ -2,6 +2,7 @@ package io.github.letdown2491.satori.db
 
 import android.util.Log
 import io.github.letdown2491.satori.nostr.Nip22
+import io.github.letdown2491.satori.nostr.Nip57
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.objectbox.Box
 import io.objectbox.query.QueryBuilder.StringOrder
@@ -161,7 +162,8 @@ class EventPersistence(
                 .order(EventEntity_.createdAt, io.objectbox.query.QueryBuilder.DESCENDING)
                 .build()
                 .use { it.find(0, limit.toLong()) }
-            entities.mapNotNull { it.toNostrEvent() }
+            // Receipts saved by older versions weren't checked, so check them here.
+            entities.mapNotNull { it.toNostrEvent() }.filter { it.kind != 9735 || Nip57.isValidReceipt(it) }
         } catch (e: Exception) {
             Log.w("EventPersistence", "getRecentNotificationEvents failed: ${e.message}")
             emptyList()
@@ -175,7 +177,8 @@ class EventPersistence(
                 .order(EventEntity_.createdAt, io.objectbox.query.QueryBuilder.DESCENDING)
                 .build()
                 .use { it.find(0, limit.toLong()) }
-            entities.mapNotNull { it.toNostrEvent() }
+            // Receipts saved by older versions weren't checked, so check them here.
+            entities.mapNotNull { it.toNostrEvent() }.filter { Nip57.isValidReceipt(it) }
         } catch (e: Exception) {
             Log.w("EventPersistence", "getZapReceipts failed: ${e.message}")
             emptyList()

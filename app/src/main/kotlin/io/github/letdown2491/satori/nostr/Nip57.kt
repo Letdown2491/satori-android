@@ -23,6 +23,32 @@ object Nip57 {
 
     data class DecryptedPrivateZap(val senderPubkey: String, val message: String)
 
+    /**
+     * True if a kind 9735 receipt is consistent with the zap request inside it: the request is a
+     * correctly signed kind 9734 event for the same recipient, post and address, and the invoice
+     * is valid and for the amount the request asked for. This stops anyone from faking who sent a
+     * zap or which post it was for. It doesn't check who signed the receipt.
+     *
+     * The invoice's description hash isn't checked, because many real servers don't set it to
+     * the hash of the request.
+     */
+    fun isValidReceipt(receipt: NostrEvent): Boolean {
+        if (receipt.kind != 9735) return false
+        val request = parseEmbeddedRequest(receipt) ?: return false
+        if (request.kind != 9734) return false
+        val recipients = request.tags.filter { it.size >= 2 && it[0] == "p" }.map { it[1] }
+        if (recipients.size != 1 || recipients[0] != firstTag(receipt, "p")) return false
+        if (firstTag(request, "e") != firstTag(receipt, "e")) return false
+        if (firstTag(request, "a") != firstTag(receipt, "a")) return false
+        val bolt11 = firstTag(receipt, "bolt11") ?: return false
+        val amountMsats = Bolt11.decode(bolt11)?.amountMsats ?: return false
+        firstTag(request, "amount")?.let { if (it.toLongOrNull() != amountMsats) return false }
+        return request.verifySignature()
+    }
+
+    private fun firstTag(event: NostrEvent, name: String): String? =
+        event.tags.firstOrNull { it.size >= 2 && it[0] == name }?.get(1)
+
     fun getZappedEventId(event: NostrEvent): String? {
         return event.tags.firstOrNull { it.size >= 2 && it[0] == "e" }?.get(1)
     }
