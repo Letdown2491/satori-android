@@ -12,6 +12,7 @@ import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.util.AnonNameGenerator
 import io.github.letdown2491.satori.relay.HttpClientFactory
+import io.github.letdown2491.satori.relay.OutgoingGuard
 import io.github.letdown2491.satori.relay.Relay
 import io.github.letdown2491.satori.relay.RelayLifecycleManager
 import io.github.letdown2491.satori.relay.OutboxRouter
@@ -182,15 +183,22 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
             beforeSwitch()
             val session = AnonSession(Keys.generate(), AnonNameGenerator.generate())
             val anonPubkey = session.keypair.pubkey.toHex()
-            withContext(Dispatchers.IO) {
-                resetForAccountSwitch()
-                accountStorage.startTemporary()
-                startup.reloadForAnonymous(anonPubkey)
-                groupRepo.reload(null)
-                // The real account's relay sign-in approvals don't apply to this session
-                relayPool.rekeyAuthPrefs(
-                    accountStorage.getSharedPreferences("relay_auth_prefs_anon", Context.MODE_PRIVATE)
-                )
+            // From here on, no relay message may name the signed-in account.
+            keyRepo.getPubkeyHex()?.let { OutgoingGuard.block(it) }
+            try {
+                withContext(Dispatchers.IO) {
+                    resetForAccountSwitch()
+                    accountStorage.startTemporary()
+                    startup.reloadForAnonymous(anonPubkey)
+                    groupRepo.reload(null)
+                    // The real account's relay sign-in approvals don't apply to this session
+                    relayPool.rekeyAuthPrefs(
+                        accountStorage.getSharedPreferences("relay_auth_prefs_anon", Context.MODE_PRIVATE)
+                    )
+                }
+            } catch (e: Throwable) {
+                OutgoingGuard.unblock()
+                throw e
             }
             keyRepo.startAnonSession(session.keypair, session.name)
             _anonMode.value = session
@@ -221,6 +229,8 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         val session = _anonMode.value ?: return
         withContext(Dispatchers.IO) {
             resetForAccountSwitch()
+            // The anonymous session's relay work has stopped.
+            OutgoingGuard.unblock()
             accountStorage.stopTemporary()
             reloadRepositories()
         }

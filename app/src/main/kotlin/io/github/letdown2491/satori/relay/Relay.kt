@@ -213,6 +213,7 @@ class Relay(
 
     /** Like [send], but never queues the message for a later connection. */
     fun sendIfConnected(message: String): Boolean {
+        if (!OutgoingGuard.allows(message)) return false
         val ws = webSocket ?: return false
         if (!isConnected) return false
         onBytesSent?.invoke(config.url, message.length)
@@ -220,6 +221,7 @@ class Relay(
     }
 
     fun send(message: String): Boolean {
+        if (!OutgoingGuard.allows(message)) return false
         val ws = webSocket
         if (ws != null && isConnected) {
             onBytesSent?.invoke(config.url, message.length)
@@ -253,7 +255,8 @@ class Relay(
             var count = 0
             var msg = pendingMessages.poll()
             while (msg != null) {
-                ws.send(msg)
+                // Checked again, in case anonymous mode started after it was queued.
+                if (OutgoingGuard.allows(msg)) ws.send(msg)
                 count++
                 msg = pendingMessages.poll()
             }
