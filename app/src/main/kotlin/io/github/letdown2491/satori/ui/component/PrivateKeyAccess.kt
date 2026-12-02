@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import android.app.Activity
 import android.app.KeyguardManager
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -9,12 +10,18 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
+import android.view.Window
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.biometric.BiometricManager.Authenticators
 import androidx.biometric.BiometricPrompt
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import io.github.letdown2491.satori.R
+import java.util.WeakHashMap
 
 private const val NSEC_CLIPBOARD_CLEAR_MS = 60_000L
 
@@ -94,4 +101,45 @@ fun copyPrivateKey(context: Context, nsec: String) {
             }
         }
     }, NSEC_CLIPBOARD_CLEAR_MS)
+}
+
+/** How many screens currently need [WindowManager.LayoutParams.FLAG_SECURE], per window. */
+private val secureUsers = WeakHashMap<Window, Int>()
+
+/**
+ * Keeps the window out of screenshots, screen recordings and the recent apps view while
+ * [active] is true. Other screens can use this at the same time: the flag is only cleared when
+ * none of them need it.
+ */
+@Composable
+fun SecureWindowWhile(active: Boolean) {
+    val context = LocalContext.current
+    DisposableEffect(active) {
+        val window = if (active) context.findWindow() else null
+        if (window != null) {
+            val count = secureUsers[window] ?: 0
+            if (count == 0) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            secureUsers[window] = count + 1
+        }
+        onDispose {
+            if (window != null) {
+                val count = (secureUsers[window] ?: 1) - 1
+                if (count <= 0) {
+                    secureUsers.remove(window)
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    secureUsers[window] = count
+                }
+            }
+        }
+    }
+}
+
+private fun Context.findWindow(): Window? {
+    var current: Context? = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current.window
+        current = current.baseContext
+    }
+    return null
 }

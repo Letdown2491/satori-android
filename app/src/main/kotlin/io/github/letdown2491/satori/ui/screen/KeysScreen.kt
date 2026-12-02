@@ -40,6 +40,7 @@ import io.github.letdown2491.satori.nostr.hexToByteArray
 import io.github.letdown2491.satori.repo.KeyRepository
 import io.github.letdown2491.satori.repo.SigningMode
 import io.github.letdown2491.satori.ui.component.BackButton
+import io.github.letdown2491.satori.ui.component.SecureWindowWhile
 import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.component.authenticateForPrivateKey
 import io.github.letdown2491.satori.ui.component.copyPrivateKey
@@ -64,6 +65,8 @@ fun KeysScreen(
     DisposableEffect(Unit) {
         onDispose { nsec = null }
     }
+    // Keep the key out of screenshots, recordings and the recent apps view while it's shown.
+    SecureWindowWhile(active = nsec != null)
 
     Scaffold(
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
