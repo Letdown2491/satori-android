@@ -317,6 +317,28 @@ fun SatoriNavHost(
         )
     }
 
+    // Following someone for the first time asks before creating a follow list. It can happen
+    // on any screen, so the question is shown here rather than on one screen.
+    val pendingFirstFollow by feedViewModel.pendingFirstFollow.collectAsState()
+    if (pendingFirstFollow.isNotEmpty()) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { feedViewModel.dismissFirstFollow() },
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+            title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.first_follow_title)) },
+            text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.first_follow_text)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { feedViewModel.confirmFirstFollow() }) {
+                    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.first_follow_confirm))
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { feedViewModel.dismissFirstFollow() }) {
+                    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.btn_cancel))
+                }
+            }
+        )
+    }
+
     LaunchedEffect(Unit) {
         feedViewModel.socialActions.actionErrors.collect { message ->
             android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()

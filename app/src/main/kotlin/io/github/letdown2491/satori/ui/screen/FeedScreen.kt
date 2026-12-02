@@ -293,7 +293,6 @@ fun FeedScreen(
     val initLoadingState by viewModel.initLoadingState.collectAsState()
     val relayFeedStatus by viewModel.relayFeedStatus.collectAsState()
     val localRelayConfig by viewModel.keyRepo.localRelayFlow.collectAsState()
-    val pendingFirstFollow by viewModel.pendingFirstFollow.collectAsState()
     val zapInProgress by viewModel.zapInProgress.collectAsState()
     val setListedIds by viewModel.bookmarkSetRepo.allListedEventIds.collectAsState()
     val bookmarkedIds by viewModel.bookmarkRepo.bookmarkedIds.collectAsState()
@@ -544,23 +543,6 @@ fun FeedScreen(
         )
     }
 
-
-    if (pendingFirstFollow.isNotEmpty()) {
-        AlertDialog(
-            onDismissRequest = { viewModel.dismissFirstFollow() },
-            containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text(stringResource(R.string.first_follow_title)) },
-            text = { Text(stringResource(R.string.first_follow_text)) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.confirmFirstFollow() }) {
-                    Text(stringResource(R.string.first_follow_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.dismissFirstFollow() }) { Text(stringResource(R.string.btn_cancel)) }
-            }
-        )
-    }
 
     if (showSocialGraphDialog) {
         AlertDialog(
