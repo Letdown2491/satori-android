@@ -105,8 +105,11 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    /** singleTask sends links and launches here while Satori is open, so only one copy runs. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        deepLinkUri.value = intent.data?.toString()
+        setIntent(intent)
+        // A plain launch has no link. Don't drop one that's still waiting for the loading screen.
+        intent.data?.toString()?.let { deepLinkUri.value = it }
     }
 }
