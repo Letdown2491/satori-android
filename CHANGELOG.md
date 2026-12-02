@@ -7,7 +7,20 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 ### Changed
 - Repost and Quote are back in one menu under the Repost button, so each post has five buttons instead of six. If you've already reposted a post, the menu offers Undo repost.
 
+### Security
+- Lightning invoices are checked before they're paid, including their amount and expiry.
+- Reposted posts and zap receipts are checked before they're shown, so they can't claim to come from someone else.
+- Posts and messages can no longer make Satori load addresses on your own network or over plain HTTP, and pictures in DMs wait until you tap them. Images and link previews from HTTP or local addresses no longer load.
+- Satori limits how much data it reads from relays' and websites' servers.
+- The private key screen is hidden from screenshots and the recent apps view.
+- Anonymous mode never sends your account's public key to relays, even in requests that were already queued.
+- The DM debug window is gone, and the copies of messages it saved are cleared.
+- Only the diagnostic log can be shared from Satori's files.
+
 ### Fixed
+- Adding another account no longer restarts the current one, and the new account's requests start when setup finishes. Group chats now work for a new account without a restart.
+- Switching accounts or using anonymous mode no longer forgets which posts you deleted.
+- Opening a `nostr:` link while Satori is open no longer starts a second copy of the app.
 - Repost and Quote now work on the Bookmarks and bookmark set screens.
 
 ## [1.3.0] - 2026-11-30
