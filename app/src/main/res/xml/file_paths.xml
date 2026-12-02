@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <files-path name="diagnostics" path="." />
+    <!-- Only the diagnostic log folder. Nothing else in the app's files can be shared. -->
+    <files-path name="diagnostics" path="diagnostics/" />
 </paths>

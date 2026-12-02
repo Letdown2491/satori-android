@@ -23,6 +23,8 @@ object DiagnosticLogger {
     private val lock = Any()
     private const val MAX_SIZE = 512 * 1024L  // 512KB
     private const val LOG_FILE_NAME = "satori_diagnostic.log"
+    /** The only folder FileProvider shares (see res/xml/file_paths.xml). */
+    private const val LOG_DIR = "diagnostics"
     private val dateFormat = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
 
     fun init(context: Context) {
@@ -58,8 +60,19 @@ object DiagnosticLogger {
         }
     }
 
-    fun getLogFile(context: Context): File {
-        return File(context.filesDir, LOG_FILE_NAME)
+    fun getLogFile(context: Context): File = File(logDir(context), LOG_FILE_NAME)
+
+    private fun logDir(context: Context): File {
+        val dir = File(context.filesDir, LOG_DIR)
+        if (!dir.isDirectory) {
+            dir.mkdirs()
+            // Older versions kept the log and its older copy directly in the files folder.
+            for (name in listOf(LOG_FILE_NAME, "$LOG_FILE_NAME.old")) {
+                val old = File(context.filesDir, name)
+                if (old.exists() && !old.renameTo(File(dir, name))) old.delete()
+            }
+        }
+        return dir
     }
 
     fun clear(context: Context) {
@@ -77,7 +90,7 @@ object DiagnosticLogger {
                 val file = getLogFile(context)
                 // Rotate if over max size
                 if (file.exists() && file.length() > MAX_SIZE) {
-                    val backup = File(context.filesDir, "$LOG_FILE_NAME.old")
+                    val backup = File(logDir(context), "$LOG_FILE_NAME.old")
                     file.renameTo(backup)
                 }
                 writer = BufferedWriter(FileWriter(getLogFile(context), true))
