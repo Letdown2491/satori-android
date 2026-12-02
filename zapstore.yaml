@@ -1,53 +1,73 @@
 repository: https://github.com/Letdown2491/satori-android
+# Each GitHub release carries one APK, for arm64-v8a, beside its checksum.
+# Pick it by name, so a future extra asset can't be published by mistake.
+match: 'arm64-v8a\.apk$'
+
 name: Satori
-description: Satori is a Nostr app for Android with private messages, group chats, live streams, zaps, search and on-device spam filtering.
-summary: A Nostr app for Android
-tags:
-    - nostr
-    - client
-    - social
-    - messaging
-    - groups
-    - streams
-    - privacy
+summary: A calm Nostr app with private messages, group chats and on-device spam filtering
+description: |
+  Satori is a calm, open-source Nostr app. Like and repost counts stay out of the way until you ask for them, spam is filtered on your phone, and your private key can stay in a signer app or bunker. It's also on desktop.
+
+  **Features**
+
+  - **Posts:** notes, replies, reposts, reactions, custom emoji, polls, pictures, videos and drafts. You can also read articles and watch live streams.
+  - **Feeds:** follows, lists, hashtags and relays, with search for people and posts.
+  - **Messages:** private messages (NIP-17) and group chats (NIP-29).
+  - **Zaps:** connect your own Lightning wallet with Nostr Wallet Connect. Satori doesn't include a wallet.
+  - **Filtering:** mute people and words, block relays, and filter spam on your phone.
+  - **Accounts:** sign in with a signer app (NIP-55) or a bunker (NIP-46), switch between accounts, or post from a temporary anonymous one.
+  - **Privacy:** a built-in Tor option, and crash reports that stay on your phone.
+
+  Satori needs Android 8 or later on a 64-bit ARM phone. It is still in early development, and continues Dark Wisp, which is no longer maintained.
 license: MIT
+tags:
+  - nostr
+  - client
+  - social
+  - messaging
+  - groups
+  - streams
+  - privacy
+
 icon: ./app/src/main/ic_launcher-playstore.png
 images:
-    - ./docs/screenshots/timeline.png
-    - ./docs/screenshots/thread.png
-    - ./docs/screenshots/login.png
-    - ./docs/screenshots/wallet.png
+  - ./docs/screenshots/timeline.png
+  - ./docs/screenshots/thread.png
+  - ./docs/screenshots/login.png
+  - ./docs/screenshots/wallet.png
 release_notes: ./CHANGELOG.md
+
 supported_nips:
-    - "01"
-    - "02"
-    - "05"
-    - "09"
-    - "10"
-    - "11"
-    - "13"
-    - "17"
-    - "18"
-    - "19"
-    - "22"
-    - "23"
-    - "25"
-    - "29"
-    - "30"
-    - "37"
-    - "42"
-    - "44"
-    - "46"
-    - "47"
-    - "51"
-    - "53"
-    - "55"
-    - "57"
-    - "65"
-    - "68"
-    - "71"
-    - "78"
-    - "88"
-    - "A3"
+  - "01"
+  - "02"
+  - "05"
+  - "09"
+  - "10"
+  - "11"
+  - "13"
+  - "17"
+  - "18"
+  - "19"
+  - "22"
+  - "23"
+  - "25"
+  - "29"
+  - "30"
+  - "37"
+  - "42"
+  - "44"
+  - "46"
+  - "47"
+  - "51"
+  - "53"
+  - "55"
+  - "57"
+  - "65"
+  - "68"
+  - "69"
+  - "71"
+  - "78"
+  - "88"
+  - "A3"
 metadata_sources:
-    - github
+  - github
