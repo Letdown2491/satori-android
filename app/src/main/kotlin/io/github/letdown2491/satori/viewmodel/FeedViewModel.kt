@@ -522,6 +522,8 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         startup.resetForAccountSwitch(clearPersisted)
         groupRepo.clear()
         liveStreamRepo.clear()
+        // Decrypted DM pictures belong to the previous account.
+        io.github.letdown2491.satori.ui.component.clearDecryptedMediaCache()
     }
     fun reloadForNewAccount() {
         isAddingAccount = false

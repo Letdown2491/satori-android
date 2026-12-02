@@ -784,6 +784,9 @@ private val decryptedBitmapCache = object : LruCache<String, Bitmap>(32 * 1024 *
     override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
 }
 
+/** Forgets every decrypted picture. Called when the account changes. */
+internal fun clearDecryptedMediaCache() = decryptedBitmapCache.evictAll()
+
 // Per-access getter (not lazy): the factory invalidates its cached clients on a
 // Tor toggle, and a lazy here would pin the pre-toggle client forever.
 private val mediaHttpClient
