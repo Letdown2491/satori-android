@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.viewmodel
 
+import io.github.letdown2491.satori.nostr.Nip18
 import io.github.letdown2491.satori.nostr.SignerUnavailableException
 import kotlinx.coroutines.delay
 import android.util.Log
@@ -589,14 +590,13 @@ class EventRouter(
                         metadataFetcher.addToPendingProfiles(event.pubkey)
                     }
                 }
-                if (event.kind == 6 && event.content.isNotBlank()) {
-                    try {
-                        val inner = NostrEvent.fromJson(event.content)
+                if (event.kind == 6) {
+                    Nip18.embeddedEvent(event)?.let { inner ->
                         if (eventRepo.getProfileData(inner.pubkey) == null) {
                             metadataFetcher.addToPendingProfiles(inner.pubkey)
                         }
                         metadataFetcher.fetchQuotedEvents(inner)
-                    } catch (_: Exception) {}
+                    }
                 }
             } else if (isFeedSub) {
                 if (event.kind in intArrayOf(20, 21, 22)) {
@@ -611,14 +611,13 @@ class EventRouter(
                         metadataFetcher.addToPendingProfiles(event.pubkey)
                     }
                 }
-                if (event.kind == 6 && event.content.isNotBlank()) {
-                    try {
-                        val inner = NostrEvent.fromJson(event.content)
+                if (event.kind == 6) {
+                    Nip18.embeddedEvent(event)?.let { inner ->
                         if (eventRepo.getProfileData(inner.pubkey) == null) {
                             metadataFetcher.addToPendingProfiles(inner.pubkey)
                         }
                         metadataFetcher.fetchQuotedEvents(inner)
-                    } catch (_: Exception) {}
+                    }
                 }
             } else {
                 eventRepo.cacheEvent(event)

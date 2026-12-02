@@ -4,6 +4,7 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.letdown2491.satori.nostr.Nip18
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Filter
 import io.github.letdown2491.satori.nostr.Nip02
@@ -28,12 +29,14 @@ import io.github.letdown2491.satori.repo.PaymentTargetRepository
 import io.github.letdown2491.satori.repo.RelayHintStore
 import io.github.letdown2491.satori.repo.RelayListRepository
 import io.github.letdown2491.satori.relay.SubscriptionManager
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
@@ -392,26 +395,26 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
                         }
                         6 -> {
                             if (event.id in _deletedRepostEventIds) return@collect
+                            // Check the embedded post off the main thread. The result is cached,
+                            // so addEvent() doesn't check it again here.
+                            val inner = withContext(Dispatchers.Default) { Nip18.embeddedEvent(event) }
                             eventRepo.addEvent(event)
                             if (event.created_at < oldestNoteTimestamp) oldestNoteTimestamp = event.created_at
                             // Show the reposted event in profile's root notes and retain the
                             // wrapper IDs/timestamps so a later kind-5 deletion can undo it.
-                            if (event.content.isNotBlank()) {
-                                try {
-                                    val inner = NostrEvent.fromJson(event.content)
-                                    eventRepo.cacheEvent(inner)
-                                    _repostEventTargets[event.id] = inner.id
-                                    _repostEventIdsByTarget.getOrPut(inner.id) { mutableSetOf() }.add(event.id)
-                                    val times = _repostEventTimes.getOrPut(inner.id) { mutableMapOf() }
-                                    times[event.id] = event.created_at
-                                    _repostAuthors[inner.id] = event.pubkey
-                                    _repostSortTime[inner.id] = times.values.maxOrNull() ?: event.created_at
-                                    val current = _rootNotes.value.toMutableList()
-                                    current.removeAll { it.id == inner.id }
-                                    current.add(inner)
-                                    current.sortByDescending { _repostSortTime[it.id] ?: it.created_at }
-                                    _rootNotes.value = current
-                                } catch (_: Exception) {}
+                            if (inner != null) {
+                                eventRepo.cacheEvent(inner)
+                                _repostEventTargets[event.id] = inner.id
+                                _repostEventIdsByTarget.getOrPut(inner.id) { mutableSetOf() }.add(event.id)
+                                val times = _repostEventTimes.getOrPut(inner.id) { mutableMapOf() }
+                                times[event.id] = event.created_at
+                                _repostAuthors[inner.id] = event.pubkey
+                                _repostSortTime[inner.id] = times.values.maxOrNull() ?: event.created_at
+                                val current = _rootNotes.value.toMutableList()
+                                current.removeAll { it.id == inner.id }
+                                current.add(inner)
+                                current.sortByDescending { _repostSortTime[it.id] ?: it.created_at }
+                                _rootNotes.value = current
                             }
                         }
                         3 -> {

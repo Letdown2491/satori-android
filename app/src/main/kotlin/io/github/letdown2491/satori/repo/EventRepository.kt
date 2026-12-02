@@ -4,6 +4,7 @@ import android.util.Log
 import android.util.LruCache
 import io.github.letdown2491.satori.nostr.Nip09
 import io.github.letdown2491.satori.nostr.Nip10
+import io.github.letdown2491.satori.nostr.Nip18
 import io.github.letdown2491.satori.nostr.Nip22
 import io.github.letdown2491.satori.nostr.Nip30
 import io.github.letdown2491.satori.nostr.Bolt11
@@ -1390,16 +1391,12 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
         if (deletedEventsRepo?.isDeleted(repostEvent.id) == true) return null
         if (muteRepo?.isBlocked(repostEvent.pubkey) == true) return null
 
-        return try {
-            val inner = fromJson(repostEvent.content)
-            if (muteRepo?.isBlocked(inner.pubkey) == true) return null
-            if (muteRepo?.isEventMuted(inner) == true) return null
-            if (isWotFiltered(repostEvent.pubkey, 6) && isWotFiltered(inner.pubkey, 1)) return null
-            recordRepost(repostEvent, inner)
-            inner
-        } catch (_: Exception) {
-            null
-        }
+        val inner = Nip18.embeddedEvent(repostEvent) ?: return null
+        if (muteRepo?.isBlocked(inner.pubkey) == true) return null
+        if (muteRepo?.isEventMuted(inner) == true) return null
+        if (isWotFiltered(repostEvent.pubkey, 6) && isWotFiltered(inner.pubkey, 1)) return null
+        recordRepost(repostEvent, inner)
+        return inner
     }
 
     private fun recordRepost(repostEvent: NostrEvent, inner: NostrEvent) {
@@ -1479,10 +1476,7 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
             if (deletedEventsRepo?.isDeleted(repostEvent.id) == true) return@forEach
             val targetId = repostEvent.tags.firstOrNull { it.size >= 2 && it[0] == "e" }?.get(1)
             if (targetId == eventId) {
-                try {
-                    recordRepost(repostEvent, fromJson(repostEvent.content))
-                } catch (_: Exception) {
-                }
+                Nip18.embeddedEvent(repostEvent)?.let { recordRepost(repostEvent, it) }
             }
         }
         return repostEvents.get(eventId)?.entries
@@ -1806,21 +1800,17 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
                 relayFeedBinaryInsert(event)
             }
             6 -> {
-                if (event.content.isNotBlank()) {
-                    try {
-                        val inner = NostrEvent.fromJson(event.content)
-                        if (muteRepo?.isBlocked(inner.pubkey) == true) return
-                        if (muteRepo?.isEventMuted(inner) == true) return
-                        // Track repost metadata for badges
-                        recordRepost(event, inner)
-                        val isReply = Nip10.isReply(inner)
-                        if (!isReply) {
-                            eventCache[inner.id] = inner
-                            relayHintStore?.extractHintsFromTags(inner)
-                            feedSortTime.put(inner.id, event.created_at)
-                            relayFeedBinaryInsert(inner, sortTime = event.created_at)
-                        }
-                    } catch (_: Exception) {}
+                val inner = Nip18.embeddedEvent(event) ?: return
+                if (muteRepo?.isBlocked(inner.pubkey) == true) return
+                if (muteRepo?.isEventMuted(inner) == true) return
+                // Track repost metadata for badges
+                recordRepost(event, inner)
+                val isReply = Nip10.isReply(inner)
+                if (!isReply) {
+                    eventCache[inner.id] = inner
+                    relayHintStore?.extractHintsFromTags(inner)
+                    feedSortTime.put(inner.id, event.created_at)
+                    relayFeedBinaryInsert(inner, sortTime = event.created_at)
                 }
             }
         }
