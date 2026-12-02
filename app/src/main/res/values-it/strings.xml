@@ -684,7 +684,6 @@
     <string name="auth_read_only_notice">Accesso in sola lettura con una chiave pubblica. Puoi esplorare, ma non pubblicare o reagire.</string>
     <string name="btn_copy_text">Copia testo</string>
     <string name="reply_placeholder">Rispondi…</string>
-    <string name="tab_for_you">Per te</string>
     <string name="tab_feed">Feed</string>
     <string name="tab_all_relays">Tutti i relay</string>
     <string name="group_room_comment">Commenta</string>

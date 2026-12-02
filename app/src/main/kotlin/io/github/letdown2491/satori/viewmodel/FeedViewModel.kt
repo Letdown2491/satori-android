@@ -90,7 +90,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-enum class FeedType { FOR_YOU, FOLLOWS, EXTENDED_FOLLOWS, RELAY, LIST }
+/**
+ * The Home feeds. FOLLOWS is the default. Saved names from older versions that no longer exist,
+ * such as FOR_YOU and TRENDING, open the default instead.
+ */
+enum class FeedType { FOLLOWS, EXTENDED_FOLLOWS, RELAY, LIST }
 
 
 sealed interface RelayFeedStatus {
@@ -369,7 +373,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     // -- Manager classes --
     val feedSub: FeedSubscriptionManager = FeedSubscriptionManager(
         relayPool, outboxRouter, subManager, eventRepo, contactRepo, listRepo, notifRepo,
-        extendedNetworkRepo, interestRepo, keyRepo, healthTracker, relayScoreBoard, profileRepo,
+        extendedNetworkRepo, keyRepo, healthTracker, relayScoreBoard, profileRepo,
         metadataFetcher, accountScope, processingDispatcher, pubkeyHex,
         getApplication<Application>().getSharedPreferences("satori_feed", android.content.Context.MODE_PRIVATE)
     )

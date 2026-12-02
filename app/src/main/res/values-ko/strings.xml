@@ -682,7 +682,6 @@
     <string name="auth_read_only_notice">공개 키를 사용해 읽기 전용으로 로그인했습니다. 둘러볼 수 있지만 게시하거나 반응할 수 없습니다.</string>
     <string name="btn_copy_text">텍스트 복사</string>
     <string name="reply_placeholder">답글…</string>
-    <string name="tab_for_you">추천</string>
     <string name="tab_feed">피드</string>
     <string name="tab_all_relays">모든 릴레이</string>
     <string name="group_room_comment">댓글</string>

@@ -683,7 +683,6 @@
     <string name="auth_read_only_notice">Você entrou em modo somente leitura com uma chave pública. É possível navegar, mas não publicar nem reagir.</string>
     <string name="btn_copy_text">Copiar texto</string>
     <string name="reply_placeholder">Responder…</string>
-    <string name="tab_for_you">Para você</string>
     <string name="tab_feed">Feed</string>
     <string name="tab_all_relays">Todos os relays</string>
     <string name="group_room_comment">Comentar</string>

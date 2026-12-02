@@ -4,7 +4,11 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 
 ## [1.4.0] - 2026-12-01
 
+### Removed
+- The For You feed. It showed the same posts as Extended, plus a one-time fetch of posts with hashtags you follow. Use the Hashtags feed for those. A saved For You feed now opens as Follows.
+
 ### Changed
+- Follows is now the default Home feed. In anonymous mode, until you follow someone, it shows posts from everyone.
 - Repost and Quote are back in one menu under the Repost button, so each post has five buttons instead of six. If you've already reposted a post, the menu offers Undo repost.
 
 ### Security

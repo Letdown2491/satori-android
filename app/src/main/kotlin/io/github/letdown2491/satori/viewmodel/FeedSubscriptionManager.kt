@@ -15,7 +15,6 @@ import io.github.letdown2491.satori.relay.SubscriptionManager
 import io.github.letdown2491.satori.repo.ContactRepository
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.ExtendedNetworkRepository
-import io.github.letdown2491.satori.repo.InterestRepository
 import io.github.letdown2491.satori.repo.KeyRepository
 import io.github.letdown2491.satori.repo.ListRepository
 import io.github.letdown2491.satori.repo.MetadataFetcher
@@ -68,7 +67,6 @@ class FeedSubscriptionManager(
     private val listRepo: ListRepository,
     private val notifRepo: NotificationRepository,
     private val extendedNetworkRepo: ExtendedNetworkRepository,
-    private val interestRepo: InterestRepository,
     private val keyRepo: KeyRepository,
     private val healthTracker: RelayHealthTracker,
     private val relayScoreBoard: RelayScoreBoard,
@@ -91,7 +89,6 @@ class FeedSubscriptionManager(
         private const val KEY_LAST_RELAY_SET_RELAYS = "last_relay_set_relays"
         private const val KEY_LAST_LIST_PUBKEY = "last_list_pubkey"
         private const val KEY_LAST_LIST_DTAG = "last_list_dtag"
-        private const val HASHTAG_BATCH_SIZE = 10
         private const val EVERYONE_FEED_LIMIT = 200
 
         internal fun feedAuthors(
@@ -101,9 +98,9 @@ class FeedSubscriptionManager(
         ): List<String> = (listOfNotNull(user) + follows + network).distinct()
     }
 
-    /** A new anonymous session follows nobody, so its main feed shows posts from everyone. */
+    /** A new anonymous session follows nobody, so its feed shows posts from everyone. */
     private fun showsEveryone(type: FeedType, follows: List<String>): Boolean =
-        keyRepo.identity.isAnonymous && follows.isEmpty() && type != FeedType.FOLLOWS
+        keyRepo.identity.isAnonymous && follows.isEmpty() && type != FeedType.LIST
 
     /** Active account pubkey. Re-keyed on account switch (see [rekeyPubkey]) so
      *  feed/engagement subscriptions use the new account, not the one captured at startup. */
@@ -119,7 +116,7 @@ class FeedSubscriptionManager(
         relayPool.registerDedupBypass("relay-loadmore")
     }
 
-    private val _feedType = MutableStateFlow(FeedType.FOR_YOU)
+    private val _feedType = MutableStateFlow(FeedType.FOLLOWS)
     val feedType: StateFlow<FeedType> = _feedType
 
     private val _selectedRelay = MutableStateFlow<String?>(null)
@@ -193,8 +190,6 @@ class FeedSubscriptionManager(
     private var hasRestoredFeedType = false
 
     // For You supplementary fetches (followed hashtags)
-    private var forYouSupplementaryJob: Job? = null
-    private var forYouGeneration = 0L
 
     fun markLoadingComplete() { _loadingScreenComplete.value = true }
 
@@ -213,7 +208,12 @@ class FeedSubscriptionManager(
         eventRepo.setAuthorFilter(when (type) {
             FeedType.FOLLOWS -> {
                 val follows = contactRepo.getFollowList().map { it.pubkey }.toSet()
-                if (myPubkey != null) follows + myPubkey else follows
+                when {
+                    // See showsEveryone
+                    keyRepo.identity.isAnonymous && follows.isEmpty() -> null
+                    myPubkey != null -> follows + myPubkey
+                    else -> follows
+                }
             }
             FeedType.LIST -> listRepo.selectedList.value?.members
             else -> null  // EXTENDED_FOLLOWS and RELAY show everything
@@ -226,10 +226,6 @@ class FeedSubscriptionManager(
         _feedType.value = type
         persistFeedSelection(type)
         invalidateDisplayedFeed()
-        if (type != FeedType.FOR_YOU) {
-            forYouGeneration++
-            forYouSupplementaryJob?.cancel()
-        }
         applyAuthorFilterForFeedType(type)
 
         // Tear down the relay feed when leaving that mode
@@ -238,20 +234,17 @@ class FeedSubscriptionManager(
         }
 
         when (type) {
-            FeedType.FOR_YOU, FeedType.FOLLOWS, FeedType.EXTENDED_FOLLOWS -> {
+            FeedType.FOLLOWS, FeedType.EXTENDED_FOLLOWS -> {
                 if (prev == FeedType.LIST) {
                     Log.d("RLC", "[FeedSub] switching from $prev to $type — rebuilding feed from cache and resubscribing")
                     eventRepo.resetFeedDisplay()
                     eventRepo.rebuildFeedFromCache()
                     resubscribeFeed()
                 } else {
-                    // Switching from RELAY or between FOLLOWS/EXTENDED/FOR_YOU — main feed still running
+                    // Switching from RELAY or between FOLLOWS/EXTENDED — main feed still running
                     Log.d("RLC", "[FeedSub] setFeedType $prev → $type — filter-only switch, no resubscribe needed, feedSize=${eventRepo.feed.value.size}")
                 }
                 loadFilteredPosts()
-                if (type == FeedType.FOR_YOU && prev != FeedType.FOR_YOU) {
-                    startForYouSupplementaryFetches()
-                }
             }
             FeedType.RELAY -> {
                 // Skip if already in RELAY mode — setSelectedRelay() already triggered
@@ -360,7 +353,7 @@ class FeedSubscriptionManager(
         val defaultSince = nowSeconds - defaultWindowSeconds
         // The anonymous key is never saved, even as part of a setting's name
         val timestampKey = pubkeyHex?.takeUnless { keyRepo.identity.isAnonymous }?.let { "latest_follows_feed_ts_$it" }
-        val catchupFeed = _feedType.value in setOf(FeedType.FOR_YOU, FeedType.FOLLOWS, FeedType.EXTENDED_FOLLOWS)
+        val catchupFeed = _feedType.value in setOf(FeedType.FOLLOWS, FeedType.EXTENDED_FOLLOWS)
         val savedFeedTs = if (catchupFeed && timestampKey != null) {
             prefs.getLong(timestampKey, 0L).coerceIn(0L, nowSeconds)
         } else 0L
@@ -370,7 +363,7 @@ class FeedSubscriptionManager(
         val indexerRelays = getIndexerRelays()
         val excludedUrls = getExcludedRelayUrls()
         val targetedRelays: Set<String> = when (_feedType.value) {
-            FeedType.FOR_YOU, FeedType.FOLLOWS, FeedType.EXTENDED_FOLLOWS -> {
+            FeedType.FOLLOWS, FeedType.EXTENDED_FOLLOWS -> {
                 val cache = extendedNetworkRepo.cachedNetwork.value
                 val firstDegree = contactRepo.getFollowList().map { it.pubkey }
                 val allAuthors = feedAuthors(pubkeyHex, firstDegree, cache?.qualifiedPubkeys.orEmpty())
@@ -485,9 +478,6 @@ class FeedSubscriptionManager(
             restoreSavedFeedType()
 
             loadFilteredPosts()
-            if (_feedType.value == FeedType.FOR_YOU) {
-                startForYouSupplementaryFetches()
-            }
         }
     }
 
@@ -503,7 +493,7 @@ class FeedSubscriptionManager(
         val kinds = _feedContentFilter.value.kinds?.toList() ?: FEED_KINDS
         val subId = _feedContentFilter.value.loadSubId
         when (_feedType.value) {
-            FeedType.FOR_YOU, FeedType.FOLLOWS, FeedType.EXTENDED_FOLLOWS -> {
+            FeedType.FOLLOWS, FeedType.EXTENDED_FOLLOWS -> {
                 val oldest = before ?: eventRepo.getOldestTimestamp() ?: run { isLoadingMore = false; return }
                 val cache = extendedNetworkRepo.cachedNetwork.value
                 val firstDegree = contactRepo.getFollowList().map { it.pubkey }
@@ -1071,9 +1061,6 @@ class FeedSubscriptionManager(
         feedEoseJob = null
         refreshJob?.cancel()
         refreshJob = null
-        forYouGeneration++
-        forYouSupplementaryJob?.cancel()
-        forYouSupplementaryJob = null
         feedGeneration++
         relayFeedGeneration++
         unsubscribeRelayFeed()
@@ -1086,7 +1073,7 @@ class FeedSubscriptionManager(
         relayPool.closeOnAllRelays(feedSubId)
         subManager.closeSubscription("list-prefetch")
         engagementState.clear()
-        _feedType.value = FeedType.FOR_YOU
+        _feedType.value = FeedType.FOLLOWS
         _feedContentFilter.value = FeedContentFilter.ALL
         eventRepo.setKindFilter(null)
         eventRepo.setAuthorFilter(null)
@@ -1174,52 +1161,6 @@ class FeedSubscriptionManager(
                 }
             }
             else -> {}
-        }
-    }
-
-    /**
-     * Makes FOR_YOU more diverse than the plain follow/extended feed by fetching notes for
-     * all followed hashtags via the search relay (batched). All events
-     * funnel through eventRepo.addEvent() so dedup + binary insert by created_at are free.
-     */
-    private fun startForYouSupplementaryFetches() {
-        forYouSupplementaryJob?.cancel()
-        val gen = ++forYouGeneration
-        forYouSupplementaryJob = scope.launch {
-            val hashtags = interestRepo.getAllHashtags().toList()
-            if (hashtags.isEmpty()) {
-                Log.d("RLC", "[FeedSub] FOR_YOU supplementary: no followed hashtags, skipping hashtag fetch")
-                return@launch
-            }
-            val since = System.currentTimeMillis() / 1000 - 24 * 3600
-            Log.d("RLC", "[FeedSub] FOR_YOU hashtag fetch: ${hashtags.size} tags in ${(hashtags.size + HASHTAG_BATCH_SIZE - 1) / HASHTAG_BATCH_SIZE} batches")
-            hashtags.chunked(HASHTAG_BATCH_SIZE).forEachIndexed { idx, chunk ->
-                launch { fetchHashtagChunkForForYou(chunk, since, gen, idx) }
-            }
-        }
-    }
-
-    private suspend fun fetchHashtagChunkForForYou(chunk: List<String>, since: Long, gen: Long, idx: Int) {
-        val subId = "foryou-hashtags-$gen-$idx"
-        val filter = Filter(kinds = listOf(1), tTags = chunk, since = since, limit = 100)
-        val collector = scope.launch {
-            relayPool.relayEvents.collect { re ->
-                if (re.subscriptionId == subId && gen == forYouGeneration && re.event.kind == 1) {
-                    eventRepo.addEvent(re.event)
-                    eventRepo.requestProfileIfMissing(re.event.pubkey)
-                }
-            }
-        }
-        try {
-            relayPool.sendToRelayOrEphemeral(
-                SearchViewModel.DEFAULT_SEARCH_RELAY,
-                ClientMessage.req(subId, filter)
-            )
-            subManager.awaitEoseWithTimeout(subId, timeoutMs = 15_000)
-            delay(2_000)
-        } finally {
-            collector.cancel()
-            subManager.closeSubscription(subId)
         }
     }
 }

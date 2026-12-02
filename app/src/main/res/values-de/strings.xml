@@ -683,7 +683,6 @@
     <string name="auth_read_only_notice">Du bist schreibgeschützt mit einem öffentlichen Schlüssel angemeldet. Du kannst Inhalte ansehen, aber nicht posten oder reagieren.</string>
     <string name="btn_copy_text">Text kopieren</string>
     <string name="reply_placeholder">Antworten…</string>
-    <string name="tab_for_you">Für dich</string>
     <string name="tab_feed">Feed</string>
     <string name="tab_all_relays">Alle Relays</string>
     <string name="group_room_comment">Kommentieren</string>

@@ -682,7 +682,6 @@
     <string name="auth_read_only_notice">Je bent alleen-lezen ingelogd met een publieke sleutel. Je kunt rondkijken, maar niets plaatsen of reacties geven.</string>
     <string name="btn_copy_text">Tekst kopiëren</string>
     <string name="reply_placeholder">Reageren…</string>
-    <string name="tab_for_you">Voor jou</string>
     <string name="tab_feed">Feed</string>
     <string name="tab_all_relays">Alle relays</string>
     <string name="group_room_comment">Reageren</string>

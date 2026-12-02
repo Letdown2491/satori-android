@@ -683,7 +683,6 @@
     <string name="auth_read_only_notice">Has iniciado sesión en modo de solo lectura con una clave pública. Puedes explorar, pero no publicar ni reaccionar.</string>
     <string name="btn_copy_text">Copiar texto</string>
     <string name="reply_placeholder">Responder…</string>
-    <string name="tab_for_you">Para ti</string>
     <string name="tab_feed">Feed</string>
     <string name="tab_all_relays">Todos los relays</string>
     <string name="group_room_comment">Comentar</string>

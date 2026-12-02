@@ -681,7 +681,6 @@
     <string name="auth_read_only_notice">公開鍵を使って閲覧専用でログインしています。閲覧はできますが、投稿やリアクションはできません。</string>
     <string name="btn_copy_text">テキストをコピー</string>
     <string name="reply_placeholder">返信…</string>
-    <string name="tab_for_you">おすすめ</string>
     <string name="tab_feed">フィード</string>
     <string name="tab_all_relays">すべてのリレー</string>
     <string name="group_room_comment">コメント</string>

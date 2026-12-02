@@ -682,7 +682,6 @@
     <string name="auth_read_only_notice">你已使用公钥以只读方式登录。可以浏览，但不能发帖或回应。</string>
     <string name="btn_copy_text">复制文本</string>
     <string name="reply_placeholder">回复…</string>
-    <string name="tab_for_you">为你推荐</string>
     <string name="tab_feed">动态</string>
     <string name="tab_all_relays">所有中继</string>
     <string name="group_room_comment">评论</string>

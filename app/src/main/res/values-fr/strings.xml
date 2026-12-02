@@ -684,7 +684,6 @@
     <string name="auth_read_only_notice">Vous êtes connecté en lecture seule avec une clé publique. Vous pouvez parcourir les contenus, mais pas publier ni réagir.</string>
     <string name="btn_copy_text">Copier le texte</string>
     <string name="reply_placeholder">Répondre…</string>
-    <string name="tab_for_you">Pour vous</string>
     <string name="tab_feed">Fil</string>
     <string name="tab_all_relays">Tous les relais</string>
     <string name="group_room_comment">Commenter</string>

@@ -645,7 +645,6 @@
     <string name="auth_read_only_notice">Вы вошли с публичным ключом в режиме только для чтения. Можно просматривать записи, но нельзя публиковать и ставить реакции.</string>
     <string name="btn_copy_text">Копировать текст</string>
     <string name="reply_placeholder">Ответить…</string>
-    <string name="tab_for_you">Для вас</string>
     <string name="tab_feed">Лента</string>
     <string name="tab_all_relays">Все релеи</string>
     <string name="group_room_comment">Комментировать</string>
