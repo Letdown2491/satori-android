@@ -1,7 +1,9 @@
 package io.github.letdown2491.satori.nostr
 
 import io.github.letdown2491.satori.relay.LimitedBody
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
@@ -12,6 +14,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.net.URLEncoder
 import java.security.MessageDigest
+import kotlin.coroutines.resumeWithException
 
 object Nip57 {
     const val KIND_PRIVATE_ZAP_EVENT = 9733
@@ -124,10 +127,7 @@ object Nip57 {
                 if (parts.size != 2) return@withContext null
                 val (user, domain) = parts
                 val url = "https://$domain/.well-known/lnurlp/$user"
-                val request = Request.Builder().url(url).build()
-                val response = httpClient.newCall(request).execute()
-                if (!response.isSuccessful) return@withContext null
-                val body = response.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) } ?: return@withContext null
+                val body = getJson(httpClient, url) ?: return@withContext null
                 val obj = json.parseToJsonElement(body).jsonObject
                 val allowsNostr = obj["allowsNostr"]?.jsonPrimitive?.boolean ?: false
                 LnurlPayInfo(
@@ -137,6 +137,8 @@ object Nip57 {
                     allowsNostr = allowsNostr,
                     nostrPubkey = obj["nostrPubkey"]?.jsonPrimitive?.content
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
                 null
             }
@@ -337,12 +339,11 @@ object Nip57 {
             try {
                 val separator = if (callbackUrl.contains("?")) "&" else "?"
                 val url = "${callbackUrl}${separator}amount=$amountMsats"
-                val request = Request.Builder().url(url).build()
-                val response = httpClient.newCall(request).execute()
-                if (!response.isSuccessful) return@withContext null
-                val body = response.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) } ?: return@withContext null
+                val body = getJson(httpClient, url) ?: return@withContext null
                 val obj = json.parseToJsonElement(body).jsonObject
                 obj["pr"]?.jsonPrimitive?.content
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
                 null
             }
@@ -361,15 +362,40 @@ object Nip57 {
                 val encoded = URLEncoder.encode(zapRequestJson, "UTF-8")
                 val separator = if (callbackUrl.contains("?")) "&" else "?"
                 val url = "${callbackUrl}${separator}amount=$amountMsats&nostr=$encoded"
-                val request = Request.Builder().url(url).build()
-                val response = httpClient.newCall(request).execute()
-                if (!response.isSuccessful) return@withContext null
-                val body = response.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) } ?: return@withContext null
+                val body = getJson(httpClient, url) ?: return@withContext null
                 val obj = json.parseToJsonElement(body).jsonObject
                 obj["pr"]?.jsonPrimitive?.content
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
                 null
             }
+        }
+    }
+
+    /**
+     * GETs [url] and returns its body, or null for an error response. The response is always
+     * closed, and cancelling the coroutine cancels the request.
+     */
+    internal suspend fun getJson(client: OkHttpClient, url: String): String? {
+        val call = client.newCall(Request.Builder().url(url).build())
+        return suspendCancellableCoroutine { cont ->
+            cont.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : okhttp3.Callback {
+                override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {
+                    if (cont.isActive) cont.resumeWithException(e)
+                }
+
+                override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
+                    val result = runCatching {
+                        response.use { r ->
+                            if (!r.isSuccessful) null
+                            else r.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) }
+                        }
+                    }
+                    if (cont.isActive) cont.resumeWith(result)
+                }
+            })
         }
     }
 }

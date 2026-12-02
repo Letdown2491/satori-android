@@ -37,12 +37,9 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
         prefs.registerOnSharedPreferenceChangeListener(prefsListener)
     }
 
+    // Per-access getter, so a Tor change picks up the new client
     private val httpClient
-        get() = io.github.letdown2491.satori.relay.HttpClientFactory.createHttpClient(
-            connectTimeoutSeconds = 30,
-            readTimeoutSeconds = 60,
-            writeTimeoutSeconds = 60
-        )
+        get() = io.github.letdown2491.satori.relay.HttpClientFactory.getUploadClient()
 
     fun updateFromEvent(event: NostrEvent) {
         if (event.kind != Blossom.KIND_SERVER_LIST) return
@@ -259,18 +256,16 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
             .header("X-SHA-256", sha256Hex)
             .build()
 
-        val response = httpClient.newCall(request).execute()
-        if (response.isSuccessful) {
+        httpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw Exception("${response.code} ${response.message}".trim())
             val responseBody = response.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) }
                 ?: throw Exception("Empty response")
             val responseJson = json.parseToJsonElement(responseBody)
-            val urlField = (responseJson as? kotlinx.serialization.json.JsonObject)
+            return (responseJson as? kotlinx.serialization.json.JsonObject)
                 ?.get("url")
                 ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
                 ?: throw Exception("No url in response")
-            return urlField
         }
-        throw Exception("${response.code} ${response.message}".trim())
     }
 
     companion object {

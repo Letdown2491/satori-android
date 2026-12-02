@@ -214,7 +214,7 @@ class WalletViewModel(
     private var connectJob: Job? = null
     private var statusCollectJob: Job? = null
     private var connectionMonitorJob: Job? = null
-    private val httpClient get() = io.github.letdown2491.satori.relay.HttpClientFactory.createRelayClient()
+    private val httpClient get() = io.github.letdown2491.satori.relay.HttpClientFactory.getLightningClient()
 
     init {
         // Backup queries must bypass event dedup so events already seen

@@ -46,6 +46,8 @@ object HttpClientFactory {
     @Volatile private var nip05Client: OkHttpClient? = null
     @Volatile private var downloadClient: OkHttpClient? = null
     @Volatile private var dmMediaClient: OkHttpClient? = null
+    @Volatile private var lightningClient: OkHttpClient? = null
+    @Volatile private var uploadClient: OkHttpClient? = null
     @Volatile private var relayClient: OkHttpClient? = null
     @Volatile private var loopbackClient: OkHttpClient? = null
 
@@ -93,6 +95,8 @@ object HttpClientFactory {
             nip05Client = null
             downloadClient = null
             dmMediaClient = null
+            lightningClient = null
+            uploadClient = null
             relayClient = null
             // loopbackClient intentionally survives — never proxied, can't leak
         }
@@ -228,6 +232,35 @@ object HttpClientFactory {
                 writeTimeoutSeconds = 15,
                 publicOnly = true
             ).also { dmMediaClient = it }
+        }
+    }
+
+    /**
+     * Lightning address lookups and invoices. The servers are chosen by other people, and a whole
+     * request can't take more than 30 seconds, so a stalled server can't hold up a payment forever.
+     */
+    fun getLightningClient(): OkHttpClient {
+        lightningClient?.let { return it }
+        return synchronized(this) {
+            lightningClient ?: createHttpClient(
+                connectTimeoutSeconds = 10,
+                readTimeoutSeconds = 15,
+                publicOnly = true
+            ).newBuilder().callTimeout(30, TimeUnit.SECONDS).build()
+                .let { track(it) }
+                .also { lightningClient = it }
+        }
+    }
+
+    /** Uploads to the user's own media servers. Shared so uploads reuse connections and threads. */
+    fun getUploadClient(): OkHttpClient {
+        uploadClient?.let { return it }
+        return synchronized(this) {
+            uploadClient ?: createHttpClient(
+                connectTimeoutSeconds = 30,
+                readTimeoutSeconds = 60,
+                writeTimeoutSeconds = 60
+            ).also { uploadClient = it }
         }
     }
 

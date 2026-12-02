@@ -363,7 +363,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     val activeWalletProvider: WalletProvider
         get() = if (keyRepo.identity.isAnonymous) NoWallet else nwcRepo
 
-    val zapSender = ZapSender(keyRepo, { activeWalletProvider }, relayPool, relayListRepo, { HttpClientFactory.getGeneralClient() }, interfacePrefs)
+    val zapSender = ZapSender(keyRepo, { activeWalletProvider }, relayPool, relayListRepo, { HttpClientFactory.getLightningClient() }, interfacePrefs)
     val powManager = PowManager(powPrefs, relayPool, outboxRouter, eventRepo, accountScope)
 
     // -- Manager classes --
@@ -649,8 +649,8 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun tryConnect(url: String): Boolean {
-        val client = HttpClientFactory.createRelayClient()
-        val relay = Relay(RelayConfig(url, read = true, write = false), { client })
+        // The shared client, so each test doesn't leave its own connection pool and threads behind
+        val relay = Relay(RelayConfig(url, read = true, write = false), { HttpClientFactory.getRelayClient() })
         relay.autoReconnect = false
         return try {
             relay.connect()
