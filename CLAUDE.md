@@ -24,6 +24,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first for build commands, code layout an
 
 ## Also useful
 
+- The shared design for Android and desktop (colors, type, words and components) is [`docs/design.md` in satori-desktop](https://github.com/Letdown2491/satori-desktop/blob/main/docs/design.md). Change it there first, then here.
 - `.claude/nips/` has short NIP notes. Check the code to see what's implemented, and the official NIPs for exact rules.
 - Screens and navigation are set up in `Navigation.kt`.
 - Default relays and indexers are in `relay/RelayConfig.kt`.
