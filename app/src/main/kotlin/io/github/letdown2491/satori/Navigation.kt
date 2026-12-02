@@ -3407,7 +3407,7 @@ fun SatoriNavHost(
                     }
                 },
                 onSkip = {
-                    feedViewModel.setFeedType(FeedType.EXTENDED_FOLLOWS)
+                    feedViewModel.setFeedType(FeedType.FOLLOWS)
                     feedViewModel.reloadForNewAccount()
                     relayViewModel.reload()
                     blossomServersViewModel.reload()
