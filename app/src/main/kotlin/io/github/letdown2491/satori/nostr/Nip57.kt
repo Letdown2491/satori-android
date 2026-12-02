@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.nostr
 
+import io.github.letdown2491.satori.relay.LimitedBody
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -126,7 +127,7 @@ object Nip57 {
                 val request = Request.Builder().url(url).build()
                 val response = httpClient.newCall(request).execute()
                 if (!response.isSuccessful) return@withContext null
-                val body = response.body?.string() ?: return@withContext null
+                val body = response.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) } ?: return@withContext null
                 val obj = json.parseToJsonElement(body).jsonObject
                 val allowsNostr = obj["allowsNostr"]?.jsonPrimitive?.boolean ?: false
                 LnurlPayInfo(
@@ -339,7 +340,7 @@ object Nip57 {
                 val request = Request.Builder().url(url).build()
                 val response = httpClient.newCall(request).execute()
                 if (!response.isSuccessful) return@withContext null
-                val body = response.body?.string() ?: return@withContext null
+                val body = response.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) } ?: return@withContext null
                 val obj = json.parseToJsonElement(body).jsonObject
                 obj["pr"]?.jsonPrimitive?.content
             } catch (_: Exception) {
@@ -363,7 +364,7 @@ object Nip57 {
                 val request = Request.Builder().url(url).build()
                 val response = httpClient.newCall(request).execute()
                 if (!response.isSuccessful) return@withContext null
-                val body = response.body?.string() ?: return@withContext null
+                val body = response.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) } ?: return@withContext null
                 val obj = json.parseToJsonElement(body).jsonObject
                 obj["pr"]?.jsonPrimitive?.content
             } catch (_: Exception) {

@@ -85,6 +85,7 @@ import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.DmMessage
 import io.github.letdown2491.satori.nostr.DmReaction
 import io.github.letdown2491.satori.nostr.EncryptedMedia
+import io.github.letdown2491.satori.relay.LimitedBody
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.ui.component.FullScreenEncryptedImageViewer
 import io.github.letdown2491.satori.ui.screen.GroupChatHorizontalChipStrip
@@ -766,8 +767,27 @@ private fun formatTime(epoch: Long): String {
     return timeFormat.format(Date(epoch * 1000))
 }
 
-/** In-memory LRU cache for decrypted media bitmaps. ~32 MB max. */
-private val decryptedBitmapCache = LruCache<String, Bitmap>(32)
+private const val MAX_DM_MEDIA_BYTES = 25L * 1024 * 1024
+private const val MAX_DM_IMAGE_SIDE = 2048
+
+/**
+ * Decodes an image no larger than [maxSide] pixels on its longest side. The size is read first,
+ * so a small file that claims to be a huge image can't use up memory.
+ */
+internal fun decodeSampled(bytes: ByteArray, maxSide: Int): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > maxSide) sample *= 2
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+}
+
+/** In-memory LRU cache for decrypted media bitmaps, limited to 32 MB. */
+private val decryptedBitmapCache = object : LruCache<String, Bitmap>(32 * 1024 * 1024) {
+    override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+}
 
 // Per-access getter (not lazy): the factory invalidates its cached clients on a
 // Tor toggle, and a lazy here would pin the pre-toggle client forever.
@@ -798,10 +818,12 @@ private fun EncryptedMediaContent(
                     val request = Request.Builder().url(metadata.fileUrl).build()
                     val response = mediaHttpClient.newCall(request).execute()
                     if (!response.isSuccessful) throw Exception("HTTP ${response.code}")
-                    val encryptedBytes = response.body?.bytes() ?: throw Exception("Empty response")
+                    val encryptedBytes = response.body?.let {
+                        LimitedBody.bytes(it, MAX_DM_MEDIA_BYTES)
+                    } ?: throw Exception("Empty response")
                     EncryptedMedia.decryptFile(encryptedBytes, metadata.keyHex, metadata.nonceHex)
                 }
-                val bmp = BitmapFactory.decodeByteArray(decrypted, 0, decrypted.size)
+                val bmp = withContext(Dispatchers.Default) { decodeSampled(decrypted, MAX_DM_IMAGE_SIDE) }
                 if (bmp != null) {
                     decryptedBitmapCache.put(messageId, bmp)
                     bitmap = bmp

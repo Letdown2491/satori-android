@@ -113,6 +113,7 @@ import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrUriData
 import io.github.letdown2491.satori.nostr.toHex
 import io.github.letdown2491.satori.relay.HttpClientFactory
+import io.github.letdown2491.satori.relay.LimitedBody
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.GroupPreview
 import io.github.letdown2491.satori.repo.Nip05Repository
@@ -2939,7 +2940,7 @@ private suspend fun fetchYoutubeOembed(url: String): OgData? = withContext(Dispa
             .build()
         httpClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) return@withContext null
-            val body = response.body?.string() ?: return@withContext null
+            val body = response.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) } ?: return@withContext null
             val json = JSONObject(body)
             val videoId = youtubeRegex.find(url)?.groupValues?.get(1)
             OgData(
@@ -2974,10 +2975,7 @@ private suspend fun fetchOgData(url: String): OgData? = withContext(Dispatchers.
             val contentType = response.header("Content-Type") ?: ""
             if (!contentType.contains("text/html", ignoreCase = true)) return@withContext null
             // Read only the first 32KB — OG tags are in <head>
-            val body = response.body?.source()?.let { source ->
-                source.request(32 * 1024)
-                source.buffer.snapshot().utf8()
-            } ?: return@withContext null
+            val body = response.body?.let { LimitedBody.prefix(it, 32 * LimitedBody.KB) } ?: return@withContext null
 
             val ogProps = mutableMapOf<String, String>()
             for (match in ogTagRegex.findAll(body)) {

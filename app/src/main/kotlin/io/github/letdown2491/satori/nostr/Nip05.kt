@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.nostr
 
+import io.github.letdown2491.satori.relay.LimitedBody
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -44,7 +45,7 @@ object Nip05 {
                 response.use {
                     if (!it.isSuccessful) return@withContext Nip05Result.ERROR
 
-                    val body = it.body?.string() ?: return@withContext Nip05Result.ERROR
+                    val body = it.body?.let { b -> LimitedBody.string(b, LimitedBody.MB) } ?: return@withContext Nip05Result.ERROR
                     val root = json.parseToJsonElement(body).jsonObject
                     val names = root["names"]?.jsonObject ?: return@withContext Nip05Result.MISMATCH
                     // Case-insensitive lookup per NIP-05 spec (servers may return capitalized keys)

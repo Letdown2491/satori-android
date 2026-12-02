@@ -255,16 +255,21 @@ object HttpClientFactory {
     private fun mediaDataSourceFactory() =
         OkHttpDataSource.Factory(Call.Factory { request -> getMediaClient().newCall(request) })
 
-    /** Downloads [url], and only replaces [target] once the whole file has arrived. */
+    /** Downloads [url], and only replaces [target] once the whole file has arrived. Files over [limit] fail. */
     @Throws(IOException::class)
-    fun download(url: String, target: File, client: OkHttpClient = getShortTimeoutClient()) {
+    fun download(
+        url: String,
+        target: File,
+        client: OkHttpClient = getShortTimeoutClient(),
+        limit: Long = 10 * LimitedBody.MB
+    ) {
         val request = Request.Builder().url(url).build()
         val partial = File.createTempFile("download", null, target.parentFile)
         try {
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                 val body = response.body ?: throw IOException("Empty response")
-                partial.outputStream().use { output -> body.byteStream().copyTo(output) }
+                partial.outputStream().use { output -> LimitedBody.copyTo(body, output, limit) }
             }
             if (!partial.renameTo(target)) throw IOException("Could not save the download")
         } finally {

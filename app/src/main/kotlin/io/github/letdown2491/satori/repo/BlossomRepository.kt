@@ -6,6 +6,7 @@ import io.github.letdown2491.satori.nostr.Blossom
 import io.github.letdown2491.satori.nostr.EncryptedMedia
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrSigner
+import io.github.letdown2491.satori.relay.LimitedBody
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -172,7 +173,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
         return httpClient.newCall(request).execute().use { response ->
             when {
                 response.isSuccessful -> {
-                    val responseBody = response.body?.string()
+                    val responseBody = response.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) }
                         ?: throw Exception("Empty response")
                     val responseJson = json.parseToJsonElement(responseBody)
                     (responseJson as? kotlinx.serialization.json.JsonObject)
@@ -260,7 +261,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
 
         val response = httpClient.newCall(request).execute()
         if (response.isSuccessful) {
-            val responseBody = response.body?.string()
+            val responseBody = response.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) }
                 ?: throw Exception("Empty response")
             val responseJson = json.parseToJsonElement(responseBody)
             val urlField = (responseJson as? kotlinx.serialization.json.JsonObject)

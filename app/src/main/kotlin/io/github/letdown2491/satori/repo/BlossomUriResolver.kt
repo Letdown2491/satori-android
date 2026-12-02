@@ -1,8 +1,8 @@
 package io.github.letdown2491.satori.repo
 
 import android.util.LruCache
-import io.github.letdown2491.satori.nostr.Blossom
 import io.github.letdown2491.satori.nostr.BlossomUri
+import io.github.letdown2491.satori.relay.LimitedBody
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -57,13 +57,15 @@ class BlossomUriResolver(
     private fun fetchVerified(url: String, sha256: String): String? = runCatching {
         httpClient().newCall(Request.Builder().url(url).get().build()).execute().use { response ->
             if (!response.isSuccessful) return null
-            val bytes = response.body?.bytes() ?: return null
-            if (Blossom.sha256Hex(bytes).equals(sha256, ignoreCase = true)) url else null
+            // Hash while reading, so a large file isn't held in memory.
+            val hash = response.body?.let { LimitedBody.sha256Hex(it, MAX_BLOB_BYTES) } ?: return null
+            if (hash.equals(sha256, ignoreCase = true)) url else null
         }
     }.getOrNull()
 
     private companion object {
         const val CACHE_SIZE = 200
         const val MISS_TTL_MS = 5 * 60 * 1000L
+        const val MAX_BLOB_BYTES = 200 * 1024 * 1024L
     }
 }
