@@ -42,6 +42,7 @@ data class DmMessageEntity(
     val emojiMapJson: String = "{}",
     /** EncryptedFileMetadata as JSON, or null for regular text messages. */
     val encryptedFileMetadataJson: String? = null,
+    /** No longer saved, and cleared on load. Kept so saved data still loads. */
     val debugGiftWrapJson: String? = null,
     val debugRumorJson: String? = null
 )

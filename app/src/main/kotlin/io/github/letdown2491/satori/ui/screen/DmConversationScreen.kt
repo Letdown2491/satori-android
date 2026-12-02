@@ -27,11 +27,9 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -144,7 +142,6 @@ fun DmConversationScreen(
     val isGroup = participants.size > 1
     val listState = rememberLazyListState()
     var showRelayInfo by remember { mutableStateOf(false) }
-    var debugMessage by remember { mutableStateOf<DmMessage?>(null) }
     var zapTargetMessage by remember { mutableStateOf<DmMessage?>(null) }
     var zapPendingSats by remember { mutableLongStateOf(0L) }
     var lastZappedMessage by remember { mutableStateOf<DmMessage?>(null) }
@@ -412,7 +409,6 @@ fun DmConversationScreen(
                             zapSats = msg.zaps.sumOf { it.sats }.coerceAtLeast(zapSatsMap[msg.id] ?: 0L),
                             onProfileClick = onProfileClick,
                             onNoteClick = onNoteClick,
-                            onDebugTap = { debugMessage = it },
                             noteActions = noteActions,
                             resolvedEmojis = resolvedEmojis,
                             unicodeEmojis = unicodeEmojis,
@@ -619,10 +615,6 @@ fun DmConversationScreen(
         }
     }
 
-    debugMessage?.let { msg ->
-        DmDebugDialog(message = msg, onDismiss = { debugMessage = null })
-    }
-
     if (zapTargetMessage != null) {
         ZapDialog(
             isWalletConnected = isWalletConnected,
@@ -646,42 +638,6 @@ fun DmConversationScreen(
             profileLookup = { pk -> peerProfile?.takeIf { it.pubkey == pk } }
         )
     }
-}
-
-@Composable
-private fun DmDebugDialog(message: DmMessage, onDismiss: () -> Unit) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    var tab by remember { mutableIntStateOf(0) }
-    val json = if (tab == 0) message.debugGiftWrapJson ?: "(not available)" else message.debugRumorJson ?: "(not available)"
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            io.github.letdown2491.satori.ui.component.TabRow(selectedTabIndex = tab) {
-                io.github.letdown2491.satori.ui.component.Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Gift Wrap") })
-                io.github.letdown2491.satori.ui.component.Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Rumor") })
-            }
-        },
-        text = {
-            Text(
-                text = json,
-                style = MaterialTheme.typography.bodySmall.copy(
-                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                    fontSize = 10.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.verticalScroll(rememberScrollState())
-            )
-        },
-        confirmButton = {
-            io.github.letdown2491.satori.ui.component.TextButton(onClick = {
-                val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("dm_debug", json))
-            }) { Text("Copy") }
-        },
-        dismissButton = {
-            io.github.letdown2491.satori.ui.component.TextButton(onClick = onDismiss) { Text("Close") }
-        }
-    )
 }
 
 @Composable

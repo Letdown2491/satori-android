@@ -143,9 +143,7 @@ class DmListViewModel(app: Application) : AndroidViewModel(app) {
                     rumorId = rumorId,
                     replyToId = replyToId,
                     participants = participants,
-                    encryptedFileMetadata = fileMetadata,
-                    debugGiftWrapJson = wrap.event.toJson(),
-                    debugRumorJson = Nip17.rumorToJson(rumor)
+                    encryptedFileMetadata = fileMetadata
                 )
                 repo.addMessage(myPubkey, msg, convKey)
             }

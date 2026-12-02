@@ -297,9 +297,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                     replyToId = replyToId,
                     participants = pList,
                     emojiMap = emojiMap,
-                    encryptedFileMetadata = fileMetadata,
-                    debugGiftWrapJson = wrap.event.toJson(),
-                    debugRumorJson = Nip17.rumorToJson(rumor)
+                    encryptedFileMetadata = fileMetadata
                 )
                 repo.addMessage(myPubkey, msg, convKey)
             }

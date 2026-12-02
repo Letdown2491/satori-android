@@ -102,11 +102,22 @@ class DmPersistence : DmStore {
         return try {
             val entities = box.query(DmMessageEntity_.ownerPubkey.equal(ownerPubkey))
                 .build().use { it.find() }
+            clearDebugCopies(entities)
             entities.mapNotNull { it.toDmMessage()?.let { msg -> it.conversationKey to msg } }
         } catch (e: Exception) {
             Log.w("DmPersistence", "loadAll failed: ${e.message}")
             emptyList()
         }
+    }
+
+    /**
+     * Older versions saved each message's raw gift wrap and decrypted rumor for a debug window,
+     * which kept extra copies of the message. Clear them. The fields stay so saved data still loads.
+     */
+    private fun clearDebugCopies(entities: List<DmMessageEntity>) {
+        val cleared = entities.filter { it.debugGiftWrapJson != null || it.debugRumorJson != null }
+            .map { it.copy(debugGiftWrapJson = null, debugRumorJson = null) }
+        if (cleared.isNotEmpty()) box.put(cleared)
     }
 
     /** Wipe a single account's DMs (e.g. on logout / [DmRepository.clear]). */
@@ -168,9 +179,7 @@ class DmPersistence : DmStore {
             reactionsJson = reactionsJson,
             zapsJson = zapsJson,
             emojiMapJson = json.encodeToString(MapSerializer(String.serializer(), String.serializer()), msg.emojiMap),
-            encryptedFileMetadataJson = fileJson,
-            debugGiftWrapJson = msg.debugGiftWrapJson,
-            debugRumorJson = msg.debugRumorJson
+            encryptedFileMetadataJson = fileJson
         )
     }
 
@@ -205,9 +214,7 @@ class DmPersistence : DmStore {
                 reactions = reactions.map { DmReaction(it.authorPubkey, it.emoji, it.timestamp, it.emojiUrl) },
                 zaps = zaps.map { DmZap(it.zapperPubkey, it.sats, it.timestamp) },
                 emojiMap = emojiMap,
-                encryptedFileMetadata = fileMeta,
-                debugGiftWrapJson = debugGiftWrapJson,
-                debugRumorJson = debugRumorJson
+                encryptedFileMetadata = fileMeta
             )
         } catch (e: Exception) {
             Log.w("DmPersistence", "Failed to deserialize DM $giftWrapId: ${e.message}")

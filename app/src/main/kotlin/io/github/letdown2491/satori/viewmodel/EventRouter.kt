@@ -712,9 +712,7 @@ class EventRouter(
             replyToId = replyToId,
             participants = participants,
             emojiMap = emojiMap,
-            encryptedFileMetadata = fileMetadata,
-            debugGiftWrapJson = event.toJson(),
-            debugRumorJson = Nip17.rumorToJson(rumor)
+            encryptedFileMetadata = fileMetadata
         )
         dmRepo.addMessage(myPubkey, msg, convKey)
     }

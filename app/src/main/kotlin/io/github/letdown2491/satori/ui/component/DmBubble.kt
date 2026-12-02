@@ -17,7 +17,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -116,7 +115,6 @@ fun DmBubble(
     zapSats: Long = 0,
     onProfileClick: ((String) -> Unit)? = null,
     onNoteClick: ((String) -> Unit)? = null,
-    onDebugTap: ((DmMessage) -> Unit)? = null,
     noteActions: NoteActions? = null,
     resolvedEmojis: Map<String, String> = emptyMap(),
     unicodeEmojis: List<String> = emptyList(),
@@ -222,10 +220,7 @@ fun DmBubble(
                                 bottomEnd = if (isSent) 4.dp else 12.dp
                             )
                         )
-                        .combinedClickable(
-                            onClick = { showActionsSheet = true },
-                            onDoubleClick = { onDebugTap?.invoke(message) }
-                        )
+                        .clickable { showActionsSheet = true }
                 ) {
                     Column(
                         modifier = Modifier
