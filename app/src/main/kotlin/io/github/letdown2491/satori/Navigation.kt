@@ -403,16 +403,21 @@ fun SatoriNavHost(
     val onAddAccount: () -> Unit = {
         authViewModel.previousAccountPubkey = authViewModel.keyRepo.getPubkeyHex()
         authViewModel.isAddingAccount = true
-        feedViewModel.beginAccountSwitch(
-            beforeKeySwap = {
+        // Stops the current account without reloading it, so nothing runs for it while the new
+        // account is set up.
+        val started = feedViewModel.beginAddAccount(
+            beforeStop = {
                 groupListViewModel.reset()
                 walletViewModel.suspendForAccountSwitch()
-            },
-            swapKey = {}
+            }
         ) {
             navController.navigate(Routes.SPLASH) {
                 popUpTo(0) { inclusive = true }
             }
+        }
+        if (!started) {
+            authViewModel.isAddingAccount = false
+            authViewModel.previousAccountPubkey = null
         }
     }
 
@@ -564,7 +569,11 @@ fun SatoriNavHost(
     // After process death, Navigation restores the last screen but the ViewModel
     // is fresh (no relay connections, empty feed). Redirect to LOADING to re-fetch.
     val loadingComplete by feedViewModel.loadingScreenComplete.collectAsState()
-    if (currentRoute != null && currentRoute !in nonAppRoutes && !loadingComplete) {
+    // A switch or an added account also clears the feed. That isn't process death, and the
+    // switch decides what loads next.
+    if (currentRoute != null && currentRoute !in nonAppRoutes && !loadingComplete &&
+        !accountSwitching && !feedViewModel.isAddingAccount
+    ) {
         LaunchedEffect(Unit) {
             feedViewModel.initRelays()
             navController.navigate(Routes.LOADING) {

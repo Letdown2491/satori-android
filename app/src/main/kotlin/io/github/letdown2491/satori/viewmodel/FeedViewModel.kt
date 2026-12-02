@@ -487,8 +487,33 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     fun markLoadingComplete() = feedSub.markLoadingComplete()
 
     // -- Startup delegates --
+    /**
+     * True while an account is being added, from when the current account's work stops until the
+     * new account's data is opened. Nothing may start relays then, or the old account's requests
+     * could start again and share connections with the new one.
+     */
+    @Volatile var isAddingAccount = false
+        private set
+
+    /**
+     * Stops the current account's work before adding another one. Unlike a switch, nothing is
+     * reloaded: the new account's data is opened later by [reloadForNewAccount], or the previous
+     * account's by switching back to it. [afterStop] runs once everything has stopped.
+     */
+    fun beginAddAccount(beforeStop: suspend () -> Unit, afterStop: () -> Unit): Boolean {
+        if (_accountSwitching.value) return false
+        isAddingAccount = true
+        return beginSwitch {
+            beforeStop()
+            endAnonymousSession()
+            withContext(Dispatchers.IO) { resetForAccountSwitch() }
+            _accountSwitching.value = false
+            afterStop()
+        }
+    }
+
     fun initRelays() {
-        if (_accountSwitching.value) return
+        if (_accountSwitching.value || isAddingAccount) return
         interfacePrefs.reload(keyRepo.getPubkeyHex())
         startup.initRelays()
     }
@@ -499,6 +524,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         liveStreamRepo.clear()
     }
     fun reloadForNewAccount() {
+        isAddingAccount = false
         reloadRepositories()
         accountScope.start()
     }
@@ -562,6 +588,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         beforeKeySwap()
         // Must come first. Otherwise signing out would clear the temporary data instead.
         endAnonymousSession()
+        isAddingAccount = false
         withContext(Dispatchers.IO) { resetForAccountSwitch(clearPersisted) }
         swapKey()
         withContext(Dispatchers.IO) { reloadForNewAccount() }
