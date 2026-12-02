@@ -248,6 +248,11 @@
     <string name="cd_repost">リポスト</string>
     <string name="cd_repost_or_quote">リポストまたは引用</string>
     <string name="cd_repost_or_quote_reposted">リポストまたは引用、リポスト済み</string>
+    <string name="action_declined">署名アプリが拒否したため、何も送信されませんでした。</string>
+    <string name="action_signer_unavailable">署名アプリに接続できなかったため、何も送信されませんでした。</string>
+    <string name="action_no_relays">接続中のリレーがありません。接続されたら Satori が送信します。</string>
+    <string name="action_failed">問題が発生したため、何も送信されませんでした。</string>
+    <string name="repost_undo_missing">この端末でリポストが見つからないため、まだ取り消せません。投稿の詳細が読み込まれてからもう一度お試しください。</string>
     <string name="cd_zaps">サップ</string>
     <string name="cd_add_to_list">リストに追加</string>
     <string name="cd_profile_picture">プロフィール写真</string>

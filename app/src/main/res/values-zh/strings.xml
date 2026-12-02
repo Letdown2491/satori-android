@@ -248,6 +248,11 @@
     <string name="cd_repost">转发</string>
     <string name="cd_repost_or_quote">转发或引用</string>
     <string name="cd_repost_or_quote_reposted">转发或引用，已转发</string>
+    <string name="action_declined">签名器拒绝了，因此没有发送任何内容。</string>
+    <string name="action_signer_unavailable">无法连接到你的签名器，因此没有发送任何内容。</string>
+    <string name="action_no_relays">没有已连接的中继。连接后 Satori 会发送。</string>
+    <string name="action_failed">出了点问题，因此没有发送任何内容。</string>
+    <string name="repost_undo_missing">在这台手机上找不到你的转发，暂时无法撤销。请在帖子详情加载后重试。</string>
     <string name="cd_zaps">闪电支付</string>
     <string name="cd_add_to_list">添加到列表</string>
     <string name="cd_profile_picture">头像</string>

@@ -248,6 +248,11 @@
     <string name="cd_repost">Teilen</string>
     <string name="cd_repost_or_quote">Teilen oder zitieren</string>
     <string name="cd_repost_or_quote_reposted">Teilen oder zitieren, bereits geteilt</string>
+    <string name="action_declined">Der Signer hat abgelehnt, daher wurde nichts gesendet.</string>
+    <string name="action_signer_unavailable">Dein Signer war nicht erreichbar, daher wurde nichts gesendet.</string>
+    <string name="action_no_relays">Keine Relays verbunden. Satori sendet es, sobald eines verbunden ist.</string>
+    <string name="action_failed">Etwas ist schiefgelaufen, daher wurde nichts gesendet.</string>
+    <string name="repost_undo_missing">Dein Repost wurde auf diesem Gerät nicht gefunden und kann noch nicht rückgängig gemacht werden. Versuche es erneut, wenn die Details des Beitrags geladen sind.</string>
     <string name="cd_zaps">Zaps</string>
     <string name="cd_add_to_list">Zur Liste hinzufügen</string>
     <string name="cd_profile_picture">Profilbild</string>

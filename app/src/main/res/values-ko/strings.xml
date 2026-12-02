@@ -248,6 +248,11 @@
     <string name="cd_repost">리포스트</string>
     <string name="cd_repost_or_quote">리포스트 또는 인용</string>
     <string name="cd_repost_or_quote_reposted">리포스트 또는 인용, 이미 리포스트함</string>
+    <string name="action_declined">서명 앱이 거부해서 아무것도 보내지 않았습니다.</string>
+    <string name="action_signer_unavailable">서명 앱에 연결할 수 없어서 아무것도 보내지 않았습니다.</string>
+    <string name="action_no_relays">연결된 릴레이가 없습니다. 릴레이가 연결되면 Satori가 보냅니다.</string>
+    <string name="action_failed">문제가 발생해서 아무것도 보내지 않았습니다.</string>
+    <string name="repost_undo_missing">이 기기에서 리포스트를 찾을 수 없어 아직 취소할 수 없습니다. 게시물 세부 정보가 로드된 후 다시 시도하세요.</string>
     <string name="cd_zaps">잽</string>
     <string name="cd_add_to_list">리스트에 추가</string>
     <string name="cd_profile_picture">프로필 사진</string>

@@ -16,12 +16,15 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 - Anonymous mode never sends your account's public key to relays, even in requests that were already queued.
 - The DM debug window is gone, and the copies of messages it saved are cleared.
 - Only the diagnostic log can be shared from Satori's files.
+- Decrypted pictures from DMs are cleared from memory when you switch accounts.
 
 ### Fixed
 - Adding another account no longer restarts the current one, and the new account's requests start when setup finishes. Group chats now work for a new account without a restart.
 - Switching accounts or using anonymous mode no longer forgets which posts you deleted.
 - Opening a `nostr:` link while Satori is open no longer starts a second copy of the app.
 - Repost and Quote now work on the Bookmarks and bookmark set screens.
+- Reposts, undoing a repost, reactions, deletions and poll votes now show a message when the signer declines or can't be reached, or when no relay is connected. Before, nothing happened.
+- Lightning address lookups and invoices give up after 30 seconds instead of waiting forever.
 
 ## [1.3.0] - 2026-11-30
 

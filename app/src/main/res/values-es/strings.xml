@@ -248,6 +248,11 @@
     <string name="cd_repost">Republicar</string>
     <string name="cd_repost_or_quote">Republicar o citar</string>
     <string name="cd_repost_or_quote_reposted">Republicar o citar, ya republicado</string>
+    <string name="action_declined">El firmante lo rechazó, así que no se envió nada.</string>
+    <string name="action_signer_unavailable">No se pudo contactar con tu firmante, así que no se envió nada.</string>
+    <string name="action_no_relays">No hay relays conectados. Satori lo enviará cuando se conecte uno.</string>
+    <string name="action_failed">Algo salió mal, así que no se envió nada.</string>
+    <string name="repost_undo_missing">No se encontró tu repost en este teléfono, así que aún no se puede deshacer. Inténtalo de nuevo cuando carguen los detalles de la publicación.</string>
     <string name="cd_zaps">Zaps</string>
     <string name="cd_add_to_list">Añadir a Lista</string>
     <string name="cd_profile_picture">Foto de perfil</string>

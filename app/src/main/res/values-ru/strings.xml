@@ -231,6 +231,11 @@
     <string name="cd_repost">Репост</string>
     <string name="cd_repost_or_quote">Репост или цитата</string>
     <string name="cd_repost_or_quote_reposted">Репост или цитата, уже репостнуто</string>
+    <string name="action_declined">Подписчик отклонил запрос, ничего не отправлено.</string>
+    <string name="action_signer_unavailable">Не удалось связаться с подписчиком, ничего не отправлено.</string>
+    <string name="action_no_relays">Нет подключённых релеев. Satori отправит, когда один подключится.</string>
+    <string name="action_failed">Что-то пошло не так, ничего не отправлено.</string>
+    <string name="repost_undo_missing">Ваш репост не найден на этом телефоне, поэтому его пока нельзя отменить. Попробуйте снова, когда загрузятся детали записи.</string>
     <string name="cd_zaps">Запы</string>
     <string name="cd_add_to_list">Добавить в список</string>
     <string name="cd_profile_picture">Аватар</string>

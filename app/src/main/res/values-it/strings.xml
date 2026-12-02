@@ -248,6 +248,11 @@
     <string name="cd_repost">Condividi</string>
     <string name="cd_repost_or_quote">Condividi o cita</string>
     <string name="cd_repost_or_quote_reposted">Condividi o cita, già condiviso</string>
+    <string name="action_declined">Il firmatario ha rifiutato, quindi non è stato inviato nulla.</string>
+    <string name="action_signer_unavailable">Impossibile raggiungere il firmatario, quindi non è stato inviato nulla.</string>
+    <string name="action_no_relays">Nessun relay connesso. Satori lo invierà quando se ne connette uno.</string>
+    <string name="action_failed">Qualcosa è andato storto, quindi non è stato inviato nulla.</string>
+    <string name="repost_undo_missing">Il tuo repost non è stato trovato su questo telefono, quindi non può ancora essere annullato. Riprova quando i dettagli del post sono caricati.</string>
     <string name="cd_zaps">Zap</string>
     <string name="cd_add_to_list">Aggiungi alla Lista</string>
     <string name="cd_profile_picture">Foto profilo</string>

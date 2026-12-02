@@ -285,6 +285,11 @@
     <string name="cd_repost">Repost</string>
     <string name="cd_repost_or_quote">Repost or quote</string>
     <string name="cd_repost_or_quote_reposted">Repost or quote, already reposted</string>
+    <string name="action_declined">The signer declined, so nothing was sent.</string>
+    <string name="action_signer_unavailable">Couldn\'t reach your signer, so nothing was sent.</string>
+    <string name="action_no_relays">No relays are connected. Satori will send it when one connects.</string>
+    <string name="action_failed">Something went wrong, so nothing was sent.</string>
+    <string name="repost_undo_missing">Couldn\'t find your repost on this phone, so it can\'t be undone yet. Try again after the post\'s details load.</string>
     <string name="cd_zaps">Zaps</string>
     <string name="cd_reaction">Reaction</string>
     <string name="cd_mention">Mention</string>

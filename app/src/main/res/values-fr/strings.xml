@@ -248,6 +248,11 @@
     <string name="cd_repost">Republier</string>
     <string name="cd_repost_or_quote">Republier ou citer</string>
     <string name="cd_repost_or_quote_reposted">Republier ou citer, déjà republié</string>
+    <string name="action_declined">Le signataire a refusé, rien n\'a été envoyé.</string>
+    <string name="action_signer_unavailable">Impossible de joindre votre signataire, rien n\'a été envoyé.</string>
+    <string name="action_no_relays">Aucun relais connecté. Satori l\'enverra dès qu\'un relais sera connecté.</string>
+    <string name="action_failed">Un problème est survenu, rien n\'a été envoyé.</string>
+    <string name="repost_undo_missing">Votre repost est introuvable sur ce téléphone, il ne peut pas encore être annulé. Réessayez une fois les détails de la publication chargés.</string>
     <string name="cd_zaps">Zaps</string>
     <string name="cd_add_to_list">Ajouter à la Liste</string>
     <string name="cd_profile_picture">Photo de profil</string>

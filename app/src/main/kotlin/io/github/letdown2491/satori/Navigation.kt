@@ -318,6 +318,12 @@ fun SatoriNavHost(
     }
 
     LaunchedEffect(Unit) {
+        feedViewModel.socialActions.actionErrors.collect { message ->
+            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
+    LaunchedEffect(Unit) {
         feedViewModel.saver.errors.collect { result ->
             android.widget.Toast.makeText(
                 context, saveErrorText(result), android.widget.Toast.LENGTH_LONG

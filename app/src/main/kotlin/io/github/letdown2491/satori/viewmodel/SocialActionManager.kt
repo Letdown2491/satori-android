@@ -13,6 +13,7 @@ import io.github.letdown2491.satori.repo.CurrentRevision
 import io.github.letdown2491.satori.repo.Replacement
 import io.github.letdown2491.satori.repo.ReplaceableEventSaver
 import io.github.letdown2491.satori.nostr.NostrEvent
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.nostr.Nip18
 import io.github.letdown2491.satori.nostr.Nip09
@@ -82,6 +83,12 @@ class SocialActionManager(
 
     // Prevent rapid repeated taps from publishing multiple kind-6 events for one note.
     private val repostActionsInProgress = ConcurrentHashMap.newKeySet<String>()
+
+    private val _actionErrors = MutableSharedFlow<Int>(extraBufferCapacity = 8)
+    /** Why a reaction, repost, deletion or poll vote failed or wasn't sent, as a string resource. */
+    val actionErrors: SharedFlow<Int> = _actionErrors
+
+    private val signed = SignedAction(scope, getSigner, getUserPubkey) { _actionErrors.tryEmit(it) }
 
     private val _reactionSent = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
     val reactionSent: SharedFlow<Unit> = _reactionSent
@@ -166,47 +173,48 @@ class SocialActionManager(
      * the user's known kind-6 repost events for this target.
      */
     fun sendRepost(event: NostrEvent) {
-        val s = getSigner() ?: return
+        if (getSigner() == null) return
         if (!repostActionsInProgress.add(event.id)) return
-        scope.launch {
-            try {
-                val wasAlreadyMarked = eventRepo.hasUserReposted(event.id)
-                val knownRepostIds = eventRepo.getUserRepostEventIds(event.id)
-                if (wasAlreadyMarked) {
-                    if (knownRepostIds.isEmpty()) return@launch
-
-                    val deletionTags = knownRepostIds.map { listOf("e", it) }.toMutableList()
-                    deletionTags.add(listOf("k", "6"))
-                    val deletionEvent = s.signEvent(kind = 5, content = "", tags = deletionTags)
-                    relayPool.sendToWriteRelays(ClientMessage.event(deletionEvent))
-
-                    // Optimistic local update; later relay copies of the kind-5
-                    // event are idempotent and will reconcile the same records.
-                    knownRepostIds.forEach { deletedEventsRepo.markDeleted(it) }
-                    eventRepo.removeUserRepost(event.id)
-                } else if (knownRepostIds.isNotEmpty()) {
-                    // A pre-existing repost was found in local persistence. Do not
-                    // publish another one: recordRepost() has already updated the
-                    // selected state, so the next action will offer Undo repost.
+        val job = signed.launch(onFinish = { repostActionsInProgress.remove(event.id) }) { s ->
+            val wasAlreadyMarked = eventRepo.hasUserReposted(event.id)
+            val knownRepostIds = eventRepo.getUserRepostEventIds(event.id)
+            if (wasAlreadyMarked) {
+                if (knownRepostIds.isEmpty()) {
+                    _actionErrors.tryEmit(R.string.repost_undo_missing)
                     return@launch
-                } else {
-                    val hint = outboxRouter.getRelayHint(event.pubkey)
-                    val tags = Nip18.buildRepostTags(event, hint).toMutableList()
-                    if (interfacePrefs.isClientTagEnabled()) {
-                        tags.add(listOf("client", "Satori"))
-                    }
-                    val repostEvent = s.signEvent(kind = 6, content = event.toJson(), tags = tags)
-                    val msg = ClientMessage.event(repostEvent)
-                    outboxRouter.publishToInbox(msg, event.pubkey)
-                    // addEvent records the signed repost event ID as well as the
-                    // target/author relationship used by Undo and exact counts.
-                    eventRepo.addEvent(repostEvent)
                 }
-            } catch (_: Exception) {
-            } finally {
-                repostActionsInProgress.remove(event.id)
+
+                val deletionTags = knownRepostIds.map { listOf("e", it) }.toMutableList()
+                deletionTags.add(listOf("k", "6"))
+                val deletionEvent = s.signEvent(kind = 5, content = "", tags = deletionTags)
+                signed.checkSent(relayPool.sendToWriteRelays(ClientMessage.event(deletionEvent)))
+
+                // Optimistic local update; later relay copies of the kind-5
+                // event are idempotent and will reconcile the same records.
+                knownRepostIds.forEach { deletedEventsRepo.markDeleted(it) }
+                eventRepo.removeUserRepost(event.id)
+            } else if (knownRepostIds.isNotEmpty()) {
+                // A pre-existing repost was found in local persistence. Do not
+                // publish another one: recordRepost() has already updated the
+                // selected state, so the next action will offer Undo repost.
+                return@launch
+            } else {
+                val hint = outboxRouter.getRelayHint(event.pubkey)
+                val tags = Nip18.buildRepostTags(event, hint).toMutableList()
+                if (interfacePrefs.isClientTagEnabled()) {
+                    tags.add(listOf("client", "Satori"))
+                }
+                val repostEvent = s.signEvent(kind = 6, content = event.toJson(), tags = tags)
+                val msg = ClientMessage.event(repostEvent)
+                // If no relay is connected, it's queued and sent later, so the repost
+                // still counts. That keeps another tap from making a second one.
+                signed.checkSent(outboxRouter.publishToInbox(msg, event.pubkey))
+                // addEvent records the signed repost event ID as well as the
+                // target/author relationship used by Undo and exact counts.
+                eventRepo.addEvent(repostEvent)
             }
         }
+        if (job == null) repostActionsInProgress.remove(event.id)
     }
 
     fun sendReaction(event: NostrEvent, content: String = "+") {
@@ -229,81 +237,82 @@ class SocialActionManager(
                 val shortcode = shortcodeMatch.groupValues[1]
                 customEmojiRepo.resolvedEmojis.value[shortcode]
             } else null
-            scope.launch {
-                try {
-                    PrivateReactionPublisher.send(
-                        signer = s,
-                        relayPool = relayPool,
-                        dmRepo = dmRepo,
-                        relayListRepo = relayListRepo,
-                        eventRepo = eventRepo,
-                        targetEvent = event,
-                        emoji = emoji,
-                        emojiUrl = emojiUrl
-                    )
-                    _reactionSent.tryEmit(Unit)
-                    customEmojiRepo.recordEmojiUsage(emoji)
-                } catch (_: Exception) {}
+            signed.launch { checked ->
+                val result = PrivateReactionPublisher.send(
+                    signer = checked,
+                    relayPool = relayPool,
+                    dmRepo = dmRepo,
+                    relayListRepo = relayListRepo,
+                    eventRepo = eventRepo,
+                    targetEvent = event,
+                    emoji = emoji,
+                    emojiUrl = emojiUrl
+                )
+                // Private reactions aren't queued, so nothing will be sent later
+                if (result.sentCount == 0) {
+                    _actionErrors.tryEmit(R.string.action_failed)
+                    return@launch
+                }
+                _reactionSent.tryEmit(Unit)
+                customEmojiRepo.recordEmojiUsage(emoji)
             }
             return
         }
 
         val existingEventId = eventRepo.getUserReactionEventId(event.id, myPubkey, emoji)
 
-        scope.launch {
-            try {
-                if (existingEventId != null) {
-                    val tags = Nip09.buildDeletionTags(existingEventId, 7)
-                    val deletionEvent = s.signEvent(kind = 5, content = "", tags = tags)
-                    relayPool.sendToWriteRelays(ClientMessage.event(deletionEvent))
-                    eventRepo.removeReaction(event.id, myPubkey, emoji)
-                } else {
-                    val shortcodeMatch = Nip30.shortcodeRegex.matchEntire(emoji)
-                    var tags: List<List<String>> = if (shortcodeMatch != null) {
-                        val shortcode = shortcodeMatch.groupValues[1]
-                        val url = customEmojiRepo.resolvedEmojis.value[shortcode]
-                        if (url != null) {
-                            Nip25.buildReactionTagsWithEmoji(
-                                event, CustomEmoji(shortcode, url)
-                            )
-                        } else {
-                            Nip25.buildReactionTags(event)
-                        }
+        signed.launch { s ->
+            if (existingEventId != null) {
+                val tags = Nip09.buildDeletionTags(existingEventId, 7)
+                val deletionEvent = s.signEvent(kind = 5, content = "", tags = tags)
+                signed.checkSent(relayPool.sendToWriteRelays(ClientMessage.event(deletionEvent)))
+                eventRepo.removeReaction(event.id, myPubkey, emoji)
+            } else {
+                val shortcodeMatch = Nip30.shortcodeRegex.matchEntire(emoji)
+                var tags: List<List<String>> = if (shortcodeMatch != null) {
+                    val shortcode = shortcodeMatch.groupValues[1]
+                    val url = customEmojiRepo.resolvedEmojis.value[shortcode]
+                    if (url != null) {
+                        Nip25.buildReactionTagsWithEmoji(
+                            event, CustomEmoji(shortcode, url)
+                        )
                     } else {
                         Nip25.buildReactionTags(event)
                     }
-
-                    if (interfacePrefs.isClientTagEnabled()) {
-                        tags = tags + listOf(listOf("client", "Satori"))
-                    }
-
-                    val createdAt: Long
-                    if (powPrefs.isReactionPowEnabled()) {
-                        val pinned = System.currentTimeMillis() / 1000
-                        val result = withContext(Dispatchers.Default) {
-                            Nip13.mine(
-                                pubkeyHex = myPubkey,
-                                kind = 7,
-                                content = emoji,
-                                tags = tags,
-                                targetDifficulty = powPrefs.getReactionDifficulty(),
-                                createdAt = pinned
-                            )
-                        }
-                        tags = result.tags
-                        createdAt = result.createdAt
-                    } else {
-                        createdAt = System.currentTimeMillis() / 1000
-                    }
-
-                    val reactionEvent = s.signEvent(kind = 7, content = emoji, tags = tags, createdAt = createdAt)
-                    val msg = ClientMessage.event(reactionEvent)
-                    outboxRouter.publishToInbox(msg, event.pubkey)
-                    eventRepo.addEvent(reactionEvent)
-                    _reactionSent.tryEmit(Unit)
-                    customEmojiRepo.recordEmojiUsage(emoji)
+                } else {
+                    Nip25.buildReactionTags(event)
                 }
-            } catch (_: Exception) {}
+
+                if (interfacePrefs.isClientTagEnabled()) {
+                    tags = tags + listOf(listOf("client", "Satori"))
+                }
+
+                val createdAt: Long
+                if (powPrefs.isReactionPowEnabled()) {
+                    val pinned = System.currentTimeMillis() / 1000
+                    val result = withContext(Dispatchers.Default) {
+                        Nip13.mine(
+                            pubkeyHex = myPubkey,
+                            kind = 7,
+                            content = emoji,
+                            tags = tags,
+                            targetDifficulty = powPrefs.getReactionDifficulty(),
+                            createdAt = pinned
+                        )
+                    }
+                    tags = result.tags
+                    createdAt = result.createdAt
+                } else {
+                    createdAt = System.currentTimeMillis() / 1000
+                }
+
+                val reactionEvent = s.signEvent(kind = 7, content = emoji, tags = tags, createdAt = createdAt)
+                val msg = ClientMessage.event(reactionEvent)
+                signed.checkSent(outboxRouter.publishToInbox(msg, event.pubkey))
+                eventRepo.addEvent(reactionEvent)
+                _reactionSent.tryEmit(Unit)
+                customEmojiRepo.recordEmojiUsage(emoji)
+            }
         }
     }
 
@@ -315,16 +324,14 @@ class SocialActionManager(
         }
     }
 
+    /** Hides the post only after the deletion is signed. If no relay is connected, it's queued. */
     fun deleteEvent(eventId: String, kind: Int) {
-        val s = getSigner() ?: return
-        scope.launch {
-            try {
-                val tags = Nip09.buildDeletionTags(eventId, kind)
-                val deletionEvent = s.signEvent(kind = 5, content = "", tags = tags)
-                relayPool.sendToWriteRelays(ClientMessage.event(deletionEvent))
-                deletedEventsRepo.markDeleted(eventId)
-                eventRepo.removeEvent(eventId)
-            } catch (_: Exception) {}
+        signed.launch { s ->
+            val tags = Nip09.buildDeletionTags(eventId, kind)
+            val deletionEvent = s.signEvent(kind = 5, content = "", tags = tags)
+            signed.checkSent(relayPool.sendToWriteRelays(ClientMessage.event(deletionEvent)))
+            deletedEventsRepo.markDeleted(eventId)
+            eventRepo.removeEvent(eventId)
         }
     }
 
@@ -516,27 +523,25 @@ class SocialActionManager(
     }
 
     fun publishPollVote(pollEventId: String, optionIds: List<String>) {
-        val s = getSigner() ?: return
-        scope.launch {
-            try {
-                val tags = Nip88.buildResponseTags(pollEventId, optionIds).toMutableList()
-                if (interfacePrefs.isClientTagEnabled()) {
-                    tags.add(listOf("client", "Satori"))
+        signed.launch { s ->
+            val tags = Nip88.buildResponseTags(pollEventId, optionIds).toMutableList()
+            if (interfacePrefs.isClientTagEnabled()) {
+                tags.add(listOf("client", "Satori"))
+            }
+            val event = s.signEvent(kind = Nip88.KIND_POLL_RESPONSE, content = "", tags = tags)
+            val msg = ClientMessage.event(event)
+            // Send to our write relays
+            var sent = relayPool.sendToWriteRelays(msg)
+            // Also send to the poll's specified relays per NIP-88
+            val pollEvent = eventRepo.getEvent(pollEventId)
+            if (pollEvent != null) {
+                for (url in Nip88.parsePollRelays(pollEvent)) {
+                    if (relayPool.sendToRelayOrEphemeral(url, msg)) sent++
                 }
-                val event = s.signEvent(kind = Nip88.KIND_POLL_RESPONSE, content = "", tags = tags)
-                val msg = ClientMessage.event(event)
-                // Send to our write relays
-                relayPool.sendToWriteRelays(msg)
-                // Also send to the poll's specified relays per NIP-88
-                val pollEvent = eventRepo.getEvent(pollEventId)
-                if (pollEvent != null) {
-                    for (url in Nip88.parsePollRelays(pollEvent)) {
-                        relayPool.sendToRelayOrEphemeral(url, msg)
-                    }
-                }
-                // Optimistically add to eventRepo so UI updates immediately
-                eventRepo.addEvent(event)
-            } catch (_: Exception) {}
+            }
+            signed.checkSent(sent)
+            // Optimistically add to eventRepo so UI updates immediately
+            eventRepo.addEvent(event)
         }
     }
 

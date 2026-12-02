@@ -248,6 +248,11 @@
     <string name="cd_repost">Delen</string>
     <string name="cd_repost_or_quote">Delen of citeren</string>
     <string name="cd_repost_or_quote_reposted">Delen of citeren, al gedeeld</string>
+    <string name="action_declined">De signer weigerde, dus er is niets verzonden.</string>
+    <string name="action_signer_unavailable">Je signer was niet bereikbaar, dus er is niets verzonden.</string>
+    <string name="action_no_relays">Geen relays verbonden. Satori verstuurt het zodra er een verbinding is.</string>
+    <string name="action_failed">Er ging iets mis, dus er is niets verzonden.</string>
+    <string name="repost_undo_missing">Je repost is niet gevonden op deze telefoon, dus hij kan nog niet ongedaan worden gemaakt. Probeer het opnieuw als de details van het bericht geladen zijn.</string>
     <string name="cd_zaps">Zaps</string>
     <string name="cd_add_to_list">Aan Lijst Toevoegen</string>
     <string name="cd_profile_picture">Profielfoto</string>
