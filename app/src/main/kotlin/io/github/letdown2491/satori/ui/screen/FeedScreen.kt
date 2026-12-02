@@ -266,6 +266,10 @@ fun FeedScreen(
     var showSocialGraphDialog by remember { mutableStateOf(false) }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    // Back closes the menu first. Without this, Back went to the screen behind the feed.
+    androidx.activity.compose.BackHandler(enabled = drawerState.isOpen) {
+        scope.launch { drawerState.close() }
+    }
     val myProfileVersion by remember(viewModel, userPubkey) {
         userPubkey?.let { viewModel.eventRepo.profileVersionFor(it) } ?: MutableStateFlow(0)
     }.collectAsState(initial = 0)

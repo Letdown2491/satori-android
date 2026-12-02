@@ -891,7 +891,7 @@ fun SatoriNavHost(
                         feedViewModel.initRelays()
                         walletViewModel.refreshState()
                         navController.navigate(Routes.LOADING) {
-                            popUpTo(Routes.AUTH) { inclusive = true }
+                            popUpTo(0) { inclusive = true }
                         }
                     } else if (authViewModel.keyRepo.isReadOnly()) {
                         feedViewModel.reloadForNewAccount()
@@ -899,7 +899,7 @@ fun SatoriNavHost(
                         feedViewModel.initRelays()
                         authViewModel.keyRepo.markOnboardingComplete()
                         navController.navigate(Routes.LOADING) {
-                            popUpTo(Routes.AUTH) { inclusive = true }
+                            popUpTo(0) { inclusive = true }
                         }
                     } else {
                         feedViewModel.reloadForNewAccount()
@@ -912,7 +912,7 @@ fun SatoriNavHost(
                         walletViewModel.refreshState()
                         authViewModel.keyRepo.markOnboardingComplete()
                         navController.navigate(Routes.EXISTING_USER_ONBOARDING) {
-                            popUpTo(Routes.AUTH) { inclusive = true }
+                            popUpTo(0) { inclusive = true }
                         }
                     }
                 },
