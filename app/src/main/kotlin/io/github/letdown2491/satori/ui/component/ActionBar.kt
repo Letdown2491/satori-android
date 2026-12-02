@@ -17,12 +17,13 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CurrencyBitcoin
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,8 +47,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import coil3.compose.AsyncImage
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.Nip30
@@ -55,7 +54,7 @@ import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import kotlin.math.sin
 
 /**
- * The buttons under a post: Reply, React, Zap, Repost, Quote and Add to List.
+ * The buttons under a post: Reply, React, Zap, Repost (a menu with Repost and Quote) and Add to List.
  * Counts aren't shown here. The post's details list the reactions, zaps and reposts.
  *
  * Buttons are 48dp wide, or share the width equally when there isn't enough room.
@@ -186,23 +185,25 @@ fun ActionBar(
             ActionButton(onClick = { showRepostMenu = true }) {
                 ActionIcon(
                     R.drawable.ic_satori_boost,
-                    stringResource(R.string.cd_repost),
+                    stringResource(
+                        if (hasUserReposted) R.string.cd_repost_or_quote_reposted else R.string.cd_repost_or_quote
+                    ),
                     if (hasUserReposted) SatoriThemeColors.repostedColor else muted
                 )
                 // Reposting is public, so it takes a second tap.
-                if (showRepostMenu) {
-                    RepostPopup(
-                        hasUserReposted = hasUserReposted,
-                        onRepost = {
-                            onRepost()
-                            showRepostMenu = false
-                        },
-                        onDismiss = { showRepostMenu = false }
-                    )
-                }
-            }
-            ActionButton(onClick = onQuote) {
-                ActionIcon(R.drawable.ic_satori_quote, stringResource(R.string.title_quote), muted)
+                RepostMenu(
+                    expanded = showRepostMenu,
+                    hasUserReposted = hasUserReposted,
+                    onRepost = {
+                        showRepostMenu = false
+                        onRepost()
+                    },
+                    onQuote = {
+                        showRepostMenu = false
+                        onQuote()
+                    },
+                    onDismiss = { showRepostMenu = false }
+                )
             }
         }
         ActionButton(onClick = onAddToList) {
@@ -340,32 +341,34 @@ internal fun icBoltPath(w: Float, h: Float, scale: Float = 1f): Path {
     }
 }
 
+/** Repost (or Undo repost) and Quote. Closing it any other way does nothing. */
 @Composable
-private fun RepostPopup(
+private fun RepostMenu(
+    expanded: Boolean,
     hasUserReposted: Boolean,
     onRepost: () -> Unit,
+    onQuote: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    Popup(
-        alignment = Alignment.BottomStart,
-        onDismissRequest = onDismiss,
-        properties = PopupProperties(focusable = true)
-    ) {
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-        ) {
-            Row(modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
-                TextButton(onClick = onRepost) {
-                    Text(
-                        stringResource(
-                            if (hasUserReposted) R.string.btn_undo_repost else R.string.btn_retweet
-                        )
-                    )
-                }
-            }
-        }
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        DropdownMenuItem(
+            text = { Text(stringResource(if (hasUserReposted) R.string.btn_undo_repost else R.string.btn_retweet)) },
+            leadingIcon = {
+                Icon(
+                    painterResource(R.drawable.ic_satori_boost),
+                    contentDescription = null,
+                    tint = if (hasUserReposted) SatoriThemeColors.repostedColor else LocalContentColor.current,
+                    modifier = Modifier.size(20.dp)
+                )
+            },
+            onClick = onRepost
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.title_quote)) },
+            leadingIcon = {
+                Icon(painterResource(R.drawable.ic_satori_quote), contentDescription = null, modifier = Modifier.size(20.dp))
+            },
+            onClick = onQuote
+        )
     }
 }
-

@@ -246,6 +246,8 @@
     <string name="cd_reply">回复</string>
     <string name="cd_react">反应</string>
     <string name="cd_repost">转发</string>
+    <string name="cd_repost_or_quote">转发或引用</string>
+    <string name="cd_repost_or_quote_reposted">转发或引用，已转发</string>
     <string name="cd_zaps">闪电支付</string>
     <string name="cd_add_to_list">添加到列表</string>
     <string name="cd_profile_picture">头像</string>

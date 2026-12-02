@@ -246,6 +246,8 @@
     <string name="cd_reply">Rispondi</string>
     <string name="cd_react">Reagisci</string>
     <string name="cd_repost">Condividi</string>
+    <string name="cd_repost_or_quote">Condividi o cita</string>
+    <string name="cd_repost_or_quote_reposted">Condividi o cita, già condiviso</string>
     <string name="cd_zaps">Zap</string>
     <string name="cd_add_to_list">Aggiungi alla Lista</string>
     <string name="cd_profile_picture">Foto profilo</string>

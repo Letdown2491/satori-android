@@ -283,6 +283,8 @@
     <string name="cd_reply">Reply</string>
     <string name="cd_react">React</string>
     <string name="cd_repost">Repost</string>
+    <string name="cd_repost_or_quote">Repost or quote</string>
+    <string name="cd_repost_or_quote_reposted">Repost or quote, already reposted</string>
     <string name="cd_zaps">Zaps</string>
     <string name="cd_reaction">Reaction</string>
     <string name="cd_mention">Mention</string>

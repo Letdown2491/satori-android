@@ -2,6 +2,14 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
+## [Unreleased]
+
+### Changed
+- Repost and Quote are back in one menu under the Repost button, so each post has five buttons instead of six. If you've already reposted a post, the menu offers Undo repost.
+
+### Fixed
+- Repost and Quote now work on the Bookmarks and bookmark set screens.
+
 ## [1.3.0] - 2026-11-30
 
 The first version since Satori took over from Dark Wisp.

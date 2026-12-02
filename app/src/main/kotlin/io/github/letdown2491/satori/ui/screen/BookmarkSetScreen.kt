@@ -43,6 +43,8 @@ fun BookmarkSetScreen(
     onNoteClick: (NostrEvent) -> Unit = {},
     onQuotedNoteClick: ((String) -> Unit)? = null,
     onReply: (NostrEvent) -> Unit = {},
+    onRepost: (NostrEvent) -> Unit = {},
+    onQuote: (NostrEvent) -> Unit = {},
     onReact: (NostrEvent, String) -> Unit = { _, _ -> },
     onProfileClick: (String) -> Unit = {},
     onRemoveFromSet: ((String) -> Unit)? = null,
@@ -52,6 +54,7 @@ fun BookmarkSetScreen(
     val profileVersion by eventRepo.profileVersion.collectAsState()
     val reactionVersion by eventRepo.reactionVersion.collectAsState()
     val eventCacheVersion by eventRepo.eventCacheVersion.collectAsState()
+    val repostVersion by eventRepo.repostVersion.collectAsState()
 
     val events = remember(bookmarkSet?.eventIds, profileVersion, eventCacheVersion) {
         bookmarkSet?.eventIds?.mapNotNull { id -> eventRepo.getEvent(id) }
@@ -123,6 +126,9 @@ fun BookmarkSetScreen(
                         event = event,
                         profile = profile,
                         onReply = { onReply(event) },
+                        onRepost = { onRepost(event) },
+                        onQuote = { onQuote(event) },
+                        hasUserReposted = remember(repostVersion, event.id) { eventRepo.hasUserReposted(event.id) },
                         onProfileClick = { onProfileClick(event.pubkey) },
                         onNavigateToProfile = onProfileClick,
                         onNoteClick = { onNoteClick(event) },

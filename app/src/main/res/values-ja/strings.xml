@@ -246,6 +246,8 @@
     <string name="cd_reply">返信</string>
     <string name="cd_react">リアクト</string>
     <string name="cd_repost">リポスト</string>
+    <string name="cd_repost_or_quote">リポストまたは引用</string>
+    <string name="cd_repost_or_quote_reposted">リポストまたは引用、リポスト済み</string>
     <string name="cd_zaps">サップ</string>
     <string name="cd_add_to_list">リストに追加</string>
     <string name="cd_profile_picture">プロフィール写真</string>

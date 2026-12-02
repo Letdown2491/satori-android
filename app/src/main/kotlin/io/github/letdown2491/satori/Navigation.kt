@@ -3205,6 +3205,13 @@ fun SatoriNavHost(
                     composeViewModel.clear()
                     navController.navigate(Routes.COMPOSE)
                 },
+                onRepost = { event -> feedViewModel.sendRepost(event) },
+                onQuote = { event ->
+                    quoteTarget = event
+                    replyTarget = null
+                    composeViewModel.clear()
+                    navController.navigate(Routes.COMPOSE)
+                },
                 onReact = { event, emoji -> feedViewModel.toggleReaction(event, emoji) },
                 onProfileClick = { pubkey -> navController.navigate("profile/$pubkey") },
                 onRemoveBookmark = { eventId -> feedViewModel.removeBookmark(eventId) },
@@ -3249,6 +3256,13 @@ fun SatoriNavHost(
                 onReply = { event ->
                     replyTarget = event
                     quoteTarget = null
+                    composeViewModel.clear()
+                    navController.navigate(Routes.COMPOSE)
+                },
+                onRepost = { event -> feedViewModel.sendRepost(event) },
+                onQuote = { event ->
+                    quoteTarget = event
+                    replyTarget = null
                     composeViewModel.clear()
                     navController.navigate(Routes.COMPOSE)
                 },

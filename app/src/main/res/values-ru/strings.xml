@@ -229,6 +229,8 @@
     <string name="cd_reply">Ответить</string>
     <string name="cd_react">Реакция</string>
     <string name="cd_repost">Репост</string>
+    <string name="cd_repost_or_quote">Репост или цитата</string>
+    <string name="cd_repost_or_quote_reposted">Репост или цитата, уже репостнуто</string>
     <string name="cd_zaps">Запы</string>
     <string name="cd_add_to_list">Добавить в список</string>
     <string name="cd_profile_picture">Аватар</string>
