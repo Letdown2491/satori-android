@@ -59,6 +59,10 @@ class ReplaceableEventSaver(
             val result = editor.edit(signer, kind, dTag, create, transform)
             when {
                 result is EditResult.Saved -> onSaved(result)
+                // The published version already has this change, maybe from another app. Show it,
+                // because this phone may still have an older one. Nothing new is published.
+                result is EditResult.Unchanged && result.event != null ->
+                    onSaved(EditResult.Saved(result.event, result.privateTags))
                 result == EditResult.DoesNotExist && onMissing != null -> onMissing()
                 else -> report(result)
             }

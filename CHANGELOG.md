@@ -25,6 +25,8 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 - Repost and Quote now work on the Bookmarks and bookmark set screens.
 - Reposts, undoing a repost, reactions, deletions and poll votes now show a message when the signer declines or can't be reached, or when no relay is connected. Before, nothing happened.
 - Lightning address lookups and invoices give up after 30 seconds instead of waiting forever.
+- Following someone for the first time now asks before creating a follow list on every screen, not just the feed.
+- If another app already made the same change to a list, Satori now shows the up-to-date list instead of an older copy.
 
 ## [1.3.0] - 2026-11-30
 

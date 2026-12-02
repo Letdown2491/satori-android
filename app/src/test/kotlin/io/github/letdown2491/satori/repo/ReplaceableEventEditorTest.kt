@@ -163,4 +163,30 @@ class ReplaceableEventEditorTest {
         assertTrue(addPublic() is EditResult.Saved)
         assertEquals(setOf("w3", "i1", "i2"), relays.publishedTo.toSet())
     }
+
+    @Test fun `an edit another app already made updates the screen without publishing`() = runBlocking {
+        // Another app already added the same entry
+        val newer = event(10000, 80, listOf(mute))
+        relays.store(newer, "w1", "w2", "w3")
+        val scope = kotlinx.coroutines.CoroutineScope(coroutineContext)
+        val saver = ReplaceableEventSaver(editor, scope) { signer }
+        val shown = kotlinx.coroutines.CompletableDeferred<EditResult.Saved>()
+        saver.save(10000, onSaved = { shown.complete(it) }) {
+            if (mute in it.tags) null else Replacement(it.tags + listOf(mute))
+        }
+        assertEquals(newer, shown.await().event)
+        assertTrue(relays.published.isEmpty())
+    }
+
+    @Test fun `an unchanged private edit keeps the decrypted entries`() {
+        relays.store(event(10000, 50, emptyList(), "enc:[[\"p\",\"${"b".repeat(64)}\"]]"), "w1")
+        val result = runBlocking {
+            editor.edit(signer, 10000) { current ->
+                if (mute in current.privateTags()) null
+                else Replacement(current.tags, NewContent.Private(current.privateTags() + listOf(mute)))
+            }
+        }
+        assertEquals(listOf(mute), (result as EditResult.Unchanged).privateTags)
+        assertTrue(relays.published.isEmpty())
+    }
 }

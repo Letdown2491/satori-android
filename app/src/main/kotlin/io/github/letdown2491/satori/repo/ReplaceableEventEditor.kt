@@ -41,8 +41,11 @@ interface RevisionStore {
 sealed interface EditResult {
     /** [privateTags] is null when encrypted content was kept without being decrypted. */
     data class Saved(val event: NostrEvent, val privateTags: List<List<String>>?) : EditResult
-    /** [event] is the published version, which already had this change. */
-    data class Unchanged(val event: NostrEvent?) : EditResult
+    /**
+     * [event] is the published version, which already had this change. [privateTags] are its
+     * private entries if they were decrypted while checking, otherwise null.
+     */
+    data class Unchanged(val event: NostrEvent?, val privateTags: List<List<String>>? = null) : EditResult
     data object AlreadyExists : EditResult
     /** Too few relays answered, or they only returned an older version than one already seen. */
     data object CouldNotLoad : EditResult
@@ -135,7 +138,8 @@ class ReplaceableEventEditor(
                 if (head.event == null && !create) return@withLock EditResult.DoesNotExist
 
                 val current = CurrentRevision(head.event, signer)
-                val replacement = transform(current) ?: return@withLock EditResult.Unchanged(head.event)
+                val replacement = transform(current)
+                    ?: return@withLock EditResult.Unchanged(head.event, current.decrypted)
                 require(dTag == null || replacement.tags.count { it.firstOrNull() == "d" } == 1 &&
                     listOf("d", dTag) in replacement.tags.map { it.take(2) }) { "The d tag must not change" }
 
@@ -145,7 +149,8 @@ class ReplaceableEventEditor(
                     is NewContent.Private -> signer.nip44Encrypt(encode(new.tags), signer.pubkeyHex)
                 }
                 if (head.event?.tags == replacement.tags && head.event.content == content) {
-                    return@withLock EditResult.Unchanged(head.event)
+                    val privateTags = (replacement.content as? NewContent.Private)?.tags ?: current.decrypted
+                    return@withLock EditResult.Unchanged(head.event, privateTags)
                 }
                 val createdAt = maxOf(now(), (head.event?.created_at ?: 0L) + 1)
                 val signed = signer.signEvent(kind, content, replacement.tags, createdAt)
