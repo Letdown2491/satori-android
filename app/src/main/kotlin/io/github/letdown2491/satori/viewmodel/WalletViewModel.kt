@@ -16,6 +16,7 @@ import io.github.letdown2491.satori.nostr.toHex
 import android.content.ContentResolver
 import io.github.letdown2491.satori.relay.RelayConfig
 import io.github.letdown2491.satori.relay.RelayEvent
+import io.github.letdown2491.satori.repo.InvoiceRejectedException
 import io.github.letdown2491.satori.repo.AlreadyExistsException
 import io.github.letdown2491.satori.repo.EditResult
 import io.github.letdown2491.satori.repo.ReplaceableEventEditor
@@ -824,12 +825,17 @@ class WalletViewModel(
                     return@launch
                 }
 
-                val decoded = Bolt11.decode(invoice)
+                // The server chooses the invoice, so make sure it asks for what the user entered.
+                Bolt11.checkPayable(invoice, amountMsats)?.let {
+                    _sendError.value = InvoiceRejectedException(it).message
+                    return@launch
+                }
+                val decoded = Bolt11.decode(invoice) ?: return@launch
                 navigateTo(WalletPage.SendConfirm(
                     invoice = invoice,
-                    amountSats = decoded?.amountSats ?: amountSats,
-                    paymentHash = decoded?.paymentHash,
-                    description = decoded?.description ?: address
+                    amountSats = decoded.amountSats,
+                    paymentHash = decoded.paymentHash,
+                    description = decoded.description ?: address
                 ))
             } catch (e: Exception) {
                 _sendError.value = e.message ?: "Failed to resolve address"

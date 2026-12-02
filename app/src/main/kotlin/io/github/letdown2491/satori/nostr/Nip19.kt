@@ -266,7 +266,7 @@ object Nip19 {
         return ret
     }
 
-    private fun verifyChecksum(hrp: String, values: IntArray): Boolean {
+    internal fun verifyChecksum(hrp: String, values: IntArray): Boolean {
         val exp = hrpExpand(hrp)
         val combined = IntArray(exp.size + values.size)
         exp.copyInto(combined)
@@ -274,7 +274,7 @@ object Nip19 {
         return bech32Polymod(combined) == 1
     }
 
-    private fun bech32Checksum(hrp: String, values: IntArray): IntArray {
+    internal fun bech32Checksum(hrp: String, values: IntArray): IntArray {
         val exp = hrpExpand(hrp)
         val combined = IntArray(exp.size + values.size + 6)
         exp.copyInto(combined)

@@ -65,11 +65,6 @@ class ZapSender(
             prefs?.edit()?.putString(paymentHash, recipientPubkey)?.apply()
         }
 
-        private fun recordZap(bolt11: String, recipientPubkey: String) {
-            val decoded = Bolt11.decode(bolt11)
-            val hash = decoded?.paymentHash ?: return
-            persistRecipient(hash, recipientPubkey)
-        }
     }
 
     suspend fun sendZap(
@@ -199,11 +194,32 @@ class ZapSender(
         val bolt11 = Nip57.fetchInvoice(payInfo.callback, amountMsats, zapRequest, httpClient())
             ?: return Result.failure(Exception("Could not get invoice from lightning provider"))
 
-        // 4. Record zap recipient for transaction history display
-        recordZap(bolt11, recipientPubkey)
-
-        // 5. Pay via wallet
-        val payResult = getWalletProvider().payInvoice(bolt11)
-        return payResult.map { }
+        return payCheckedInvoice(bolt11, amountMsats, recipientPubkey) { getWalletProvider().payInvoice(it) }
     }
 }
+
+/**
+ * Pays an invoice from a recipient's Lightning server only if it's valid, unexpired and asks for
+ * exactly [amountMsats]. The server chooses the invoice, so it could ask for more than the user chose.
+ */
+internal suspend fun payCheckedInvoice(
+    bolt11: String,
+    amountMsats: Long,
+    recipientPubkey: String,
+    pay: suspend (String) -> Result<*>
+): Result<Unit> {
+    Bolt11.checkPayable(bolt11, amountMsats)?.let { return Result.failure(InvoiceRejectedException(it)) }
+    // Record the recipient for the transaction history.
+    Bolt11.decode(bolt11)?.paymentHash?.let { ZapSender.persistRecipient(it, recipientPubkey) }
+    return pay(bolt11).map { }
+}
+
+/** The Lightning server returned an invoice that Satori won't pay. */
+class InvoiceRejectedException(val problem: Bolt11.Problem) : Exception(
+    when (problem) {
+        Bolt11.Problem.INVALID -> "The lightning provider returned an invalid invoice"
+        Bolt11.Problem.EXPIRED -> "The lightning provider returned an expired invoice"
+        Bolt11.Problem.NO_AMOUNT -> "The lightning provider returned an invoice with no amount"
+        Bolt11.Problem.WRONG_AMOUNT -> "The lightning provider returned an invoice for a different amount"
+    }
+)
