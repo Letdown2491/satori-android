@@ -118,6 +118,8 @@ class StartupCoordinator(
     private var notifRefreshJob: Job? = null
     /** When this session last asked for DMs and got an answer, per account (#62). */
     @Volatile private var dmsSyncedAt: Pair<String, Long>? = null
+    /** When this session last asked for notifications and got an answer, per account (#62). */
+    @Volatile private var notifSyncedAt: Pair<String, Long>? = null
     /** When this session last asked for live chat, per account (#62). */
     @Volatile private var liveChatAskedAt: Pair<String, Long>? = null
     private var startupJob: Job? = null
@@ -137,6 +139,7 @@ class StartupCoordinator(
         authCompletedJob?.cancel()
         notifRefreshJob?.cancel()
         dmsSyncedAt = null
+        notifSyncedAt = null
         liveChatAskedAt = null
         startupJob?.cancel()
         healthSnapshotJob?.cancel()
@@ -872,13 +875,15 @@ class StartupCoordinator(
             Log.d("StartupCoord", "DM subscription (re)established")
         }
 
-        // Like the reply and engagement requests: only what's newer than the newest
-        // notification already loaded, once there is one (#62).
+        // The first request of a session fetches the last 300, and later ones start from
+        // the last answered one (#62). Starting the first one from the newest notification
+        // ever saved lost the rest after a restart: only the newest 500 saved notes,
+        // reactions and zaps are reloaded, and most of those are from the feed.
         val notifFilter = Filter(
             kinds = listOf(1, Nip22.KIND_COMMENT, 6, 7, 9735),
             pTags = listOf(myPubkey),
             limit = 300,
-            since = notifRepo.getLatestNotifTimestamp()?.let { it - 5 * 60 }
+            since = sinceForAccount(notifSyncedAt, myPubkey, 5 * 60)
         )
         val notifReqMsg = ClientMessage.req("notif", notifFilter)
         relayPool.sendToReadRelays(notifReqMsg)
@@ -917,7 +922,7 @@ class StartupCoordinator(
         relayPool.sendToReadRelays(selfNotesMsg)
 
         scope.launch {
-            subManager.awaitEoseWithTimeout("notif")
+            if (subManager.awaitEoseWithTimeout("notif")) notifSyncedAt = myPubkey to now
             // Wait for self-notes to arrive before engagement so referenced events are cached
             subManager.awaitEoseWithTimeout("self-notes", timeoutMs = 5_000)
             subManager.closeSubscription("self-notes")

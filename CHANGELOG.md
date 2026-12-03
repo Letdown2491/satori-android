@@ -4,7 +4,10 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 
 ## [1.5.2] - 2026-12-03
 
-Satori now catches more spam on your phone, including from brand-new accounts.
+Notifications are back after a restart, and Satori now catches more spam on your phone, including from brand-new accounts.
+
+### Fixed
+- After the app restarted, Notifications could show only the newest few items and miss most of the last day's likes, replies and reposts. Since 1.5.0, Satori asked relays only for notifications newer than the last one it had seen, but reloaded few of the older ones from the phone. The first request after a restart now fetches your recent notifications again, and later ones still ask only for what's new.
 
 ### Added
 - The spam filter now catches notes that disguise words with lookalike letters from other alphabets, such as "Free ЅΟL" written with Cyrillic and Greek letters. Text written in other languages isn't affected.

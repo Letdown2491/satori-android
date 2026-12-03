@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** #62: repeated DM and live chat requests ask only for what's new. */
+/** #62: repeated DM, notification and live chat requests ask only for what's new. */
 class RepeatedSyncTest {
     @Test fun `the first request of a session starts from the beginning`() {
         assertNull(sinceForAccount(null, "alice", GIFT_WRAP_BACKDATE_SECS))
