@@ -129,6 +129,12 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
         const val MAX_PERSISTENT = 30
         const val MAX_DM_RELAYS = 10
         const val MAX_EPHEMERAL = 50
+        /**
+         * A temporary relay used this recently is never closed to make room for another
+         * (#62): it is probably still answering. Closing it only to open it again was
+         * most of the traffic.
+         */
+        const val EPHEMERAL_MIN_IDLE_MS = 30_000L
         /** How long publishWithConfirmation waits for the first accepted OK. */
         const val PUBLISH_OK_TIMEOUT_MS = 8000L
         const val COOLDOWN_DOWN_MS = 10 * 60 * 1000L    // 10 min — 5xx, connection failures (ephemeral only)
@@ -1068,7 +1074,10 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
         // connections (relay feed, thread views) shouldn't fail because stale outbox
         // routing connections filled the pool.
         if (!ephemeralRelays.containsKey(url) && ephemeralRelays.size >= MAX_EPHEMERAL) {
-            val lruEntry = ephemeralLastUsed.minByOrNull { it.value }
+            val now = System.currentTimeMillis()
+            val lruEntry = ephemeralLastUsed.entries
+                .filter { now - it.value >= EPHEMERAL_MIN_IDLE_MS }
+                .minByOrNull { it.value }
             if (lruEntry != null) {
                 val evictUrl = lruEntry.key
                 Log.d("RLC", "[Pool] ephemeral cap reached — evicting LRU ephemeral $evictUrl")
@@ -1446,6 +1455,9 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
     }
 
     fun getRelayUrls(): List<String> = relays.map { it.config.url }
+
+    /** Whether a connection to [url] is already in the pool, of any kind. */
+    fun isOpen(url: String): Boolean = relayIndex.containsKey(url)
 
     fun getDmRelayUrls(): List<String> = dmRelays.map { it.config.url }
 

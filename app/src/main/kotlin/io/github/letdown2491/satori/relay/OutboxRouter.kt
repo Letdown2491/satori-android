@@ -25,6 +25,50 @@ class OutboxRouter(
          * exceed their limit. Chunking e-tags into multi-filter REQs avoids silent rejections.
          */
         const val MAX_ETAGS_PER_FILTER = 150
+
+        /**
+         * At most this many relays that aren't already open are opened for one batch of
+         * engagement (#62). Asking every inbox relay of every author on screen opened
+         * hundreds of temporary connections, more than the pool keeps, so it closed and
+         * reopened them all day.
+         */
+        const val MAX_NEW_ENGAGEMENT_RELAYS = 10
+
+        /**
+         * Which inbox relays to ask for each author's engagement. Relays already open
+         * cost nothing, so every one an author lists is used. For authors none of them
+         * cover, up to [maxNew] more relays are opened, each time the one that covers the
+         * most of those authors (ties go to the earlier relay in an author's list).
+         * Returns the chosen relay to authors map, and the authors left uncovered.
+         */
+        fun pickEngagementRelays(
+            readRelays: Map<String, List<String>>,
+            isOpen: (String) -> Boolean,
+            maxNew: Int = MAX_NEW_ENGAGEMENT_RELAYS
+        ): Pair<Map<String, List<String>>, List<String>> {
+            val chosen = linkedMapOf<String, MutableList<String>>()
+            val uncovered = linkedSetOf<String>()
+            for ((author, relays) in readRelays) {
+                val open = relays.filter(isOpen)
+                if (open.isEmpty()) uncovered.add(author)
+                for (url in open) chosen.getOrPut(url) { mutableListOf() }.add(author)
+            }
+            var opened = 0
+            while (uncovered.isNotEmpty() && opened < maxNew) {
+                val counts = linkedMapOf<String, Int>()
+                for (author in uncovered) {
+                    for (url in readRelays[author].orEmpty()) {
+                        if (url !in chosen) counts[url] = (counts[url] ?: 0) + 1
+                    }
+                }
+                val best = counts.maxByOrNull { it.value }?.key ?: break
+                val covered = uncovered.filter { best in readRelays[it].orEmpty() }
+                chosen[best] = covered.toMutableList()
+                uncovered.removeAll(covered.toSet())
+                opened++
+            }
+            return chosen to uncovered.toList()
+        }
     }
 
     /**
@@ -464,20 +508,26 @@ class OutboxRouter(
     ): Int {
         val targetedRelays = mutableSetOf<String>()
 
-        // Group authors by their read (inbox) relays
+        // Group authors by their read (inbox) relays, opening only a few new ones (#62).
         val relayToEventIds = mutableMapOf<String, MutableList<String>>()
         val fallbackEventIds = mutableListOf<String>()
+        val inboxes = mutableMapOf<String, List<String>>()
 
         for ((authorPubkey, eventIds) in eventsByAuthor) {
             val readRelays = relayListRepo.getReadRelays(authorPubkey)
             if (readRelays != null && readRelays.isNotEmpty()) {
-                for (url in readRelays) {
-                    relayToEventIds.getOrPut(url) { mutableListOf() }.addAll(eventIds)
-                }
+                inboxes[authorPubkey] = readRelays
             } else {
                 fallbackEventIds.addAll(eventIds)
             }
         }
+        val (chosen, uncovered) = pickEngagementRelays(inboxes, relayPool::isOpen)
+        for ((url, authors) in chosen) {
+            for (author in authors) {
+                relayToEventIds.getOrPut(url) { mutableListOf() }.addAll(eventsByAuthor[author].orEmpty())
+            }
+        }
+        for (author in uncovered) fallbackEventIds.addAll(eventsByAuthor[author].orEmpty())
 
         // Single sub ID sent to each relevant inbox relay — each relay independently
         // tracks its own subscription, and closeOnAllRelays(prefix) cleans up all of them.

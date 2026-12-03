@@ -2,6 +2,12 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
+## [Unreleased]
+
+### Fixed
+- Satori used far too much data and battery while open. Every 3 minutes, and after every reconnect, it downloaded your whole message history, your last 300 notifications and an hour of live chat again. It now asks only for what's new. In a test on one phone, idle data use fell to about a fifth, and CPU use from about 20% of a core to about 4%.
+- Loading reply, like and zap counts opened connections to hundreds of relays, then kept closing and reopening them. It now uses relays that are already open, plus at most 10 more.
+
 ## [1.4.0] - 2026-12-01
 
 ### Removed
