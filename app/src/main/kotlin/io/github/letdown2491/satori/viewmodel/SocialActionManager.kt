@@ -99,9 +99,12 @@ class SocialActionManager(
 
     fun toggleFollow(pubkey: String) {
         if (contactRepo.isFollowing(pubkey)) {
-            saver.save(3, onSaved = { contactRepo.updateFromEvent(it.event) }) {
-                TagEdits.removePublic(it, "p", setOf(pubkey))
-            }
+            val token = contactRepo.showPending(setOf(pubkey), following = false)
+            saver.save(
+                3,
+                onDone = { contactRepo.settle(token) },
+                onSaved = { contactRepo.updateFromEvent(it.event) }
+            ) { TagEdits.removePublic(it, "p", setOf(pubkey)) }
         } else {
             follow(setOf(pubkey), create = false)
         }
@@ -121,11 +124,13 @@ class SocialActionManager(
 
     private fun follow(pubkeys: Set<String>, create: Boolean) {
         if (pubkeys.isEmpty()) return
+        val token = contactRepo.showPending(pubkeys, following = true)
         saver.save(
             3,
             create = create,
             // Only reached when enough relays answered and none has a follow list.
             onMissing = { _pendingFirstFollow.value = pubkeys },
+            onDone = { contactRepo.settle(token) },
             onSaved = { contactRepo.updateFromEvent(it.event) }
         ) { current -> TagEdits.addPublic(current, pubkeys.map { listOf("p", it) }) }
     }

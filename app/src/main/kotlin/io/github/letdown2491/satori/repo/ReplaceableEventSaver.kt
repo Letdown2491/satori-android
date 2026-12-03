@@ -45,16 +45,20 @@ class ReplaceableEventSaver(
         }
     }
 
-    /** [onMissing] handles a list that doesn't exist. Without it, that is reported as an error. */
+    /**
+     * [onMissing] handles a list that doesn't exist. Without it, that is reported as an error.
+     * [onDone] runs last, whatever happened, even if the save never started.
+     */
     fun save(
         kind: Int,
         dTag: String? = null,
         create: Boolean = false,
         onMissing: (() -> Unit)? = null,
+        onDone: () -> Unit = {},
         onSaved: (EditResult.Saved) -> Unit,
         transform: suspend (CurrentRevision) -> Replacement?
     ) {
-        val signer = getSigner() ?: return
+        val signer = getSigner() ?: return onDone()
         scope.launch {
             val result = editor.edit(signer, kind, dTag, create, transform)
             when {
@@ -66,6 +70,6 @@ class ReplaceableEventSaver(
                 result == EditResult.DoesNotExist && onMissing != null -> onMissing()
                 else -> report(result)
             }
-        }
+        }.invokeOnCompletion { onDone() }
     }
 }

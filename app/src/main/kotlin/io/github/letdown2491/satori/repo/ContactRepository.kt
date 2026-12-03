@@ -21,27 +21,72 @@ class ContactRepository(private val context: Context, pubkeyHex: String? = null)
     private var followSet = HashSet<String>()
     private var lastUpdated: Long = 0
 
+    /** The follow list as last published. [followList] is this with [pending] applied. */
+    private var confirmed: List<Nip02.FollowEntry> = emptyList()
+
+    /** A follow or unfollow that is still being saved, and the save it belongs to. */
+    private class Pending(val following: Boolean, val token: Long)
+    private val pending = HashMap<String, Pending>()
+    private var nextToken = 0L
+
     init {
         loadFromPrefs()
     }
 
+    @Synchronized
     fun updateFromEvent(event: NostrEvent) {
         if (event.kind != 3) return
         if (event.created_at <= lastUpdated) return
         val entries = Nip02.parseFollowList(event)
-        _followList.value = entries
-        followSet = HashSet(entries.map { it.pubkey })
+        confirmed = entries
         lastUpdated = event.created_at
+        publish()
         saveToPrefs(entries)
+    }
+
+    /**
+     * Shows [pubkeys] as followed or unfollowed straight away, while the change is saved. Saving
+     * takes a few seconds, because the newest list is loaded from relays first. Returns the token
+     * to pass to [settle] once the save is done. Pending changes are never saved on the phone.
+     */
+    @Synchronized
+    fun showPending(pubkeys: Set<String>, following: Boolean): Long {
+        val token = ++nextToken
+        for (pubkey in pubkeys) pending[pubkey] = Pending(following, token)
+        publish()
+        return token
+    }
+
+    /**
+     * Drops the pending change made with [token], whether its save worked or not: the published
+     * list is shown from then on. A later change to the same accounts stays pending.
+     */
+    @Synchronized
+    fun settle(token: Long) {
+        if (pending.values.removeIf { it.token == token }) publish()
+    }
+
+    private fun publish() {
+        val entries = if (pending.isEmpty()) confirmed else {
+            val unfollowed = pending.filterValues { !it.following }.keys
+            val kept = confirmed.filter { it.pubkey !in unfollowed }
+            val shown = kept.mapTo(HashSet()) { it.pubkey }
+            kept + pending.filter { it.value.following && it.key !in shown }.keys.map { Nip02.FollowEntry(it) }
+        }
+        followSet = HashSet(entries.map { it.pubkey })
+        _followList.value = entries
     }
 
     fun isFollowing(pubkey: String): Boolean = followSet.contains(pubkey)
 
     fun getFollowList(): List<Nip02.FollowEntry> = _followList.value
 
+    @Synchronized
     fun clear(clearPersisted: Boolean) {
         _followList.value = emptyList()
         followSet = HashSet()
+        confirmed = emptyList()
+        pending.clear()
         lastUpdated = 0
         if (clearPersisted) prefs.edit().clear().apply()
     }
@@ -65,9 +110,8 @@ class ContactRepository(private val context: Context, pubkeyHex: String? = null)
         val str = prefs.getString("follows", null) ?: return
         try {
             val serializable = json.decodeFromString<List<SerializableFollow>>(str)
-            val entries = serializable.map { Nip02.FollowEntry(it.pubkey, it.relayHint, it.petname) }
-            _followList.value = entries
-            followSet = HashSet(entries.map { it.pubkey })
+            confirmed = serializable.map { Nip02.FollowEntry(it.pubkey, it.relayHint, it.petname) }
+            publish()
         } catch (_: Exception) {}
     }
 
