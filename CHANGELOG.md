@@ -2,6 +2,11 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
+## [1.5.1] - 2026-12-02
+
+### Fixed
+- After signing in, the Follows feed could stay empty and relay settings could show Satori's default relays until the app was restarted. The same could happen after adding or switching accounts, with some screens still using the previous account. This came from a change in 1.5.0 that kept the signed-in account in memory, which has been undone.
+
 ## [1.5.0] - 2026-12-02
 
 A performance release. Satori uses far less data and battery while it's open, and much less CPU when you come back to it.
@@ -13,7 +18,7 @@ A performance release. Satori uses far less data and battery while it's open, an
 - Coming back to Satori after a short break used several cores for a few seconds. The CPU used in the first 30 seconds fell from 23 to 35 seconds to 4 to 6 in a test on one phone.
 
 ### Changed
-- Loading notifications and checking replies for spam do less work: the notification list is rebuilt less often during large loads and no longer holds up new notifications, spam checks find an author's notes without scanning every saved post, and the signed-in account's public key is kept in memory instead of being decrypted for each event.
+- Loading notifications and checking replies for spam do less work: the notification list is rebuilt less often during large loads and no longer holds up new notifications, spam checks find an author's notes without scanning every saved post, and the signed-in account's public key is kept in memory instead of being decrypted for each event. This was undone in 1.5.1.
 
 ## [1.4.0] - 2026-12-01
 
