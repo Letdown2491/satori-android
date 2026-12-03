@@ -21,6 +21,7 @@ import io.github.letdown2491.satori.repo.RelayHintStore
 import io.github.letdown2491.satori.repo.RelayListRepository
 import io.github.letdown2491.satori.repo.SafetyPreferences
 import io.github.letdown2491.satori.repo.SpamAuthorCache
+import io.github.letdown2491.satori.repo.SpamSignals
 import io.github.letdown2491.satori.viewmodel.thread.ThreadFlattener
 import io.github.letdown2491.satori.viewmodel.thread.ThreadItem
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +73,7 @@ class ThreadViewModel : ViewModel() {
     // Spam filter
     private var spamClassifier: NSpamClassifier? = null
     private var spamAuthorCache: SpamAuthorCache? = null
+    private var spamSignals: SpamSignals? = null
     private var safetyPrefs: SafetyPreferences? = null
     private var contactRepo: ContactRepository? = null
     private var eventRepoRef: EventRepository? = null
@@ -136,9 +138,11 @@ class ThreadViewModel : ViewModel() {
         spamClassifier: NSpamClassifier? = null,
         spamAuthorCache: SpamAuthorCache? = null,
         safetyPrefs: SafetyPreferences? = null,
-        contactRepo: ContactRepository? = null
+        contactRepo: ContactRepository? = null,
+        spamSignals: SpamSignals? = null
     ) {
         seedEventId = eventId
+        this.spamSignals = spamSignals
         this.muteRepo = muteRepo
         this.spamClassifier = spamClassifier
         this.spamAuthorCache = spamAuthorCache
@@ -476,6 +480,10 @@ class ThreadViewModel : ViewModel() {
             if (muteRepo?.isBlocked(event.pubkey) == true) continue
             if (Nip10.isStandaloneQuote(event)) continue
 
+            if (spamSignals?.check(event) != null) {
+                spamEvents.add(event)
+                continue
+            }
             if (spamEnabled && spamClassifier != null &&
                 event.pubkey != currentUserPubkey &&
                 contactRepo?.isFollowing(event.pubkey) != true &&

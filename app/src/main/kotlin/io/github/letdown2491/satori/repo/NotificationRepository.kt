@@ -35,6 +35,7 @@ class NotificationRepository(
 ) {
     var spamClassifier: io.github.letdown2491.satori.ml.NSpamClassifier? = null
     var spamAuthorCache: SpamAuthorCache? = null
+    var spamSignals: SpamSignals? = null
     var safetyPrefs: SafetyPreferences? = null
     var contactRepo: ContactRepository? = null
     var extendedNetworkRepo: io.github.letdown2491.satori.repo.ExtendedNetworkRepository? = null
@@ -253,7 +254,16 @@ class NotificationRepository(
         // extraction runs several regex passes over up to ten notes per
         // author; doing it under the lock stalls every caller — including
         // the main thread — long enough to trip the input-dispatch ANR.
-        if (event.kind == 1 || event.kind == Nip22.KIND_COMMENT) warmSpamScore(event)
+        if (event.kind == 1 || event.kind == Nip22.KIND_COMMENT) {
+            val spam = spamSignals?.check(event)
+            if (spam != null) {
+                if (DiagnosticLogger.isEnabled) {
+                    DiagnosticLogger.log("NOTIF", "REJECTED:spam_$spam id=${event.id.take(12)} pubkey=${event.pubkey.take(8)} source=$source")
+                }
+                return
+            }
+            warmSpamScore(event)
+        }
 
         synchronized(lock) {
             // Atomic check-then-put inside lock to prevent race when the same

@@ -81,6 +81,7 @@ import io.github.letdown2491.satori.relay.RelayPool
 import io.github.letdown2491.satori.repo.ContactRepository
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.MuteRepository
+import io.github.letdown2491.satori.repo.SpamSignals
 import io.github.letdown2491.satori.ui.component.FollowButton
 import io.github.letdown2491.satori.ui.component.NoteActions
 import io.github.letdown2491.satori.ui.component.NsecPasteGuard
@@ -99,6 +100,7 @@ fun SearchScreen(
     eventRepo: EventRepository,
     muteRepo: MuteRepository? = null,
     contactRepo: ContactRepository? = null,
+    spamSignals: SpamSignals? = null,
     onProfileClick: (String) -> Unit,
     onNoteClick: (NostrEvent) -> Unit,
     onQuotedNoteClick: ((String) -> Unit)? = null,
@@ -165,7 +167,7 @@ fun SearchScreen(
     LaunchedEffect(Unit) {
         try { focusRequester.requestFocus() } catch (_: IllegalStateException) {}
         // Seed search refs so debounced auto-search works before first manual search
-        viewModel.initSearchRefs(relayPool, eventRepo, muteRepo)
+        viewModel.initSearchRefs(relayPool, eventRepo, muteRepo, spamSignals)
     }
 
     Scaffold(

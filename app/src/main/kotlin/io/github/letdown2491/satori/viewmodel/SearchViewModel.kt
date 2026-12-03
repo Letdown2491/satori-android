@@ -12,6 +12,7 @@ import io.github.letdown2491.satori.relay.RelayPool
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.KeyRepository
 import io.github.letdown2491.satori.repo.MuteRepository
+import io.github.letdown2491.satori.repo.SpamSignals
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,6 +74,7 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
     private var relayPool: RelayPool? = null
     private var eventRepoRef: EventRepository? = null
     private var muteRepoRef: MuteRepository? = null
+    private var spamSignalsRef: SpamSignals? = null
     private var autoSearchJob: Job? = null
     private var searchCounter = 0
 
@@ -119,10 +121,11 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun initSearchRefs(relayPool: RelayPool, eventRepo: EventRepository, muteRepo: MuteRepository?) {
+    fun initSearchRefs(relayPool: RelayPool, eventRepo: EventRepository, muteRepo: MuteRepository?, spamSignals: SpamSignals? = null) {
         if (this.relayPool == null) this.relayPool = relayPool
         if (this.eventRepoRef == null) this.eventRepoRef = eventRepo
         if (this.muteRepoRef == null) this.muteRepoRef = muteRepo
+        if (this.spamSignalsRef == null) this.spamSignalsRef = spamSignals
     }
 
     fun updateQuery(newQuery: String) {
@@ -297,6 +300,13 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
                                 if (muteRepo?.isBlocked(event.pubkey) == true) return@collect
                                 if (muteRepo?.isEventMuted(event) == true) return@collect
                                 seenNoteIds.add(event.id)
+                                val spamSignals = spamSignalsRef
+                                val spam = spamSignals?.check(event)
+                                if (spam == SpamSignals.Reason.TEMPLATE) {
+                                    // Copies that arrived before the message was flagged go too.
+                                    _notes.value = _notes.value.filter { spamSignals.check(it) == null }
+                                }
+                                if (spam != null) return@collect
                                 _notes.value = _notes.value + event
                                 eventRepo.cacheEvent(event)
                             }

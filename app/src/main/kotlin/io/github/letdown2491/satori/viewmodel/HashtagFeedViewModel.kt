@@ -13,6 +13,7 @@ import io.github.letdown2491.satori.relay.RelayPool
 import io.github.letdown2491.satori.relay.RelayScoreBoard
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.MuteRepository
+import io.github.letdown2491.satori.repo.SpamSignals
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,10 +54,11 @@ class HashtagFeedViewModel(app: Application) : AndroidViewModel(app) {
         eventRepo: EventRepository,
         muteRepo: MuteRepository? = null,
         outboxRouter: OutboxRouter? = null,
-        relayScoreBoard: RelayScoreBoard? = null
+        relayScoreBoard: RelayScoreBoard? = null,
+        spamSignals: SpamSignals? = null
     ) {
         _setName.value = null
-        loadTags(listOf(tag), tag, relayPool, eventRepo, muteRepo, outboxRouter, relayScoreBoard)
+        loadTags(listOf(tag), tag, relayPool, eventRepo, muteRepo, outboxRouter, relayScoreBoard, spamSignals)
     }
 
     fun loadHashtags(
@@ -66,10 +68,11 @@ class HashtagFeedViewModel(app: Application) : AndroidViewModel(app) {
         eventRepo: EventRepository,
         muteRepo: MuteRepository? = null,
         outboxRouter: OutboxRouter? = null,
-        relayScoreBoard: RelayScoreBoard? = null
+        relayScoreBoard: RelayScoreBoard? = null,
+        spamSignals: SpamSignals? = null
     ) {
         _setName.value = name
-        loadTags(tags, tags.firstOrNull() ?: "", relayPool, eventRepo, muteRepo, outboxRouter, relayScoreBoard)
+        loadTags(tags, tags.firstOrNull() ?: "", relayPool, eventRepo, muteRepo, outboxRouter, relayScoreBoard, spamSignals)
     }
 
     private fun loadTags(
@@ -79,7 +82,8 @@ class HashtagFeedViewModel(app: Application) : AndroidViewModel(app) {
         eventRepo: EventRepository,
         muteRepo: MuteRepository? = null,
         outboxRouter: OutboxRouter? = null,
-        relayScoreBoard: RelayScoreBoard? = null
+        relayScoreBoard: RelayScoreBoard? = null,
+        spamSignals: SpamSignals? = null
     ) {
         if (tags.isEmpty()) return
 
@@ -120,6 +124,12 @@ class HashtagFeedViewModel(app: Application) : AndroidViewModel(app) {
                             if (muteRepo?.isBlocked(event.pubkey) == true) return@collect
                             if (muteRepo?.isEventMuted(event) == true) return@collect
                             seenIds.add(event.id)
+                            val spam = spamSignals?.check(event)
+                            if (spam == SpamSignals.Reason.TEMPLATE) {
+                                // Copies that arrived before the message was flagged go too.
+                                _notes.value = _notes.value.filter { spamSignals.check(it) == null }
+                            }
+                            if (spam != null) return@collect
                             eventRepo.cacheEvent(event)
                             eventRepo.requestProfileIfMissing(event.pubkey)
                             val current = _notes.value.toMutableList()

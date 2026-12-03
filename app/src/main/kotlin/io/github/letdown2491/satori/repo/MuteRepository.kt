@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import io.github.letdown2491.satori.ml.Lookalike
 import io.github.letdown2491.satori.nostr.Nip22
 import io.github.letdown2491.satori.nostr.Nip10
 import android.content.Context
@@ -24,6 +25,8 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
 
     private var blockedSet = HashSet<String>()
     private var wordSet = HashSet<String>()
+    /** [wordSet] with lookalike letters folded, for matching. Rebuilt by [wordsChanged]. */
+    @Volatile private var foldedWords: List<String> = emptyList()
     private var threadSet = HashSet<String>()
     private var lastUpdated: Long = 0
 
@@ -42,7 +45,7 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
         blockedSet = entries.filter { it[0] == "p" }.mapTo(HashSet()) { it[1] }
         wordSet = entries.filter { it[0] == "word" }.mapTo(HashSet()) { it[1].lowercase() }
         _blockedPubkeys.value = blockedSet.toSet()
-        _mutedWords.value = wordSet.toSet()
+        wordsChanged()
         lastUpdated = event.created_at
         saveToPrefs()
     }
@@ -55,7 +58,7 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
             if (tag[0] == "word") wordSet.add(tag[1].lowercase())
         }
         _blockedPubkeys.value = blockedSet.toSet()
-        _mutedWords.value = wordSet.toSet()
+        wordsChanged()
         saveToPrefs()
     }
 
@@ -65,32 +68,32 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
     fun isBlocked(pubkey: String): Boolean = blockedSet.contains(pubkey)
 
     /**
-     * True if [event] matches any muted word or hashtag rule:
-     *  - a muted word entered with a leading "#" matches the event's lowercase
-     *    `t` tag values (the "#" stripped), or appears literally in the content;
-     *  - any other muted word is matched as a case-insensitive substring of the
-     *    content.
+     * True if [event] matches any muted word or hashtag rule. Both sides are compared with
+     * lookalike letters folded to Latin, so "SΟL" with a Greek omicron still matches "sol".
+     *  - An entry starting with "#" matches the event's `t` tags, or the same hashtag in the text.
+     *  - A single word matches whole words only, so "sol" doesn't hide "solution".
+     *  - A phrase, or anything with punctuation, matches anywhere in the text.
      *
      * Hashtags are usually carried in `t` tags rather than the raw text, so
      * checking the content alone misses tag-based hashtags like "#657".
      */
     fun isEventMuted(event: NostrEvent): Boolean {
-        if (wordSet.isEmpty()) return false
-        val lowerContent = event.content.lowercase()
-        val hashtags: Set<String> =
-            if (wordSet.any { it.startsWith("#") }) {
-                event.tags.asSequence()
-                    .filter { it.size >= 2 && it[0] == "t" }
-                    .mapTo(HashSet()) { it[1].lowercase() }
-            } else {
-                emptySet()
-            }
-        for (word in wordSet) {
+        val words = foldedWords
+        if (words.isEmpty()) return false
+        val content = Lookalike.fold(event.content)
+        var hashtags: Set<String>? = null
+        for (word in words) {
             if (word.startsWith("#")) {
                 val tag = word.substring(1)
-                if (tag.isNotEmpty() && tag in hashtags) return true
-                if (lowerContent.contains(word)) return true
-            } else if (lowerContent.contains(word)) {
+                if (tag.isEmpty()) continue
+                val tags = hashtags ?: event.tags.asSequence()
+                    .filter { it.size >= 2 && it[0] == "t" }
+                    .mapTo(HashSet()) { Lookalike.fold(it[1].removePrefix("#")) }
+                    .also { hashtags = it }
+                if (tag in tags || Lookalike.containsWord(content, word)) return true
+            } else if (word.all { it.isLetterOrDigit() }) {
+                if (Lookalike.containsWord(content, word)) return true
+            } else if (content.contains(word)) {
                 return true
             }
         }
@@ -126,6 +129,7 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
         _mutedThreads.value = emptySet()
         blockedSet = HashSet()
         wordSet = HashSet()
+        foldedWords = emptyList()
         threadSet = HashSet()
         lastUpdated = 0
         if (clearPersisted) prefs.edit().clear().apply()
@@ -135,6 +139,11 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
         clear(clearPersisted = false)
         prefs = context.getSharedPreferences(prefsName(pubkeyHex), Context.MODE_PRIVATE)
         loadFromPrefs()
+    }
+
+    private fun wordsChanged() {
+        _mutedWords.value = wordSet.toSet()
+        foldedWords = wordSet.map { Lookalike.fold(it) }
     }
 
     private fun saveToPrefs() {
@@ -156,7 +165,7 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
         val words = prefs.getStringSet("muted_words", null)
         if (words != null) {
             wordSet = HashSet(words)
-            _mutedWords.value = wordSet.toSet()
+            wordsChanged()
         }
         val threads = prefs.getStringSet("muted_threads", null)
         if (threads != null) {

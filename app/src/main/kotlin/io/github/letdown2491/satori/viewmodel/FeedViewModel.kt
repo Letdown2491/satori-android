@@ -322,6 +322,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     )
     val safetyPrefs = SafetyPreferences(app, pubkeyHex)
     val spamAuthorCache = io.github.letdown2491.satori.repo.SpamAuthorCache()
+    val spamSignals = io.github.letdown2491.satori.repo.SpamSignals(safetyPrefs, contactRepo) { eventRepo.currentUserPubkey }
     @Volatile
     var nspamClassifier: io.github.letdown2491.satori.ml.NSpamClassifier? = null
         private set
@@ -330,6 +331,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         eventRepo.safetyPrefs = safetyPrefs
         eventRepo.extendedNetworkRepo = extendedNetworkRepo
         notifRepo.spamAuthorCache = spamAuthorCache
+        notifRepo.spamSignals = spamSignals
         notifRepo.safetyPrefs = safetyPrefs
         notifRepo.contactRepo = contactRepo
         notifRepo.extendedNetworkRepo = extendedNetworkRepo

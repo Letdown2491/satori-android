@@ -1486,6 +1486,7 @@ fun SatoriNavHost(
                 eventRepo = feedViewModel.eventRepo,
                 muteRepo = feedViewModel.muteRepo,
                 contactRepo = feedViewModel.contactRepo,
+                spamSignals = feedViewModel.spamSignals,
                 onProfileClick = { pubkey ->
                     navController.navigate("profile/$pubkey")
                 },
@@ -2112,7 +2113,8 @@ fun SatoriNavHost(
                     spamClassifier = feedViewModel.nspamClassifier,
                     spamAuthorCache = feedViewModel.spamAuthorCache,
                     safetyPrefs = feedViewModel.safetyPrefs,
-                    contactRepo = feedViewModel.contactRepo
+                    contactRepo = feedViewModel.contactRepo,
+                    spamSignals = feedViewModel.spamSignals
                 )
             }
             androidx.compose.runtime.DisposableEffect(Unit) {
@@ -2299,7 +2301,8 @@ fun SatoriNavHost(
                     eventRepo = feedViewModel.eventRepo,
                     muteRepo = feedViewModel.muteRepo,
                     outboxRouter = feedViewModel.outboxRouter,
-                    relayScoreBoard = feedViewModel.relayScoreBoard
+                    relayScoreBoard = feedViewModel.relayScoreBoard,
+                    spamSignals = feedViewModel.spamSignals
                 )
             }
             var hashtagZapTarget by remember { mutableStateOf<NostrEvent?>(null) }
@@ -2463,7 +2466,8 @@ fun SatoriNavHost(
                     eventRepo = feedViewModel.eventRepo,
                     muteRepo = feedViewModel.muteRepo,
                     outboxRouter = feedViewModel.outboxRouter,
-                    relayScoreBoard = feedViewModel.relayScoreBoard
+                    relayScoreBoard = feedViewModel.relayScoreBoard,
+                    spamSignals = feedViewModel.spamSignals
                 )
             }
             var setFeedZapTarget by remember { mutableStateOf<NostrEvent?>(null) }

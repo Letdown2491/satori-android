@@ -2,6 +2,16 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
+## [Unreleased]
+
+### Added
+- The spam filter now catches notes that disguise words with lookalike letters from other alphabets, such as "Free ЅΟL" written with Cyrillic and Greek letters. Text written in other languages isn't affected.
+- The spam filter also catches the same message sent from three or more accounts, even when each copy has a different link code or a few changed letters.
+- Both checks work from a single note, so they catch brand-new spam accounts. They cover notifications, thread replies, hashtag feeds and search, for people you don't follow.
+
+### Changed
+- Muted words now also match words spelled with lookalike letters. A muted single word only matches whole words, so muting "sol" no longer hides "solution". Muted phrases still match anywhere in a note.
+
 ## [1.5.1] - 2026-12-02
 
 ### Fixed
