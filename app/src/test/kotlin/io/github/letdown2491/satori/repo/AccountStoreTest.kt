@@ -11,28 +11,6 @@ class AccountStoreTest {
     private val prefs = FakePrefs()
     private val store = AccountStore(prefs)
 
-    @Test fun `the active account kept in memory matches what's saved`() {
-        assertNull(store.activePubkey)
-        store.signInWithKey("a", "a-key")
-        assertTrue(store.signInWithoutKey("b", SigningMode.REMOTE, signerPackage = "signer"))
-        assertEquals("b", store.activePubkey)
-        assertEquals(SigningMode.REMOTE, store.signingMode)
-
-        store.switchTo("a")
-        assertEquals("a", store.activePubkey)
-        assertEquals(SigningMode.LOCAL, store.signingMode)
-        assertEquals("a", AccountStore(prefs).activePubkey)
-
-        store.switchTo("missing")
-        assertEquals("a", store.activePubkey)
-
-        store.remove("b")
-        assertEquals("a", store.activePubkey)
-        store.remove("a")
-        assertNull(store.activePubkey)
-        assertNull(AccountStore(prefs).activePubkey)
-    }
-
     @Test fun `removing a new account keeps the others and their keys`() {
         store.signInWithKey("first", "first-key")
         store.signInWithoutKey("signer", SigningMode.REMOTE, "amber")

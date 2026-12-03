@@ -158,7 +158,7 @@ class KeyRepository(private val context: Context) {
         context.getSharedPreferences("satori_anon", Context.MODE_PRIVATE).edit().clear().apply()
 
     fun getNpub(): String? {
-        val pubHex = accountStore.activePubkey ?: return null
+        val pubHex = encPrefs.getString("pubkey", null) ?: return null
         return Nip19.npubEncode(pubHex.hexToByteArray())
     }
 

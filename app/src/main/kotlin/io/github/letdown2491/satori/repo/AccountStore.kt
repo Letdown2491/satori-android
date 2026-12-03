@@ -17,12 +17,6 @@ import kotlinx.serialization.json.Json
 class AccountStore(private val prefs: SharedPreferences) {
     private val json = Json { ignoreUnknownKeys = true }
 
-    // The active public key and signing mode are read for many incoming events. Reading them
-    // from encrypted settings each time used several percent of the CPU, so they're kept in
-    // memory and updated whenever the active account changes. The private key isn't.
-    @Volatile private var cachedPubkey: String? = prefs.getString("pubkey", null)
-    @Volatile private var cachedSigningMode: SigningMode = readSigningMode()
-
     private val _accounts = MutableStateFlow(load())
     val accounts: StateFlow<List<AccountInfo>> = _accounts
 
@@ -30,13 +24,11 @@ class AccountStore(private val prefs: SharedPreferences) {
         migrateSingleAccount()
     }
 
-    val activePubkey: String? get() = cachedPubkey
+    val activePubkey: String? get() = prefs.getString("pubkey", null)
     val activePrivkey: String? get() = prefs.getString("privkey", null)
     val signerPackage: String? get() = prefs.getString("signer_package", null)
-    val signingMode: SigningMode get() = cachedSigningMode
-
-    private fun readSigningMode(): SigningMode =
-        prefs.getString("signing_mode", null)
+    val signingMode: SigningMode
+        get() = prefs.getString("signing_mode", null)
             ?.let { name -> SigningMode.entries.find { it.name == name } }
             ?: SigningMode.LOCAL
 
@@ -95,7 +87,6 @@ class AccountStore(private val prefs: SharedPreferences) {
             .putOrRemove("bunker_$pubkey", bunker?.let { json.encodeToString(it) })
             .setActive(account, privkeyHex, signerPackage)
             .apply()
-        cacheActive(account)
         _accounts.value = updated
     }
 
@@ -106,7 +97,6 @@ class AccountStore(private val prefs: SharedPreferences) {
         val signer = prefs.getString("signer_package_$pubkeyHex", null)
             .takeIf { account.signingMode == SigningMode.REMOTE }
         prefs.edit().setActive(account, privkey, signer).apply()
-        cacheActive(account)
     }
 
     /** Removes one account and its key. Other accounts aren't changed. */
@@ -117,13 +107,8 @@ class AccountStore(private val prefs: SharedPreferences) {
             .remove("privkey_$pubkeyHex")
             .remove("signer_package_$pubkeyHex")
             .remove("bunker_$pubkeyHex")
-        val wasActive = activePubkey == pubkeyHex
-        if (wasActive) ACTIVE_KEYS.forEach { editor.remove(it) }
+        if (activePubkey == pubkeyHex) ACTIVE_KEYS.forEach { editor.remove(it) }
         editor.apply()
-        if (wasActive) {
-            cachedPubkey = null
-            cachedSigningMode = SigningMode.LOCAL
-        }
         _accounts.value = updated
     }
 
@@ -164,11 +149,6 @@ class AccountStore(private val prefs: SharedPreferences) {
         if (prefs.contains("accounts")) return
         val pubkey = activePubkey ?: return
         save(AccountInfo(pubkey, signingMode), activePrivkey, signerPackage)
-    }
-
-    private fun cacheActive(account: AccountInfo) {
-        cachedSigningMode = account.signingMode
-        cachedPubkey = account.pubkeyHex
     }
 
     private fun SharedPreferences.Editor.setActive(
