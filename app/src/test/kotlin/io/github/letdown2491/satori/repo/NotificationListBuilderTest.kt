@@ -1,0 +1,97 @@
+package io.github.letdown2491.satori.repo
+
+import io.github.letdown2491.satori.nostr.FlatNotificationItem
+import io.github.letdown2491.satori.nostr.NotificationGroup
+import io.github.letdown2491.satori.nostr.NotificationType
+import io.github.letdown2491.satori.nostr.ZapEntry
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NotificationListBuilderTest {
+    private val now = 1_000_000L
+    private val nobodyBlocked: (String) -> Boolean = { false }
+
+    private fun reply(id: String, from: String, at: Long) =
+        NotificationGroup.ReplyNotification("reply:$id", from, id, "post", latestTimestamp = at)
+
+    private fun flat(id: String, from: String, at: Long) =
+        FlatNotificationItem(id, NotificationType.REPLY, from, "post", at)
+
+    @Test fun `groups and items are sorted newest first`() {
+        val groups = listOf(reply("a", "alice", now - 30), reply("b", "bob", now - 10), reply("c", "carol", now - 20))
+        val items = listOf(flat("a", "alice", now - 30), flat("b", "bob", now - 10))
+        val built = NotificationListBuilder.build(groups, items, now, nobodyBlocked)
+        assertEquals(listOf("reply:b", "reply:c", "reply:a"), built.groups.map { it.groupId })
+        assertEquals(listOf("b", "a"), built.flat.map { it.id })
+    }
+
+    @Test fun `lists keep only the newest up to their limits`() {
+        val groups = (1..250).map { reply("$it", "p$it", now - it) }
+        val items = (1..600).map { flat("$it", "p$it", now - it) }
+        val built = NotificationListBuilder.build(groups, items, now, nobodyBlocked)
+        assertEquals(NotificationListBuilder.MAX_GROUPS, built.groups.size)
+        assertEquals("reply:1", built.groups.first().groupId)
+        assertEquals(NotificationListBuilder.MAX_FLAT_ITEMS, built.flat.size)
+        assertEquals("500", built.flat.last().id)
+    }
+
+    @Test fun `muted people are left out everywhere, including the summary`() {
+        val reactions = NotificationGroup.ReactionGroup(
+            groupId = "react:post",
+            referencedEventId = "post",
+            reactions = mapOf("+" to listOf("alice", "mallory")),
+            reactionTimestamps = mapOf("alice" to now - 5, "mallory" to now - 5),
+            zapEntries = listOf(ZapEntry("mallory", 100, "", now - 5), ZapEntry("alice", 21, "", now - 5)),
+            latestTimestamp = now - 5
+        )
+        val groups = listOf(reactions, reply("m", "mallory", now - 1))
+        val items = listOf(flat("m", "mallory", now - 1), flat("a", "alice", now - 2))
+        val built = NotificationListBuilder.build(groups, items, now) { it == "mallory" }
+
+        val group = built.groups.single() as NotificationGroup.ReactionGroup
+        assertEquals(listOf("alice"), group.reactions["+"])
+        assertEquals(listOf("alice"), group.zapEntries.map { it.pubkey })
+        assertEquals(listOf("a"), built.flat.map { it.id })
+        assertEquals(1, built.summary.reactionCount)
+        assertEquals(1, built.summary.zapCount)
+        assertEquals(21L, built.summary.zapSats)
+        assertEquals(0, built.summary.replyCount)
+    }
+
+    @Test fun `reactions are split into recent and older groups`() {
+        val group = NotificationGroup.ReactionGroup(
+            groupId = "react:post",
+            referencedEventId = "post",
+            reactions = mapOf("+" to listOf("new", "old")),
+            reactionTimestamps = mapOf("new" to now - 60, "old" to now - 3600),
+            latestTimestamp = now - 60
+        )
+        val built = NotificationListBuilder.build(listOf(group), emptyList(), now, nobodyBlocked)
+        assertEquals(listOf("react:post:recent", "react:post"), built.groups.map { it.groupId })
+        assertEquals(listOf(now - 60, now - 3600), built.groups.map { it.latestTimestamp })
+    }
+
+    @Test fun `the summary only counts the last 24 hours`() {
+        val groups = listOf(reply("new", "alice", now - 60), reply("old", "bob", now - 2 * 86400))
+        val built = NotificationListBuilder.build(groups, emptyList(), now, nobodyBlocked)
+        assertEquals(1, built.summary.replyCount)
+        assertEquals(2, built.groups.size)
+    }
+
+    @Test fun `the first rebuild after a quiet spell runs right away`() {
+        val throttle = RebuildThrottle(250)
+        assertEquals(0, throttle.waitBefore(1_000))
+        throttle.ran(1_000)
+        assertEquals(0, throttle.waitBefore(1_300))
+    }
+
+    @Test fun `rebuilds during a burst are spaced out`() {
+        val throttle = RebuildThrottle(250)
+        throttle.ran(1_000)
+        assertEquals(234, throttle.waitBefore(1_016))
+        throttle.ran(1_250)
+        val wait = throttle.waitBefore(1_266)
+        assertTrue(wait in 1..250)
+    }
+}

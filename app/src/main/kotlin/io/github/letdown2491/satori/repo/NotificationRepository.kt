@@ -58,6 +58,12 @@ class NotificationRepository(
     private val zapEventIdsByGroup = mutableMapOf<String, MutableSet<String>>()
     private val rebuildScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val rebuildSignals = Channel<Unit>(Channel.CONFLATED)
+    private val rebuildThrottle = RebuildThrottle(REBUILD_MIN_INTERVAL_MS)
+    // Guarded by lock. A rebuild publishes only if no newer one has, and only for the
+    // account it started with: clear() and reload() start a new epoch.
+    private var rebuildEpoch = 0L
+    private var rebuildSeq = 0L
+    private var publishedSeq = 0L
 
     private val _notifications = MutableStateFlow<List<NotificationGroup>>(emptyList())
     val notifications: StateFlow<List<NotificationGroup>> = _notifications
@@ -95,13 +101,16 @@ class NotificationRepository(
     init {
         rebuildScope.launch {
             for (signal in rebuildSignals) {
-                // One frame is enough to coalesce bursts from a single relay
-                // batch without making single-arrival updates feel sluggish.
+                // One frame is enough to coalesce bursts from a single relay batch without
+                // making single notifications feel slow. During a large load, rebuilds are
+                // spaced out further. A signal that arrives meanwhile stays in the channel,
+                // so the last change always gets its own rebuild.
                 delay(16)
+                val wait = rebuildThrottle.waitBefore(System.currentTimeMillis())
+                if (wait > 0) delay(wait)
                 while (rebuildSignals.tryReceive().isSuccess) Unit
-                synchronized(lock) {
-                    rebuildSortedList()
-                }
+                rebuildThrottle.ran(System.currentTimeMillis())
+                rebuildSortedList()
             }
         }
     }
@@ -327,6 +336,7 @@ class NotificationRepository(
 
     fun clear(clearPersisted: Boolean = false) {
         synchronized(lock) {
+            rebuildEpoch++
             seenEvents.evictAll()
             groupMap.clear()
             zapEventIdsByGroup.clear()
@@ -354,6 +364,7 @@ class NotificationRepository(
     fun reload(newPubkeyHex: String?) {
         clear()
         synchronized(lock) {
+            rebuildEpoch++
             currentPubkeyHex = newPubkeyHex
             prefs = context.getSharedPreferences("satori_notif_${newPubkeyHex ?: "anon"}", Context.MODE_PRIVATE)
             @Suppress("ktlint:standard:property-naming")
@@ -402,145 +413,37 @@ class NotificationRepository(
         }
     }
 
-    fun refreshSplits() = synchronized(lock) {
-        rebuildSortedList()
-    }
+    fun refreshSplits() = rebuildSortedList()
 
     private fun scheduleRebuildSortedList() {
         rebuildSignals.trySend(Unit)
     }
 
+    /**
+     * Copies the groups under the lock, then sorts and filters them without it, so new
+     * notifications aren't held up by a rebuild.
+     */
     private fun rebuildSortedList() {
-        val now = System.currentTimeMillis() / 1000
-        val recentCutoff = now - RECENT_WINDOW_SECONDS
-
-        val result = mutableListOf<NotificationGroup>()
-
-        for (group in groupMap.values) {
-            when (group) {
-                is NotificationGroup.ReactionGroup -> {
-                    val recentReactions = mutableMapOf<String, MutableList<String>>()
-                    val olderReactions = mutableMapOf<String, MutableList<String>>()
-                    val recentTimestamps = mutableMapOf<String, Long>()
-                    val olderTimestamps = mutableMapOf<String, Long>()
-
-                    for ((emoji, pubkeys) in group.reactions) {
-                        for (pk in pubkeys) {
-                            if (muteRepo?.isBlocked(pk) == true) continue
-                            val ts = group.reactionTimestamps[pk] ?: 0L
-                            if (ts >= recentCutoff) {
-                                recentReactions.getOrPut(emoji) { mutableListOf() }.add(pk)
-                                recentTimestamps[pk] = ts
-                            } else {
-                                olderReactions.getOrPut(emoji) { mutableListOf() }.add(pk)
-                                olderTimestamps[pk] = ts
-                            }
-                        }
-                    }
-
-                    val recentZaps = group.zapEntries.filter { it.createdAt >= recentCutoff && muteRepo?.isBlocked(it.pubkey) != true }
-                    val olderZaps = group.zapEntries.filter { it.createdAt < recentCutoff && muteRepo?.isBlocked(it.pubkey) != true }
-
-                    if (recentReactions.isNotEmpty() || recentZaps.isNotEmpty()) {
-                        val ts = maxOf(
-                            recentTimestamps.values.maxOrNull() ?: 0L,
-                            recentZaps.maxOfOrNull { it.createdAt } ?: 0L
-                        )
-                        result.add(group.copy(
-                            groupId = "${group.groupId}:recent",
-                            reactions = recentReactions,
-                            reactionTimestamps = recentTimestamps,
-                            zapEntries = recentZaps,
-                            latestTimestamp = ts
-                        ))
-                    }
-                    if (olderReactions.isNotEmpty() || olderZaps.isNotEmpty()) {
-                        val ts = maxOf(
-                            olderTimestamps.values.maxOrNull() ?: 0L,
-                            olderZaps.maxOfOrNull { it.createdAt } ?: 0L
-                        )
-                        result.add(group.copy(
-                            reactions = olderReactions,
-                            reactionTimestamps = olderTimestamps,
-                            zapEntries = olderZaps,
-                            latestTimestamp = ts
-                        ))
-                    }
-                }
-                is NotificationGroup.ReplyNotification -> {
-                    if (muteRepo?.isBlocked(group.senderPubkey) != true) result.add(group)
-                }
-                is NotificationGroup.QuoteNotification -> {
-                    if (muteRepo?.isBlocked(group.senderPubkey) != true) result.add(group)
-                }
-                is NotificationGroup.MentionNotification -> {
-                    if (muteRepo?.isBlocked(group.senderPubkey) != true) result.add(group)
-                }
-            }
+        val epoch: Long
+        val seq: Long
+        val groups: List<NotificationGroup>
+        val flat: List<FlatNotificationItem>
+        synchronized(lock) {
+            epoch = rebuildEpoch
+            seq = ++rebuildSeq
+            groups = groupMap.values.toList()
+            flat = flatItems.toList()
         }
-
-        val sorted = result.sortedByDescending { it.latestTimestamp }
-        _notifications.value = if (sorted.size > 200) sorted.take(200) else sorted
-
-        val sortedFlat = flatItems.filter { muteRepo?.isBlocked(it.actorPubkey) != true }
-            .sortedByDescending { it.timestamp }
-        _flatNotifications.value = if (sortedFlat.size > 500) sortedFlat.take(500) else sortedFlat
-
-        // Compute 24h summary from raw groupMap (not the split result)
-        val summaryCutoff = now - SUMMARY_WINDOW_SECONDS
-        var replyCount = 0
-        var reactionCount = 0
-        var zapCount = 0
-        var zapSats = 0L
-        var repostCount = 0
-        var mentionCount = 0
-        var quoteCount = 0
-
-        for (group in groupMap.values) {
-            when (group) {
-                is NotificationGroup.ReactionGroup -> {
-                    for ((emoji, pubkeys) in group.reactions) {
-                        for (pk in pubkeys) {
-                            if (muteRepo?.isBlocked(pk) == true) continue
-                            val ts = group.reactionTimestamps[pk] ?: 0L
-                            if (ts >= summaryCutoff) {
-                                when (emoji) {
-                                    NotificationGroup.REPOST_EMOJI -> repostCount++
-                                    NotificationGroup.ZAP_EMOJI -> {} // counted via zapEntries below
-                                    else -> reactionCount++
-                                }
-                            }
-                        }
-                    }
-                    for (zap in group.zapEntries) {
-                        if (muteRepo?.isBlocked(zap.pubkey) == true) continue
-                        if (zap.createdAt >= summaryCutoff) {
-                            zapCount++
-                            zapSats += zap.sats
-                        }
-                    }
-                }
-                is NotificationGroup.ReplyNotification -> {
-                    if (muteRepo?.isBlocked(group.senderPubkey) != true && group.latestTimestamp >= summaryCutoff) replyCount++
-                }
-                is NotificationGroup.QuoteNotification -> {
-                    if (muteRepo?.isBlocked(group.senderPubkey) != true && group.latestTimestamp >= summaryCutoff) quoteCount++
-                }
-                is NotificationGroup.MentionNotification -> {
-                    if (muteRepo?.isBlocked(group.senderPubkey) != true && group.latestTimestamp >= summaryCutoff) mentionCount++
-                }
-            }
+        val built = NotificationListBuilder.build(groups, flat, System.currentTimeMillis() / 1000) {
+            muteRepo?.isBlocked(it) == true
         }
-
-        _summary24h.value = NotificationSummary(
-            replyCount = replyCount,
-            reactionCount = reactionCount,
-            zapCount = zapCount,
-            zapSats = zapSats,
-            repostCount = repostCount,
-            mentionCount = mentionCount,
-            quoteCount = quoteCount
-        )
+        synchronized(lock) {
+            if (epoch != rebuildEpoch || seq <= publishedSeq) return
+            publishedSeq = seq
+            _notifications.value = built.groups
+            _flatNotifications.value = built.flat
+            _summary24h.value = built.summary
+        }
     }
 
     private fun mergeReaction(event: NostrEvent): Boolean {
@@ -965,7 +868,6 @@ class NotificationRepository(
     companion object {
         private const val KEY_LAST_READ = "last_read_timestamp"
         private const val KEY_LATEST_NOTIF_TS = "latest_notif_ts"
-        private const val RECENT_WINDOW_SECONDS = 600L // 10 minutes
-        private const val SUMMARY_WINDOW_SECONDS = 86400L // 24 hours
+        private const val REBUILD_MIN_INTERVAL_MS = 250L
     }
 }
