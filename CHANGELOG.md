@@ -2,7 +2,9 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
-## [Unreleased]
+## [1.5.2] - 2026-12-03
+
+Satori now catches more spam on your phone, including from brand-new accounts.
 
 ### Added
 - The spam filter now catches notes that disguise words with lookalike letters from other alphabets, such as "Free ЅΟL" written with Cyrillic and Greek letters. Text written in other languages isn't affected.
