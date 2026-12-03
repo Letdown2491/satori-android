@@ -58,11 +58,15 @@ class MetadataFetcher(
     companion object {
         private const val MAX_PROFILE_ATTEMPTS = 2
         private const val QUOTE_RETRY_MS = 30_000L // retry failed quotes after 30s
+        private const val QUOTE_WAIT_MS = 10_000L // how long every asked relay gets to answer
     }
 
     // Batched quote fetching (unified queue for inline + on-demand)
     private val pendingOnDemandQuotes = mutableSetOf<String>()
     private val inFlightQuotes = mutableSetOf<String>() // currently being fetched, prevents re-queueing
+    // Quotes retried once on their own after failing. A quote that stays on screen is never
+    // drawn again, so without this it showed "Loading note..." until the app reopened.
+    private val autoRetriedQuotes = mutableSetOf<String>()
     private val pendingRelayHints = mutableMapOf<String, List<String>>()
     private var onDemandQuoteBatchJob: Job? = null
     private var onDemandQuoteBatchCounter = 0
@@ -423,25 +427,37 @@ class MetadataFetcher(
         val hintUrls = hints.values.flatten().toSet()
         val targetUrls = (topRelays + hintUrls).distinct()
 
-        if (targetUrls.isNotEmpty()) {
-            for (url in targetUrls) {
-                relayPool.sendToRelayOrEphemeral(url, msg)
-            }
+        val asked = if (targetUrls.isNotEmpty()) {
+            targetUrls.count { url -> relayPool.sendToRelayOrEphemeral(url, msg) }
         } else {
             relayPool.sendToTopRelays(msg, maxRelays = 10)
         }
 
         scope.launch {
-            subManager.awaitEoseWithTimeout(subId)
+            // Wait for every relay asked, not the first. The first to finish is usually a
+            // big relay without the note, and closing then cut off the hinted relay that
+            // had it.
+            subManager.awaitEoseCount(subId, asked.coerceAtLeast(1), timeoutMs = QUOTE_WAIT_MS)
             subManager.closeSubscription(subId)
             synchronized(pendingOnDemandQuotes) {
                 inFlightQuotes.removeAll(batch.toSet())
             }
             // Mark unfound events as temporarily failed (will retry after QUOTE_RETRY_MS)
             val now = System.currentTimeMillis()
+            val retry = mutableListOf<String>()
             for (id in batch) {
                 if (eventRepo.getEvent(id) == null) {
                     failedQuoteFetches[id] = now
+                    synchronized(pendingOnDemandQuotes) {
+                        if (autoRetriedQuotes.size > 2000) autoRetriedQuotes.clear()
+                        if (autoRetriedQuotes.add(id)) retry.add(id)
+                    }
+                }
+            }
+            if (retry.isNotEmpty()) {
+                launch {
+                    delay(QUOTE_RETRY_MS)
+                    for (id in retry) requestQuotedEvent(id, hints[id].orEmpty())
                 }
             }
             // Prevent unbounded growth — evict oldest entries
