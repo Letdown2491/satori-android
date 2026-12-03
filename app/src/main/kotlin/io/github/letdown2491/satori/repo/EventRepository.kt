@@ -50,7 +50,7 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
     var extendedNetworkRepo: ExtendedNetworkRepository? = null
     /** Late-bound for DIP-03 private zap decryption (recipient + self-attribution). */
     var keyRepo: KeyRepository? = null
-    private val eventCache = ConcurrentHashMap<String, NostrEvent>()
+    private val eventCache = IndexedEventCache()
     // Insertion-ordered (not access-ordered, so reads never mutate) and capped: live-stream/
     // emoji-pack spam (kinds 10k/30k) would otherwise grow this forever on long sessions.
     // Evicted addresses still resolve via the eventCache fallback in addressSnapshot().
@@ -959,9 +959,8 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
     }
 
     fun getRecentEventIdsByAuthor(pubkey: String, limit: Int = 50): List<String> {
-        return eventCache.values
+        return eventCache.byAuthor(pubkey) { it.kind == 1 || it.kind == Nip22.KIND_COMMENT }
             .asSequence()
-            .filter { (it.kind == 1 || it.kind == Nip22.KIND_COMMENT) && it.pubkey == pubkey }
             .sortedByDescending { it.created_at }
             .take(limit)
             .map { it.id }
@@ -969,18 +968,15 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
     }
 
     fun getCachedEventsByAuthor(pubkey: String, kind: Int, limit: Int): List<NostrEvent> {
-        return eventCache.values
+        return eventCache.byAuthor(pubkey) { it.kind == kind }
             .asSequence()
-            .filter { it.kind == kind && it.pubkey == pubkey }
             .sortedByDescending { it.created_at }
             .take(limit)
             .toList()
     }
 
     fun getLatestEventTimestamp(pubkey: String, kind: Int): Long? {
-        return eventCache.values
-            .asSequence()
-            .filter { it.pubkey == pubkey && it.kind == kind }
+        return eventCache.byAuthor(pubkey) { it.kind == kind }
             .maxOfOrNull { it.created_at }
     }
 
