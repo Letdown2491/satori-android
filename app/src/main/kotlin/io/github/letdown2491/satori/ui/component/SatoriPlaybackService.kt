@@ -1,6 +1,8 @@
 package io.github.letdown2491.satori.ui.component
 
 import android.content.Intent
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 
@@ -13,6 +15,7 @@ class SatoriPlaybackService : MediaSessionService() {
         return START_NOT_STICKY
     }
 
+    @OptIn(UnstableApi::class)
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
         // The service is exported so the system's media controls can reach it, but any app could
         // bind to it. Only Satori itself and trusted controllers get the session: the system, and
