@@ -65,7 +65,7 @@ private fun LiveNowPill(
     }
     val title = stream.activity.title
         ?: hostProfile?.displayString?.let { "$it's stream" }
-        ?: "Live Stream"
+        ?: "Live stream"
     val chatterCount = stream.chatters.size
 
     Surface(

@@ -95,7 +95,7 @@ fun CustomEmojiScreen(
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Custom Emojis") },
+                title = { Text("Custom emojis") },
                 navigationIcon = {
                     BackButton(onClick = onBack)
                 }
@@ -103,7 +103,7 @@ fun CustomEmojiScreen(
         },
         floatingActionButton = {
             ActionFab(onClick = { showCreateSetDialog = true }) {
-                Icon(Icons.Default.Add, contentDescription = "Create Emoji Set")
+                Icon(Icons.Default.Add, contentDescription = "Create emoji set")
             }
         }
     ) { padding ->
@@ -117,7 +117,7 @@ fun CustomEmojiScreen(
             // Quick Reactions section
             item {
                 Text(
-                    text = "Quick Reactions",
+                    text = "Quick reactions",
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
                 )
@@ -168,7 +168,7 @@ fun CustomEmojiScreen(
             item {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Custom Image Emojis",
+                    text = "Custom image emojis",
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
@@ -230,7 +230,7 @@ fun CustomEmojiScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Available Custom Emojis",
+                                text = "Available custom emojis",
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
@@ -331,7 +331,7 @@ fun CustomEmojiScreen(
             item {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "My Emoji Sets",
+                    text = "My emoji sets",
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
@@ -387,7 +387,7 @@ fun CustomEmojiScreen(
         }
         AlertDialog(
             onDismissRequest = { showAddDirectEmojiDialog = false },
-            title = { Text("Add Custom Emoji") },
+            title = { Text("Add custom emoji") },
             text = {
                 Column {
                     OutlinedTextField(
@@ -557,7 +557,7 @@ private fun CreateEmojiSetDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Create Emoji Set") },
+        title = { Text("Create emoji set") },
         text = {
             OutlinedTextField(
                 value = name,

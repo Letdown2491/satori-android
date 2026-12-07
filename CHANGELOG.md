@@ -20,6 +20,7 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 - A repost cancelled before it started, for example by switching accounts right after tapping Repost, could leave that post unable to be reposted until the app restarted.
 
 ### Changed
+- Labels now use sentence case, notes are called posts, and Log in and Logout are now Sign in and Sign out, matching Satori for desktop. The onboarding progress and the social graph's error messages are now translated.
 - Updated the libraries the app is built with, including Tor 0.4.9, OkHttp 5, Media3, CameraX and Compose. The app now targets Android 16.
 - Accounts signed in with only a public key no longer show buttons they can't use. New post, Messages, Drafts, the buttons under posts, Follow, and the post menu's mute, list, pin and delete items are hidden. Anything that still needs a signature now says the account can only browse, instead of doing nothing or saying "Not logged in". Anon Mode has its own key, so it isn't affected.
 - The side menu, opened from your avatar on Home, now matches Satori for desktop: Profile, Bookmarks, Lists, Drafts, Wallet and Relays, then Settings, Switch account, Tor and Logout. Feeds, Search and Messages left the menu, since they're already in the bottom bar, and Bookmarks no longer hides inside Lists.

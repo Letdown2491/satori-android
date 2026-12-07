@@ -197,7 +197,7 @@ fun SatoriDrawerContent(
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            text = "Set status...",
+                            text = "Set status…",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
@@ -225,7 +225,7 @@ fun SatoriDrawerContent(
                     var statusText by remember { mutableStateOf(userStatus ?: "") }
                     AlertDialog(
                         onDismissRequest = { showStatusDialog = false },
-                        title = { Text("Update Status") },
+                        title = { Text("Update status") },
                         text = {
                             io.github.letdown2491.satori.ui.component.OutlinedTextField(
                                 value = statusText,
@@ -270,7 +270,7 @@ fun SatoriDrawerContent(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Anon Mode",
+                            text = "Anon mode",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -305,7 +305,7 @@ fun SatoriDrawerContent(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Anon Mode",
+                        text = "Anon mode",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -346,7 +346,7 @@ fun SatoriDrawerContent(
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Anon Mode",
+                        text = "Anon mode",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )

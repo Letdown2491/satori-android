@@ -65,7 +65,7 @@ class MetadataFetcher(
     private val pendingOnDemandQuotes = mutableSetOf<String>()
     private val inFlightQuotes = mutableSetOf<String>() // currently being fetched, prevents re-queueing
     // Quotes retried once on their own after failing. A quote that stays on screen is never
-    // drawn again, so without this it showed "Loading note..." until the app reopened.
+    // drawn again, so without this it showed "Loading post…" until the app reopened.
     private val autoRetriedQuotes = mutableSetOf<String>()
     private val pendingRelayHints = mutableMapOf<String, List<String>>()
     private var onDemandQuoteBatchJob: Job? = null

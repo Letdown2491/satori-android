@@ -97,7 +97,7 @@ fun PaymentTargetsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Payment Targets") },
+                title = { Text("Payment targets") },
                 navigationIcon = {
                     BackButton(onClick = { if (scanning) scanning = false else onBack() })
                 }
@@ -246,17 +246,17 @@ fun PaymentTargetsScreen(
                     supportingText = when {
                         typeAlreadyUsed -> {
                             {
-                                Text("Already added \u2014 remove the existing one first to change its address.")
+                                Text("Already added. Remove the existing one first to change its address.")
                             }
                         }
                         lightningSelected && profileLn != null -> {
                             {
-                                Text("Your profile already advertises $profileLn for zaps \u2014 keep them identical so they can't drift apart.")
+                                Text("Your profile already uses $profileLn for zaps. Keep the two the same so they don't drift apart.")
                             }
                         }
                         customType -> {
                             {
-                                Text("Any lowercase type works \u2014 letters, digits and hyphens.")
+                                Text("Any lowercase type works: letters, digits and hyphens.")
                             }
                         }
                         else -> null
@@ -385,7 +385,7 @@ fun PaymentTargetsScreen(
                         publishing = false
                         Toast.makeText(
                             context,
-                            if (ok) "Payment targets published" else "Could not publish \u2014 no relay confirmed",
+                            if (ok) "Payment targets published" else "Not published, because no relay confirmed it.",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -400,7 +400,7 @@ fun PaymentTargetsScreen(
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 } else {
-                    Text("Save & Publish")
+                    Text("Save and publish")
                 }
             }
 

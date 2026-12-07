@@ -304,7 +304,7 @@ fun GroupRoomScreen(
     }
 
     val isJoined = effectiveRoom != null
-    val title = effectiveRoom?.metadata?.name ?: viewModel.groupId.ifEmpty { "Chat Room" }
+    val title = effectiveRoom?.metadata?.name ?: viewModel.groupId.ifEmpty { "Chat room" }
 
     val onlinePubkeys by eventRepo.onlinePubkeys.collectAsState()
     val groupMembersSet = remember(effectiveRoom?.members) {
@@ -931,7 +931,7 @@ private fun JoinRoomPrompt(
             }
             Spacer(Modifier.height(8.dp))
             Button(onClick = onJoin) {
-                Text("Join Chat Room")
+                Text("Join chat room")
             }
         }
     }

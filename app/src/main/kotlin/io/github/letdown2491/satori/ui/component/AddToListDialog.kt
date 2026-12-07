@@ -37,7 +37,7 @@ fun AddNoteToListDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add to List") },
+        title = { Text("Add to list") },
         text = {
             Column {
                 // Global Bookmarks row

@@ -81,7 +81,7 @@ fun LightningQrDialog(lud16: String, onDismiss: () -> Unit) {
                 ) {
                     Image(
                         bitmap = qrBitmap.asImageBitmap(),
-                        contentDescription = "Lightning QR Code",
+                        contentDescription = "Lightning QR code",
                         modifier = Modifier.matchParentSize()
                     )
                     // Center overlay: bolt or bitcoin icon
@@ -114,7 +114,7 @@ fun LightningQrDialog(lud16: String, onDismiss: () -> Unit) {
                 Spacer(Modifier.height(20.dp))
 
                 Text(
-                    text = "Lightning Address",
+                    text = "Lightning address",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

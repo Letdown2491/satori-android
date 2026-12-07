@@ -357,7 +357,7 @@ fun ComposeScreen(
                         IconButton(onClick = {
                             val nextState = !explicit
                             viewModel.toggleExplicit()
-                            android.widget.Toast.makeText(context, "NSFW ${if (nextState) "ON" else "OFF"}", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, "Explicit ${if (nextState) "on" else "off"}", android.widget.Toast.LENGTH_SHORT).show()
                         }) {
                             Icon(
                                 Icons.Outlined.Warning,
@@ -372,12 +372,12 @@ fun ComposeScreen(
                             if (prefs != null) {
                                 val nextState = !powEnabled
                                 viewModel.togglePow(prefs)
-                                android.widget.Toast.makeText(context, "Mining ${if (nextState) "ON" else "OFF"}", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, "Proof of work ${if (nextState) "on" else "off"}", android.widget.Toast.LENGTH_SHORT).show()
                             }
                         }) {
                             Icon(
                                 Icons.Outlined.Shield,
-                                contentDescription = "Proof of Work",
+                                contentDescription = "Proof of work",
                                 tint = if (powEnabled) SatoriThemeColors.zapColor
                                        else MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -685,7 +685,7 @@ fun ComposeScreen(
                         IconButton(onClick = {
                             val nextState = !explicit
                             viewModel.toggleExplicit()
-                            android.widget.Toast.makeText(context, "NSFW ${if (nextState) "ON" else "OFF"}", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, "Explicit ${if (nextState) "on" else "off"}", android.widget.Toast.LENGTH_SHORT).show()
                         }) {
                             Icon(
                                 Icons.Outlined.Warning,
@@ -700,12 +700,12 @@ fun ComposeScreen(
                             if (prefs != null) {
                                 val nextState = !powEnabled
                                 viewModel.togglePow(prefs)
-                                android.widget.Toast.makeText(context, "Mining ${if (nextState) "ON" else "OFF"}", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, "Proof of work ${if (nextState) "on" else "off"}", android.widget.Toast.LENGTH_SHORT).show()
                             }
                         }) {
                             Icon(
                                 Icons.Outlined.Shield,
-                                contentDescription = "Proof of Work",
+                                contentDescription = "Proof of work",
                                 tint = if (powEnabled) SatoriThemeColors.zapColor
                                        else MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -727,7 +727,7 @@ fun ComposeScreen(
                                 // Locked toggles short-circuit in the VM, so the state stays ON.
                                 val nextState = if (privateReplyLocked) true else !privateReply
                                 viewModel.togglePrivateReply()
-                                android.widget.Toast.makeText(context, "Private Reply ${if (nextState) "ON" else "OFF"}", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, "Private reply ${if (nextState) "on" else "off"}", android.widget.Toast.LENGTH_SHORT).show()
                             }) {
                                 Icon(
                                     imageVector = Icons.Outlined.VisibilityOff,

@@ -322,7 +322,7 @@ class WalletViewModel(
         }
         if (type == "lightning" && !NipA3.isReusableLightningTarget(trimmedAuthority)) {
             _paymentTargetsError.value =
-                "Enter a Lightning address like you@example.com \u2014 invoices and LNURL expire or aren't reusable."
+                "Enter a Lightning address like you@example.com. Invoices and LNURLs expire or can't be reused."
             return false
         }
         // One address per type: replacing an address means removing the existing

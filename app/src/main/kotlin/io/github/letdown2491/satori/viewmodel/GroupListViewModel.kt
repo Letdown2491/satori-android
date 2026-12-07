@@ -288,7 +288,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
                             ?: return@collect
                         repo.getRoom(relayUrl, groupId) ?: return@collect
                         val emoji = event.content.ifEmpty { "+" }
-                        // Extract URL for custom emoji reactions (e.g. content=":partying:", tag=["emoji","partying","https://..."])
+                        // Extract URL for custom emoji reactions (e.g. content=":partying:", tag=["emoji","partying","https://…"])
                         val emojiUrl = if (emoji.startsWith(":") && emoji.endsWith(":")) {
                             val shortcode = emoji.removeSurrounding(":")
                             event.tags.firstOrNull { it.size >= 3 && it[0] == "emoji" && it[1] == shortcode }?.get(2)

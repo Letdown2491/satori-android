@@ -571,9 +571,9 @@ fun FeedScreen(
         val torState by TorManager.state.collectAsState()
         AlertDialog(
             onDismissRequest = { showAnonTorDialog = false },
-            title = { Text("Enable Tor?") },
+            title = { Text("Use Tor?") },
             text = {
-                Text("Anon Mode works best with Tor. Route your anonymous traffic through the Tor network?")
+                Text("Anon mode works best with Tor. Send your anonymous posts through Tor?")
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -584,7 +584,7 @@ fun FeedScreen(
                     scope.launch { drawerState.close() }
                     onEnterAnonMode()
                 }) {
-                    Text("Enable Tor")
+                    Text("Use Tor")
                 }
             },
             dismissButton = {
@@ -593,7 +593,7 @@ fun FeedScreen(
                     scope.launch { drawerState.close() }
                     onEnterAnonMode()
                 }) {
-                    Text("No Thanks")
+                    Text("Not now")
                 }
             }
         )
@@ -1014,7 +1014,7 @@ fun FeedScreen(
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = "Anon Mode",
+                                                text = "Anon mode",
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.onSurface
                                             )
@@ -1485,7 +1485,7 @@ private fun FeedArticleItem(
                     )
                 }
                 Text(
-                    text = title ?: "Untitled Article",
+                    text = title ?: "Untitled article",
                     style = MaterialTheme.typography.articleTitle,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 3,
@@ -1914,7 +1914,7 @@ private fun ListPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("Select List") },
+        title = { Text("Select list") },
         text = {
             Column {
                 if (lists.isEmpty()) {

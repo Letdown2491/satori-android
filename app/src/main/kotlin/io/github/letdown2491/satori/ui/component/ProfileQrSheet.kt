@@ -223,7 +223,7 @@ fun ProfileQrSheet(
                                 ) {
                                     Image(
                                         bitmap = lightningQr.asImageBitmap(),
-                                        contentDescription = "Lightning QR Code",
+                                        contentDescription = "Lightning QR code",
                                         modifier = Modifier.matchParentSize()
                                     )
                                     // Avatar in the QR center, matching iOS's
@@ -263,7 +263,7 @@ fun ProfileQrSheet(
                                 Spacer(Modifier.height(16.dp))
 
                                 Text(
-                                    "Lightning Address",
+                                    "Lightning address",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

@@ -151,7 +151,7 @@ fun LiveStreamScreen(
         TopAppBar(
             title = {
                 Text(
-                    text = activity?.title ?: "Live Stream",
+                    text = activity?.title ?: "Live stream",
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -331,7 +331,7 @@ fun LiveStreamScreen(
                     Box {
                         if (messageText.isEmpty()) {
                             Text(
-                                text = "Chat...",
+                                text = "Chat…",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

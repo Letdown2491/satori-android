@@ -324,7 +324,7 @@ fun UserProfileScreen(
         is ProfileZapStatus.InProgress -> {
             AlertDialog(
                 onDismissRequest = {},
-                title = { Text("Sending zap...") },
+                title = { Text("Sending zap…") },
                 text = { CircularProgressIndicator() },
                 confirmButton = {}
             )
@@ -469,7 +469,7 @@ fun UserProfileScreen(
                         onDismissRequest = { menuExpanded = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Share Profile") },
+                            text = { Text("Share profile") },
                             onClick = {
                                 menuExpanded = false
                                 try {
@@ -1696,7 +1696,7 @@ private fun AddToListDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add to List") },
+        title = { Text("Add to list") },
         text = {
             Column {
                 if (ownLists.isEmpty()) {
@@ -1815,7 +1815,7 @@ private fun LoadMoreButton(onClick: () -> Unit) {
             .padding(vertical = 16.dp)
     ) {
         OutlinedButton(onClick = onClick) {
-            Text("Load More")
+            Text("Load more")
         }
     }
 }
@@ -1984,7 +1984,7 @@ private fun ProfileArticleCard(
                         )
                     }
                     Text(
-                        text = title ?: "Untitled Article",
+                        text = title ?: "Untitled article",
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 2,

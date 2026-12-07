@@ -676,7 +676,7 @@ fun InterfaceScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Zap Icon", style = MaterialTheme.typography.bodyMedium)
+                    Text("Zap icon", style = MaterialTheme.typography.bodyMedium)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(

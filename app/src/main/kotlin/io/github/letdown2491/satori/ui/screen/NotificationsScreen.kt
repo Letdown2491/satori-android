@@ -1717,7 +1717,7 @@ private fun InlineReplyComposer(
     modifier: Modifier = Modifier,
     onUploadMedia: ((List<Uri>, onUrl: (String) -> Unit) -> Unit)? = null,
     onFocused: () -> Unit = {},
-    placeholder: String = "Reply...",
+    placeholder: String = "Reply…",
     resolvedEmojis: Map<String, String> = emptyMap(),
     mentionQuery: String? = null,
     mentionCandidates: List<MentionCandidate> = emptyList(),

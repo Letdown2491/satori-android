@@ -1351,7 +1351,7 @@ fun QuotedNote(
                 modifier = Modifier.padding(vertical = 8.dp)
             ) {
                 Text(
-                    text = "Loading note...",
+                    text = "Loading post…",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1397,7 +1397,7 @@ private fun QuotedAddressableNote(
                 modifier = Modifier.padding(vertical = 8.dp)
             ) {
                 Text(
-                    text = "Loading note...",
+                    text = "Loading post…",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1473,7 +1473,7 @@ private fun ArticleCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Loading article...",
+                    text = "Loading article…",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1496,7 +1496,7 @@ private fun ArticleCard(
                 Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = title ?: if (kind == io.github.letdown2491.satori.nostr.CustomNip.KIND) "Untitled NIP" else "Untitled Article",
+                            text = title ?: if (kind == io.github.letdown2491.satori.nostr.CustomNip.KIND) "Untitled NIP" else "Untitled article",
                             style = MaterialTheme.typography.articleTitle,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
@@ -1613,7 +1613,7 @@ private fun LiveStreamCardContent(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Loading stream...",
+                    text = "Loading stream…",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1661,7 +1661,7 @@ private fun LiveStreamCardContent(
                             }
                         }
                         Text(
-                            text = title ?: "Live Stream",
+                            text = title ?: "Live stream",
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
@@ -1750,7 +1750,7 @@ private fun EmojiPackCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Loading emoji pack...",
+                    text = "Loading emoji pack…",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

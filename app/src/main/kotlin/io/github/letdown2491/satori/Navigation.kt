@@ -2848,7 +2848,7 @@ fun SatoriNavHost(
             if (liveZapError != null) {
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = { liveZapError = null },
-                    title = { androidx.compose.material3.Text("Zap Failed") },
+                    title = { androidx.compose.material3.Text("Zap failed") },
                     text = { androidx.compose.material3.Text(liveZapError ?: "") },
                     confirmButton = {
                         io.github.letdown2491.satori.ui.component.TextButton(onClick = { liveZapError = null }) {

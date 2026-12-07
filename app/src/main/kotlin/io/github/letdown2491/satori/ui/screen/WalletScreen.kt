@@ -1716,7 +1716,7 @@ private fun SendConfirmContent(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         else -> Text(
-                            "\u2014",
+                            "·",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1727,7 +1727,7 @@ private fun SendConfirmContent(
                 // Total spent
                 SummaryRow(
                     label = stringResource(R.string.wallet_total_spent),
-                    value = if (totalSats != null) AmountFormatter.formatFull(totalSats, ctx) else amountSats?.let { AmountFormatter.formatFull(it, ctx) } ?: "\u2014",
+                    value = if (totalSats != null) AmountFormatter.formatFull(totalSats, ctx) else amountSats?.let { AmountFormatter.formatFull(it, ctx) } ?: "·",
                     bold = true
                 )
             }

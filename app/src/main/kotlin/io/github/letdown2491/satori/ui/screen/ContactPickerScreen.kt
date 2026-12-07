@@ -151,7 +151,7 @@ fun ContactPickerScreen(
                         .wrapContentWidth()
                         .padding(16.dp)
                 ) {
-                    Text("Start Group DM (${selected.size} selected)")
+                    Text("Start group DM (${selected.size} selected)")
                 }
             }
         }

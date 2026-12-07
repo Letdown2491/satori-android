@@ -82,7 +82,7 @@ fun BookmarkSetScreen(
                             onDismissRequest = { menuExpanded = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Delete List") },
+                                text = { Text("Delete list") },
                                 onClick = {
                                     menuExpanded = false
                                     onDeleteList()

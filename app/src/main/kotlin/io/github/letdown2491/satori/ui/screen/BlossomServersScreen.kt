@@ -91,7 +91,7 @@ fun BlossomServersScreen(
                 OutlinedTextField(
                     value = newServerUrl,
                     onValueChange = { new -> if (!NsecPasteGuard.blockIfNsec(newServerUrl, new)) viewModel.updateNewServerUrl(new) },
-                    label = { Text("https://...") },
+                    label = { Text("https://…") },
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )

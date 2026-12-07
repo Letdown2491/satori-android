@@ -13,7 +13,7 @@ fun AuthApprovalDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDeny,
-        title = { Text("Relay Authentication") },
+        title = { Text("Relay authentication") },
         text = {
             Text(
                 text = "The relay $relayUrl is requesting authentication. " +
