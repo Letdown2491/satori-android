@@ -28,8 +28,8 @@ android {
         applicationId = baseApplicationId
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.5.2"
+        versionCode = 16
+        versionName = "1.6.0"
         resValue("string", "app_name", "Satori")
 
         ndk {

@@ -2,7 +2,9 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
-## [Unreleased]
+## [1.6.0] - 2026-12-06
+
+Satori for Android now looks and reads like Satori for desktop, shows reply counts, asks about Tor during setup, and runs on updated libraries.
 
 ### Added
 - Satori now asks whether to use Tor when you create an account or sign in, before it connects to anything, and explains what Tor does and doesn't cover. If you choose Tor, it waits until Tor is ready. If Tor can't connect, you can try again or choose to continue without it, and Satori never falls back to a direct connection by itself. You're asked once on each phone, and people who are already signed in aren't asked.
@@ -32,8 +34,8 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 - The smallest labels are 12sp instead of 11sp, and the live badge uses the shared live green.
 - Labels now use sentence case, notes are called posts, and Log in and Logout are now Sign in and Sign out, matching Satori for desktop. The onboarding progress and the social graph's error messages are now translated.
 - Updated the libraries the app is built with, including Tor 0.4.9, OkHttp 5, Media3, CameraX and Compose. The app now targets Android 16.
-- Accounts signed in with only a public key no longer show buttons they can't use. New post, Messages, Drafts, the buttons under posts, Follow, and the post menu's mute, list, pin and delete items are hidden. Anything that still needs a signature now says the account can only browse, instead of doing nothing or saying "Not logged in". Anon Mode has its own key, so it isn't affected.
-- The side menu, opened from your avatar on Home, now matches Satori for desktop: Profile, Bookmarks, Lists, Drafts, Wallet and Relays, then Settings, Switch account, Tor and Logout. Feeds, Search and Messages left the menu, since they're already in the bottom bar, and Bookmarks no longer hides inside Lists.
+- Accounts signed in with only a public key no longer show buttons they can't use. New post, Messages, Drafts, the buttons under posts, Follow, and the post menu's mute, list, pin and delete items are hidden. Anything that still needs a signature now says the account can only browse, instead of doing nothing or saying "Not logged in". Anon mode has its own key, so it isn't affected.
+- The side menu, opened from your avatar on Home, now matches Satori for desktop: Profile, Bookmarks, Lists, Drafts, Wallet and Relays, then Settings, Switch account, Tor and Sign out. Feeds, Search and Messages left the menu, since they're already in the bottom bar, and Bookmarks no longer hides inside Lists.
 - Long posts show about 12 lines, fading out, with a Show more button that opens them in place. Their pictures, videos, link previews and quotes still show below the text. Before, only posts without media were shortened, and only once they filled most of the screen. The post you open in a thread always shows in full.
 - Settings is now its own screen instead of a long list that expanded in the menu. It's grouped as Account, Feed, Relays, Wallet, Appearance and About, and the app's version is under About.
 
