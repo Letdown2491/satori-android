@@ -879,4 +879,6 @@
     <string name="private_key_backup_note">Sauvegardez votre clé privée, car personne ne peut la récupérer si elle est perdue. Vous ne pouvez pas vous connecter à Satori avec un nsec. Pour réutiliser ce compte après vous être déconnecté, ajoutez d\'abord la clé à une application de signature ou à un bunker.</string>
     <string name="feed_filter_photos">Photos</string>
     <string name="feed_filter_videos">Vidéos</string>
+    <string name="upload_failed">Impossible de téléverser le fichier.</string>
+    <string name="upload_failed_reason">Impossible de téléverser le fichier : %1$s</string>
 </resources>

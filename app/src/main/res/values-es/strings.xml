@@ -880,4 +880,6 @@
     <string name="private_key_backup_note">Haz una copia de seguridad de tu clave privada, porque nadie puede recuperarla si se pierde. No puedes iniciar sesión en Satori con un nsec. Para volver a usar esta cuenta después de cerrar sesión, primero añade la clave a una app de firma o a un bunker.</string>
     <string name="feed_filter_photos">Fotos</string>
     <string name="feed_filter_videos">Vídeos</string>
+    <string name="upload_failed">No se pudo subir el archivo.</string>
+    <string name="upload_failed_reason">No se pudo subir el archivo: %1$s</string>
 </resources>

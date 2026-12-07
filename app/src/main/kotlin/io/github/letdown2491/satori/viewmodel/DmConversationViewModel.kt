@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.viewmodel
 
+import io.github.letdown2491.satori.util.PickedFile
 import android.content.ContentResolver
 import android.net.Uri
 import android.util.Log
@@ -324,9 +325,9 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
             for ((index, uri) in uris.withIndex()) {
                 try {
                     _uploadProgress.value = if (total > 1) "Encrypting & uploading ${index + 1}/$total..." else "Encrypting & uploading..."
-                    val rawBytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                        ?: throw Exception("Cannot read file")
-                    val srcMime = contentResolver.getType(uri) ?: "application/octet-stream"
+                    val picked = PickedFile.read(contentResolver, uri)
+                    val rawBytes = picked.bytes
+                    val srcMime = picked.mime
 
                     val (bytes, mimeType, _) = when {
                         srcMime == "image/gif" -> GifToMp4Converter.convert(rawBytes, getApplication())
@@ -338,6 +339,9 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
 
                     val result = blossomRepo.uploadEncryptedMedia(bytes, mimeType, signer)
                     sendFileMessage(result, mimeType, dimensions, bytes.size.toLong(), relayPool, signer)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    _uploadProgress.value = null
+                    throw e
                 } catch (e: Exception) {
                     _sendError.value = "Upload failed: ${e.message}"
                     break

@@ -841,4 +841,6 @@
     <string name="private_key_backup_note">Сделайте резервную копию приватного ключа: если он потеряется, никто не сможет его восстановить. Войти в Satori с помощью nsec нельзя. Чтобы снова использовать этот аккаунт после выхода, сначала добавьте ключ в приложение для подписи или bunker.</string>
     <string name="feed_filter_photos">Фото</string>
     <string name="feed_filter_videos">Видео</string>
+    <string name="upload_failed">Не удалось загрузить файл.</string>
+    <string name="upload_failed_reason">Не удалось загрузить файл: %1$s</string>
 </resources>

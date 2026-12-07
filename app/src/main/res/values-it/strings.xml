@@ -880,4 +880,6 @@
     <string name="private_key_backup_note">Fai un backup della tua chiave privata, perché nessuno può recuperarla se viene persa. Non puoi accedere a Satori con un nsec. Per usare di nuovo questo account dopo la disconnessione, aggiungi prima la chiave a un\'app di firma o a un bunker.</string>
     <string name="feed_filter_photos">Foto</string>
     <string name="feed_filter_videos">Video</string>
+    <string name="upload_failed">Impossibile caricare il file.</string>
+    <string name="upload_failed_reason">Impossibile caricare il file: %1$s</string>
 </resources>

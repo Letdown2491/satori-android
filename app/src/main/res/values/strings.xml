@@ -905,4 +905,6 @@
     <string name="private_key_backup_note">Back up your private key, because nobody can recover it if it\'s lost. You can\'t sign in to Satori with an nsec. To use this account again after logging out, first add the key to a signer app or bunker.</string>
     <string name="feed_filter_photos">Photos</string>
     <string name="feed_filter_videos">Videos</string>
+    <string name="upload_failed">Couldn\'t upload the file.</string>
+    <string name="upload_failed_reason">Couldn\'t upload the file: %1$s</string>
 </resources>

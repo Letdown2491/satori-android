@@ -1,9 +1,10 @@
 package io.github.letdown2491.satori.viewmodel
 
+import kotlinx.coroutines.CancellationException
+import io.github.letdown2491.satori.util.PickedFile
 import android.app.Application
 import android.content.ContentResolver
 import android.net.Uri
-import android.webkit.MimeTypeMap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.letdown2491.satori.nostr.ClientMessage
@@ -76,13 +77,13 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
                     ImageTarget.PICTURE -> "Uploading avatar..."
                     ImageTarget.BANNER -> "Uploading banner..."
                 }
-                val raw = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    ?: throw Exception("Cannot read file")
-                val srcMime = contentResolver.getType(uri) ?: "application/octet-stream"
+                val picked = PickedFile.read(contentResolver, uri)
+                val raw = picked.bytes
+                val srcMime = picked.mime
                 val (bytes, mime, ext) = when {
                     srcMime == "image/gif" -> GifToMp4Converter.convert(raw, getApplication())
                     srcMime.startsWith("image/") -> MediaCompressor.compressForProfile(raw, srcMime).asTriple()
-                    else -> Triple(raw, srcMime, MimeTypeMap.getSingleton().getExtensionFromMimeType(srcMime) ?: "bin")
+                    else -> Triple(raw, srcMime, picked.ext)
                 }
                 val url = blossomRepo.uploadMedia(bytes, mime, ext, signer)
                 when (target) {
@@ -90,6 +91,9 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
                     ImageTarget.BANNER -> _banner.value = url
                 }
                 _uploading.value = null
+            } catch (e: CancellationException) {
+                _uploading.value = null
+                throw e
             } catch (e: Exception) {
                 _error.value = "Upload failed: ${e.message}"
                 _uploading.value = null

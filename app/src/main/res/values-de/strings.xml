@@ -877,4 +877,6 @@
     <string name="private_key_backup_note">Sichere deinen privaten Schlüssel, denn niemand kann ihn wiederherstellen, wenn er verloren geht. Du kannst dich bei Satori nicht mit einem nsec anmelden. Um dieses Konto nach dem Abmelden wieder zu nutzen, füge den Schlüssel zuerst einer Signer-App oder einem Bunker hinzu.</string>
     <string name="feed_filter_photos">Fotos</string>
     <string name="feed_filter_videos">Videos</string>
+    <string name="upload_failed">Die Datei konnte nicht hochgeladen werden.</string>
+    <string name="upload_failed_reason">Die Datei konnte nicht hochgeladen werden: %1$s</string>
 </resources>

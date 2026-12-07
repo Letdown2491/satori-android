@@ -1,10 +1,11 @@
 package io.github.letdown2491.satori.viewmodel
 
+import kotlinx.coroutines.CancellationException
+import io.github.letdown2491.satori.util.PickedFile
 import android.app.Application
 import android.content.ContentResolver
 import android.net.Uri
 import android.util.Log
-import android.webkit.MimeTypeMap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.letdown2491.satori.nostr.ClientMessage
@@ -107,13 +108,13 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 _uploading.value = "Uploading..."
-                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    ?: throw Exception("Cannot read file")
-                val mimeType = contentResolver.getType(uri) ?: "application/octet-stream"
-                val ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) ?: "bin"
-                val url = blossomRepo.uploadMedia(bytes, mimeType, ext, signer)
+                val file = PickedFile.read(contentResolver, uri)
+                val url = blossomRepo.uploadMedia(file.bytes, file.mime, file.ext, signer)
                 _picture.value = url
                 _uploading.value = null
+            } catch (e: CancellationException) {
+                _uploading.value = null
+                throw e
             } catch (e: Exception) {
                 _error.value = "Upload failed: ${e.message}"
                 _uploading.value = null

@@ -875,4 +875,6 @@
     <string name="private_key_backup_note">请备份你的私钥，因为丢失后任何人都无法找回。你无法使用 nsec 登录 Satori。若要在退出登录后再次使用此账号，请先将私钥添加到签名器应用或 bunker。</string>
     <string name="feed_filter_photos">照片</string>
     <string name="feed_filter_videos">视频</string>
+    <string name="upload_failed">无法上传文件。</string>
+    <string name="upload_failed_reason">无法上传文件：%1$s</string>
 </resources>

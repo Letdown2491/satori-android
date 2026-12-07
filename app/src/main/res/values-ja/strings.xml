@@ -874,4 +874,6 @@
     <string name="private_key_backup_note">失くした秘密鍵は誰にも復元できないため、必ずバックアップしてください。Satoriにnsecでログインすることはできません。ログアウト後にこのアカウントを再び使うには、先に秘密鍵を署名アプリまたはbunkerに追加してください。</string>
     <string name="feed_filter_photos">写真</string>
     <string name="feed_filter_videos">動画</string>
+    <string name="upload_failed">ファイルをアップロードできませんでした。</string>
+    <string name="upload_failed_reason">ファイルをアップロードできませんでした: %1$s</string>
 </resources>

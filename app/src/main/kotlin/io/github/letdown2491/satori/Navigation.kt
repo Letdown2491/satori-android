@@ -189,6 +189,36 @@ object Routes {
     const val LIVE_STREAM = "live_stream/{hostPubkey}/{dTag}?relayHint={relayHint}"
 }
 
+/**
+ * Reads a picked file off the main thread and uploads it to the user's media server. Returns null
+ * if it fails, after telling the user why, or if the account changed while it was uploading.
+ */
+private suspend fun uploadPicked(
+    context: android.content.Context,
+    feedViewModel: FeedViewModel,
+    uri: android.net.Uri,
+    signer: io.github.letdown2491.satori.nostr.NostrSigner?,
+    defaultMime: String = "application/octet-stream"
+): String? {
+    val account = feedViewModel.getUserPubkey()
+    return try {
+        val file = io.github.letdown2491.satori.util.PickedFile.read(context.contentResolver, uri, defaultMime)
+        val url = feedViewModel.blossomRepo.uploadMedia(file.bytes, file.mime, file.ext, signer)
+        url.takeIf { feedViewModel.getUserPubkey() == account }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        val reason = e.message
+        android.widget.Toast.makeText(
+            context,
+            if (reason.isNullOrBlank()) context.getString(R.string.upload_failed)
+            else context.getString(R.string.upload_failed_reason, reason),
+            android.widget.Toast.LENGTH_LONG
+        ).show()
+        null
+    }
+}
+
 /** Unknown profile counts as zappable — the zap send path surfaces the error. */
 private fun zapRecipientHasLud16(
     feedViewModel: io.github.letdown2491.satori.viewmodel.FeedViewModel,
@@ -1857,15 +1887,9 @@ fun SatoriNavHost(
                     groupRoomUploadScope.launch {
                         val total = uris.size
                         for ((index, uri) in uris.withIndex()) {
-                            try {
-                                groupRoomUploadProgress = if (total > 1) "Uploading ${index + 1}/$total..." else "Uploading..."
-                                val bytes = groupRoomContext.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                                    ?: continue
-                                val mimeType = groupRoomContext.contentResolver.getType(uri) ?: "application/octet-stream"
-                                val ext = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) ?: "bin"
-                                val url = feedViewModel.blossomRepo.uploadMedia(bytes, mimeType, ext, activeSigner)
-                                groupRoomViewModel.appendToText(url)
-                            } catch (_: Exception) { }
+                            groupRoomUploadProgress = if (total > 1) "Uploading ${index + 1}/$total..." else "Uploading..."
+                            val url = uploadPicked(groupRoomContext, feedViewModel, uri, activeSigner) ?: continue
+                            groupRoomViewModel.appendToText(url)
                         }
                         groupRoomUploadProgress = null
                     }
@@ -1896,15 +1920,9 @@ fun SatoriNavHost(
                     groupRoomUploadScope.launch {
                         val total = uris.size
                         for ((index, uri) in uris.withIndex()) {
-                            try {
-                                groupRoomUploadProgress = if (total > 1) "Uploading ${index + 1}/$total..." else "Uploading..."
-                                val bytes = groupRoomContext.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                                    ?: continue
-                                val mimeType = groupRoomContext.contentResolver.getType(uri) ?: "application/octet-stream"
-                                val ext = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) ?: "bin"
-                                val url = feedViewModel.blossomRepo.uploadMedia(bytes, mimeType, ext, activeSigner)
-                                onUrl(url)
-                            } catch (_: Exception) { }
+                            groupRoomUploadProgress = if (total > 1) "Uploading ${index + 1}/$total..." else "Uploading..."
+                            val url = uploadPicked(groupRoomContext, feedViewModel, uri, activeSigner) ?: continue
+                            onUrl(url)
                         }
                         groupRoomUploadProgress = null
                     }
@@ -2022,14 +2040,7 @@ fun SatoriNavHost(
                 pendingPictureCallback = null
                 uri ?: run { callback(""); return@rememberLauncherForActivityResult }
                 groupPictureUploadScope.launch {
-                    try {
-                        val bytes = groupDetailContext.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                            ?: return@launch
-                        val mimeType = groupDetailContext.contentResolver.getType(uri) ?: "image/jpeg"
-                        val ext = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) ?: "jpg"
-                        val url = feedViewModel.blossomRepo.uploadMedia(bytes, mimeType, ext, activeSigner)
-                        callback(url)
-                    } catch (_: Exception) { callback("") }
+                    callback(uploadPicked(groupDetailContext, feedViewModel, uri, activeSigner, defaultMime = "image/jpeg") ?: "")
                 }
             }
             io.github.letdown2491.satori.ui.screen.GroupDetailScreen(
@@ -3021,6 +3032,7 @@ fun SatoriNavHost(
 
         composable(Routes.CUSTOM_EMOJIS) {
             val emojiUploadScope = androidx.compose.runtime.rememberCoroutineScope()
+            val emojiContext = LocalContext.current
             CustomEmojiScreen(
                 customEmojiRepo = feedViewModel.customEmojiRepo,
                 onBack = { navController.popBackStack() },
@@ -3030,19 +3042,9 @@ fun SatoriNavHost(
                 onPublishEmojiList = { emojis, refs -> feedViewModel.publishUserEmojiList(emojis, refs) },
                 onAddSet = { pubkey, dTag -> feedViewModel.addSetToEmojiList(pubkey, dTag) },
                 onRemoveSet = { pubkey, dTag -> feedViewModel.removeSetFromEmojiList(pubkey, dTag) },
-                onUploadEmoji = { contentResolver, uri, onResult ->
+                onUploadEmoji = { _, uri, onResult ->
                     emojiUploadScope.launch {
-                        try {
-                            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                                ?: throw Exception("Cannot read file")
-                            val mimeType = contentResolver.getType(uri) ?: "image/png"
-                            val ext = mimeType.substringAfter("/", "png")
-                            val url = feedViewModel.blossomRepo.uploadMedia(bytes, mimeType, ext, feedViewModel.signer)
-                            onResult(url)
-                        } catch (e: Exception) {
-                            android.util.Log.e("CustomEmoji", "Upload failed: ${e.message}")
-                            onResult("")
-                        }
+                        onResult(uploadPicked(emojiContext, feedViewModel, uri, feedViewModel.signer, defaultMime = "image/png") ?: "")
                     }
                 }
             )
@@ -3672,14 +3674,8 @@ fun SatoriNavHost(
                 onUploadMedia = { uris, onUrl ->
                     notifReplyScope.launch {
                         for (uri in uris) {
-                            try {
-                                val inputStream = context.contentResolver.openInputStream(uri)
-                                val bytes = inputStream?.use { it.readBytes() } ?: continue
-                                val mimeType = context.contentResolver.getType(uri) ?: "application/octet-stream"
-                                val ext = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) ?: "bin"
-                                val url = feedViewModel.blossomRepo.uploadMedia(bytes, mimeType, ext, activeSigner)
-                                onUrl(url)
-                            } catch (_: Exception) {}
+                            val url = uploadPicked(context, feedViewModel, uri, activeSigner) ?: continue
+                            onUrl(url)
                         }
                     }
                 },

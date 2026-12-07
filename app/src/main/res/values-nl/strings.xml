@@ -876,4 +876,6 @@
     <string name="private_key_backup_note">Maak een back-up van je privésleutel, want niemand kan hem herstellen als je hem kwijtraakt. Je kunt niet met een nsec inloggen bij Satori. Als je dit account na het uitloggen weer wilt gebruiken, voeg de sleutel dan eerst toe aan een signer-app of bunker.</string>
     <string name="feed_filter_photos">Foto\'s</string>
     <string name="feed_filter_videos">Video\'s</string>
+    <string name="upload_failed">Het bestand kon niet worden geüpload.</string>
+    <string name="upload_failed_reason">Het bestand kon niet worden geüpload: %1$s</string>
 </resources>

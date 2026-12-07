@@ -1,12 +1,12 @@
 package io.github.letdown2491.satori.viewmodel
 
+import io.github.letdown2491.satori.util.PickedFile
 import android.app.Application
 import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
-import android.webkit.MimeTypeMap
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.AndroidViewModel
@@ -939,16 +939,11 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         return pubkeys to eventIds
     }
 
-    private fun readFileFromUri(
+    private suspend fun readFileFromUri(
         contentResolver: ContentResolver,
         uri: Uri
-    ): Triple<ByteArray, String, String> {
-        val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            ?: throw Exception("Cannot read file")
-        val mimeType = contentResolver.getType(uri) ?: "application/octet-stream"
-        val ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) ?: "bin"
-        return Triple(bytes, mimeType, ext)
-    }
+    ): Triple<ByteArray, String, String> =
+        PickedFile.read(contentResolver, uri).let { Triple(it.bytes, it.mime, it.ext) }
 
     private fun extractDimensionsFromBytes(bytes: ByteArray, mime: String): Pair<Int, Int>? {
         return try {
