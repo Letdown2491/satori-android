@@ -240,7 +240,7 @@ class NotifBlipSound(context: Context) {
     @Volatile private var loaded = false
 
     init {
-        val resId = context.resources.getIdentifier("notif_blip", "raw", context.packageName)
+        val resId = io.github.letdown2491.satori.R.raw.notif_blip
         if (resId != 0) {
             try {
                 val p = SoundPool.Builder()
@@ -279,7 +279,7 @@ private class ZapSound(context: Context) {
     @Volatile private var loaded = false
 
     init {
-        val resId = context.resources.getIdentifier("zap_thunder", "raw", context.packageName)
+        val resId = io.github.letdown2491.satori.R.raw.zap_thunder
         if (resId != 0) {
             try {
                 val p = SoundPool.Builder()

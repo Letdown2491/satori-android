@@ -210,7 +210,7 @@ class ReplySound(context: Context) {
     @Volatile private var loaded = false
 
     init {
-        val resId = context.resources.getIdentifier("icq_reply", "raw", context.packageName)
+        val resId = io.github.letdown2491.satori.R.raw.icq_reply
         if (resId != 0) {
             try {
                 val p = SoundPool.Builder()

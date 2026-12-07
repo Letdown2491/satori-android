@@ -38,10 +38,7 @@
     <string name="title_search">Rechercher</string>
     <string name="title_wallet">Portefeuille</string>
     <string name="title_relay_health">Santé des Relais</string>
-    <string name="title_relay_detail">Détail du Relais</string>
     <string name="title_edit_profile">Modifier le Profil</string>
-    <string name="title_compose">Rédiger / Nouveau Post</string>
-    <string name="title_reply">Répondre</string>
     <string name="title_quote">Citer</string>
     <string name="title_keys">Clés</string>
     <string name="title_safety">Sécurité</string>
@@ -49,8 +46,6 @@
     <string name="title_zaps">Zaps</string>
     <string name="title_interface">Interface</string>
     <string name="title_chat">Discussion</string>
-    <string name="title_list">Liste</string>
-    <string name="title_community">Communauté</string>
 
     <!-- Auth Screen -->
     <string name="auth_sign_up">S\'inscrire</string>
@@ -80,7 +75,6 @@
     <string name="compose_post_now">Publier maintenant (%d)</string>
     <string name="compose_replying_to">Répondre à </string>
     <string name="content_marked_nsfw">Marqué NSFW</string>
-    <string name="btn_post_now">Publier maintenant</string>
     <string name="btn_cancel">Annuler</string>
     <string name="btn_save">Enregistrer</string>
     <string name="btn_delete">Supprimer</string>
@@ -89,13 +83,10 @@
     <string name="btn_remove">Retirer</string>
     <string name="btn_close">Fermer</string>
     <string name="btn_ok">OK</string>
-    <string name="btn_retry">Réessayer</string>
     <string name="btn_go_to_social_graph">Aller au Graphe Social</string>
     <string name="btn_go_to_wallet">Aller au Portefeuille</string>
     <string name="btn_reveal_private_key">Révéler la Clé Privée</string>
     <string name="private_key_warning">Ne partagez jamais votre clé privée avec personne!</string>
-    <string name="btn_connect">Connecter</string>
-    <string name="btn_scan_qr">Scanner QR</string>
     <string name="btn_skip">Passer</string>
     <string name="btn_follow">Suivre</string>
     <string name="btn_unfollow">Ne plus suivre</string>
@@ -112,22 +103,12 @@
     <string name="btn_hide">Masquer</string>
     <string name="btn_retweet">Partager</string>
     <string name="btn_vote">Voter</string>
-    <string name="btn_anonymous">Anonyme</string>
     <string name="btn_private">Privé</string>
-    <string name="btn_custom">Personnalisé</string>
     <string name="btn_done">Terminé</string>
-    <string name="btn_edit">Modifier</string>
-    <string name="btn_add_preset">Ajouter un préréglage</string>
-    <string name="btn_paste">Coller</string>
     <string name="btn_clear">Effacer</string>
     <string name="btn_load_more">Charger plus</string>
-    <string name="btn_try_anyway">Essayer quand même</string>
-    <string name="btn_reconnect">Reconnecter</string>
     <string name="btn_gallery">Galerie</string>
     <string name="btn_go">Aller</string>
-    <string name="btn_send">Envoyer</string>
-    <string name="btn_receive">Recevoir</string>
-    <string name="btn_next">Suivant</string>
     <string name="btn_logout">Déconnexion</string>
     <string name="btn_use_as_feed">Utiliser comme Flux</string>
     <string name="btn_follow_all_members">Suivre Tous les Membres</string>
@@ -137,7 +118,6 @@
     <string name="btn_undo">Annuler</string>
 
     <!-- Placeholders / Labels -->
-    <string name="placeholder_whats_on_your_mind">À quoi pensez-vous ?</string>
     <string name="placeholder_new_set_name">Nom du nouvel ensemble</string>
     <string name="placeholder_set_name">Nom de l\'ensemble</string>
     <string name="placeholder_hashtag">hashtag</string>
@@ -150,19 +130,10 @@
     <string name="placeholder_nip05">NIP-05 (ex. utilisateur@domaine.com)</string>
     <string name="placeholder_lightning_address">Adresse Lightning</string>
     <string name="placeholder_relay_url">wss://</string>
-    <string name="placeholder_search_users_notes">Rechercher utilisateurs et notes</string>
     <string name="placeholder_search_relay">Rechercher un relais</string>
     <string name="placeholder_add_relay">wss://relais.exemple.com</string>
     <string name="placeholder_message">Message…</string>
     <string name="placeholder_relay_example">relais.exemple.com</string>
-    <string name="placeholder_option_x">Option %d</string>
-    <string name="placeholder_add_option">+ Ajouter une option</string>
-    <string name="placeholder_nwc_connection">Chaîne de Connexion NWC</string>
-    <string name="placeholder_nwc_url">nostr+walletconnect://…</string>
-    <string name="placeholder_lightning_or_invoice">Adresse Lightning ou facture</string>
-    <string name="placeholder_user_domain">utilisateur@domaine.com ou lnbc…</string>
-    <string name="placeholder_amount_sats">Montant (sats)</string>
-    <string name="placeholder_message_optional">Message (facultatif)</string>
     <string name="placeholder_new_list_name">Nouveau nom de liste</string>
     <string name="placeholder_add_word_phrase">Ajouter un mot ou une phrase</string>
     <string name="placeholder_filter_by_name">Filtrer par nom</string>
@@ -170,7 +141,6 @@
     <string name="placeholder_or_add_npub">Ou ajouter par npub / hex :</string>
     <string name="placeholder_to">À</string>
     <string name="placeholder_network">Réseau</string>
-    <string name="placeholder_total_spent">Total dépensé</string>
 
     <!-- Relay Permissions -->
     <string name="relay_read">lecture</string>
@@ -195,19 +165,11 @@
     <string name="tab_list">Liste</string>
     <string name="tab_hashtags">Hashtags</string>
     <string name="interests">Intérêts</string>
-    <string name="loading_interest_sets">Chargement des centres d\'intérêt…</string>
     <string name="no_interest_sets">Pas encore de centres d\'intérêt. Créez-en un ci-dessous, ou suivez des hashtags depuis leurs pages de flux.</string>
     <string name="no_hashtags_yet">Pas encore de hashtags</string>
     <string name="delete_set">Supprimer l\'ensemble</string>
     <string name="tab_muted_words">Mots Masqués</string>
     <string name="tab_muted_users">Utilisateurs Masqués</string>
-    <string name="tab_replies">Réponses</string>
-    <string name="tab_media">Médias</string>
-    <string name="tab_following">Abonnements</string>
-    <string name="tab_relays">Relais</string>
-    <string name="tab_recent">Récent</string>
-    <string name="tab_earlier">Précédent</string>
-    <string name="tab_pinned">Épinglé</string>
     <string name="tab_new_set">Nouvel Ensemble</string>
     <string name="btn_new_set">+ Nouvel Ensemble</string>
     <string name="tab_favorites">Favoris</string>
@@ -223,15 +185,11 @@
     <string name="cd_back">Retour</string>
     <string name="cd_toggle_theme">Basculer le thème</string>
     <string name="cd_show_qr_code">Afficher le code QR</string>
-    <string name="cd_lightning_address">Adresse Lightning</string>
     <string name="cd_switch_account">Changer de compte</string>
-    <string name="cd_add_account">Ajouter un compte</string>
     <string name="cd_active">Actif</string>
     <string name="cd_seen_on">Vu sur</string>
     <string name="cd_sent_with">Envoyé avec</string>
     <string name="cd_filter_notifications">Filtrer les notifications</string>
-    <string name="filter_all">Tout</string>
-    <string name="filter_zen">Zen</string>
     <string name="filter_replies">Réponses</string>
     <string name="filter_reactions">Réactions</string>
     <string name="filter_zaps">Zaps</string>
@@ -241,10 +199,6 @@
     <string name="filter_dms">Messages privés</string>
     <string name="cd_mute_notifications">Désactiver les notifications</string>
     <string name="cd_unmute_notifications">Réactiver les notifications</string>
-    <string name="cd_reposted">repartagé</string>
-    <string name="cd_private_zap">Zap privé</string>
-    <string name="cd_verified">Vérifié</string>
-    <string name="cd_retry_verification">Réessayer la vérification</string>
     <string name="cd_more_options">Plus d\'options</string>
     <string name="cd_content_warning">Avertissement de contenu</string>
     <string name="cd_reply">Répondre</string>
@@ -260,26 +214,15 @@
     <string name="cd_zaps">Zaps</string>
     <string name="cd_add_to_list">Ajouter à la Liste</string>
     <string name="cd_profile_picture">Photo de profil</string>
-    <string name="cd_following">Abonnements</string>
-    <string name="cd_blocked">Bloqué</string>
-    <string name="cd_dm_relays">Relais de MP</string>
     <string name="cd_attach_media">Joindre des médias</string>
     <string name="cd_send">Envoyer</string>
-    <string name="cd_receive">Recevoir</string>
-    <string name="cd_banner">Bannière</string>
-    <string name="cd_send_message">Envoyer un message</string>
-    <string name="cd_private">Privé</string>
-    <string name="cd_play_video">Lire la vidéo</string>
     <string name="cd_backspace">Retour arrière</string>
     <string name="cd_confirm">Confirmer</string>
     <string name="cd_qr_code">Code QR</string>
     <string name="cd_copy_npub">Copier le npub</string>
     <string name="cd_copy_hex_pubkey">Copier la clé publique hex</string>
     <string name="cd_new_post">Nouveau post</string>
-    <string name="cd_delete">Supprimer</string>
     <string name="cd_add_hashtag">Ajouter un hashtag</string>
-    <string name="cd_change_timeframe">Changer la période</string>
-    <string name="cd_cancel_mining">Annuler le minage</string>
     <string name="cd_hashtag_picker">Sélecteur de hashtags</string>
     <string name="cd_add_relay">Ajouter un relais</string>
     <string name="cd_add_word">Ajouter un mot</string>
@@ -287,25 +230,9 @@
     <string name="cd_upload_banner">Télécharger la bannière</string>
     <string name="cd_remove_relay">Retirer le relais</string>
     <string name="cd_add_new">Ajouter nouveau</string>
-    <string name="cd_create_emoji_set">Créer un Ensemble d\'Émojis</string>
-    <string name="cd_upload_image">Télécharger une image</string>
 
     <!-- Custom Emoji Screen -->
-    <string name="emoji_quick_reactions">Réactions Rapides</string>
-    <string name="emoji_quick_reactions_description">Émojis Unicode affichés dans le sélecteur de réactions</string>
-    <string name="emoji_custom_image_emojis">Émojis Image Personnalisés</string>
-    <string name="emoji_custom_image_description">Émojis image de votre liste d\'émojis (kind 10030)</string>
-    <string name="emoji_available_custom">Émojis Personnalisés Disponibles</string>
-    <string name="emoji_available_description">Tous les émojis personnalisés disponibles dans votre sélecteur de réactions</string>
-    <string name="emoji_manage">Gérer</string>
-    <string name="emoji_remove">Supprimer</string>
-    <string name="emoji_save_removed">Enregistrer (%d supprimés)</string>
-    <string name="emoji_my_sets">Mes Ensembles d\'Émojis</string>
-    <string name="emoji_no_sets_yet">Pas encore d\'ensembles d\'émojis. Appuyez sur + pour en créer un.</string>
     <string name="emoji_add_custom">Ajouter un Émoji Personnalisé</string>
-    <string name="emoji_shortcode">Shortcode</string>
-    <string name="emoji_count_format">%d émojis</string>
-    <string name="emoji_library_title">Bibliothèque d\'Émojis</string>
     <string name="emoji_add_from_keyboard">Ajouter depuis le clavier</string>
     <string name="emoji_add_from_keyboard_hint">Tapez ou collez un émoji</string>
     <string name="emoji_dialog_add">Ajouter</string>
@@ -371,14 +298,9 @@
     <string name="social_stat_qualified_thresh">Qualifiés (seuil)</string>
     <string name="social_stat_relays_covered">Relays couverts</string>
 
-    <string name="cd_preview">Aperçu</string>
-    <string name="cd_check_relay_backups">Vérifier les sauvegardes des relais</string>
-    <string name="cd_copy_address">Copier l\'adresse</string>
     <string name="cd_copy_invoice">Copier la facture</string>
     <string name="cd_invoice_qr_code">Code QR de Facture</string>
-    <string name="cd_lightning_address_qr_code">Code QR de l\'Adresse Lightning</string>
     <string name="cd_refresh_balance">Actualiser le solde</string>
-    <string name="cd_transaction_history">Historique des Transactions</string>
     <string name="cd_add_members">Ajouter des Membres</string>
     <string name="cd_already_added">Déjà ajouté</string>
     <string name="cd_close">Fermer</string>
@@ -407,16 +329,11 @@
     <string name="onboarding_please_wait">Veuillez patienter…</string>
     <string name="onboarding_publishing">Publication…</string>
     <string name="onboarding_satori_logo">Logo Satori</string>
-    <string name="onboarding_follow_all_x">Suivre Tout (%d)</string>
 
     <!-- Zap / Wallet -->
-    <string name="zap_send">Envoyer un Zap</string>
     <string name="zap_sats">sats</string>
-    <string name="zap_quick_amounts">Montants Rapides</string>
     <string name="zap_wallet_not_connected">Portefeuille Non Connecté</string>
     <string name="zap_connect_wallet">Connectez un portefeuille Lightning pour envoyer des zaps.</string>
-    <string name="zap_both_parties_need_dm_relays">Les deux parties ont besoin de relais de MP</string>
-    <string name="zap_x_sats">Zap %d sats</string>
     <string name="zap_failed">Zap Échoué</string>
     <string name="lightning_invoice_pay_now">Payer maintenant</string>
     <string name="lightning_invoice_expired">Expirée</string>
@@ -425,12 +342,7 @@
     <string name="lightning_invoice_btn_pay">Payer</string>
     <string name="lightning_invoice_paid">Payée</string>
     <string name="lightning_payment_failed">Paiement échoué</string>
-    <string name="dm_decrypting">Déchiffrement des messages…</string>
-    <string name="dm_mining">Minage…</string>
-    <string name="dm_peer">Pair</string>
     <string name="dm_you">Vous</string>
-    <string name="dm_inbox">boîte de réception</string>
-    <string name="dm_your_relays">vos relais</string>
 
     <!-- Settings / Interface -->
     <string name="settings_text_size">Taille du Texte</string>
@@ -440,7 +352,6 @@
     <string name="settings_popular_themes">Thèmes</string>
     <string name="settings_choose_color_scheme">Choisir un schéma de couleurs</string>
     <string name="settings_accent_color">Couleur d\'Accent</string>
-    <string name="settings_preview">Aperçu</string>
     <string name="settings_new_notes_button">Bouton Nouvelles Notes</string>
     <string name="settings_hide_new_notes_button">Masquer le bouton nouvelles notes</string>
     <string name="settings_hide_new_notes_description">Masquer le bouton flottant qui apparaît quand de nouvelles notes arrivent</string>
@@ -469,14 +380,10 @@
     <string name="settings_public_key">Clé Publique</string>
     <string name="settings_private_key">Clé Privée</string>
     <string name="settings_public_key_copied">Clé publique copiée</string>
-    <string name="settings_private_key_copied">Clé privée copiée</string>
     <string name="settings_authenticate_view_key">Authentifiez-vous pour voir votre clé privée</string>
     <string name="settings_auth_failed">Échec de l\'authentification : %s</string>
-    <string name="settings_never_share_key">Ne partagez jamais votre clé privée. Toute personne avec votre nsec a le contrôle total de votre compte.</string>
     <string name="settings_muted_words_description">Les notes contenant ces mots seront masquées de votre flux.</string>
     <string name="settings_no_muted_users">Aucun utilisateur masqué</string>
-    <string name="settings_copy_profile_json">Copier le JSON du Profil</string>
-    <string name="settings_profile_json_copied">JSON du profil copié</string>
 
     <!-- Translation (UI for post content translation) -->
     <string name="translate_sensitive_content">Contenu sensible</string>
@@ -490,7 +397,6 @@
     <string name="error_couldnt_connect_relay">Impossible de se connecter au relais</string>
     <string name="error_delete_set_hashtags">Supprimer %s et tous ses hashtags ?</string>
     <string name="error_relay_broadcast">Diffusion de la liste des relais</string>
-    <string name="error_broadcast_failed">Échec de la diffusion</string>
     <string name="error_no_results_found">Aucun résultat trouvé</string>
     <string name="error_search_hint">Rechercher des utilisateurs et des notes sur les relais</string>
     <string name="error_no_notifications">Pas encore de notifications</string>
@@ -512,8 +418,6 @@
     <!-- Dropdown / Menu Options -->
     <string name="menu_add_to_relay_set">Ajouter à l\'Ensemble de Relais</string>
     <string name="menu_select_relay">Sélectionner un Relais</string>
-    <string name="menu_select_list">Sélectionner une Liste</string>
-    <string name="menu_delete_set">Supprimer l\'Ensemble</string>
     <string name="menu_add_search_relay">Ajouter un relais de recherche</string>
 
     <!-- Relay Broadcast -->
@@ -523,22 +427,16 @@
     <string name="broadcast_blocked_relays">Diffuser les Relais Bloqués</string>
 
     <!-- Post Card -->
-    <string name="post_retweeted">repartagé</string>
-    <string name="post_and_others_retweeted">et %d autres ont repartagé</string>
     <string name="post_pow_x">PoW %d</string>
     <string name="post_replying_to">Réponse à %s</string>
-    <string name="post_now_x">Publier maintenant (%ds)</string>
 
     <!-- QR Code Dialog -->
     <string name="qr_npub">npub</string>
     <string name="qr_hex">Hex</string>
 
     <!-- Safety -->
-    <string name="safety_hide_until_restart">Masquer jusqu\'au redémarrage de l\'app</string>
-    <string name="safety_hide_forever">Masquer pour toujours</string>
 
     <!-- Time -->
-    <string name="time_24h">24h</string>
 
     <!-- Profile -->
     <string name="profile_tab_notes">Notes</string>
@@ -549,7 +447,6 @@
     <string name="profile_tab_relays">Relais</string>
     <string name="profile_edit">Modifier le Profil</string>
     <string name="profile_follows_you">Vous suit</string>
-    <string name="profile_copy_json">Copier le Profil JSON</string>
     <string name="profile_add_to_list">Ajouter à la Liste</string>
     <string name="profile_block">Bloquer</string>
     <string name="profile_unblock">Débloquer</string>
@@ -563,16 +460,10 @@
     <string name="profile_discovered_relays">Relais Découverts</string>
     <string name="profile_other_discovered_relays">Autres Relais Découverts</string>
     <string name="profile_pinned">Épinglé</string>
-    <string name="profile_json_copied">Profil JSON copié</string>
     <string name="profile_send_message">Envoyer un message</string>
     <string name="profile_search_notes">Rechercher des notes</string>
 
     <!-- Wallet -->
-    <string name="wallet_connect_wallet">Connecter un Portefeuille</string>
-    <string name="wallet_choose_how">Choisissez comment connecter un portefeuille Lightning pour envoyer et recevoir des sats.</string>
-    <string name="wallet_create_new">Créer un Nouveau Portefeuille</string>
-    <string name="wallet_nwc_description">Connectez un portefeuille Lightning externe utilisant une chaîne de connexion NWC.</string>
-    <string name="wallet_nwc_connection_string">Chaîne de Connexion NWC</string>
     <string name="wallet_connect">Connecter</string>
     <string name="wallet_send">Envoyer</string>
     <string name="wallet_receive">Recevoir</string>
@@ -582,8 +473,6 @@
     <string name="wallet_gallery">Galerie</string>
     <string name="wallet_next">Suivant</string>
     <string name="wallet_scan_qr_code">Scanner Code QR</string>
-    <string name="wallet_camera_permission">Permission caméra requise</string>
-    <string name="wallet_grant_permission">Accorder la Permission</string>
     <string name="wallet_point_camera">Pointez votre caméra vers un code QR de facture ou d\'adresse Lightning</string>
     <string name="wallet_send_to">Envoyer à</string>
     <string name="wallet_resolving">Résolution…</string>
@@ -620,16 +509,13 @@
     <string name="title_join_chat_room">Rejoindre une salle de chat</string>
     <string name="title_create_group">Créer une salle de chat</string>
     <string name="label_relay_url">URL du relais</string>
-    <string name="label_group_id">ID de la salle</string>
     <string name="label_group_name">Nom de la salle</string>
     <string name="action_join">Rejoindre</string>
-    <string name="action_cancel">Annuler</string>
     <string name="action_create">Créer</string>
     <string name="action_join_group">Rejoindre une salle de chat existante</string>
     <string name="action_create_group">Créer une nouvelle salle de chat</string>
     <string name="error_no_chat_rooms">Pas encore de salles de chat</string>
     <string name="error_join_room_hint">Appuyez sur + pour rejoindre ou créer une salle de chat</string>
-    <string name="cd_join_group">Rejoindre la salle de chat</string>
     <string name="cd_new_group_dm">Nouveau message de groupe</string>
     <string name="cd_group_actions">Actions de la salle de chat</string>
     <string name="title_group_detail">Infos sur la salle de chat</string>
@@ -669,7 +555,6 @@
     <string name="local_relay_kind_dms">DMs (1059)</string>
     <string name="local_relay_kind_zaps">Zaps (9735)</string>
     <string name="local_relay_add_kind">Ajouter un type</string>
-    <string name="local_relay_invalid_url">URL de relais local invalide</string>
     <string name="drawer_set_up_wallet">Configurer un portefeuille</string>
     <string name="tor_status_connecting">Connexion : %1$d%%</string>
     <string name="tor_status_error">Erreur : appuyez pour réessayer</string>

@@ -38,10 +38,7 @@
     <string name="title_search">검색</string>
     <string name="title_wallet">지갑</string>
     <string name="title_relay_health">릴레이 상태</string>
-    <string name="title_relay_detail">릴레이 상세</string>
     <string name="title_edit_profile">프로필 수정</string>
-    <string name="title_compose">작성 / 새 게시물</string>
-    <string name="title_reply">답글</string>
     <string name="title_quote">인용</string>
     <string name="title_keys">키</string>
     <string name="title_safety">안전</string>
@@ -49,8 +46,6 @@
     <string name="title_zaps">잽</string>
     <string name="title_interface">인터페이스</string>
     <string name="title_chat">채팅</string>
-    <string name="title_list">리스트</string>
-    <string name="title_community">커뮤니티</string>
 
     <!-- Auth Screen -->
     <string name="auth_sign_up">회원가입</string>
@@ -80,7 +75,6 @@
     <string name="compose_post_now">지금 게시 (%d)</string>
     <string name="compose_replying_to">답글 달기 </string>
     <string name="content_marked_nsfw">NSFW 표시됨</string>
-    <string name="btn_post_now">지금 게시</string>
     <string name="btn_cancel">취소</string>
     <string name="btn_save">저장</string>
     <string name="btn_delete">삭제</string>
@@ -89,13 +83,10 @@
     <string name="btn_remove">제거</string>
     <string name="btn_close">닫기</string>
     <string name="btn_ok">확인</string>
-    <string name="btn_retry">재시도</string>
     <string name="btn_go_to_social_graph">소셜 그래프로 이동</string>
     <string name="btn_go_to_wallet">지갑으로 이동</string>
     <string name="btn_reveal_private_key">개인 키 표시</string>
     <string name="private_key_warning">비밀 키를 누구와도 공유하지 마세요!</string>
-    <string name="btn_connect">연결</string>
-    <string name="btn_scan_qr">QR 스캔</string>
     <string name="btn_skip">건너뛰기</string>
     <string name="btn_follow">팔로우</string>
     <string name="btn_unfollow">언팔로우</string>
@@ -112,22 +103,12 @@
     <string name="btn_hide">숨기기</string>
     <string name="btn_retweet">리포스트</string>
     <string name="btn_vote">투표</string>
-    <string name="btn_anonymous">익명</string>
     <string name="btn_private">비공개</string>
-    <string name="btn_custom">사용자 정의</string>
     <string name="btn_done">완료</string>
-    <string name="btn_edit">편집</string>
-    <string name="btn_add_preset">프리셋 추가</string>
-    <string name="btn_paste">붙여넣기</string>
     <string name="btn_clear">지우기</string>
     <string name="btn_load_more">더 보기</string>
-    <string name="btn_try_anyway">그래도 시도</string>
-    <string name="btn_reconnect">재연결</string>
     <string name="btn_gallery">갤러리</string>
     <string name="btn_go">이동</string>
-    <string name="btn_send">보내기</string>
-    <string name="btn_receive">받기</string>
-    <string name="btn_next">다음</string>
     <string name="btn_logout">로그아웃</string>
     <string name="btn_use_as_feed">피드로 사용</string>
     <string name="btn_follow_all_members">전체 멤버 팔로우</string>
@@ -137,7 +118,6 @@
     <string name="btn_undo">실행 취소</string>
 
     <!-- Placeholders / Labels -->
-    <string name="placeholder_whats_on_your_mind">무슨 생각을 하고 있나요?</string>
     <string name="placeholder_new_set_name">새 세트 이름</string>
     <string name="placeholder_set_name">세트 이름</string>
     <string name="placeholder_hashtag">해시태그</string>
@@ -150,19 +130,10 @@
     <string name="placeholder_nip05">NIP-05 (예: user@domain.com)</string>
     <string name="placeholder_lightning_address">라이트닝 주소</string>
     <string name="placeholder_relay_url">wss://</string>
-    <string name="placeholder_search_users_notes">사용자와 노트 검색</string>
     <string name="placeholder_search_relay">릴레이 검색</string>
     <string name="placeholder_add_relay">wss://relay.example.com</string>
     <string name="placeholder_message">메시지…</string>
     <string name="placeholder_relay_example">relay.example.com</string>
-    <string name="placeholder_option_x">옵션 %d</string>
-    <string name="placeholder_add_option">+ 옵션 추가</string>
-    <string name="placeholder_nwc_connection">NWC 연결 문자열</string>
-    <string name="placeholder_nwc_url">nostr+walletconnect://…</string>
-    <string name="placeholder_lightning_or_invoice">라이트닝 주소 또는 인보이스</string>
-    <string name="placeholder_user_domain">user@domain.com 또는 lnbc…</string>
-    <string name="placeholder_amount_sats">금액 (사츠)</string>
-    <string name="placeholder_message_optional">메시지 (선택)</string>
     <string name="placeholder_new_list_name">새 리스트 이름</string>
     <string name="placeholder_add_word_phrase">단어 또는 문구 추가</string>
     <string name="placeholder_filter_by_name">이름으로 필터</string>
@@ -170,7 +141,6 @@
     <string name="placeholder_or_add_npub">또는 npub/hex로 추가:</string>
     <string name="placeholder_to">받는 사람</string>
     <string name="placeholder_network">네트워크</string>
-    <string name="placeholder_total_spent">총 지출</string>
 
     <!-- Relay Permissions -->
     <string name="relay_read">읽기</string>
@@ -195,19 +165,11 @@
     <string name="tab_list">리스트</string>
     <string name="tab_hashtags">해시태그</string>
     <string name="interests">관심사</string>
-    <string name="loading_interest_sets">관심사 세트 로딩 중…</string>
     <string name="no_interest_sets">아직 관심사 세트가 없습니다. 아래에서 만들거나 피드 페이지에서 해시태그를 팔로우하세요.</string>
     <string name="no_hashtags_yet">아직 해시태그 없음</string>
     <string name="delete_set">세트 삭제</string>
     <string name="tab_muted_words">음소거 단어</string>
     <string name="tab_muted_users">음소거 사용자</string>
-    <string name="tab_replies">답글</string>
-    <string name="tab_media">미디어</string>
-    <string name="tab_following">팔로잉</string>
-    <string name="tab_relays">릴레이</string>
-    <string name="tab_recent">최근</string>
-    <string name="tab_earlier">이전</string>
-    <string name="tab_pinned">고정됨</string>
     <string name="tab_new_set">새 세트</string>
     <string name="btn_new_set">+ 새 세트</string>
     <string name="tab_favorites">즐겨찾기</string>
@@ -223,15 +185,11 @@
     <string name="cd_back">뒤로</string>
     <string name="cd_toggle_theme">테마 전환</string>
     <string name="cd_show_qr_code">QR 코드 표시</string>
-    <string name="cd_lightning_address">라이트닝 주소</string>
     <string name="cd_switch_account">계정 전환</string>
-    <string name="cd_add_account">계정 추가</string>
     <string name="cd_active">활성</string>
     <string name="cd_seen_on">에서 봄</string>
     <string name="cd_sent_with">(으)로 전송</string>
     <string name="cd_filter_notifications">알림 필터</string>
-    <string name="filter_all">전체</string>
-    <string name="filter_zen">젠</string>
     <string name="filter_replies">답글</string>
     <string name="filter_reactions">리액션</string>
     <string name="filter_zaps">잽</string>
@@ -241,10 +199,6 @@
     <string name="filter_dms">메시지</string>
     <string name="cd_mute_notifications">알림 음소거</string>
     <string name="cd_unmute_notifications">알림 음소거 해제</string>
-    <string name="cd_reposted">리포스트됨</string>
-    <string name="cd_private_zap">비공개 잽</string>
-    <string name="cd_verified">인증됨</string>
-    <string name="cd_retry_verification">인증 재시도</string>
     <string name="cd_more_options">더 많은 옵션</string>
     <string name="cd_content_warning">콘텐츠 경고</string>
     <string name="cd_reply">답글</string>
@@ -260,26 +214,15 @@
     <string name="cd_zaps">잽</string>
     <string name="cd_add_to_list">리스트에 추가</string>
     <string name="cd_profile_picture">프로필 사진</string>
-    <string name="cd_following">팔로잉</string>
-    <string name="cd_blocked">차단됨</string>
-    <string name="cd_dm_relays">DM 릴레이</string>
     <string name="cd_attach_media">미디어 첨부</string>
     <string name="cd_send">보내기</string>
-    <string name="cd_receive">받기</string>
-    <string name="cd_banner">배너</string>
-    <string name="cd_send_message">메시지 보내기</string>
-    <string name="cd_private">비공개</string>
-    <string name="cd_play_video">비디오 재생</string>
     <string name="cd_backspace">백스페이스</string>
     <string name="cd_confirm">확인</string>
     <string name="cd_qr_code">QR 코드</string>
     <string name="cd_copy_npub">npub 복사</string>
     <string name="cd_copy_hex_pubkey">Hex 공개키 복사</string>
     <string name="cd_new_post">새 게시물</string>
-    <string name="cd_delete">삭제</string>
     <string name="cd_add_hashtag">해시태그 추가</string>
-    <string name="cd_change_timeframe">시간대 변경</string>
-    <string name="cd_cancel_mining">마이닝 취소</string>
     <string name="cd_hashtag_picker">해시태그 선택</string>
     <string name="cd_add_relay">릴레이 추가</string>
     <string name="cd_add_word">단어 추가</string>
@@ -287,25 +230,9 @@
     <string name="cd_upload_banner">배너 업로드</string>
     <string name="cd_remove_relay">릴레이 제거</string>
     <string name="cd_add_new">새로 추가</string>
-    <string name="cd_create_emoji_set">이모지 세트 만들기</string>
-    <string name="cd_upload_image">이미지 업로드</string>
 
     <!-- Custom Emoji Screen -->
-    <string name="emoji_quick_reactions">빠른 반응</string>
-    <string name="emoji_quick_reactions_description">반응 선택기에 표시되는 유니코드 이모지</string>
-    <string name="emoji_custom_image_emojis">커스텀 이미지 이모지</string>
-    <string name="emoji_custom_image_description">이모지 목록의 이미지 이모지 (kind 10030)</string>
-    <string name="emoji_available_custom">사용 가능한 커스텀 이모지</string>
-    <string name="emoji_available_description">반응 선택기에서 사용할 수 있는 모든 커스텀 이모지</string>
-    <string name="emoji_manage">관리</string>
-    <string name="emoji_remove">제거</string>
-    <string name="emoji_save_removed">저장 (%d개 제거됨)</string>
-    <string name="emoji_my_sets">내 이모지 세트</string>
-    <string name="emoji_no_sets_yet">아직 이모지 세트가 없습니다. +를 눌러 생성하세요.</string>
     <string name="emoji_add_custom">커스텀 이모지 추가</string>
-    <string name="emoji_shortcode">쇼트코드</string>
-    <string name="emoji_count_format">%d개의 이모지</string>
-    <string name="emoji_library_title">이모지 라이브러리</string>
     <string name="emoji_add_from_keyboard">키보드에서 추가</string>
     <string name="emoji_add_from_keyboard_hint">이모지를 입력하거나 붙여넣기</string>
     <string name="emoji_dialog_add">추가</string>
@@ -371,14 +298,9 @@
     <string name="social_stat_qualified_thresh">적합 (임계값)</string>
     <string name="social_stat_relays_covered">커버된 릴레이</string>
 
-    <string name="cd_preview">미리보기</string>
-    <string name="cd_check_relay_backups">릴레이 백업 확인</string>
-    <string name="cd_copy_address">주소 복사</string>
     <string name="cd_copy_invoice">인보이스 복사</string>
     <string name="cd_invoice_qr_code">인보이스 QR 코드</string>
-    <string name="cd_lightning_address_qr_code">라이트닝 주소 QR 코드</string>
     <string name="cd_refresh_balance">잔액 새로고침</string>
-    <string name="cd_transaction_history">거래 내역</string>
     <string name="cd_add_members">멤버 추가</string>
     <string name="cd_already_added">이미 추가됨</string>
     <string name="cd_close">닫기</string>
@@ -407,16 +329,11 @@
     <string name="onboarding_please_wait">잠시만 기다려주세요…</string>
     <string name="onboarding_publishing">게시 중…</string>
     <string name="onboarding_satori_logo">Satori 로고</string>
-    <string name="onboarding_follow_all_x">전체 팔로우 (%d)</string>
 
     <!-- Zap / Wallet -->
-    <string name="zap_send">잽 보내기</string>
     <string name="zap_sats">사츠</string>
-    <string name="zap_quick_amounts">빠른 금액</string>
     <string name="zap_wallet_not_connected">지갑 미연결</string>
     <string name="zap_connect_wallet">잽을 보내려면 라이트닝 지갑을 연결하세요.</string>
-    <string name="zap_both_parties_need_dm_relays">양쪽 모두 DM 릴레이 필요</string>
-    <string name="zap_x_sats">%d 사츠 잽</string>
     <string name="zap_failed">잽 실패</string>
     <string name="lightning_invoice_pay_now">지금 결제</string>
     <string name="lightning_invoice_expired">만료됨</string>
@@ -425,12 +342,7 @@
     <string name="lightning_invoice_btn_pay">결제</string>
     <string name="lightning_invoice_paid">결제 완료</string>
     <string name="lightning_payment_failed">결제 실패</string>
-    <string name="dm_decrypting">메시지 복호화 중…</string>
-    <string name="dm_mining">마이닝 중…</string>
-    <string name="dm_peer">피어</string>
     <string name="dm_you">당신</string>
-    <string name="dm_inbox">받은 편지함</string>
-    <string name="dm_your_relays">당신의 릴레이</string>
 
     <!-- Settings / Interface -->
     <string name="settings_text_size">텍스트 크기</string>
@@ -440,7 +352,6 @@
     <string name="settings_popular_themes">테마</string>
     <string name="settings_choose_color_scheme">색상 조합 선택</string>
     <string name="settings_accent_color">강조 색상</string>
-    <string name="settings_preview">미리보기</string>
     <string name="settings_new_notes_button">새 노트 버튼</string>
     <string name="settings_hide_new_notes_button">새 노트 버튼 숨기기</string>
     <string name="settings_hide_new_notes_description">새 노트가 도착했을 때 나타나는 플로팅 버튼 숨기기</string>
@@ -467,14 +378,10 @@
     <string name="settings_public_key">공개키</string>
     <string name="settings_private_key">개인키</string>
     <string name="settings_public_key_copied">공개키 복사됨</string>
-    <string name="settings_private_key_copied">개인키 복사됨</string>
     <string name="settings_authenticate_view_key">개인키를 보려면 인증하세요</string>
     <string name="settings_auth_failed">인증 실패: %s</string>
-    <string name="settings_never_share_key">개인키를 절대 공유하지 마세요. nsec을 가진 사람은 계정을 완전히 제어할 수 있습니다.</string>
     <string name="settings_muted_words_description">이러한 단어가 포함된 노트는 피드에서 숨겨집니다.</string>
     <string name="settings_no_muted_users">음소거된 사용자 없음</string>
-    <string name="settings_copy_profile_json">프로필 JSON 복사</string>
-    <string name="settings_profile_json_copied">프로필 JSON 복사됨</string>
 
     <!-- Translation (UI for post content translation) -->
     <string name="translate_sensitive_content">민감한 콘텐츠</string>
@@ -500,7 +407,6 @@
     <string name="error_couldnt_connect_relay">릴레이에 연결할 수 없습니다</string>
     <string name="error_delete_set_hashtags">%s과 모든 해시태그를 삭제하시겠습니까?</string>
     <string name="error_relay_broadcast">릴레이 목록 브로드캐스트</string>
-    <string name="error_broadcast_failed">브로드캐스트 실패</string>
     <string name="error_no_results_found">결과 없음</string>
     <string name="error_search_hint">릴레이에서 사용자 및 노트 검색</string>
     <string name="error_no_notifications">아직 알림 없음</string>
@@ -510,8 +416,6 @@
     <!-- Dropdown / Menu Options -->
     <string name="menu_add_to_relay_set">릴레이 세트에 추가</string>
     <string name="menu_select_relay">릴레이 선택</string>
-    <string name="menu_select_list">리스트 선택</string>
-    <string name="menu_delete_set">세트 삭제</string>
     <string name="menu_add_search_relay">검색 릴레이 추가</string>
 
     <!-- Relay Broadcast -->
@@ -521,22 +425,16 @@
     <string name="broadcast_blocked_relays">차단된 릴레이 브로드캐스트</string>
 
     <!-- Post Card -->
-    <string name="post_retweeted">리포스트됨</string>
-    <string name="post_and_others_retweeted">외 %d명이 리포스트함</string>
     <string name="post_pow_x">PoW %d</string>
     <string name="post_replying_to">%s에게 답글</string>
-    <string name="post_now_x">지금 게시 (%d초)</string>
 
     <!-- QR Code Dialog -->
     <string name="qr_npub">npub</string>
     <string name="qr_hex">Hex</string>
 
     <!-- Safety -->
-    <string name="safety_hide_until_restart">앱 재시작까지 숨기기</string>
-    <string name="safety_hide_forever">영구히 숨기기</string>
 
     <!-- Time -->
-    <string name="time_24h">24시간</string>
 
     <!-- Profile -->
     <string name="profile_tab_notes">노트</string>
@@ -547,7 +445,6 @@
     <string name="profile_tab_relays">릴레이</string>
     <string name="profile_edit">프로필 수정</string>
     <string name="profile_follows_you">팔로우함</string>
-    <string name="profile_copy_json">프로필 JSON 복사</string>
     <string name="profile_add_to_list">리스트에 추가</string>
     <string name="profile_block">차단</string>
     <string name="profile_unblock">차단 해제</string>
@@ -561,16 +458,10 @@
     <string name="profile_discovered_relays">발견된 릴레이</string>
     <string name="profile_other_discovered_relays">기타 발견된 릴레이</string>
     <string name="profile_pinned">고정됨</string>
-    <string name="profile_json_copied">프로필 JSON이 복사됨</string>
     <string name="profile_send_message">메시지 보내기</string>
     <string name="profile_search_notes">노트 검색</string>
 
     <!-- Wallet -->
-    <string name="wallet_connect_wallet">지갑 연결</string>
-    <string name="wallet_choose_how">사트를 보내고 받기 위한 라이트닝 지갑 연결 방법을 선택하세요.</string>
-    <string name="wallet_create_new">새 지갑 만들기</string>
-    <string name="wallet_nwc_description">NWC 연결 문자열을 사용하여 외부 라이트닝 지갑을 연결합니다.</string>
-    <string name="wallet_nwc_connection_string">NWC 연결 문자열</string>
     <string name="wallet_connect">연결</string>
     <string name="wallet_send">보내기</string>
     <string name="wallet_receive">받기</string>
@@ -580,8 +471,6 @@
     <string name="wallet_gallery">갤러리</string>
     <string name="wallet_next">다음</string>
     <string name="wallet_scan_qr_code">QR 코드 스캔</string>
-    <string name="wallet_camera_permission">카메라 권한 필요</string>
-    <string name="wallet_grant_permission">권한 부여</string>
     <string name="wallet_point_camera">라이트닝 인보이스 또는 주소 QR 코드에 카메라를 겨누세요</string>
     <string name="wallet_send_to">보내기 대상</string>
     <string name="wallet_resolving">해석 중…</string>
@@ -618,16 +507,13 @@
     <string name="title_join_chat_room">채팅방 참여</string>
     <string name="title_create_group">채팅방 만들기</string>
     <string name="label_relay_url">릴레이 URL</string>
-    <string name="label_group_id">방 ID</string>
     <string name="label_group_name">방 이름</string>
     <string name="action_join">참여</string>
-    <string name="action_cancel">취소</string>
     <string name="action_create">만들기</string>
     <string name="action_join_group">기존 채팅방 참여</string>
     <string name="action_create_group">새 채팅방 만들기</string>
     <string name="error_no_chat_rooms">아직 채팅방이 없습니다</string>
     <string name="error_join_room_hint">+를 눌러 채팅방에 참여하거나 만드세요</string>
-    <string name="cd_join_group">채팅방 참여</string>
     <string name="cd_new_group_dm">새 그룹 DM</string>
     <string name="cd_group_actions">채팅방 작업</string>
     <string name="title_group_detail">채팅방 정보</string>
@@ -667,7 +553,6 @@
     <string name="local_relay_kind_dms">DM (1059)</string>
     <string name="local_relay_kind_zaps">Zap (9735)</string>
     <string name="local_relay_add_kind">종류 추가</string>
-    <string name="local_relay_invalid_url">잘못된 로컬 릴레이 URL</string>
     <string name="drawer_set_up_wallet">지갑 설정</string>
     <string name="tor_status_connecting">연결 중: %1$d%%</string>
     <string name="tor_status_error">오류: 탭하여 다시 시도</string>
