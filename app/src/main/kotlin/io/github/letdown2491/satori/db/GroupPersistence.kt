@@ -32,11 +32,33 @@ class GroupPersistence {
                     delay(200)
                     while (true) { val next = msgChannel.tryReceive().getOrNull() ?: break; batch.add(next) }
                 }
-                try { msgBox.put(batch) } catch (e: Exception) {
+                try { write(batch) } catch (e: Exception) {
                     Log.w("GroupPersistence", "msg batch write failed: ${e.message}")
                 }
                 batch.clear()
             }
+        }
+    }
+
+    /**
+     * Saves the messages that aren't saved yet. A message ID is unique in the box, so one message
+     * a relay sent again would otherwise fail the whole batch. Each room then keeps only its
+     * newest [KEEP_PER_ROOM] messages.
+     */
+    private fun write(batch: List<GroupMessageEntity>) {
+        val ids = batch.map { it.eventId }.distinct().toTypedArray()
+        val stored = msgBox.query(GroupMessageEntity_.eventId.oneOf(ids, io.objectbox.query.QueryBuilder.StringOrder.CASE_SENSITIVE))
+            .build().use { q -> q.find().mapTo(HashSet()) { it.eventId } }
+        val fresh = newMessagesOnly(batch, stored)
+        if (fresh.isEmpty()) return
+        msgBox.put(fresh)
+        for (roomKey in fresh.mapTo(HashSet()) { it.roomKey }) {
+            msgBox.query(GroupMessageEntity_.roomKey.equal(roomKey))
+                .orderDesc(GroupMessageEntity_.createdAt)
+                .build().use { q ->
+                    val extra = q.count() - KEEP_PER_ROOM
+                    if (extra > 0) msgBox.remove(q.find(KEEP_PER_ROOM, extra))
+                }
         }
     }
 
@@ -62,9 +84,11 @@ class GroupPersistence {
             val metaEntities = metaBox.query(GroupMetaEntity_.ownerPubkey.equal(ownerPubkey))
                 .build().use { it.find() }
             metaEntities.map { meta ->
+                // The newest messages, shown oldest first.
                 val msgEntities = msgBox.query(GroupMessageEntity_.roomKey.equal(meta.roomKey))
-                    .order(GroupMessageEntity_.createdAt)
-                    .build().use { it.find(0, 200L) }
+                    .orderDesc(GroupMessageEntity_.createdAt)
+                    .build().use { it.find(0, LOAD_PER_ROOM) }
+                    .asReversed()
                 val messages = msgEntities.map { msg ->
                     GroupMessage(
                         id = msg.eventId,
@@ -153,5 +177,20 @@ class GroupPersistence {
                 Log.w("GroupPersistence", "deleteRoom failed: ${e.message}")
             }
         }
+    }
+
+    companion object {
+        /** Messages loaded for each room at startup. */
+        const val LOAD_PER_ROOM = 200L
+        /** Messages kept on the phone for each room. */
+        const val KEEP_PER_ROOM = 1000L
+
+        /**
+         * The messages in [batch] to save: one per ID, leaving out IDs already [stored]. A message
+         * saved under another account's copy of the same group stays with that account, because
+         * an ID can only be saved once.
+         */
+        internal fun newMessagesOnly(batch: List<GroupMessageEntity>, stored: Set<String>): List<GroupMessageEntity> =
+            batch.distinctBy { it.eventId }.filter { it.eventId !in stored }
     }
 }

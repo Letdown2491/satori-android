@@ -75,8 +75,10 @@ class DmPersistence : DmStore {
                     }
                 }
                 try {
-                    // Resolve existing dbIds so puts are upserts (preserve identity per ownerPlusGiftWrap)
-                    val resolved = batch.map { entity ->
+                    // Resolve existing dbIds so puts are upserts (preserve identity per ownerPlusGiftWrap).
+                    // Only the last update of a message in this batch is kept: two new copies of one
+                    // message would break the unique key and fail the whole batch.
+                    val resolved = batch.asReversed().distinctBy { it.ownerPlusGiftWrap }.asReversed().map { entity ->
                         val existingId = box.query(DmMessageEntity_.ownerPlusGiftWrap.equal(entity.ownerPlusGiftWrap))
                             .build().use { it.findFirst()?.dbId ?: 0L }
                         entity.copy(dbId = existingId)
