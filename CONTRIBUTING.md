@@ -4,7 +4,7 @@ Thanks for helping! For larger changes, please [open an issue](https://github.co
 
 ## Build the app
 
-You need JDK 17 and Android SDK 35. Use a 64-bit ARM (arm64-v8a) phone or emulator.
+You need JDK 21 and Android SDK 37 (platform 37.2). Use a 64-bit ARM (arm64-v8a) phone or emulator.
 
 ```bash
 git clone https://github.com/Letdown2491/satori-android.git
