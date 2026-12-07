@@ -364,7 +364,7 @@ class DmRepository(
      */
     fun initConversation(convKey: String, participants: List<String>) {
         synchronized(lock) {
-            conversations.getOrPut(convKey) { mutableListOf() }
+            conversations.putIfAbsent(convKey, mutableListOf())
             conversationParticipants[convKey] = participants
         }
         updateConversationList()

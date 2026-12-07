@@ -278,7 +278,7 @@ fun ZapDialog(
             }
         }
         delay(450)
-        runCatching { amountFocusRequester.requestFocus() }
+        try { amountFocusRequester.requestFocus() } catch (_: IllegalStateException) {}
     }
 
     val effectiveAmount: Long = if (isCustom) {
@@ -367,7 +367,7 @@ fun ZapDialog(
                     }
                     if (!recipientProfile.lud16.isNullOrBlank()) {
                         IconButton(onClick = {
-                            clipboard.setText(AnnotatedString(recipientProfile.lud16!!))
+                            clipboard.setText(AnnotatedString(recipientProfile.lud16))
                         }) {
                             Icon(
                                 Icons.Filled.ContentCopy,
@@ -487,7 +487,7 @@ fun ZapDialog(
                             // Re-seed and select-all so first keystroke replaces.
                             seedCustomAmount(customAmount) { customAmountTfv = it }
                         }
-                        runCatching { amountFocusRequester.requestFocus() }
+                        try { amountFocusRequester.requestFocus() } catch (_: IllegalStateException) {}
                     },
                     onPlusClick = {
                         // Save the current custom amount as a new preset

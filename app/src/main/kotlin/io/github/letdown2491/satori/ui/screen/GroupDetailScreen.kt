@@ -597,7 +597,7 @@ private fun GroupHeader(room: GroupRoom?) {
         if (!metadata?.about.isNullOrEmpty()) {
             Spacer(Modifier.height(4.dp))
             Text(
-                text = metadata!!.about!!,
+                text = metadata.about,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp)

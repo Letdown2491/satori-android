@@ -23,7 +23,8 @@ object OutgoingGuard {
     fun allows(message: String): Boolean {
         val pubkey = blocked ?: return true
         if (!message.contains(pubkey, ignoreCase = true)) return true
-        runCatching { Log.w("OutgoingGuard", "Dropped a relay message that named the signed-in account") }
+        // Log isn't available in unit tests.
+        try { Log.w("OutgoingGuard", "Dropped a relay message that named the signed-in account") } catch (_: RuntimeException) {}
         return false
     }
 }

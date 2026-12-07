@@ -1,6 +1,6 @@
 [versions]
-kotlin = "2.0.21"
-agp = "8.13.2"
+kotlin = "2.5.0"
+agp = "9.5.3"
 compose-bom = "2024.12.01"
 okhttp = "4.12.0"
 kotlinx-serialization = "1.7.3"
@@ -19,7 +19,7 @@ profileinstaller = "1.4.1"
 splashscreen = "1.0.1"
 zxing = "3.5.3"
 camerax = "1.4.1"
-objectbox = "5.2.0"
+objectbox = "5.4.2"
 # 2.4.x is the newest kmp-tor line compiled with Kotlin 2.1 — 2.5.0+ requires
 # Kotlin 2.2 metadata, unreadable by this project's Kotlin 2.0.21.
 kmp-tor-runtime = "2.4.0"
@@ -74,7 +74,8 @@ kmp-tor-resource-exec = { group = "io.matthewnelson.kmp-tor", name = "resource-e
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+# ObjectBox generates its code with kapt. Built-in Kotlin in AGP 9 needs this plugin for kapt.
+legacy-kapt = { id = "com.android.legacy-kapt", version.ref = "agp" }
 objectbox = { id = "io.objectbox", version.ref = "objectbox" }

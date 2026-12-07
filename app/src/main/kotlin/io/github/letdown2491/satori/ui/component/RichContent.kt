@@ -354,9 +354,9 @@ internal fun parseContent(content: String, emojiMap: Map<String, String> = empty
             val ext = if (url.startsWith(BlossomUri.SCHEME, ignoreCase = true)) BlossomUri.parse(url)?.ext
                 else url.substringAfterLast('.').substringBefore('?').lowercase()
             when {
-                imetaMime == "image" -> segments.add(ContentSegment.ImageSegment(meta!!))
-                imetaMime == "video" -> segments.add(ContentSegment.VideoSegment(meta!!))
-                imetaMime == "audio" -> segments.add(ContentSegment.AudioSegment(meta!!))
+                imetaMime == "image" -> segments.add(ContentSegment.ImageSegment(meta))
+                imetaMime == "video" -> segments.add(ContentSegment.VideoSegment(meta))
+                imetaMime == "audio" -> segments.add(ContentSegment.AudioSegment(meta))
                 ext in imageExtensions -> segments.add(ContentSegment.ImageSegment(meta ?: MediaMeta(url)))
                 ext in videoExtensions -> segments.add(ContentSegment.VideoSegment(meta ?: MediaMeta(url)))
                 ext in audioExtensions -> segments.add(ContentSegment.AudioSegment(meta ?: MediaMeta(url)))

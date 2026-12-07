@@ -110,7 +110,7 @@ class NotificationRepository(
                 delay(16)
                 val wait = rebuildThrottle.waitBefore(System.currentTimeMillis())
                 if (wait > 0) delay(wait)
-                while (rebuildSignals.tryReceive().isSuccess) Unit
+                while (rebuildSignals.tryReceive().isSuccess) { /* drain */ }
                 rebuildThrottle.ran(System.currentTimeMillis())
                 rebuildSortedList()
             }

@@ -24,7 +24,7 @@ class Nip57HttpTest {
     private val open = mutableListOf<Socket>()
 
     @After fun close() {
-        open.forEach { runCatching { it.close() } }
+        open.forEach { conn -> try { conn.close() } catch (_: Exception) {} }
         server.close()
     }
 

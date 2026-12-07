@@ -176,7 +176,8 @@ fun FullScreenVideoPlayer(
     }
 }
 
-private fun Context.findActivity(): Activity? {
+/** The activity this context belongs to, if any. */
+internal fun Context.findActivity(): Activity? {
     var ctx = this
     while (ctx is ContextWrapper) {
         if (ctx is Activity) return ctx

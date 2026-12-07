@@ -288,7 +288,6 @@ private fun RelayHealthItem(
                             color = when (relay.relayType) {
                                 RelayType.DM -> MaterialTheme.colorScheme.surfaceVariant
                                 RelayType.EPHEMERAL -> MaterialTheme.colorScheme.surfaceVariant
-                                else -> Color.Transparent
                             }
                         ) {
                             Text(

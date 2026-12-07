@@ -342,7 +342,7 @@ class EventRouter(
                 repostedEvent == null || repostedEvent.pubkey != myPubkey
             }
             if (isNotifEligible && !isRepostOfOther) {
-                notifRepo.addEvent(event, myPubkey!!, source = subscriptionId)
+                notifRepo.addEvent(event, myPubkey, source = subscriptionId)
                 if (eventRepo.getProfileData(event.pubkey) == null) {
                     metadataFetcher.addToPendingProfiles(event.pubkey)
                 }

@@ -163,7 +163,7 @@ fun SatoriDrawerContent(
             Spacer(Modifier.height(2.dp))
             if (!profile?.nip05.isNullOrBlank()) {
                 Text(
-                    text = profile!!.nip05!!,
+                    text = profile.nip05,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

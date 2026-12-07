@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.ui.component.findActivity
 import androidx.compose.ui.graphics.luminance
 import android.app.Activity
 import android.app.Application
@@ -162,6 +163,7 @@ fun InterfaceScreen(
                 )
             }
 
+            val activity = LocalContext.current.findActivity()
             if (languagesExpanded) {
                 Spacer(Modifier.height(8.dp))
                 LocaleRepository.supportedLanguages.forEach { language ->
@@ -173,10 +175,8 @@ fun InterfaceScreen(
                                 interfacePrefs.setLanguage(language.code)
                                 LocaleRepository.applyLanguage(application, language.code)
                                 languagesExpanded = false
-                                (application as? android.app.Activity)?.let { activity ->
-                                    activity.finish()
-                                    activity.startActivity(activity.intent)
-                                }
+                                // Recreate the screen so it reads strings in the new language.
+                                activity?.recreate()
                             }
                             .padding(vertical = 12.dp, horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically

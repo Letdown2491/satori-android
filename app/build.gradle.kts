@@ -2,9 +2,9 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.legacy.kapt)
     alias(libs.plugins.objectbox)
 }
 
@@ -87,10 +87,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     packaging {
         // Direct-APK distribution only (Zapstore/GitHub): compressed native libs give the
         // smallest download (44MB vs 82MB measured on 1.0.0 vs 1.0.2). The uncompressed
@@ -104,6 +100,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 }
 

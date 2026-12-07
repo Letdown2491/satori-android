@@ -144,7 +144,7 @@ private fun DraftItem(
                 )
                 if (!userProfile?.nip05.isNullOrBlank()) {
                     Text(
-                        text = userProfile!!.nip05!!,
+                        text = userProfile.nip05,
                         style = MaterialTheme.typography.bodySmall,
                         color = SatoriThemeColors.linkColor,
                         maxLines = 1,

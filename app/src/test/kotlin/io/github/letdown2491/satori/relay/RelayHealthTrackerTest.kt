@@ -37,7 +37,7 @@ class RelayHealthTrackerTest {
         }
 
         // android.util.Log isn't available in unit tests, so the log line at the end throws
-        runCatching { tracker.onServerError("wss://broken.example", 503) }
+        try { tracker.onServerError("wss://broken.example", 503) } catch (_: RuntimeException) {}
 
         assertEquals(1, calls)
         assertTrue("The tracker was locked during the callback", otherThreadFinished)

@@ -743,11 +743,11 @@ class FeedSubscriptionManager(
                         when (latest.type) {
                             ConsoleLogType.CONN_FAILURE -> {
                                 _relayFeedStatus.value = RelayFeedStatus.ConnectionFailed(
-                                    latest.message ?: "Connection failed"
+                                    latest.message
                                 )
                             }
                             ConsoleLogType.NOTICE -> {
-                                val msg = latest.message?.lowercase() ?: ""
+                                val msg = latest.message.lowercase()
                                 if ("rate" in msg || "throttle" in msg || "slow down" in msg || "too many" in msg) {
                                     _relayFeedStatus.value = RelayFeedStatus.RateLimited
                                 }
@@ -1154,7 +1154,6 @@ class FeedSubscriptionManager(
                     setFeedType(FeedType.LIST)
                 }
             }
-            else -> {}
         }
     }
 }

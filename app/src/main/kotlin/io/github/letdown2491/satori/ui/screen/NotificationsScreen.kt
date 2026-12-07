@@ -1533,14 +1533,14 @@ private fun ReferencedNotePostCard(
                     7, 6 -> {
                         val refId = event.tags.lastOrNull { it.size >= 2 && it[0] == "e" }?.get(1)
                         if (refId != null) {
-                            val ref = params.eventRepo?.getEvent(refId)
+                            val ref = params.eventRepo.getEvent(refId)
                             if (ref != null) Nip10.getRootId(ref) ?: refId else refId
                         } else event.id
                     }
                     9735 -> {
                         val refId = event.tags.firstOrNull { it.size >= 2 && it[0] == "e" }?.get(1)
                         if (refId != null) {
-                            val ref = params.eventRepo?.getEvent(refId)
+                            val ref = params.eventRepo.getEvent(refId)
                             if (ref != null) Nip10.getRootId(ref) ?: refId else refId
                         } else event.id
                     }

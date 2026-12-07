@@ -403,7 +403,7 @@ private fun RelayHeader(
         if (!info?.description.isNullOrBlank()) {
             Spacer(Modifier.height(12.dp))
             Text(
-                text = info!!.description!!,
+                text = info.description,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth()
@@ -431,7 +431,7 @@ private fun OperatorRow(
 ) {
     val clickable = info?.pubkey != null && onOperatorClick != null
     Surface(
-        onClick = { if (clickable) onOperatorClick!!(info!!.pubkey!!) },
+        onClick = { if (clickable) onOperatorClick(info.pubkey) },
         enabled = clickable,
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,

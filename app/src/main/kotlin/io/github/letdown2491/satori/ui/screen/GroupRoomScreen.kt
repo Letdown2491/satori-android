@@ -1677,7 +1677,7 @@ private fun GroupMessageBubble(
                             enabled = true,
                             onClick = {
                                 showActionsSheet = false
-                                onFollowAuthor?.invoke(message.senderPubkey)
+                                onFollowAuthor(message.senderPubkey)
                             },
                             icon = {
                                 Icon(Icons.Outlined.PersonAdd, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
@@ -1691,7 +1691,7 @@ private fun GroupMessageBubble(
                             enabled = true,
                             onClick = {
                                 showActionsSheet = false
-                                onBlockAuthor?.invoke(message.senderPubkey)
+                                onBlockAuthor(message.senderPubkey)
                             },
                             icon = {
                                 Icon(Icons.Outlined.Block, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))

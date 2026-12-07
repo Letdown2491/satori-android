@@ -101,7 +101,9 @@ object HttpClientFactory {
             // loopbackClient intentionally survives — never proxied, can't leak
         }
         thread(name = "tor-client-shutdown") {
-            old.forEach { runCatching { safeShutdownClient(it) } }
+            old.forEach { client ->
+            try { safeShutdownClient(client) } catch (_: Exception) {}
+        }
         }
     }
 

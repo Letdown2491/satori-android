@@ -28,11 +28,11 @@ class TorDownloadTest {
     @Before fun start() {
         target = File(folder.root, "avatar").apply { writeText("old") }
         thread(isDaemon = true) {
-            runCatching {
+            ignoreClosed {
                 while (true) web.accept().use { socket ->
                     webReached.countDown()
                     val lines = socket.getInputStream().bufferedReader()
-                    while (!lines.readLine().isNullOrEmpty()) Unit
+                    while (!lines.readLine().isNullOrEmpty()) { /* skip headers */ }
                     socket.getOutputStream().write(
                         "HTTP/1.1 $status\r\nContent-Length: 3\r\nConnection: close\r\n\r\nnew".toByteArray()
                     )
@@ -93,7 +93,7 @@ class TorDownloadTest {
         val proxyReached = CountDownLatch(1)
         ServerSocket(0, 5, loopback).use { proxy ->
             thread(isDaemon = true) {
-                runCatching {
+                ignoreClosed {
                     while (true) proxy.accept().use {
                         it.getInputStream().read()
                         proxyReached.countDown()
@@ -107,4 +107,9 @@ class TorDownloadTest {
             assertOldFileKept()
         }
     }
+}
+
+/** Runs a test server loop, which ends with an exception when its socket is closed. */
+private inline fun ignoreClosed(block: () -> Unit) {
+    try { block() } catch (_: Exception) {}
 }

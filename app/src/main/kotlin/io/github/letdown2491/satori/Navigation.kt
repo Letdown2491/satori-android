@@ -3516,7 +3516,7 @@ fun SatoriNavHost(
                 onRefresh = { feedViewModel.refreshDmsAndNotifications() },
                 onSendReply = { replyToEvent, content ->
                     feedViewModel.saver.withSigner { signer ->
-                        val hint = feedViewModel.outboxRouter?.getRelayHint(replyToEvent.pubkey) ?: ""
+                        val hint = feedViewModel.outboxRouter.getRelayHint(replyToEvent.pubkey)
                         val tags = io.github.letdown2491.satori.nostr.Nip10.buildReplyTags(replyToEvent, hint) +
                             io.github.letdown2491.satori.nostr.Nip30.buildEmojiTagsForContent(content, notifResolvedEmojis) +
                             if (notifInterfacePrefs.isClientTagEnabled()) listOf(listOf("client", "Satori")) else emptyList()
