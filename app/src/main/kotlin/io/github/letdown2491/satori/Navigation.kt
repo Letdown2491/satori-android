@@ -1603,7 +1603,13 @@ fun SatoriNavHost(
                     navController.popBackStack()
                     navController.navigate("dm/group/${conversationKey.replace(",", "~")}")
                 },
-                myPubkey = userPubkey
+                myPubkey = userPubkey,
+                searchProfiles = { q -> searchViewModel.findProfiles(q, feedViewModel.relayPool, feedViewModel.eventRepo) },
+                resolveAddress = { address ->
+                    io.github.letdown2491.satori.nostr.Nip05.resolve(
+                        address, io.github.letdown2491.satori.relay.HttpClientFactory.getNip05Client()
+                    )
+                }
             )
         }
 

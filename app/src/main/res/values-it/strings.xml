@@ -882,4 +882,11 @@
     <string name="feed_filter_videos">Video</string>
     <string name="upload_failed">Impossibile caricare il file.</string>
     <string name="upload_failed_reason">Impossibile caricare il file: %1$s</string>
+    <string name="picker_placeholder">Nome, npub o indirizzo</string>
+    <string name="picker_hint_no_follows">Cerca qualcuno per nome, o incolla la sua npub o il suo indirizzo NIP-05.</string>
+    <string name="picker_searching">Ricerca…</string>
+    <string name="picker_bad_key">Questa non è una chiave pubblica valida.</string>
+    <string name="picker_address_not_found">Nessuno trovato a quell\'indirizzo.</string>
+    <string name="picker_no_results">Nessuno trovato.</string>
+    <string name="picker_more_people">Altre persone</string>
 </resources>

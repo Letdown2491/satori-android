@@ -876,4 +876,11 @@
     <string name="feed_filter_videos">動画</string>
     <string name="upload_failed">ファイルをアップロードできませんでした。</string>
     <string name="upload_failed_reason">ファイルをアップロードできませんでした: %1$s</string>
+    <string name="picker_placeholder">名前、npub、またはアドレス</string>
+    <string name="picker_hint_no_follows">名前で検索するか、npub または NIP-05 アドレスを貼り付けてください。</string>
+    <string name="picker_searching">検索中…</string>
+    <string name="picker_bad_key">有効な公開鍵ではありません。</string>
+    <string name="picker_address_not_found">そのアドレスでは誰も見つかりませんでした。</string>
+    <string name="picker_no_results">見つかりませんでした。</string>
+    <string name="picker_more_people">その他のユーザー</string>
 </resources>

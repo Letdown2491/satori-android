@@ -881,4 +881,11 @@
     <string name="feed_filter_videos">Vidéos</string>
     <string name="upload_failed">Impossible de téléverser le fichier.</string>
     <string name="upload_failed_reason">Impossible de téléverser le fichier : %1$s</string>
+    <string name="picker_placeholder">Nom, npub ou adresse</string>
+    <string name="picker_hint_no_follows">Recherchez quelqu\'un par son nom, ou collez sa npub ou son adresse NIP-05.</string>
+    <string name="picker_searching">Recherche…</string>
+    <string name="picker_bad_key">Ce n\'est pas une clé publique valide.</string>
+    <string name="picker_address_not_found">Personne n\'a été trouvé à cette adresse.</string>
+    <string name="picker_no_results">Personne n\'a été trouvé.</string>
+    <string name="picker_more_people">Autres personnes</string>
 </resources>

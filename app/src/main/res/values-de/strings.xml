@@ -879,4 +879,11 @@
     <string name="feed_filter_videos">Videos</string>
     <string name="upload_failed">Die Datei konnte nicht hochgeladen werden.</string>
     <string name="upload_failed_reason">Die Datei konnte nicht hochgeladen werden: %1$s</string>
+    <string name="picker_placeholder">Name, npub oder Adresse</string>
+    <string name="picker_hint_no_follows">Suche nach einem Namen oder füge eine npub oder NIP-05-Adresse ein.</string>
+    <string name="picker_searching">Suche…</string>
+    <string name="picker_bad_key">Das ist kein gültiger öffentlicher Schlüssel.</string>
+    <string name="picker_address_not_found">Unter dieser Adresse wurde niemand gefunden.</string>
+    <string name="picker_no_results">Niemand gefunden.</string>
+    <string name="picker_more_people">Weitere Personen</string>
 </resources>

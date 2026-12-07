@@ -4,6 +4,9 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 
 ## [Unreleased]
 
+### Added
+- You can now start a new message with anyone, not only people you follow. Search by name, or paste an npub, nprofile, public key or NIP-05 address. Satori says when a key isn't valid or no one is found at an address.
+
 ### Fixed
 - Picking a large file, or one stored in the cloud, to upload could freeze the app while it was read. Files are now read in the background everywhere you can upload. Failed uploads in group chats, group pictures, custom emoji and replies from Notifications now say why, instead of doing nothing.
 - Group chats with more than 200 saved messages showed their oldest messages after a restart instead of their newest. Satori now loads the newest 200 and keeps up to 1,000 for each group on your phone. New group messages could also fail to save when a relay sent older ones again, and a message read or changed twice in quick succession could stop a batch of direct messages from being saved.

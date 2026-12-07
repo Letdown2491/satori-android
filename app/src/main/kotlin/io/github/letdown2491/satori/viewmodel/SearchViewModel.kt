@@ -14,6 +14,7 @@ import io.github.letdown2491.satori.repo.KeyRepository
 import io.github.letdown2491.satori.repo.MuteRepository
 import io.github.letdown2491.satori.repo.SpamSignals
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -155,6 +156,57 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
         _filter.value = SearchFilter.NOTES
         _authorFilter.value = profile
         _authorSearchResults.value = emptyList()
+    }
+
+    /**
+     * Finds up to [limit] profiles matching [query] on the relays the Search tab uses, without
+     * changing the Search tab's results. Waits up to [timeoutMs] for the relays to answer.
+     */
+    suspend fun findProfiles(
+        query: String,
+        relayPool: RelayPool,
+        eventRepo: EventRepository,
+        limit: Int = 20,
+        timeoutMs: Long = 4000
+    ): List<ProfileData> = coroutineScope {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return@coroutineScope emptyList()
+        val relays = when (_selectedRelayOption.value) {
+            RelayOption.DEFAULT -> listOf(DEFAULT_SEARCH_RELAY)
+            RelayOption.ALL_RELAYS -> _searchRelays.value
+            RelayOption.INDIVIDUAL -> listOfNotNull(_selectedRelayUrl.value)
+        }.ifEmpty { listOf(DEFAULT_SEARCH_RELAY) }
+        searchCounter++
+        val subId = "find-profiles-$searchCounter"
+        val found = LinkedHashMap<String, ProfileData>()
+        val answered = java.util.concurrent.atomic.AtomicInteger(0)
+        val done = kotlinx.coroutines.CompletableDeferred<Unit>()
+        // Undispatched, so both listen before the request is sent.
+        val events = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            relayPool.relayEvents.collect { relayEvent ->
+                if (relayEvent.subscriptionId != subId) return@collect
+                val event = relayEvent.event
+                if (event.kind == 0 && event.pubkey !in found) {
+                    eventRepo.cacheEvent(event)
+                    ProfileData.fromEvent(event)?.let { found[event.pubkey] = it }
+                }
+            }
+        }
+        val eose = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            relayPool.eoseSignals.collect { id ->
+                if (id == subId && answered.incrementAndGet() >= relays.size) done.complete(Unit)
+            }
+        }
+        val req = ClientMessage.req(subId, Filter(kinds = listOf(0), search = trimmed, limit = limit))
+        try {
+            for (url in relays) relayPool.sendToRelayOrEphemeral(url, req)
+            kotlinx.coroutines.withTimeoutOrNull(timeoutMs) { done.await() }
+        } finally {
+            relayPool.closeOnAllRelays(subId)
+            events.cancel()
+            eose.cancel()
+        }
+        found.values.take(limit)
     }
 
     fun searchAuthors(query: String, relayPool: RelayPool, eventRepo: EventRepository) {

@@ -63,4 +63,35 @@ object Nip05 {
                 Nip05Result.ERROR
             }
         }
+
+    /**
+     * Looks up the public key a NIP-05 address such as alice@example.com points to. Returns null
+     * when the address can't be read, isn't registered or doesn't give a valid key.
+     */
+    suspend fun resolve(identifier: String, httpClient: OkHttpClient): String? =
+        withContext(Dispatchers.IO) {
+            try {
+                val parts = identifier.split("@", limit = 2)
+                if (parts.size != 2 || parts[0].isEmpty() || parts[1].isEmpty()) return@withContext null
+                val (local, domain) = parts
+                val url = okhttp3.HttpUrl.Builder()
+                    .scheme("https")
+                    .host(domain)
+                    .addPathSegments(".well-known/nostr.json")
+                    .addQueryParameter("name", local)
+                    .build()
+                httpClient.newCall(Request.Builder().url(url).build()).execute().use {
+                    if (!it.isSuccessful) return@withContext null
+                    val body = it.body?.let { b -> LimitedBody.string(b, LimitedBody.MB) } ?: return@withContext null
+                    val names = json.parseToJsonElement(body).jsonObject["names"]?.jsonObject ?: return@withContext null
+                    val key = (names[local] ?: names.entries.firstOrNull { e -> e.key.equals(local, ignoreCase = true) }?.value)
+                        ?.jsonPrimitive?.content?.lowercase()
+                    key?.takeIf { k -> k.length == 64 && k.all { c -> c in '0'..'9' || c in 'a'..'f' } }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+        }
 }

@@ -843,4 +843,11 @@
     <string name="feed_filter_videos">Видео</string>
     <string name="upload_failed">Не удалось загрузить файл.</string>
     <string name="upload_failed_reason">Не удалось загрузить файл: %1$s</string>
+    <string name="picker_placeholder">Имя, npub или адрес</string>
+    <string name="picker_hint_no_follows">Найдите человека по имени или вставьте его npub или адрес NIP-05.</string>
+    <string name="picker_searching">Поиск…</string>
+    <string name="picker_bad_key">Это недействительный открытый ключ.</string>
+    <string name="picker_address_not_found">По этому адресу никого не найдено.</string>
+    <string name="picker_no_results">Никого не найдено.</string>
+    <string name="picker_more_people">Другие люди</string>
 </resources>

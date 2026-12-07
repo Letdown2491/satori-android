@@ -882,4 +882,11 @@
     <string name="feed_filter_videos">Vídeos</string>
     <string name="upload_failed">Não foi possível enviar o arquivo.</string>
     <string name="upload_failed_reason">Não foi possível enviar o arquivo: %1$s</string>
+    <string name="picker_placeholder">Nome, npub ou endereço</string>
+    <string name="picker_hint_no_follows">Pesquise alguém pelo nome ou cole a npub ou o endereço NIP-05.</string>
+    <string name="picker_searching">Pesquisando…</string>
+    <string name="picker_bad_key">Essa não é uma chave pública válida.</string>
+    <string name="picker_address_not_found">Ninguém foi encontrado nesse endereço.</string>
+    <string name="picker_no_results">Ninguém encontrado.</string>
+    <string name="picker_more_people">Mais pessoas</string>
 </resources>

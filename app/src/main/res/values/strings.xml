@@ -907,4 +907,11 @@
     <string name="feed_filter_videos">Videos</string>
     <string name="upload_failed">Couldn\'t upload the file.</string>
     <string name="upload_failed_reason">Couldn\'t upload the file: %1$s</string>
+    <string name="picker_placeholder">Name, npub or address</string>
+    <string name="picker_hint_no_follows">Search for someone by name, or paste their npub or NIP-05 address.</string>
+    <string name="picker_searching">Searching…</string>
+    <string name="picker_bad_key">That isn\'t a valid public key.</string>
+    <string name="picker_address_not_found">No one was found at that address.</string>
+    <string name="picker_no_results">No one found.</string>
+    <string name="picker_more_people">More people</string>
 </resources>
