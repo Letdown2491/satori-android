@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.core.net.toUri
 import android.net.Uri
 import android.util.LruCache
@@ -74,7 +75,6 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
@@ -2114,7 +2114,7 @@ private fun ImageWithContextMenu(meta: MediaMeta, onFullScreen: () -> Unit) {
     var loaded by remember { mutableStateOf(autoLoad) }
     var showMenu by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
     val scope = rememberCoroutineScope()
 
     if (!loaded) {

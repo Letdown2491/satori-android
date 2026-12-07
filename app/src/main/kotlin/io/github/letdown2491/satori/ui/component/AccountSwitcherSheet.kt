@@ -1,5 +1,8 @@
 package io.github.letdown2491.satori.ui.component
 
+import io.github.letdown2491.satori.ui.util.windowHeightDp
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -29,12 +32,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,7 +67,10 @@ fun AccountSwitcherSheet(
     // skipPartiallyExpanded so the sheet opens fully expanded — guarantees
     // the pinned "Sign in with another account" row is visible above the
     // bottom nav/gesture chrome on first open, regardless of account count.
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -76,7 +80,7 @@ fun AccountSwitcherSheet(
         // row stays pinned below it (and above the gesture/nav bar) even
         // with many accounts — the list scrolls within the cap instead of
         // growing the sheet past the viewport.
-        val maxListHeight = LocalConfiguration.current.screenHeightDp.dp * 0.45f
+        val maxListHeight = windowHeightDp().dp * 0.45f
         Column(
             modifier = Modifier
                 .fillMaxWidth()

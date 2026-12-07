@@ -1,5 +1,8 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
@@ -53,7 +56,6 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -70,7 +72,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -220,7 +221,7 @@ fun ZapDialog(
     }
 
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
+    val clipboard = rememberTextClipboard()
     val scope = rememberCoroutineScope()
     val accent = SatoriThemeColors.zapColor
 
@@ -244,7 +245,10 @@ fun ZapDialog(
 
     val recipientProfile = recipientPubkey?.let { profileLookup(it) }
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
     fun closeSheet() {
         scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
     }
@@ -1080,7 +1084,10 @@ private fun EditPresetsSheet(
     onDismiss: () -> Unit,
     onSave: (List<ZapPreset>) -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
     val scope = rememberCoroutineScope()
     // Working copy — only committed back via `onSave` when Done is
     // pressed, so dismissing via drag-down / scrim discards in-progress
@@ -1219,18 +1226,16 @@ private fun EditPresetsSheet(
                         // row sliding into its position.
                         val rowKey = remember { java.util.UUID.randomUUID().toString() }
                         val isInstantRow = instantEnabled && idx == instantIdx
-                        val dismissState = rememberSwipeToDismissBoxState(
-                            confirmValueChange = { target ->
-                                if (target == SwipeToDismissBoxValue.EndToStart) {
-                                    rows = rows.toMutableList().also { it.removeAt(idx) }
-                                    if (instantIdx >= rows.size) instantIdx = (rows.size - 1).coerceAtLeast(0)
-                                    true
-                                } else false
-                            }
-                        )
+                        val dismissState = rememberSwipeToDismissBoxState()
                         SwipeToDismissBox(
                             state = dismissState,
                             enableDismissFromStartToEnd = false,
+                            onDismiss = { target ->
+                                if (target == SwipeToDismissBoxValue.EndToStart) {
+                                    rows = rows.toMutableList().also { it.removeAt(idx) }
+                                    if (instantIdx >= rows.size) instantIdx = (rows.size - 1).coerceAtLeast(0)
+                                }
+                            },
                             enableDismissFromEndToStart = true,
                             backgroundContent = {
                                 // Trailing-swipe affordance: solid error-color

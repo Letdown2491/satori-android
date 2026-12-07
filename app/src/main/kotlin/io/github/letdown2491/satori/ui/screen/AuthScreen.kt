@@ -88,6 +88,7 @@ fun AuthScreen(
     onToggleTor: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val readOnlyNotice = stringResource(R.string.auth_read_only_notice)
     val loginInput by viewModel.loginInput.collectAsState()
     val error by viewModel.error.collectAsState()
     val connecting by viewModel.connecting.collectAsState()
@@ -106,7 +107,7 @@ fun AuthScreen(
             if (viewModel.keyRepo.isReadOnly()) {
                 Toast.makeText(
                     context,
-                    context.getString(R.string.auth_read_only_notice),
+                    readOnlyNotice,
                     Toast.LENGTH_LONG
                 ).show()
             }

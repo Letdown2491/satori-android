@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -36,7 +38,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import io.github.letdown2491.satori.ui.component.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -711,7 +712,10 @@ private fun DiscoverGroupsSheet(
     onDismiss: () -> Unit,
     onJoin: (relayUrl: String, groupId: String) -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
     val discoveredGroups by groupListViewModel.discoveredGroups.collectAsState()
     val isLoading by groupListViewModel.discoveryLoading.collectAsState()
 

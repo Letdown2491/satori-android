@@ -457,7 +457,6 @@ class ThreadViewModel : ViewModel() {
     }
 
     override fun onCleared() {
-        super.onCleared()
         collectorJob?.cancel()
         loadJob?.cancel()
         rebuildJob?.cancel()

@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.ui.util.windowHeightDp
+import androidx.compose.material3.rememberBottomSheetState
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
@@ -36,8 +38,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -53,7 +53,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -289,17 +288,21 @@ private fun GraphContent(
     val selectedNode by graphViewModel.selectedNode.collectAsState()
     val topAccounts by graphViewModel.topAccounts.collectAsState()
 
-    val nodeDetailSheetState = rememberModalBottomSheetState()
+    val nodeDetailSheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded)
+    )
     val scope = rememberCoroutineScope()
 
     val scaffoldState = rememberBottomSheetScaffoldState(
-        bottomSheetState = rememberStandardBottomSheetState(
-            initialValue = SheetValue.PartiallyExpanded
+        bottomSheetState = rememberBottomSheetState(
+            initialValue = SheetValue.PartiallyExpanded,
+            // A standard sheet can't be hidden.
+            enabledValues = setOf(SheetValue.PartiallyExpanded, SheetValue.Expanded)
         )
     )
 
-    val configuration = LocalConfiguration.current
-    val sheetMaxHeight = (configuration.screenHeightDp * 0.7f).dp
+    val sheetMaxHeight = (windowHeightDp() * 0.7f).dp
 
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
@@ -428,7 +431,7 @@ private fun InteractiveGraphCanvas(
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
 
-    val transformableState = rememberTransformableState { zoomChange, panChange, _ ->
+    val transformableState = rememberTransformableState { _, zoomChange, panChange, _ ->
         scale = (scale * zoomChange).coerceIn(0.3f, 5f)
         offset += panChange
     }

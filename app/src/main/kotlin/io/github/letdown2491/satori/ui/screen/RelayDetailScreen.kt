@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -532,7 +533,8 @@ private fun StatsGrid(stats: RelayHealthTracker.RelayStats) {
         // Timeline
         if (stats.firstSeenAt > 0) {
             Spacer(Modifier.height(8.dp))
-            val dateFormat = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
+            val locale = LocalConfiguration.current.locales[0]
+            val dateFormat = remember(locale) { SimpleDateFormat("MMM d, yyyy", locale) }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)

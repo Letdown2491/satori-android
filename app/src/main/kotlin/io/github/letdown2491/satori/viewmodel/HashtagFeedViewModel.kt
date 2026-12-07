@@ -211,7 +211,6 @@ class HashtagFeedViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
-        super.onCleared()
         loadJob?.cancel()
         muteObserverJob?.cancel()
         relayPoolRef?.let { closeAllSubs(it) }

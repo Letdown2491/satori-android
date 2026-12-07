@@ -109,7 +109,8 @@ fun OutlinedButton(
 /** The selected tab has an accent line. Its label keeps the normal text color. */
 @Composable
 fun TabRow(selectedTabIndex: Int, modifier: Modifier = Modifier, tabs: @Composable () -> Unit) {
-    androidx.compose.material3.TabRow(
+    // The secondary row keeps a full-width accent line under the selected tab.
+    androidx.compose.material3.SecondaryTabRow(
         selectedTabIndex = selectedTabIndex,
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
@@ -127,7 +128,7 @@ fun ScrollableTabRow(
     divider: @Composable () -> Unit = { HorizontalDivider() },
     tabs: @Composable () -> Unit
 ) {
-    androidx.compose.material3.ScrollableTabRow(
+    androidx.compose.material3.SecondaryScrollableTabRow(
         selectedTabIndex = selectedTabIndex,
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,

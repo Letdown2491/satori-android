@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori
 
+import androidx.activity.compose.LocalActivity
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.core.content.edit
 import android.os.SystemClock
@@ -562,7 +564,7 @@ fun SatoriNavHost(
     // App lifecycle observer — handles relay pause/resume regardless of which screen is active.
     // Previously lived in FeedScreen's DisposableEffect, which meant pauses/resumes on
     // Notifications, DMs, or any other screen were silently ignored.
-    val activity = LocalContext.current as ComponentActivity
+    val activity = LocalActivity.current as ComponentActivity
     DisposableEffect(activity) {
         var pausedAt = 0L
         val observer = LifecycleEventObserver { _, event ->
@@ -798,7 +800,7 @@ fun SatoriNavHost(
     var showCrashDialog by remember { mutableStateOf(CrashHandler.hasCrashLog(context)) }
     if (showCrashDialog) {
         val crashLog = remember { CrashHandler.getCrashLog(context) }
-        val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
+        val clipboardManager = rememberTextClipboard()
         CrashReportDialog(
             crashLog = crashLog,
             onCopy = {

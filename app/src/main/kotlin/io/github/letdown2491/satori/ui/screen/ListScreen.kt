@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import io.github.letdown2491.satori.ui.component.BackButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -71,7 +72,7 @@ fun ListScreen(
     contactRepo: ContactRepository? = null
 ) {
     val profileVersion by eventRepo.profileVersion.collectAsState()
-    val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
     var showPickerDialog by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showFollowAllConfirm by remember { mutableStateOf(false) }

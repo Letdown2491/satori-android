@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -66,7 +67,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -865,7 +865,7 @@ private fun LiveChatBubble(
             Box(modifier = Modifier.align(Alignment.Top)) {
                 var menuExpanded by remember { mutableStateOf(false) }
                 val context = LocalContext.current
-                val clipboardManager = LocalClipboardManager.current
+                val clipboardManager = rememberTextClipboard()
                 IconButton(
                     onClick = { menuExpanded = true },
                     modifier = Modifier.size(24.dp)

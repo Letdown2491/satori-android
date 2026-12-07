@@ -1,5 +1,8 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
@@ -53,7 +56,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,7 +70,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -124,7 +125,10 @@ fun DmBubble(
     var swipeOffsetPx by remember(message.id) { mutableFloatStateOf(0f) }
     var swipeTriggered by remember(message.id) { mutableStateOf(false) }
     var showActionsSheet by remember(message.id) { mutableStateOf(false) }
-    val actionsSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val actionsSheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
     val density = LocalDensity.current
     val swipeThresholdPx = with(density) { 72.dp.toPx() }
     val senderProfile = remember(message.senderPubkey) { eventRepo?.getProfileData(message.senderPubkey) }
@@ -315,7 +319,7 @@ fun DmBubble(
             dragHandle = null,
             containerColor = MaterialTheme.colorScheme.surface
         ) {
-            val clipboardManager = LocalClipboardManager.current
+            val clipboardManager = rememberTextClipboard()
             val context = LocalContext.current
             val useZapBoltIcon = io.github.letdown2491.satori.ui.util.useBoltIcon()
             val sheetScroll = rememberScrollState()

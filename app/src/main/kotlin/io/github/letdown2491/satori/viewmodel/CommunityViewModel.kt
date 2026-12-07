@@ -139,7 +139,6 @@ class CommunityViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
-        super.onCleared()
         refreshJob?.cancel()
         autoRefreshJob?.cancel()
         subManager?.closeSubscription("community")

@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.component
 
+import io.github.letdown2491.satori.ui.util.windowWidthDp
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.unit.isSpecified
@@ -65,8 +67,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -363,7 +363,7 @@ fun PostCard(
                 var menuExpanded by remember { mutableStateOf(false) }
                 var showDeleteConfirm by remember { mutableStateOf(false) }
                 val context = LocalContext.current
-                val clipboardManager = LocalClipboardManager.current
+                val clipboardManager = rememberTextClipboard()
                 IconButton(
                     onClick = { menuExpanded = true },
                     modifier = Modifier.size(48.dp)
@@ -533,7 +533,7 @@ fun PostCard(
             // docs/design.md, Long posts). The opened post in a thread
             // always shows whole.
             val density = LocalDensity.current
-            val screenWidthDp = LocalConfiguration.current.screenWidthDp
+            val screenWidthDp = windowWidthDp()
             val fontPx = with(density) { bodyStyle.fontSize.toPx() }
             val perLine = remember(screenWidthDp, avatarSize, fontPx) {
                 val widthPx = with(density) { (screenWidthDp - 32 - (avatarSize + 8)).dp.toPx() }

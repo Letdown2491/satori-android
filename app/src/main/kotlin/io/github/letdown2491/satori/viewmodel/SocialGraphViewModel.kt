@@ -312,7 +312,6 @@ class SocialGraphViewModel : ViewModel() {
     }
 
     override fun onCleared() {
-        super.onCleared()
         simulationJob?.cancel()
     }
 }

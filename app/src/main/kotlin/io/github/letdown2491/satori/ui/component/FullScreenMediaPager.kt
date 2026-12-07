@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,7 +47,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.painterResource
@@ -90,7 +90,7 @@ fun FullScreenMediaPager(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         val context = LocalContext.current
-        val clipboardManager = LocalClipboardManager.current
+        val clipboardManager = rememberTextClipboard()
         val scope = rememberCoroutineScope()
         val pagerState = rememberPagerState(initialPage = startPage, pageCount = { items.size })
         var dismissDragY by remember { mutableFloatStateOf(0f) }

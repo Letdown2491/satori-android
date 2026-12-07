@@ -967,7 +967,6 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
-        super.onCleared()
         nwcRepo.disconnect()
         relayPool.disconnectAll()
         notifRepo.shutdown()

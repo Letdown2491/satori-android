@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -445,7 +446,7 @@ private fun BookmarkSetRow(
 
 @Composable
 private fun JsonViewDialog(json: String, onDismiss: () -> Unit) {
-    val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.btn_copy_list_json)) },

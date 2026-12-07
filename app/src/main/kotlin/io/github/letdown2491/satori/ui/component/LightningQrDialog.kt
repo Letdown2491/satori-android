@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
@@ -42,7 +42,7 @@ import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 @Composable
 fun LightningQrDialog(lud16: String, onDismiss: () -> Unit) {
     val qrBitmap = remember(lud16) { generateQrBitmap(lud16) }
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
     val context = LocalContext.current
     val useZapBolt = io.github.letdown2491.satori.ui.util.useBoltIcon()
 

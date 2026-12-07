@@ -1,5 +1,8 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.core.net.toUri
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -27,7 +30,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -35,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,8 +50,11 @@ import io.github.letdown2491.satori.nostr.NipA3
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PaymentTargetSheet(target: NipA3.PaymentTarget, onDismiss: () -> Unit) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val clipboardManager = LocalClipboardManager.current
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
+    val clipboardManager = rememberTextClipboard()
     val context = LocalContext.current
     val qrBitmap = remember(target) { generateQrBitmap(target.authority) }
 

@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -71,7 +72,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -374,7 +374,7 @@ fun GalleryCard(
             if (!isQuote) Box(modifier = Modifier.bleed(end = 15.dp)) {
                 var menuExpanded by remember { mutableStateOf(false) }
                 val context = LocalContext.current
-                val clipboardManager = LocalClipboardManager.current
+                val clipboardManager = rememberTextClipboard()
                 IconButton(
                     onClick = { menuExpanded = true },
                     modifier = Modifier.size(48.dp)
@@ -750,7 +750,7 @@ fun FullScreenGalleryViewer(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         val context = LocalContext.current
-        val clipboardManager = LocalClipboardManager.current
+        val clipboardManager = rememberTextClipboard()
         val scope = rememberCoroutineScope()
         var currentPage by remember { mutableIntStateOf(initialPage.coerceIn(0, imageEntries.size - 1)) }
 
@@ -768,7 +768,7 @@ fun FullScreenGalleryViewer(
         var scale by remember(currentPage) { mutableFloatStateOf(1f) }
         var offset by remember(currentPage) { mutableStateOf(Offset.Zero) }
 
-        val transformableState = rememberTransformableState { zoomChange, panChange, _ ->
+        val transformableState = rememberTransformableState { _, zoomChange, panChange, _ ->
             val newScale = (scale * zoomChange).coerceIn(1f, 5f)
             scale = newScale
             offset = if (newScale > 1f) offset + panChange else Offset.Zero

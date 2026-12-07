@@ -375,7 +375,6 @@ class ArticleViewModel : ViewModel() {
     }
 
     override fun onCleared() {
-        super.onCleared()
         collectorJob?.cancel()
         engagementCollectorJob?.cancel()
         rebuildJob?.cancel()

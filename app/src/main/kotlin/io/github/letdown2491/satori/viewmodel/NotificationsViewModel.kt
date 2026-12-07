@@ -180,7 +180,6 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         settingsPrefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
-        super.onCleared()
     }
 
     /**

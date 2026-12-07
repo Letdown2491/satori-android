@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.runtime.SideEffect
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -215,12 +217,15 @@ private fun ExpandedControls(state: AudioPlaybackState) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.width(44.dp)
             )
+            val sliderState = remember(sliderMax) { SliderState(0f, 0, 0f..sliderMax) }
+            // Follow playback, except while the listener is dragging.
+            SideEffect { if (!scrubbing) sliderState.value = position.toFloat().coerceIn(0f, sliderMax) }
             Slider(
-                value = position.toFloat().coerceIn(0f, sliderMax),
-                valueRange = 0f..sliderMax,
+                state = sliderState,
                 onValueChange = {
                     scrubbing = true
                     scrubValue = it
+                    sliderState.value = it
                 },
                 onValueChangeFinished = {
                     AudioPlayerController.seekTo(scrubValue.toLong())

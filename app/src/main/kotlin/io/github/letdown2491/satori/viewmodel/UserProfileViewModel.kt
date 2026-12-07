@@ -553,7 +553,6 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
-        super.onCleared()
         relayPoolRef?.let { closeAllSubs(it) }
     }
 

@@ -1,5 +1,9 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.ui.util.windowHeightDp
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.core.graphics.set
 import androidx.core.graphics.createBitmap
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -112,7 +116,6 @@ import io.github.letdown2491.satori.ui.component.OutlinedButton
 import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import io.github.letdown2491.satori.ui.component.TextButton
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -133,8 +136,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
@@ -462,7 +463,10 @@ fun WalletScreen(
 
                 // Transactions full-screen bottom sheet — swipe down to dismiss
                 if (currentPage is WalletPage.Transactions) {
-                    val txSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+                    val txSheetState = rememberBottomSheetState(
+                        initialValue = SheetValue.Hidden,
+                        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+                    )
                     val txProfileKey = viewModel.profileRefreshKey.collectAsState().value
                     ModalBottomSheet(
                         onDismissRequest = { viewModel.navigateBack() },
@@ -488,7 +492,10 @@ fun WalletScreen(
                 // SendAmount → SendConfirm → Sending → SendResult so the sheet
                 // itself never closes and reopens mid-flow.
                 if (isSendFlow) {
-                    val sendSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+                    val sendSheetState = rememberBottomSheetState(
+                        initialValue = SheetValue.Hidden,
+                        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+                    )
                     ModalBottomSheet(
                         onDismissRequest = { viewModel.navigateHome() },
                         sheetState = sendSheetState,
@@ -544,7 +551,10 @@ fun WalletScreen(
 
                 // Receive flow full-screen bottom sheet — swipe down to dismiss back to Home.
                 if (isReceiveFlow) {
-                    val receiveSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+                    val receiveSheetState = rememberBottomSheetState(
+                        initialValue = SheetValue.Hidden,
+                        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+                    )
                     ModalBottomSheet(
                         onDismissRequest = { viewModel.navigateHome() },
                         sheetState = receiveSheetState,
@@ -592,7 +602,7 @@ private fun WalletConnectionContent(
     onClose: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
     val isConnecting = walletState is WalletState.Connecting
     var showScanner by remember { mutableStateOf(false) }
 
@@ -774,11 +784,12 @@ private fun WalletConnectionContent(
                     modifier = Modifier
                         .weight(1f)
                         .clickable(enabled = !isConnecting) {
-                            val pasted = clipboardManager.getText()?.text.orEmpty()
-                            if (pasted.isNotBlank()
-                                && !NsecPasteGuard.blockIfNsec(connectionString, pasted)
-                            ) {
-                                onConnectionStringChange(pasted.trim())
+                            clipboardManager.readText { pasted ->
+                                if (pasted.isNotBlank()
+                                    && !NsecPasteGuard.blockIfNsec(connectionString, pasted)
+                                ) {
+                                    onConnectionStringChange(pasted.trim())
+                                }
                             }
                         }
                         .padding(vertical = 14.dp),
@@ -1298,7 +1309,7 @@ private fun WalletHomeContent(
                 // ~640dp tall) doesn't crowd out the balance + Send/
                 // Receive controls, while bigger displays still get up
                 // to 5 rows like iOS.
-                val screenHeightDp = LocalConfiguration.current.screenHeightDp
+                val screenHeightDp = windowHeightDp()
                 val txCount = when {
                     screenHeightDp >= 800 -> 5
                     screenHeightDp >= 720 -> 4
@@ -1357,7 +1368,7 @@ private fun SendInputContent(
     onScanQR: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
     val context = LocalContext.current
 
     val scope = rememberCoroutineScope()
@@ -1467,7 +1478,7 @@ private fun SendInputContent(
                 icon = Icons.Default.ContentPaste,
                 label = stringResource(R.string.wallet_paste),
                 onClick = {
-                    clipboardManager.getText()?.text?.let { new ->
+                    clipboardManager.readText { new ->
                         if (!io.github.letdown2491.satori.ui.component.NsecPasteGuard.blockIfNsec(input, new)) onInputChange(new)
                     }
                 },
@@ -2146,7 +2157,7 @@ private fun ReceiveAmountContent(
                 onShowQR = { showAddressQR = !showAddressQR }
             )
             AnimatedVisibility(visible = showAddressQR) {
-                val clipboardManager = LocalClipboardManager.current
+                val clipboardManager = rememberTextClipboard()
                 val qrBitmap = remember(lightningAddress) {
                     val writer = QRCodeWriter()
                     val matrix = writer.encode(lightningAddress, BarcodeFormat.QR_CODE, 512, 512)
@@ -2208,7 +2219,7 @@ private fun LightningAddressReceiveRow(
     address: String,
     onShowQR: () -> Unit
 ) {
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             HorizontalDivider(modifier = Modifier.weight(1f))
@@ -2276,7 +2287,7 @@ private fun ReceiveInvoiceContent(
     onDone: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
     val ctx = LocalContext.current
 
     val qrBitmap = remember(invoice) {
@@ -2636,7 +2647,7 @@ private fun TransactionRow(
     val amountSats = tx.amountMsats / 1000
     val profile = tx.counterpartyPubkey?.let { profileLookup(it) }
     val ctx = LocalContext.current
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
     val isHidden = displayMode == WalletBalanceDisplayMode.HIDDEN
     var expanded by remember { mutableStateOf(false) }
 
@@ -3012,7 +3023,7 @@ private fun WalletSettingsContent(
     nwcConnectionInfo: io.github.letdown2491.satori.repo.NwcRepository.ConnectionInfo? = null,
     nwcSupportedMethods: List<String> = emptyList(),
 ) {
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = rememberTextClipboard()
 
     Column(
         modifier = modifier

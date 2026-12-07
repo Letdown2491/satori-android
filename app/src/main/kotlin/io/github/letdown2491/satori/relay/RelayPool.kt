@@ -482,11 +482,13 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
 
     private fun collectMessages(relay: Relay) {
         clearRelayAuthSession(relay.config.url)
-        val parentJob = SupervisorJob()
+        // One child scope per relay, so its collectors stop with the relay and with the pool.
+        val parentJob = SupervisorJob(scope.coroutineContext[Job])
+        val relayScope = CoroutineScope(scope.coroutineContext + parentJob)
         relayJobs[relay.config.url]?.cancel()
         relayJobs[relay.config.url] = parentJob
 
-        scope.launch(parentJob) {
+        relayScope.launch {
             relay.messages.collect { msg ->
                 when (msg) {
                     is RelayMessage.EventMsg -> {
@@ -622,10 +624,10 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
                 }
             }
         }
-        scope.launch(parentJob) {
+        relayScope.launch {
             relay.connectionErrors.collect { if (appIsActive) addConsoleEntry(it) }
         }
-        scope.launch(parentJob) {
+        relayScope.launch {
             relay.connectionState.collect { connected ->
                 if (relayIndex[relay.config.url] !== relay) return@collect
                 Log.d("RLC", "[Pool] connectionState=$connected for ${relay.config.url} | relay.isConnected=${relay.isConnected} appIsActive=$appIsActive isReconnecting=$isReconnecting")
@@ -643,12 +645,12 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
                 }
             }
         }
-        collectRelayFailures(relay, parentJob)
-        collectAuthChallenges(relay, parentJob)
+        collectRelayFailures(relay, relayScope)
+        collectAuthChallenges(relay, relayScope)
     }
 
-    private fun collectAuthChallenges(relay: Relay, parentJob: Job) {
-        scope.launch(parentJob) {
+    private fun collectAuthChallenges(relay: Relay, relayScope: CoroutineScope) {
+        relayScope.launch {
             relay.authChallenges.collect { challenge ->
                 val url = relay.config.url
                 val request = synchronized(authLock) {
@@ -1127,8 +1129,8 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
         return if (httpCode != null && httpCode in 400..499) COOLDOWN_REJECTED_MS else COOLDOWN_DOWN_MS
     }
 
-    private fun collectRelayFailures(relay: Relay, parentJob: Job) {
-        scope.launch(parentJob) {
+    private fun collectRelayFailures(relay: Relay, relayScope: CoroutineScope) {
+        relayScope.launch {
             relay.failures.collect { failure ->
                 val isEphemeral = ephemeralRelays.containsKey(relay.config.url)
                 // Never mark ephemeral relays bad in the health tracker — they're user-initiated

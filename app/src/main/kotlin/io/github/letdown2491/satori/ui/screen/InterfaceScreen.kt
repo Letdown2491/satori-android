@@ -710,6 +710,7 @@ fun InterfaceScreen(
 
             // Version — long-press 5 times to reveal diagnostic mode
             val context = LocalContext.current
+            val shareLogsTitle = stringResource(R.string.share_diagnostic_logs)
             val versionName = remember {
                 try {
                     context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "?"
@@ -786,7 +787,7 @@ fun InterfaceScreen(
                                             putExtra(Intent.EXTRA_STREAM, uri)
                                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                         }
-                                        context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_diagnostic_logs)))
+                                        context.startActivity(Intent.createChooser(intent, shareLogsTitle))
                                     }
                                 }
                                 .padding(vertical = 8.dp)

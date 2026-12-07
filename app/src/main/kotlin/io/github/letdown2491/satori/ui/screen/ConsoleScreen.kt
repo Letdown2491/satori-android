@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import io.github.letdown2491.satori.ui.component.BackButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +36,6 @@ import io.github.letdown2491.satori.relay.ConsoleLogType
 import io.github.letdown2491.satori.viewmodel.ConsoleViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -104,7 +105,8 @@ private fun ConsoleLogItem(entry: ConsoleLogEntry) {
         ConsoleLogType.CONN_CLOSED -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
-    val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+    val locale = LocalConfiguration.current.locales[0]
+    val timeFormat = remember(locale) { SimpleDateFormat("HH:mm:ss", locale) }
 
     Column(
         modifier = Modifier
