@@ -820,9 +820,7 @@ private fun EncryptedMediaContent(
                     val request = Request.Builder().url(metadata.fileUrl).build()
                     val response = mediaHttpClient.newCall(request).execute()
                     if (!response.isSuccessful) throw Exception("HTTP ${response.code}")
-                    val encryptedBytes = response.body?.let {
-                        LimitedBody.bytes(it, MAX_DM_MEDIA_BYTES)
-                    } ?: throw Exception("Empty response")
+                    val encryptedBytes = LimitedBody.bytes(response.body, MAX_DM_MEDIA_BYTES)
                     EncryptedMedia.decryptFile(encryptedBytes, metadata.keyHex, metadata.nonceHex)
                 }
                 val bmp = withContext(Dispatchers.Default) { decodeSampled(decrypted, MAX_DM_IMAGE_SIDE) }

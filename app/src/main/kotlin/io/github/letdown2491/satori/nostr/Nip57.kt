@@ -390,7 +390,7 @@ object Nip57 {
                     val result = runCatching {
                         response.use { r ->
                             if (!r.isSuccessful) null
-                            else r.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) }
+                            else LimitedBody.string(r.body, 64 * LimitedBody.KB)
                         }
                     }
                     if (cont.isActive) cont.resumeWith(result)

@@ -7,4 +7,12 @@
     </issue>
     <!-- The app ships for arm64 only, which ARM Chromebooks run. -->
     <issue id="ChromeOsAbiSupport" severity="ignore" />
+    <!-- secp256k1-kmp is pinned at 0.16.0 on purpose, and its library isn't 16 KB aligned. See
+         docs/grapheneos-perf-investigation.md before updating it. -->
+    <issue id="NewerVersionAvailable">
+        <ignore regexp="fr\.acinq\.secp256k1" />
+    </issue>
+    <issue id="Aligned16KB">
+        <ignore regexp="secp256k1" />
+    </issue>
 </lint>

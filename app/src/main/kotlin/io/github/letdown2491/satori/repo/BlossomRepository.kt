@@ -171,8 +171,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
         return httpClient.newCall(request).execute().use { response ->
             when {
                 response.isSuccessful -> {
-                    val responseBody = response.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) }
-                        ?: throw Exception("Empty response")
+                    val responseBody = LimitedBody.string(response.body, 64 * LimitedBody.KB)
                     val responseJson = json.parseToJsonElement(responseBody)
                     (responseJson as? kotlinx.serialization.json.JsonObject)
                         ?.get("url")
@@ -259,8 +258,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
 
         httpClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw Exception("${response.code} ${response.message}".trim())
-            val responseBody = response.body?.let { LimitedBody.string(it, 64 * LimitedBody.KB) }
-                ?: throw Exception("Empty response")
+            val responseBody = LimitedBody.string(response.body, 64 * LimitedBody.KB)
             val responseJson = json.parseToJsonElement(responseBody)
             return (responseJson as? kotlinx.serialization.json.JsonObject)
                 ?.get("url")

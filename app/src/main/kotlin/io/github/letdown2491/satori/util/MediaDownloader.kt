@@ -35,7 +35,7 @@ object MediaDownloader {
                 httpClient.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) error("Download failed: ${response.code}")
                     val responseMimeType = response.header("Content-Type")?.substringBefore(';')?.trim()
-                    val body = response.body ?: error("Empty response")
+                    val body = response.body
 
                     val rawName = url.substringAfterLast('/').substringBefore('?').ifEmpty { "download" }
                     val ext = rawName.substringAfterLast('.', "").lowercase()

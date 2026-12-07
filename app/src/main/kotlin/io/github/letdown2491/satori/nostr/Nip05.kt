@@ -45,7 +45,7 @@ object Nip05 {
                 response.use {
                     if (!it.isSuccessful) return@withContext Nip05Result.ERROR
 
-                    val body = it.body?.let { b -> LimitedBody.string(b, LimitedBody.MB) } ?: return@withContext Nip05Result.ERROR
+                    val body = LimitedBody.string(it.body, LimitedBody.MB)
                     val root = json.parseToJsonElement(body).jsonObject
                     val names = root["names"]?.jsonObject ?: return@withContext Nip05Result.MISMATCH
                     // Case-insensitive lookup per NIP-05 spec (servers may return capitalized keys)
@@ -82,7 +82,7 @@ object Nip05 {
                     .build()
                 httpClient.newCall(Request.Builder().url(url).build()).execute().use {
                     if (!it.isSuccessful) return@withContext null
-                    val body = it.body?.let { b -> LimitedBody.string(b, LimitedBody.MB) } ?: return@withContext null
+                    val body = LimitedBody.string(it.body, LimitedBody.MB)
                     val names = json.parseToJsonElement(body).jsonObject["names"]?.jsonObject ?: return@withContext null
                     val key = (names[local] ?: names.entries.firstOrNull { e -> e.key.equals(local, ignoreCase = true) }?.value)
                         ?.jsonPrimitive?.content?.lowercase()

@@ -20,7 +20,7 @@ object VideoMediaSession {
         release()
         appContext = ctx
         session = MediaSession.Builder(ctx, player)
-            .setBitmapLoader(HttpClientFactory.createSessionBitmapLoader())
+            .setBitmapLoader(HttpClientFactory.createSessionBitmapLoader(ctx))
             .build()
         ctx.startService(Intent(ctx, SatoriPlaybackService::class.java))
     }

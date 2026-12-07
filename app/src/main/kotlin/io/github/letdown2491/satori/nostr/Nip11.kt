@@ -53,7 +53,7 @@ object Nip11 {
                     .build()
                 val response = client.newCall(request).execute()
                 if (!response.isSuccessful) return@withContext null
-                val body = response.body?.let { LimitedBody.string(it, 256 * LimitedBody.KB) } ?: return@withContext null
+                val body = LimitedBody.string(response.body, 256 * LimitedBody.KB)
                 val obj = json.parseToJsonElement(body).jsonObject
                 val limitation = try { obj["limitation"]?.jsonObject } catch (_: Exception) { null }
                 val nips = try {

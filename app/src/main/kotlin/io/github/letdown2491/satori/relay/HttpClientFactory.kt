@@ -278,11 +278,11 @@ object HttpClientFactory {
      * download artwork, which bypass Tor.
      */
     @OptIn(UnstableApi::class)
-    fun createSessionBitmapLoader(): BitmapLoader = CacheBitmapLoader(
-        DataSourceBitmapLoader(
-            DataSourceBitmapLoader.DEFAULT_EXECUTOR_SERVICE.get(),
-            mediaDataSourceFactory()
-        )
+    fun createSessionBitmapLoader(context: Context): BitmapLoader = CacheBitmapLoader(
+        DataSourceBitmapLoader.Builder(context)
+            .setExecutorService(DataSourceBitmapLoader.DEFAULT_EXECUTOR_SERVICE.get())
+            .setDataSourceFactory(mediaDataSourceFactory())
+            .build()
     )
 
     /** Gets the current client for each request, so players that stay open follow Tor changes. */
@@ -303,7 +303,7 @@ object HttpClientFactory {
         try {
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-                val body = response.body ?: throw IOException("Empty response")
+                val body = response.body
                 partial.outputStream().use { output -> LimitedBody.copyTo(body, output, limit) }
             }
             if (!partial.renameTo(target)) throw IOException("Could not save the download")

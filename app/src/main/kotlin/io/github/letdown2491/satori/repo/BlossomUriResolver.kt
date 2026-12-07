@@ -58,7 +58,7 @@ class BlossomUriResolver(
         httpClient().newCall(Request.Builder().url(url).get().build()).execute().use { response ->
             if (!response.isSuccessful) return null
             // Hash while reading, so a large file isn't held in memory.
-            val hash = response.body?.let { LimitedBody.sha256Hex(it, MAX_BLOB_BYTES) } ?: return null
+            val hash = LimitedBody.sha256Hex(response.body, MAX_BLOB_BYTES)
             if (hash.equals(sha256, ignoreCase = true)) url else null
         }
     }.getOrNull()

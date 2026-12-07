@@ -20,7 +20,7 @@ object AudioMediaSession {
         release()
         appContext = ctx
         session = MediaSession.Builder(ctx, player).setId("satori-audio")
-            .setBitmapLoader(HttpClientFactory.createSessionBitmapLoader())
+            .setBitmapLoader(HttpClientFactory.createSessionBitmapLoader(ctx))
             .build()
         ctx.startService(Intent(ctx, SatoriPlaybackService::class.java))
     }

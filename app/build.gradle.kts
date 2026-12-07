@@ -153,3 +153,12 @@ dependencies {
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
 }
+
+// Unit tests run on a plain JVM, where OkHttp 5's Android build fails as it calls Android APIs.
+// They use OkHttp's JVM build instead. The app itself keeps the Android build.
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("com.squareup.okhttp3:okhttp-android"))
+            .using(module("com.squareup.okhttp3:okhttp-jvm:${libs.versions.okhttp.get()}"))
+    }
+}
