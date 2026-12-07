@@ -800,4 +800,14 @@
         <item quantity="one">Veröffentlicht auf %d Relay</item>
         <item quantity="other">Veröffentlicht auf %d Relays</item>
     </plurals>
+    <string name="tor_setup_title">Tor verwenden?</string>
+    <string name="tor_setup_body">Tor verbirgt deine IP-Adresse vor Relays, Medienservern und anderen Diensten, mit denen Satori sich verbindet, indem deine Verbindung zuerst über andere Computer läuft.</string>
+    <string name="tor_setup_slower">Es kann langsamer sein, und manche Relays und Server blockieren Tor.</string>
+    <string name="tor_setup_not_covered">Seiten, die du im Browser öffnest, und andere Apps, die Satori öffnet, verwenden es nicht.</string>
+    <string name="tor_setup_use">Tor verwenden</string>
+    <string name="tor_setup_skip">Ohne Tor fortfahren</string>
+    <string name="tor_setup_starting">Verbinde mit Tor… %1$d%%</string>
+    <string name="tor_setup_failed">Tor konnte keine Verbindung herstellen. Satori verbindet sich ohne Tor nur, wenn du es auswählst.</string>
+    <string name="tor_setup_retry">Erneut versuchen</string>
+    <string name="tor_setup_later">Du kannst das später über Tor im Seitenmenü ändern.</string>
 </resources>

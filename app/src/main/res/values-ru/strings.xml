@@ -778,4 +778,14 @@
         <item quantity="many">Опубликовано на %d рилэях</item>
         <item quantity="other">Опубликовано на %d рилэях</item>
     </plurals>
+    <string name="tor_setup_title">Использовать Tor?</string>
+    <string name="tor_setup_body">Tor скрывает ваш IP-адрес от рилэев, медиасерверов и других сервисов, к которым подключается Satori, направляя соединение сначала через другие компьютеры.</string>
+    <string name="tor_setup_slower">Это может быть медленнее, и некоторые рилэи и серверы блокируют Tor.</string>
+    <string name="tor_setup_not_covered">Страницы, которые вы открываете в браузере, и другие приложения, которые открывает Satori, его не используют.</string>
+    <string name="tor_setup_use">Использовать Tor</string>
+    <string name="tor_setup_skip">Продолжить без Tor</string>
+    <string name="tor_setup_starting">Подключение к Tor… %1$d%%</string>
+    <string name="tor_setup_failed">Tor не удалось подключиться. Satori не будет подключаться без него, если вы не выберете это сами.</string>
+    <string name="tor_setup_retry">Повторить</string>
+    <string name="tor_setup_later">Это можно изменить позже в пункте Tor бокового меню.</string>
 </resources>

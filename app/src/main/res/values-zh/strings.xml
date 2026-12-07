@@ -791,4 +791,14 @@
     <plurals name="broadcast_published">
         <item quantity="other">已发布到 %d 个中继</item>
     </plurals>
+    <string name="tor_setup_title">使用 Tor？</string>
+    <string name="tor_setup_body">Tor 会先通过其他计算机转发你的连接，从而向 Satori 连接的中继、媒体服务器和其他服务隐藏你的 IP 地址。</string>
+    <string name="tor_setup_slower">速度可能会变慢，而且有些中继和服务器会屏蔽 Tor。</string>
+    <string name="tor_setup_not_covered">你在浏览器中打开的页面以及 Satori 打开的其他应用不会使用它。</string>
+    <string name="tor_setup_use">使用 Tor</string>
+    <string name="tor_setup_skip">不使用 Tor 继续</string>
+    <string name="tor_setup_starting">正在连接 Tor… %1$d%%</string>
+    <string name="tor_setup_failed">Tor 无法连接。除非你选择，否则 Satori 不会在没有 Tor 的情况下连接。</string>
+    <string name="tor_setup_retry">重试</string>
+    <string name="tor_setup_later">之后可以在侧边菜单的 Tor 中更改。</string>
 </resources>

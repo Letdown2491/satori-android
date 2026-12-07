@@ -799,4 +799,14 @@
         <item quantity="one">Gepubliceerd naar %d relay</item>
         <item quantity="other">Gepubliceerd naar %d relays</item>
     </plurals>
+    <string name="tor_setup_title">Tor gebruiken?</string>
+    <string name="tor_setup_body">Tor verbergt je IP-adres voor relays, mediaservers en andere diensten waarmee Satori verbinding maakt, door je verbinding eerst via andere computers te sturen.</string>
+    <string name="tor_setup_slower">Het kan trager zijn, en sommige relays en servers blokkeren Tor.</string>
+    <string name="tor_setup_not_covered">Pagina\'s die je in je browser opent en andere apps die Satori opent, gebruiken het niet.</string>
+    <string name="tor_setup_use">Tor gebruiken</string>
+    <string name="tor_setup_skip">Doorgaan zonder Tor</string>
+    <string name="tor_setup_starting">Verbinden met Tor… %1$d%%</string>
+    <string name="tor_setup_failed">Tor kon geen verbinding maken. Satori maakt zonder Tor geen verbinding, tenzij je daarvoor kiest.</string>
+    <string name="tor_setup_retry">Opnieuw proberen</string>
+    <string name="tor_setup_later">Je kunt dit later wijzigen via Tor in het zijmenu.</string>
 </resources>

@@ -793,4 +793,14 @@
     <plurals name="broadcast_published">
         <item quantity="other">%d개 릴레이에 게시됨</item>
     </plurals>
+    <string name="tor_setup_title">Tor를 사용할까요?</string>
+    <string name="tor_setup_body">Tor는 연결을 다른 컴퓨터를 거쳐 보내므로 Satori가 연결하는 릴레이, 미디어 서버 및 기타 서비스에 IP 주소가 드러나지 않습니다.</string>
+    <string name="tor_setup_slower">속도가 느려질 수 있으며 일부 릴레이와 서버는 Tor를 차단합니다.</string>
+    <string name="tor_setup_not_covered">브라우저에서 여는 페이지와 Satori가 여는 다른 앱에는 적용되지 않습니다.</string>
+    <string name="tor_setup_use">Tor 사용</string>
+    <string name="tor_setup_skip">Tor 없이 계속</string>
+    <string name="tor_setup_starting">Tor에 연결 중… %1$d%%</string>
+    <string name="tor_setup_failed">Tor에 연결하지 못했습니다. 직접 선택하지 않는 한 Satori는 Tor 없이 연결하지 않습니다.</string>
+    <string name="tor_setup_retry">다시 시도</string>
+    <string name="tor_setup_later">나중에 사이드 메뉴의 Tor에서 변경할 수 있습니다.</string>
 </resources>

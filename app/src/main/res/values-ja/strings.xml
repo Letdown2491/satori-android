@@ -790,4 +790,14 @@
     <plurals name="broadcast_published">
         <item quantity="other">%d個のリレーに公開</item>
     </plurals>
+    <string name="tor_setup_title">Tor を使用しますか？</string>
+    <string name="tor_setup_body">Tor は通信を他のコンピューター経由で送ることで、Satori が接続するリレー、メディアサーバー、その他のサービスから IP アドレスを隠します。</string>
+    <string name="tor_setup_slower">通信が遅くなることがあり、Tor をブロックするリレーやサーバーもあります。</string>
+    <string name="tor_setup_not_covered">ブラウザで開くページや、Satori が開く他のアプリには適用されません。</string>
+    <string name="tor_setup_use">Tor を使用</string>
+    <string name="tor_setup_skip">Tor なしで続ける</string>
+    <string name="tor_setup_starting">Tor に接続中… %1$d%%</string>
+    <string name="tor_setup_failed">Tor に接続できませんでした。選択しない限り、Satori は Tor なしでは接続しません。</string>
+    <string name="tor_setup_retry">再試行</string>
+    <string name="tor_setup_later">後でサイドメニューの Tor から変更できます。</string>
 </resources>

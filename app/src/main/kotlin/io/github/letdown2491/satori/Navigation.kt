@@ -1,5 +1,9 @@
 package io.github.letdown2491.satori
 
+import io.github.letdown2491.satori.ui.screen.TorSetupScreen
+import io.github.letdown2491.satori.relay.TorManager
+import io.github.letdown2491.satori.repo.TorPreferences
+import io.github.letdown2491.satori.viewmodel.TorSetup
 import androidx.activity.compose.LocalActivity
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.runtime.mutableFloatStateOf
@@ -149,6 +153,9 @@ import kotlinx.coroutines.launch
 object Routes {
     const val SPLASH = "splash"
     const val AUTH = "auth"
+    /** The Tor question before creating an account or signing in (#34). {next} is "signup" or "login". */
+    const val TOR_SETUP = "tor_setup/{next}"
+    fun torSetup(next: String) = "tor_setup/$next"
     const val FEED = "feed"
     const val COMPOSE = "compose"
     const val RELAYS = "relays"
@@ -923,17 +930,30 @@ fun SatoriNavHost(
         navController = navController,
         startDestination = startDestination
     ) {
+        // Before anything connects for a new account or a sign-in, ask about Tor, or wait for it
+        // when it's on (#34). People who already have an account aren't asked.
+        val torSetupNeeded = {
+            TorSetup.needed(
+                asked = TorPreferences.wasAsked(),
+                hasAccounts = authViewModel.keyRepo.getAccountList().isNotEmpty(),
+                torEnabled = TorPreferences.isEnabled(),
+                state = TorManager.state.value
+            )
+        }
+        val startSignUp = {
+            if (authViewModel.signUp()) {
+                navController.navigate(Routes.ONBOARDING_PROFILE) {
+                    popUpTo(Routes.SPLASH) { inclusive = true }
+                }
+            }
+        }
         composable(Routes.SPLASH) {
             SplashScreen(
                 onSignUp = {
-                    if (authViewModel.signUp()) {
-                        navController.navigate(Routes.ONBOARDING_PROFILE) {
-                            popUpTo(Routes.SPLASH) { inclusive = true }
-                        }
-                    }
+                    if (torSetupNeeded()) navController.navigate(Routes.torSetup("signup")) else startSignUp()
                 },
                 onLogIn = {
-                    navController.navigate(Routes.AUTH)
+                    if (torSetupNeeded()) navController.navigate(Routes.torSetup("login")) else navController.navigate(Routes.AUTH)
                 },
                 onToggleTor = { feedViewModel.setTorEnabled(it) },
                 onCancel = if (authViewModel.isAddingAccount) {
@@ -944,6 +964,23 @@ fun SatoriNavHost(
                         if (prev != null) onSwitchAccount(prev)
                     }
                 } else null
+            )
+        }
+
+        composable(Routes.TOR_SETUP) { entry ->
+            val next = entry.arguments?.getString("next")
+            TorSetupScreen(
+                onToggleTor = { feedViewModel.setTorEnabled(it) },
+                onContinue = {
+                    if (next == "signup") {
+                        startSignUp()
+                    } else {
+                        // Back from sign-in returns to the start screen, not here.
+                        navController.navigate(Routes.AUTH) {
+                            popUpTo(Routes.TOR_SETUP) { inclusive = true }
+                        }
+                    }
+                }
             )
         }
 

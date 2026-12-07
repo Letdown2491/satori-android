@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 object TorPreferences {
     private const val PREFS_NAME = "satori_tor"
     private const val KEY_ENABLED = "tor_enabled"
+    private const val KEY_ASKED = "tor_asked"
 
     private lateinit var prefs: SharedPreferences
 
@@ -26,6 +27,13 @@ object TorPreferences {
     }
 
     fun isEnabled(): Boolean = _enabled.value
+
+    /** The Tor question during setup was answered on this phone (#34). */
+    fun wasAsked(): Boolean = prefs.getBoolean(KEY_ASKED, false)
+
+    fun markAsked() {
+        prefs.edit { putBoolean(KEY_ASKED, true) }
+    }
 
     fun setEnabled(enabled: Boolean) {
         _enabled.value = enabled

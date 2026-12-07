@@ -810,4 +810,14 @@
         <item quantity="many">Publicado em %d relays</item>
         <item quantity="other">Publicado em %d relays</item>
     </plurals>
+    <string name="tor_setup_title">Usar o Tor?</string>
+    <string name="tor_setup_body">O Tor esconde seu endereço IP dos relays, servidores de mídia e outros serviços aos quais o Satori se conecta, enviando sua conexão primeiro por outros computadores.</string>
+    <string name="tor_setup_slower">Pode ser mais lento, e alguns relays e servidores bloqueiam o Tor.</string>
+    <string name="tor_setup_not_covered">Páginas que você abre no navegador e outros apps que o Satori abre não o usam.</string>
+    <string name="tor_setup_use">Usar o Tor</string>
+    <string name="tor_setup_skip">Continuar sem o Tor</string>
+    <string name="tor_setup_starting">Conectando ao Tor… %1$d%%</string>
+    <string name="tor_setup_failed">O Tor não conseguiu se conectar. O Satori não vai se conectar sem ele, a menos que você escolha.</string>
+    <string name="tor_setup_retry">Tentar de novo</string>
+    <string name="tor_setup_later">Você pode mudar isso depois em Tor, no menu lateral.</string>
 </resources>

@@ -828,4 +828,14 @@
         <item quantity="one">Published to %d relay</item>
         <item quantity="other">Published to %d relays</item>
     </plurals>
+    <string name="tor_setup_title">Use Tor?</string>
+    <string name="tor_setup_body">Tor hides your IP address from relays, media servers and the other services Satori connects to, by sending your connection through other computers first.</string>
+    <string name="tor_setup_slower">It can be slower, and some relays and servers block Tor.</string>
+    <string name="tor_setup_not_covered">Pages you open in your browser, and other apps Satori opens, don\'t use it.</string>
+    <string name="tor_setup_use">Use Tor</string>
+    <string name="tor_setup_skip">Continue without Tor</string>
+    <string name="tor_setup_starting">Connecting to Tor… %1$d%%</string>
+    <string name="tor_setup_failed">Tor couldn\'t connect. Satori won\'t connect without it unless you choose to.</string>
+    <string name="tor_setup_retry">Try again</string>
+    <string name="tor_setup_later">You can change this later with Tor in the side menu.</string>
 </resources>
