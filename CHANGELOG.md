@@ -9,6 +9,7 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 - You can now start a new message with anyone, not only people you follow. Search by name, or paste an npub, nprofile, public key or NIP-05 address. Satori says when a key isn't valid or no one is found at an address.
 
 ### Fixed
+- Choosing a language in Interface settings now changes it straight away, instead of after restarting the app.
 - Nothing from the app is copied to a new phone during a device-to-device transfer. Android 12 and later ignored the app's no-backup setting for transfers, and the database holds decrypted messages.
 - Counts read correctly for 1 in every language, such as "Published to 1 relay" and "1 hidden reply".
 - Adding a relay in Relay settings could do nothing at all. Satori now says why an address can't be added, adds wss:// when it's missing, and keeps what you typed. A relay that's already in the list no longer starts unpublished changes.
