@@ -1,5 +1,9 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.ui.unit.isSpecified
+import io.github.letdown2491.satori.ui.util.LongNote
 import androidx.compose.foundation.BorderStroke
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
@@ -62,6 +66,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -94,21 +99,6 @@ import io.github.letdown2491.satori.ui.theme.quotedPost
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
-private val mediaExtensions = setOf("mp4", "mov", "webm", "mp3", "wav", "ogg", "m4a", "flac", "aac", "jpg", "jpeg", "png", "gif", "webp")
-private val mediaMimePrefixes = listOf("video/", "audio/", "image/")
-private val contentUrlRegex = Regex("""https?://\S+""")
-
-private fun contentHasMedia(content: String, imetaMap: Map<String, MediaMeta>): Boolean {
-    // Check imeta tags for video/audio
-    if (imetaMap.values.any { meta -> meta.mime?.let { m -> mediaMimePrefixes.any { m.startsWith(it) } } == true }) return true
-    // Check URLs in content for media extensions
-    return contentUrlRegex.findAll(content).any { match ->
-        val url = match.value.trimEnd('.', ',', ')', ']')
-        val ext = url.substringAfterLast('.').substringBefore('?').lowercase()
-        ext in mediaExtensions
-    }
-}
 
 @Composable
 fun PostCard(
@@ -171,7 +161,9 @@ fun PostCard(
     avatarSize: Int = 32,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     /** Shows a line from the post being replied to. Threads already show that post. */
-    showReplyPreview: Boolean = true
+    showReplyPreview: Boolean = true,
+    /** Shows a long post whole, as the opened post in a thread does. */
+    showFullText: Boolean = false
 ) {
     // Quotes show only the name, time and content. Tapping one opens the post.
     val isQuote = quoteDepth > 0
@@ -534,13 +526,80 @@ fun PostCard(
             // Normal content display
             val emojiMap = remember(event.id) { Nip30.parseEmojiTags(event) }
             val imetaMap = remember(event.id) { parseImetaTags(event.tags) }
-            // Skip collapsible behavior for posts with video/audio — height
-            // constraints distort media sizing. Only truncate text-heavy posts.
-            val hasMedia = remember(event.content, imetaMap) {
-                contentHasMedia(event.content, imetaMap)
+            // Long posts show about 12 lines, then Show more (satori-desktop
+            // docs/design.md, Long posts). The opened post in a thread
+            // always shows whole.
+            val density = LocalDensity.current
+            val screenWidthDp = LocalConfiguration.current.screenWidthDp
+            val fontPx = with(density) { bodyStyle.fontSize.toPx() }
+            val perLine = remember(screenWidthDp, avatarSize, fontPx) {
+                val widthPx = with(density) { (screenWidthDp - 32 - (avatarSize + 8)).dp.toPx() }
+                // Inter's letters average about half an em.
+                (widthPx / (fontPx * 0.5f)).toInt()
             }
+            val longCut = remember(event.content, perLine, showFullText) {
+                if (showFullText) null else LongNote.cut(event.content, perLine)
+            }
+            var contentExpanded by rememberSaveable(event.id) { mutableStateOf(false) }
 
-            if (hasMedia) {
+            if (longCut != null && !contentExpanded) {
+                val (shownText, blockText) = remember(event.content, longCut) {
+                    LongNote.split(event.content, longCut)
+                }
+                val lineHeight = if (bodyStyle.lineHeight.isSpecified) bodyStyle.lineHeight else bodyStyle.fontSize * 1.4f
+                val collapsedMaxHeight = with(density) { lineHeight.toDp() } * LongNote.SHOWN_LINES
+                Box {
+                    Box(
+                        modifier = Modifier
+                            .heightIn(max = collapsedMaxHeight)
+                            .clipToBounds(),
+                        contentAlignment = Alignment.TopStart
+                    ) {
+                        RichContent(
+                            content = shownText,
+                            style = bodyStyle,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            emojiMap = emojiMap,
+                            imetaMap = imetaMap,
+                            eventRepo = eventRepo,
+                            onProfileClick = onNavigateToProfile,
+                            onNoteClick = onQuotedNoteClick,
+                            noteActions = noteActions,
+                            authorPubkey = event.pubkey,
+                            quoteDepth = quoteDepth
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .height(lineHeight.let { with(density) { it.toDp() } } * 3)
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(Color.Transparent, MaterialTheme.colorScheme.background)
+                                )
+                            )
+                    )
+                }
+                LongNoteButton(expanded = false, onClick = { contentExpanded = true })
+                // Media, link previews and quotes still show, even when
+                // their links are in the hidden text.
+                if (blockText.isNotEmpty()) {
+                    RichContent(
+                        content = blockText,
+                        style = bodyStyle,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        emojiMap = emojiMap,
+                        imetaMap = imetaMap,
+                        eventRepo = eventRepo,
+                        onProfileClick = onNavigateToProfile,
+                        onNoteClick = onQuotedNoteClick,
+                        noteActions = noteActions,
+                        authorPubkey = event.pubkey,
+                        quoteDepth = quoteDepth
+                    )
+                }
+            } else {
                 RichContent(
                     content = event.content,
                     style = bodyStyle,
@@ -554,72 +613,8 @@ fun PostCard(
                     authorPubkey = event.pubkey,
                     quoteDepth = quoteDepth
                 )
-            } else {
-                // Collapsible content with max height (~1 viewport)
-                val collapsedMaxHeight = 500.dp
-                var contentExpanded by remember { mutableStateOf(false) }
-                var contentExceedsMax by remember { mutableStateOf(false) }
-                val density = LocalDensity.current
-
-                Box {
-                    Box(
-                        modifier = Modifier
-                            .then(
-                                if (!contentExpanded) Modifier.heightIn(max = collapsedMaxHeight) else Modifier
-                            )
-                            .clipToBounds()
-                            .onGloballyPositioned { coordinates ->
-                                if (!contentExpanded) {
-                                    val maxPx = with(density) { collapsedMaxHeight.toPx() }
-                                    contentExceedsMax = coordinates.size.height >= maxPx.toInt()
-                                }
-                            },
-                        contentAlignment = Alignment.TopStart
-                    ) {
-                        RichContent(
-                            content = event.content,
-                            style = bodyStyle,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            emojiMap = emojiMap,
-                            imetaMap = imetaMap,
-                            eventRepo = eventRepo,
-                            onProfileClick = onNavigateToProfile,
-                            onNoteClick = onQuotedNoteClick,
-                            noteActions = noteActions,
-                            quoteDepth = quoteDepth
-                        )
-                    }
-
-                    // Gradient fade overlay when collapsed and content overflows
-                    if (contentExceedsMax && !contentExpanded) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .height(80.dp)
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(
-                                            Color.Transparent,
-                                            MaterialTheme.colorScheme.background
-                                        )
-                                    )
-                                )
-                        )
-                    }
-                }
-
-                if (contentExceedsMax) {
-                    TextButton(
-                        onClick = { contentExpanded = !contentExpanded },
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
-                    ) {
-                        Text(
-                            text = if (contentExpanded) stringResource(R.string.translate_show_less) else stringResource(R.string.translate_show_more),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = SatoriThemeColors.linkColor
-                        )
-                    }
+                if (longCut != null) {
+                    LongNoteButton(expanded = true, onClick = { contentExpanded = false })
                 }
             }
 
@@ -1301,5 +1296,20 @@ internal fun Nip05Badge(
                 modifier = Modifier.size(14.dp)
             )
         }
+    }
+}
+
+/** Show more under a shortened long post, or Show less once it's open. */
+@Composable
+private fun ColumnScope.LongNoteButton(expanded: Boolean, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier.align(Alignment.CenterHorizontally)
+    ) {
+        Text(
+            text = stringResource(if (expanded) R.string.translate_show_less else R.string.translate_show_more),
+            style = MaterialTheme.typography.labelMedium,
+            color = SatoriThemeColors.linkColor
+        )
     }
 }

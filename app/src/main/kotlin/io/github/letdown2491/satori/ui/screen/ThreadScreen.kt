@@ -429,6 +429,7 @@ fun ThreadScreen(
                                         avatarSize = if (isMainPost) 40 else 28,
                                         textStyle = if (isMainPost) MaterialTheme.typography.mainPost
                                             else MaterialTheme.typography.bodyLarge,
+                                        showFullText = isMainPost,
                                         showReplyPreview = false,
                                         modifier = Modifier.padding(start = indentPadding)
                                     )
