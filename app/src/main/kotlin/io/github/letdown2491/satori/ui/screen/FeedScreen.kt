@@ -714,6 +714,15 @@ fun FeedScreen(
                         .height(48.dp),
                     windowInsets = WindowInsets(0),
                     title = {
+                        // What you're reading, kept together: the type filter, then the source.
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                // Relay feeds can't be filtered yet, so the filter is greyed out
+                                // there rather than hidden, which keeps the header from shifting.
+                                FeedFilterMenu(
+                                    contentFilter,
+                                    onSelect = viewModel::setFeedContentFilter,
+                                    enabled = feedType != FeedType.RELAY
+                                )
                                 Box {
                                     Surface(
                                         onClick = { showFeedTypeDropdown = true },
@@ -810,6 +819,7 @@ fun FeedScreen(
                                     )
                                 }
                                 }
+                        }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.background
@@ -818,10 +828,6 @@ fun FeedScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(onClick = { scope.launch { drawerState.open() } }) {
                                 ProfilePicture(url = userProfile?.picture, size = 32)
-                            }
-                            // Relay feeds can't be filtered yet
-                            if (feedType != FeedType.RELAY) {
-                                FeedFilterMenu(contentFilter, onSelect = viewModel::setFeedContentFilter)
                             }
                         }
                     },
@@ -2931,15 +2937,22 @@ private val FeedContentFilter.icon: androidx.compose.ui.graphics.vector.ImageVec
 
 /** Chooses which kinds of posts Home shows. The button turns the accent color when filtering. */
 @Composable
-private fun FeedFilterMenu(selected: FeedContentFilter, onSelect: (FeedContentFilter) -> Unit) {
+private fun FeedFilterMenu(
+    selected: FeedContentFilter,
+    onSelect: (FeedContentFilter) -> Unit,
+    enabled: Boolean = true
+) {
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { open = true }, modifier = Modifier.size(48.dp)) {
+        IconButton(onClick = { open = true }, enabled = enabled, modifier = Modifier.size(48.dp)) {
             Icon(
                 selected.icon,
                 contentDescription = stringResource(R.string.cd_feed_filter, stringResource(selected.labelRes)),
-                tint = if (selected == FeedContentFilter.ALL) MaterialTheme.colorScheme.onSurfaceVariant
-                    else MaterialTheme.colorScheme.primary,
+                tint = when {
+                    !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                    selected == FeedContentFilter.ALL -> MaterialTheme.colorScheme.onSurfaceVariant
+                    else -> MaterialTheme.colorScheme.primary
+                },
                 modifier = Modifier.size(22.dp)
             )
         }

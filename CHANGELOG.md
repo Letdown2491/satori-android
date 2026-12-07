@@ -29,6 +29,7 @@ Satori for Android now looks and reads like Satori for desktop, shows reply coun
 - Only Satori, the system and apps you've allowed to control media can connect to Satori's media player.
 
 ### Changed
+- On Home, the post type filter now sits beside the feed picker in the middle of the header, so what you're reading is in one place and your avatar is alone on the left. On relay feeds the filter is greyed out instead of disappearing.
 - The post menu follows the shared design: Copy text, Copy post ID, Copy link, Share and Copy JSON come first, then Mute thread, Mute author and Follow. Add to list stays under the post.
 - Replies in feeds say "Replying to Alice and 2 others", without the arrow or a line from the parent post. Reply notifications say "On your post" or "On Alice's post".
 - The smallest labels are 12sp instead of 11sp, and the live badge uses the shared live green.
