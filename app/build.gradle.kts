@@ -13,7 +13,9 @@ android {
     val debugApplicationIdSuffix = rootProject.extra["debugApplicationIdSuffix"] as String
 
     namespace = "io.github.letdown2491.satori"
-    compileSdk = 35
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     val localProps = Properties().apply {
         val f = rootProject.file("local.properties")
@@ -25,7 +27,7 @@ android {
     defaultConfig {
         applicationId = baseApplicationId
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 15
         versionName = "1.5.2"
         resValue("string", "app_name", "Satori")
