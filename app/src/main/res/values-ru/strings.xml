@@ -850,4 +850,5 @@
     <string name="picker_address_not_found">По этому адресу никого не найдено.</string>
     <string name="picker_no_results">Никого не найдено.</string>
     <string name="picker_more_people">Другие люди</string>
+    <string name="read_only_account">Этот аккаунт может только просматривать. Войдите с ключом или через приложение-подписчик, чтобы публиковать, реагировать или вносить изменения.</string>
 </resources>

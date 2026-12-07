@@ -56,6 +56,8 @@ fun SatoriBottomBar(
     isZapAnimating: Boolean = false,
     isReplyAnimating: Boolean = false,
     notifSoundEnabled: Boolean = true,
+    /** A read-only account can't post or read messages, so New post and Messages are left out. */
+    canSign: Boolean = true,
     onTabSelected: (BottomTab) -> Unit,
     onNewPost: () -> Unit
 ) {
@@ -71,7 +73,8 @@ fun SatoriBottomBar(
                 .selectableGroup()
         ) {
             BottomTab.entries.forEach { tab ->
-                if (tab == BottomTab.NOTIFICATIONS) {
+                if (!canSign && tab == BottomTab.MESSAGES) return@forEach
+                if (canSign && tab == BottomTab.NOTIFICATIONS) {
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier

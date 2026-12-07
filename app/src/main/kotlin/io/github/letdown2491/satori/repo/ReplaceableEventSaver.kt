@@ -22,6 +22,11 @@ class ReplaceableEventSaver(
         if (result !is EditResult.Saved && result !is EditResult.Unchanged) _errors.emit(result)
     }
 
+    /** Nothing can be signed: the account is read-only. */
+    private fun readOnly() {
+        _errors.tryEmit(EditResult.ReadOnly)
+    }
+
     fun onDeleted(pubkey: String, kind: Int, dTag: String) = editor.onDeleted(pubkey, kind, dTag)
 
     /** Runs account work that stops when the account changes. It won't start during a switch. */
@@ -29,7 +34,7 @@ class ReplaceableEventSaver(
 
     /** Runs another signed action, such as a deletion, and reports it if signing fails. */
     fun withSigner(action: suspend (NostrSigner) -> Unit) {
-        val signer = getSigner() ?: return
+        val signer = getSigner() ?: return readOnly()
         scope.launch {
             try {
                 action(signer)
@@ -58,7 +63,7 @@ class ReplaceableEventSaver(
         onSaved: (EditResult.Saved) -> Unit,
         transform: suspend (CurrentRevision) -> Replacement?
     ) {
-        val signer = getSigner() ?: return onDone()
+        val signer = getSigner() ?: return run { readOnly(); onDone() }
         scope.launch {
             val result = editor.edit(signer, kind, dTag, create, transform)
             when {

@@ -829,6 +829,7 @@ fun SatoriNavHost(
                         isZapAnimating = isZapAnimating,
                         isReplyAnimating = isReplyAnimating,
                         notifSoundEnabled = notifSoundEnabled,
+                        canSign = signingMode != SigningMode.READ_ONLY || anonMode != null,
                         onTabSelected = { tab ->
                             if (currentRoute == tab.route) {
                                 scrollToTopTrigger++
@@ -871,7 +872,8 @@ fun SatoriNavHost(
             .then(if (showBottomBar) Modifier else Modifier.consumeWindowInsets(innerPadding))
     ) {
     androidx.compose.runtime.CompositionLocalProvider(
-        io.github.letdown2491.satori.ui.component.LocalWalletOff provides (anonMode != null)
+        io.github.letdown2491.satori.ui.component.LocalWalletOff provides (anonMode != null),
+        io.github.letdown2491.satori.ui.component.LocalCanSign provides (signingMode != SigningMode.READ_ONLY || anonMode != null)
     ) {
     NavHost(
         navController = navController,
@@ -3806,5 +3808,6 @@ private fun saveErrorText(result: io.github.letdown2491.satori.repo.EditResult):
     io.github.letdown2491.satori.repo.EditResult.Declined -> R.string.save_declined
     io.github.letdown2491.satori.repo.EditResult.KeptChanging -> R.string.save_kept_changing
     io.github.letdown2491.satori.repo.EditResult.Unconfirmed -> R.string.save_unconfirmed
+    io.github.letdown2491.satori.repo.EditResult.ReadOnly -> R.string.read_only_account
     else -> R.string.save_failed
 }

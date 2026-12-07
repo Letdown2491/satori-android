@@ -31,7 +31,11 @@ internal class SignedAction(
      * however it ends, on whichever thread ends it.
      */
     fun launch(onFinish: () -> Unit = {}, action: suspend CoroutineScope.(NostrSigner) -> Unit): Job? {
-        val signer = getSigner() ?: return null
+        val signer = getSigner() ?: run {
+            // Signed in without a key or signer: say so rather than doing nothing.
+            if (getUserPubkey() != null) report(R.string.read_only_account)
+            return null
+        }
         val account = getUserPubkey()
         val checked = CheckedSigner(signer) {
             currentCoroutineContext().ensureActive()

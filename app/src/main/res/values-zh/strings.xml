@@ -884,4 +884,5 @@
     <string name="picker_address_not_found">该地址下未找到任何人。</string>
     <string name="picker_no_results">未找到任何人。</string>
     <string name="picker_more_people">更多用户</string>
+    <string name="read_only_account">此账户只能浏览。请使用你的密钥或签名应用登录，以发布、回应或进行更改。</string>
 </resources>

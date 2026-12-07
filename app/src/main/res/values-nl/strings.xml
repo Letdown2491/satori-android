@@ -885,4 +885,5 @@
     <string name="picker_address_not_found">Op dat adres is niemand gevonden.</string>
     <string name="picker_no_results">Niemand gevonden.</string>
     <string name="picker_more_people">Meer mensen</string>
+    <string name="read_only_account">Met dit account kun je alleen bladeren. Log in met je sleutel of een signer-app om te posten, te reageren of iets te wijzigen.</string>
 </resources>

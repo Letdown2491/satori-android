@@ -113,8 +113,16 @@ class SignedActionTest {
     }
 
     @Test
-    fun `does nothing without a signer`() {
+    fun `says the account is read-only when it has no signer`() {
         assertNull(action(null).launch { error("ran") })
+        assertEquals(listOf(R.string.read_only_account), errors)
+    }
+
+    @Test
+    fun `stays quiet without a signer when no one is signed in`() {
+        account = null
+        assertNull(action(null).launch { error("ran") })
+        assertTrue(errors.isEmpty())
     }
 
     @Test

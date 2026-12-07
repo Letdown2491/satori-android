@@ -13,6 +13,8 @@ fun FollowButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Following publishes a new follow list, which a read-only account can't sign.
+    if (!LocalCanSign.current) return
     if (isFollowing) {
         OutlinedButton(onClick = onClick, modifier = modifier) {
             Text("Following")

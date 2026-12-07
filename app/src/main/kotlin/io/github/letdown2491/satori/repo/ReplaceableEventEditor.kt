@@ -57,6 +57,8 @@ sealed interface EditResult {
     /** Sent, but no relay confirmed it. */
     data object Unconfirmed : EditResult
     data class Failed(val error: Exception) : EditResult
+    /** The account has no key or signer, so it can only browse. */
+    data object ReadOnly : EditResult
 }
 
 sealed interface NewContent {

@@ -83,6 +83,8 @@ fun ActionBar(
     onZapDisabledTap: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    // Every button here signs something, so a read-only account gets none of them.
+    if (!LocalCanSign.current) return
     val useZapBoltIcon = io.github.letdown2491.satori.ui.util.useBoltIcon()
     var showEmojiPicker by remember { mutableStateOf(false) }
     var showRepostMenu by remember { mutableStateOf(false) }

@@ -914,4 +914,5 @@
     <string name="picker_address_not_found">No one was found at that address.</string>
     <string name="picker_no_results">No one found.</string>
     <string name="picker_more_people">More people</string>
+    <string name="read_only_account">This account can only browse. Sign in with your key or a signer app to post, react or make changes.</string>
 </resources>

@@ -888,4 +888,5 @@
     <string name="picker_address_not_found">Personne n\'a été trouvé à cette adresse.</string>
     <string name="picker_no_results">Personne n\'a été trouvé.</string>
     <string name="picker_more_people">Autres personnes</string>
+    <string name="read_only_account">Ce compte peut seulement naviguer. Connectez-vous avec votre clé ou une app de signature pour publier, réagir ou faire des modifications.</string>
 </resources>

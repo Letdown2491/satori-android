@@ -889,4 +889,5 @@
     <string name="picker_address_not_found">No se encontró a nadie en esa dirección.</string>
     <string name="picker_no_results">No se encontró a nadie.</string>
     <string name="picker_more_people">Más personas</string>
+    <string name="read_only_account">Esta cuenta solo puede navegar. Inicia sesión con tu clave o una app firmante para publicar, reaccionar o hacer cambios.</string>
 </resources>

@@ -1165,7 +1165,9 @@ private fun ProfileHeader(
                 onClick = profile?.picture?.let { url -> { fullScreenImageUrl = url } }
             )
             Spacer(Modifier.weight(1f))
-            if (isOwnProfile) {
+            if (!io.github.letdown2491.satori.ui.component.LocalCanSign.current) {
+                // Editing, messages, zaps, follows and mutes all need a signature.
+            } else if (isOwnProfile) {
                 OutlinedButton(onClick = onEditProfile) {
                     Text(stringResource(R.string.profile_edit))
                 }

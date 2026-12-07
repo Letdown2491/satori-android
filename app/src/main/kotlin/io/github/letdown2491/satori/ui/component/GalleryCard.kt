@@ -390,44 +390,47 @@ fun GalleryCard(
                     expanded = menuExpanded,
                     onDismissRequest = { menuExpanded = false }
                 ) {
-                    if (!isOwnEvent) {
-                        DropdownMenuItem(
-                            text = { Text(if (isFollowingAuthor) stringResource(R.string.btn_unfollow) else stringResource(R.string.btn_follow)) },
-                            onClick = {
-                                menuExpanded = false
-                                onFollowAuthor()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.btn_block)) },
-                            onClick = {
-                                menuExpanded = false
-                                onBlockAuthor()
-                            }
-                        )
-                    }
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.btn_add_to_list)) },
-                        onClick = {
-                            menuExpanded = false
-                            onAddToList()
+                    // Each of these publishes something, which a read-only account can't sign.
+                    if (LocalCanSign.current) {
+                        if (!isOwnEvent) {
+                            DropdownMenuItem(
+                                text = { Text(if (isFollowingAuthor) stringResource(R.string.btn_unfollow) else stringResource(R.string.btn_follow)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onFollowAuthor()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.btn_block)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onBlockAuthor()
+                                }
+                            )
                         }
-                    )
-                    if (isOwnEvent) {
                         DropdownMenuItem(
-                            text = { Text(if (isPinned) stringResource(R.string.btn_unpin_from_profile) else stringResource(R.string.btn_pin_to_profile)) },
+                            text = { Text(stringResource(R.string.btn_add_to_list)) },
                             onClick = {
                                 menuExpanded = false
-                                onPin()
+                                onAddToList()
                             }
                         )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.btn_delete)) },
-                            onClick = {
-                                menuExpanded = false
-                                onDelete()
-                            }
-                        )
+                        if (isOwnEvent) {
+                            DropdownMenuItem(
+                                text = { Text(if (isPinned) stringResource(R.string.btn_unpin_from_profile) else stringResource(R.string.btn_pin_to_profile)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onPin()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.btn_delete)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onDelete()
+                                }
+                            )
+                        }
                     }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.btn_share)) },

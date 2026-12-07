@@ -133,7 +133,7 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     /** Publishes only the fields the user changed. [onSaved] runs once a relay accepts it. */
     fun publishProfile(saver: ReplaceableEventSaver, editor: ReplaceableEventEditor, signer: NostrSigner?, onSaved: () -> Unit) {
         if (signer == null) {
-            _error.value = "Not logged in"
+            _error.value = getApplication<android.app.Application>().getString(io.github.letdown2491.satori.R.string.read_only_account)
             return
         }
         val changed = fields.filter { (key, field) -> field.value != shown[key].orEmpty() }

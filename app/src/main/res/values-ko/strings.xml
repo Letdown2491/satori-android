@@ -886,4 +886,5 @@
     <string name="picker_address_not_found">해당 주소에서 사용자를 찾을 수 없습니다.</string>
     <string name="picker_no_results">찾을 수 없습니다.</string>
     <string name="picker_more_people">다른 사람</string>
+    <string name="read_only_account">이 계정은 둘러보기만 할 수 있습니다. 게시, 반응 또는 변경을 하려면 키나 서명 앱으로 로그인하세요.</string>
 </resources>

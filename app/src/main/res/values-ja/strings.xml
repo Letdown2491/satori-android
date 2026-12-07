@@ -883,4 +883,5 @@
     <string name="picker_address_not_found">そのアドレスでは誰も見つかりませんでした。</string>
     <string name="picker_no_results">見つかりませんでした。</string>
     <string name="picker_more_people">その他のユーザー</string>
+    <string name="read_only_account">このアカウントは閲覧のみ可能です。投稿、リアクション、変更を行うには、鍵または署名アプリでサインインしてください。</string>
 </resources>

@@ -180,7 +180,7 @@ fun SatoriDrawerContent(
             }
 
             // User status — tap to edit
-            if (onUpdateStatus != null) {
+            if (onUpdateStatus != null && LocalCanSign.current) {
                 var showStatusDialog by remember { mutableStateOf(false) }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -408,13 +408,16 @@ fun SatoriDrawerContent(
             onClick = onLists,
             modifier = Modifier.height(48.dp).padding(horizontal = 12.dp)
         )
-        NavigationDrawerItem(
-            icon = { Icon(painterResource(R.drawable.ic_satori_pen), contentDescription = null) },
-            label = { Text(stringResource(R.string.drawer_drafts)) },
-            selected = false,
-            onClick = onDrafts,
-            modifier = Modifier.height(48.dp).padding(horizontal = 12.dp)
-        )
+        // Drafts are private, so a read-only account can't read or write them.
+        if (LocalCanSign.current) {
+            NavigationDrawerItem(
+                icon = { Icon(painterResource(R.drawable.ic_satori_pen), contentDescription = null) },
+                label = { Text(stringResource(R.string.drawer_drafts)) },
+                selected = false,
+                onClick = onDrafts,
+                modifier = Modifier.height(48.dp).padding(horizontal = 12.dp)
+            )
+        }
         // Wallet is the mini-wallet stripe, which shows the balance. Watch-only
         // accounts need it too, because Wallet isn't in the footer. The wallet
         // and relays belong to the account, so Anon Mode hides them.
