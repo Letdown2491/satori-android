@@ -19,6 +19,13 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 - Group chats with more than 200 saved messages showed their oldest messages after a restart instead of their newest. Satori now loads the newest 200 and keeps up to 1,000 for each group on your phone. New group messages could also fail to save when a relay sent older ones again, and a message read or changed twice in quick succession could stop a batch of direct messages from being saved.
 - A repost cancelled before it started, for example by switching accounts right after tapping Repost, could leave that post unable to be reposted until the app restarted.
 
+### Security
+
+- Relay addresses from posts, links and other people's relay lists can no longer make Satori connect over plain `ws://`. Only your own local relay can use it.
+- Satori now checks that wallet replies and the wallet's info event are signed by your wallet, and keeps NIP-44 once your wallet offers it, so a relay can't fake a reply or force weaker encryption.
+- Turning Tor on or off now stops every request already prepared, so none can go out directly during the switch.
+- Only Satori, the system and apps you've allowed to control media can connect to Satori's media player.
+
 ### Changed
 - The post menu follows the shared design: Copy text, Copy post ID, Copy link, Share and Copy JSON come first, then Mute thread, Mute author and Follow. Add to list stays under the post.
 - Replies in feeds say "Replying to Alice and 2 others", without the arrow or a line from the parent post. Reply notifications say "On your post" or "On Alice's post".

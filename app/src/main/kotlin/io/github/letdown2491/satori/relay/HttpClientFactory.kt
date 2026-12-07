@@ -39,6 +39,13 @@ object HttpClientFactory {
 
     @Volatile private var torSocks: TorSocks = TorSocks.Off
 
+    /**
+     * Counts Tor switches. Every proxied client remembers the count it was built under and
+     * refuses requests once it changes, so an old client can't make a direct request after a
+     * switch, even one built during the switch or called synchronously.
+     */
+    @Volatile private var torGeneration = 0L
+
     @Volatile private var imageClient: OkHttpClient? = null
     @Volatile private var generalClient: OkHttpClient? = null
     @Volatile private var shortTimeoutClient: OkHttpClient? = null
@@ -61,6 +68,13 @@ object HttpClientFactory {
         Collections.newSetFromMap(WeakHashMap())
 
     private fun OkHttpClient.Builder.applyProxy(): OkHttpClient.Builder = apply {
+        // Read the count before the proxy. setTorSocks writes them in the other order, so a
+        // client can't pair an old proxy with a current count.
+        val generation = torGeneration
+        addInterceptor { chain ->
+            if (torGeneration != generation) throw IOException("Tor was switched, so this request was stopped")
+            chain.proceed(chain.request())
+        }
         when (val t = torSocks) {
             TorSocks.Off -> {}
             TorSocks.Pending -> proxy(Proxy(Proxy.Type.SOCKS, InetSocketAddress("127.0.0.1", 9)))
@@ -83,6 +97,7 @@ object HttpClientFactory {
         synchronized(this) {
             if (torSocks == mode) return
             torSocks = mode
+            torGeneration++
             old = synchronized(liveClients) {
                 val snapshot = liveClients.toList()
                 liveClients.clear()

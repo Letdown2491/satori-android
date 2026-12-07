@@ -83,6 +83,17 @@ object Nip47 {
      * Parse the wallet service's info event (kind 13194) to determine supported
      * encryption schemes. Returns the best encryption to use (NIP-44 preferred).
      */
+    /**
+     * True when [event] really comes from the wallet: signed by the wallet service's key, with a
+     * valid ID and signature. A relay could otherwise send a made-up reply or info event.
+     */
+    fun isFromWallet(connection: NwcConnection, event: NostrEvent): Boolean =
+        event.pubkey == connection.walletServicePubkey.toHex() && event.verifySignature()
+
+    /** A reply signed by the wallet. It's matched to its request by its `e` tag. */
+    fun isReplyForUs(connection: NwcConnection, event: NostrEvent): Boolean =
+        event.kind == 23195 && isFromWallet(connection, event)
+
     fun parseInfoEncryption(event: NostrEvent): NwcEncryption {
         val encTag = event.tags.firstOrNull { it.size >= 2 && it[0] == "encryption" }
         if (encTag != null) {

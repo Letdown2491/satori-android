@@ -127,6 +127,9 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
     var healthTracker: RelayHealthTracker? = null
 
     companion object {
+        internal fun isAllowedEphemeralUrl(url: String, localRelayUrl: String?): Boolean =
+            RelayConfig.isValidUrl(url) || (url == localRelayUrl && RelayConfig.isLocalRelayUrl(url))
+
         const val MAX_PERSISTENT = 30
         const val MAX_DM_RELAYS = 10
         const val MAX_EPHEMERAL = 50
@@ -1024,7 +1027,7 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
      */
     fun connectEphemeralRelay(url: String) {
         if (url in blockedUrls) return
-        if (!RelayConfig.isValidUrl(url) && !RelayConfig.isLocalRelayUrl(url)) return
+        if (!isAllowedEphemeralUrl(url)) return
         if (ephemeralRelays.containsKey(url) || relayIndex.containsKey(url)) return
         if (ephemeralRelays.size >= MAX_EPHEMERAL) return
         ephemeralRelays.computeIfAbsent(url) {
@@ -1048,7 +1051,7 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
     ): Boolean {
         if (url in blockedUrls) return false
         if (!skipBadCheck && healthTracker?.isBad(url) == true) return false
-        if (!RelayConfig.isValidUrl(url) && !RelayConfig.isLocalRelayUrl(url)) return false
+        if (!isAllowedEphemeralUrl(url)) return false
 
         // Check cooldown for failed relays
         val cooldownUntil = relayCooldowns[url]
@@ -1431,7 +1434,7 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
      */
     fun preConnectEphemeral(url: String) {
         if (url in blockedUrls) return
-        if (!RelayConfig.isValidUrl(url) && !RelayConfig.isLocalRelayUrl(url)) return
+        if (!isAllowedEphemeralUrl(url)) return
         if (ephemeralRelays.containsKey(url)) return
         if (ephemeralRelays.size >= MAX_EPHEMERAL) return
         val relay = Relay(RelayConfig(url, read = true, write = false), clientProvider, scope)
@@ -1554,6 +1557,14 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
     }
 
     fun getLocalRelayUrl(): String? = localRelayConfig?.url
+
+    /**
+     * Addresses here often come from other people: relay hints, relay lists, group invites and
+     * DM relays. Only public `wss://` relays are allowed, plus the local relay the user set up.
+     * Any other `ws://` address could make Satori talk to a device on the user's network, or
+     * send in plain text.
+     */
+    private fun isAllowedEphemeralUrl(url: String): Boolean = isAllowedEphemeralUrl(url, localRelayConfig?.url)
 
     /** Send a message to the local relay if configured and connected. Fire-and-forget. */
     fun sendToLocalRelay(message: String): Boolean {

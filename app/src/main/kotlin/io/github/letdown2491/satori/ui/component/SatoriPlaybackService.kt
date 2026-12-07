@@ -14,6 +14,10 @@ class SatoriPlaybackService : MediaSessionService() {
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
+        // The service is exported so the system's media controls can reach it, but any app could
+        // bind to it. Only Satori itself and trusted controllers get the session: the system, and
+        // apps the user allowed to control media, such as notification listeners.
+        if (controllerInfo.packageName != packageName && !controllerInfo.isTrusted) return null
         // Prefer audio when both exist (more likely to be the backgrounded stream).
         return AudioMediaSession.session ?: VideoMediaSession.session
     }

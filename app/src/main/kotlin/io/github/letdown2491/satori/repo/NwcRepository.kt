@@ -191,7 +191,9 @@ class NwcRepository(private val context: Context, private val relayPool: RelayPo
             relay.messages.first { msg ->
                 when (msg) {
                     is RelayMessage.EventMsg -> {
-                        if (msg.subscriptionId == "nwc-info" && msg.event.kind == 13194) {
+                        if (msg.subscriptionId == "nwc-info" && msg.event.kind == 13194 &&
+                            Nip47.isFromWallet(conn, msg.event)
+                        ) {
                             result = Nip47.parseInfoEncryption(msg.event)
                             true
                         } else false
@@ -204,7 +206,10 @@ class NwcRepository(private val context: Context, private val relayPool: RelayPo
             result
         }
 
-        val enc = encryption ?: Nip47.NwcEncryption.NIP04
+        // No info event means NIP-04, but never step down from NIP-44 once the wallet offered it:
+        // a relay could hide the info event to force the weaker encryption.
+        val enc = encryption
+            ?: if (conn.encryption == Nip47.NwcEncryption.NIP44) Nip47.NwcEncryption.NIP44 else Nip47.NwcEncryption.NIP04
         val updated = conn.withEncryption(enc)
         connection = updated
         updateConnectionInfo(updated)
@@ -213,6 +218,10 @@ class NwcRepository(private val context: Context, private val relayPool: RelayPo
 
     private fun handleResponse(event: io.github.letdown2491.satori.nostr.NostrEvent) {
         val conn = connection ?: return
+        if (!Nip47.isReplyForUs(conn, event)) {
+            Log.w(TAG, "Ignored an NWC reply that isn't signed by the wallet")
+            return
+        }
         try {
             val response = Nip47.parseResponse(conn, event)
             emitStatus("Response decrypted")
