@@ -16,6 +16,20 @@ import kotlin.math.ceil
  * estimate only has to be close, because the threshold leaves room.
  */
 object LongNote {
+    /**
+     * The line height of [style] in sp. Quoted posts and the opened post set theirs in em, which
+     * can't be converted to dp directly and crashed the app (1.6.0), so it's resolved against the
+     * font size first.
+     */
+    fun lineHeightSp(style: androidx.compose.ui.text.TextStyle): androidx.compose.ui.unit.TextUnit {
+        val lh = style.lineHeight
+        return when {
+            lh.isSp -> lh
+            lh.isEm -> style.fontSize * lh.value
+            else -> style.fontSize * 1.4f
+        }
+    }
+
     /** Posts estimated longer than this are shortened, so Show more always reveals several lines. */
     const val LONG_LINES = 18f
     /** What a shortened post shows. */

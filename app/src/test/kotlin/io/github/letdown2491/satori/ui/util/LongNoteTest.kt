@@ -114,4 +114,27 @@ class LongNoteTest {
         assertTrue("expected a value", value != null)
         return value!!
     }
+
+    @Test fun `line heights in em are resolved against the font size`() {
+        val quoted = androidx.compose.ui.text.TextStyle(
+            fontSize = androidx.compose.ui.unit.TextUnit(15f, androidx.compose.ui.unit.TextUnitType.Sp),
+            lineHeight = androidx.compose.ui.unit.TextUnit(1.4f, androidx.compose.ui.unit.TextUnitType.Em)
+        )
+        val h = LongNote.lineHeightSp(quoted)
+        org.junit.Assert.assertTrue(h.isSp)
+        org.junit.Assert.assertEquals(21f, h.value, 0.01f)
+    }
+
+    @Test fun `sp line heights are kept and missing ones get a default`() {
+        val sp = androidx.compose.ui.unit.TextUnitType.Sp
+        val body = androidx.compose.ui.text.TextStyle(
+            fontSize = androidx.compose.ui.unit.TextUnit(16f, sp),
+            lineHeight = androidx.compose.ui.unit.TextUnit(23f, sp)
+        )
+        org.junit.Assert.assertEquals(23f, LongNote.lineHeightSp(body).value, 0.01f)
+        val plain = androidx.compose.ui.text.TextStyle(fontSize = androidx.compose.ui.unit.TextUnit(10f, sp))
+        val d = LongNote.lineHeightSp(plain)
+        org.junit.Assert.assertTrue(d.isSp)
+        org.junit.Assert.assertEquals(14f, d.value, 0.01f)
+    }
 }

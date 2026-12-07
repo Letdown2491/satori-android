@@ -559,7 +559,7 @@ fun PostCard(
                 val (shownText, blockText) = remember(event.content, longCut) {
                     LongNote.split(event.content, longCut)
                 }
-                val lineHeight = if (bodyStyle.lineHeight.isSpecified) bodyStyle.lineHeight else bodyStyle.fontSize * 1.4f
+                val lineHeight = LongNote.lineHeightSp(bodyStyle)
                 val collapsedMaxHeight = with(density) { lineHeight.toDp() } * LongNote.SHOWN_LINES
                 Box {
                     Box(
