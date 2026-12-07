@@ -884,4 +884,11 @@
     <string name="picker_no_results">見つかりませんでした。</string>
     <string name="picker_more_people">その他のユーザー</string>
     <string name="read_only_account">このアカウントは閲覧のみ可能です。投稿、リアクション、変更を行うには、鍵または署名アプリでサインインしてください。</string>
+    <string name="relay_add_not_wss">リレーのアドレスは wss:// で始まります（例: wss://relay.example.com）。</string>
+    <string name="relay_add_has_port">Satori はまだカスタムポートのリレーに接続できません。</string>
+    <string name="relay_add_private_host">リレーのドメイン名を使ってください。ここでは IP アドレスやこの端末には接続しません。</string>
+    <string name="relay_add_duplicate">そのリレーはすでにリストにあります。</string>
+    <string name="relay_add_not_local">この端末またはローカルネットワーク上の ws:// アドレスを使ってください（例: ws://localhost:4869）。</string>
+    <string name="relay_unpublished_changes">まだ公開されていない変更があります。</string>
+    <string name="relay_discard_changes">変更を破棄</string>
 </resources>

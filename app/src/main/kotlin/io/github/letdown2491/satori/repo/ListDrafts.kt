@@ -21,5 +21,23 @@ class ListDrafts(context: Context, pubkey: String?) {
         if (!hasDraft(kind)) prefs.edit().putString(kind.toString(), Json.encodeToString(shown)).apply()
     }
 
-    fun clear(kind: Int) = prefs.edit().remove(kind.toString()).apply()
+    fun clear(kind: Int) = prefs.edit().remove(kind.toString()).remove(publishedKey(kind)).apply()
+
+    /**
+     * Remembers the newest published version that arrived while there was a draft, so it can be
+     * shown if the draft is discarded. Relays may not send it again this session.
+     */
+    fun notePublished(kind: Int, event: io.github.letdown2491.satori.nostr.NostrEvent) {
+        if (!hasDraft(kind)) return
+        val current = published(kind)
+        if (current != null && current.created_at >= event.created_at) return
+        prefs.edit().putString(publishedKey(kind), Json.encodeToString(event)).apply()
+    }
+
+    fun published(kind: Int): io.github.letdown2491.satori.nostr.NostrEvent? =
+        prefs.getString(publishedKey(kind), null)?.let {
+            try { Json.decodeFromString<io.github.letdown2491.satori.nostr.NostrEvent>(it) } catch (_: Exception) { null }
+        }
+
+    private fun publishedKey(kind: Int) = "${kind}_published"
 }

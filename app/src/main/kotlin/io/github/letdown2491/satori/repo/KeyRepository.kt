@@ -174,8 +174,16 @@ class KeyRepository(private val context: Context) {
     }
 
     /** True while the user has unpublished changes to this list. */
-    fun hasListDraft(event: io.github.letdown2491.satori.nostr.NostrEvent): Boolean =
-        ListDrafts(context, event.pubkey).hasDraft(event.kind)
+    /**
+     * True while the user has unpublished changes to this list. The published version is then
+     * remembered instead of shown, so discarding the changes can show it.
+     */
+    fun hasListDraft(event: io.github.letdown2491.satori.nostr.NostrEvent): Boolean {
+        val drafts = ListDrafts(context, event.pubkey)
+        if (!drafts.hasDraft(event.kind)) return false
+        drafts.notePublished(event.kind, event)
+        return true
+    }
 
     fun saveRelays(relays: List<RelayConfig>) {
         prefs.edit().putString("relays", json.encodeToString(relays)).apply()

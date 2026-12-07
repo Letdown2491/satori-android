@@ -890,4 +890,11 @@
     <string name="picker_no_results">Nessuno trovato.</string>
     <string name="picker_more_people">Altre persone</string>
     <string name="read_only_account">Questo account può solo navigare. Accedi con la tua chiave o un\'app di firma per pubblicare, reagire o fare modifiche.</string>
+    <string name="relay_add_not_wss">Gli indirizzi dei relay iniziano con wss://, ad esempio wss://relay.example.com.</string>
+    <string name="relay_add_has_port">Satori non si connette ancora ai relay su una porta personalizzata.</string>
+    <string name="relay_add_private_host">Usa il nome di dominio del relay. Qui Satori non si connette a indirizzi IP o a questo dispositivo.</string>
+    <string name="relay_add_duplicate">Questo relay è già nell\'elenco.</string>
+    <string name="relay_add_not_local">Usa un indirizzo ws:// su questo dispositivo o nella tua rete locale, ad esempio ws://localhost:4869.</string>
+    <string name="relay_unpublished_changes">Hai modifiche non ancora pubblicate.</string>
+    <string name="relay_discard_changes">Annulla modifiche</string>
 </resources>

@@ -886,4 +886,11 @@
     <string name="picker_no_results">Niemand gevonden.</string>
     <string name="picker_more_people">Meer mensen</string>
     <string name="read_only_account">Met dit account kun je alleen bladeren. Log in met je sleutel of een signer-app om te posten, te reageren of iets te wijzigen.</string>
+    <string name="relay_add_not_wss">Relay-adressen beginnen met wss://, zoals wss://relay.example.com.</string>
+    <string name="relay_add_has_port">Satori maakt nog geen verbinding met relays op een eigen poort.</string>
+    <string name="relay_add_private_host">Gebruik de domeinnaam van de relay. Satori maakt hier geen verbinding met IP-adressen of dit apparaat.</string>
+    <string name="relay_add_duplicate">Die relay staat al in de lijst.</string>
+    <string name="relay_add_not_local">Gebruik een ws://-adres op dit apparaat of je lokale netwerk, zoals ws://localhost:4869.</string>
+    <string name="relay_unpublished_changes">Je hebt wijzigingen die nog niet zijn gepubliceerd.</string>
+    <string name="relay_discard_changes">Wijzigingen verwerpen</string>
 </resources>

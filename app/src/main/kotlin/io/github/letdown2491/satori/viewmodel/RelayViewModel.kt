@@ -3,6 +3,7 @@ package io.github.letdown2491.satori.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.Nip51
 import io.github.letdown2491.satori.nostr.Nip65
 import io.github.letdown2491.satori.nostr.NostrEvent
@@ -39,58 +40,109 @@ class RelayViewModel(app: Application) : AndroidViewModel(app) {
     /** Re-point prefs at the current user's file so flows pick up their relay data. */
     fun reload() {
         keyRepo.reloadPrefs(keyRepo.getPubkeyHex())
+        refreshDraft()
     }
 
     private val _newRelayUrl = MutableStateFlow("")
     val newRelayUrl: StateFlow<String> = _newRelayUrl
 
+    /** Why the typed address couldn't be added, as a string resource, or null. */
+    private val _addError = MutableStateFlow<Int?>(null)
+    val addError: StateFlow<Int?> = _addError
+
+    /** Whether the selected tab has changes that aren't published yet. */
+    private val _hasDraft = MutableStateFlow(false)
+    val hasDraft: StateFlow<Boolean> = _hasDraft
+
+    private fun refreshDraft() {
+        val tab = _selectedTab.value
+        _hasDraft.value = tab != RelaySetType.LOCAL && drafts.hasDraft(tab.eventKind)
+    }
+
     fun selectTab(tab: RelaySetType) {
         _selectedTab.value = tab
         _newRelayUrl.value = ""
+        _addError.value = null
+        refreshDraft()
     }
 
     fun updateNewRelayUrl(value: String) {
         _newRelayUrl.value = value
+        _addError.value = null
     }
 
+    /** Adds the typed address, or says why it can't. The typed text stays when it can't. */
     fun addRelay(): Boolean {
-        val url = _newRelayUrl.value.trim().trimEnd('/')
-        if (url.isBlank()) return false
+        val tab = _selectedTab.value
+        val typed = _newRelayUrl.value.trim().trimEnd('/')
+        if (typed.isBlank()) return false
 
-        when (_selectedTab.value) {
-            RelaySetType.LOCAL -> {
-                if (!RelayConfig.isLocalRelayUrl(url)) return false
-                if (localRelay.value != null) return false
-                keyRepo.saveLocalRelay(LocalRelayConfig(url))
+        if (tab == RelaySetType.LOCAL) {
+            if (!RelayConfig.isLocalRelayUrl(typed)) return fail(R.string.relay_add_not_local)
+            if (localRelay.value != null) return false
+            keyRepo.saveLocalRelay(LocalRelayConfig(typed))
+        } else {
+            val url = RelayConfig.normalizeInput(typed)
+            when (RelayConfig.rejection(url)) {
+                RelayConfig.Companion.Rejection.NOT_WSS -> return fail(R.string.relay_add_not_wss)
+                RelayConfig.Companion.Rejection.HAS_PORT -> return fail(R.string.relay_add_has_port)
+                RelayConfig.Companion.Rejection.PRIVATE_HOST -> return fail(R.string.relay_add_private_host)
+                null -> {}
             }
-            else -> {
-                if (!RelayConfig.isValidUrl(url)) return false
-                beginDraft()
-                when (_selectedTab.value) {
-                    RelaySetType.GENERAL -> {
-                        if (relays.value.any { it.url == url }) return false
-                        keyRepo.saveRelays(relays.value + RelayConfig(url))
-                    }
-                    RelaySetType.DM -> {
-                        if (url in dmRelays.value) return false
-                        keyRepo.saveDmRelays(dmRelays.value + url)
-                    }
-                    RelaySetType.SEARCH -> {
-                        if (url in searchRelays.value) return false
-                        keyRepo.saveSearchRelays(searchRelays.value + url)
-                    }
-                    RelaySetType.BLOCKED -> {
-                        if (url in blockedRelays.value) return false
-                        val updated = blockedRelays.value + url
-                        keyRepo.saveBlockedRelays(updated)
-                        relayPool?.updateBlockedUrls(updated)
-                    }
-                    else -> {}
+            val already = when (tab) {
+                RelaySetType.GENERAL -> relays.value.any { it.url == url }
+                RelaySetType.DM -> url in dmRelays.value
+                RelaySetType.SEARCH -> url in searchRelays.value
+                RelaySetType.BLOCKED -> url in blockedRelays.value
+                RelaySetType.LOCAL -> false
+            }
+            if (already) return fail(R.string.relay_add_duplicate)
+            // Only start a draft once the list really changes.
+            beginDraft()
+            when (tab) {
+                RelaySetType.GENERAL -> keyRepo.saveRelays(relays.value + RelayConfig(url))
+                RelaySetType.DM -> keyRepo.saveDmRelays(dmRelays.value + url)
+                RelaySetType.SEARCH -> keyRepo.saveSearchRelays(searchRelays.value + url)
+                RelaySetType.BLOCKED -> {
+                    val updated = blockedRelays.value + url
+                    keyRepo.saveBlockedRelays(updated)
+                    relayPool?.updateBlockedUrls(updated)
                 }
+                RelaySetType.LOCAL -> {}
             }
         }
         _newRelayUrl.value = ""
+        _addError.value = null
         return true
+    }
+
+    private fun fail(message: Int): Boolean {
+        _addError.value = message
+        return false
+    }
+
+    /**
+     * Drops the selected tab's unpublished changes and shows the published list again: the newest
+     * one that arrived while there were changes, or else the list as it was before them.
+     */
+    fun discardDraft() {
+        val tab = _selectedTab.value
+        if (tab == RelaySetType.LOCAL || _publishing.value) return
+        val drafts = drafts
+        val published = drafts.published(tab.eventKind)
+        val before = drafts.shown(tab.eventKind)
+        drafts.clear(tab.eventKind)
+        when {
+            published != null -> showPublished(tab, published)
+            before != null -> showTags(tab, before)
+        }
+        if (tab == RelaySetType.DM) relayPool?.updateDmRelays(dmRelays.value)
+        refreshDraft()
+    }
+
+    private fun showTags(tab: RelaySetType, tags: List<List<String>>) {
+        val event = NostrEvent(id = "", pubkey = "", created_at = 0L, kind = tab.eventKind, tags = tags, content = "", sig = "")
+        showPublished(tab, event)
     }
 
     fun removeRelay(url: String) {
@@ -168,6 +220,7 @@ class RelayViewModel(app: Application) : AndroidViewModel(app) {
     private fun beginDraft() {
         val tab = _selectedTab.value
         if (tab != RelaySetType.LOCAL) drafts.begin(tab.eventKind, shownTags(tab))
+        refreshDraft()
     }
 
     private val _publishing = MutableStateFlow(false)
@@ -201,6 +254,7 @@ class RelayViewModel(app: Application) : AndroidViewModel(app) {
             if (published != null && keyRepo.getPubkeyHex() == signer.pubkeyHex && shownTags(tab) == chosen) {
                 drafts.clear(tab.eventKind)
                 showPublished(tab, published)
+                refreshDraft()
                 onSaved()
             }
             saver.report(result)

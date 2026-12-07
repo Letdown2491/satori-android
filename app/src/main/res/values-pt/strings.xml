@@ -890,4 +890,11 @@
     <string name="picker_no_results">Ninguém encontrado.</string>
     <string name="picker_more_people">Mais pessoas</string>
     <string name="read_only_account">Esta conta só pode navegar. Entre com sua chave ou um app de assinatura para publicar, reagir ou fazer alterações.</string>
+    <string name="relay_add_not_wss">Endereços de relay começam com wss://, como wss://relay.example.com.</string>
+    <string name="relay_add_has_port">O Satori ainda não se conecta a relays em uma porta personalizada.</string>
+    <string name="relay_add_private_host">Use o nome de domínio do relay. Aqui o Satori não se conecta a endereços IP nem a este dispositivo.</string>
+    <string name="relay_add_duplicate">Esse relay já está na lista.</string>
+    <string name="relay_add_not_local">Use um endereço ws:// neste dispositivo ou na sua rede local, como ws://localhost:4869.</string>
+    <string name="relay_unpublished_changes">Você tem alterações que ainda não foram publicadas.</string>
+    <string name="relay_discard_changes">Descartar alterações</string>
 </resources>

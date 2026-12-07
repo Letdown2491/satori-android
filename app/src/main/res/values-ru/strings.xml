@@ -851,4 +851,11 @@
     <string name="picker_no_results">Никого не найдено.</string>
     <string name="picker_more_people">Другие люди</string>
     <string name="read_only_account">Этот аккаунт может только просматривать. Войдите с ключом или через приложение-подписчик, чтобы публиковать, реагировать или вносить изменения.</string>
+    <string name="relay_add_not_wss">Адреса релеев начинаются с wss://, например wss://relay.example.com.</string>
+    <string name="relay_add_has_port">Satori пока не подключается к релеям на нестандартном порту.</string>
+    <string name="relay_add_private_host">Используйте доменное имя релея. Здесь Satori не подключается к IP-адресам или к этому устройству.</string>
+    <string name="relay_add_duplicate">Этот релей уже есть в списке.</string>
+    <string name="relay_add_not_local">Используйте адрес ws:// на этом устройстве или в локальной сети, например ws://localhost:4869.</string>
+    <string name="relay_unpublished_changes">У вас есть неопубликованные изменения.</string>
+    <string name="relay_discard_changes">Отменить изменения</string>
 </resources>

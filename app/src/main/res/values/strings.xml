@@ -915,4 +915,11 @@
     <string name="picker_no_results">No one found.</string>
     <string name="picker_more_people">More people</string>
     <string name="read_only_account">This account can only browse. Sign in with your key or a signer app to post, react or make changes.</string>
+    <string name="relay_add_not_wss">Relay addresses start with wss://, such as wss://relay.example.com.</string>
+    <string name="relay_add_has_port">Satori doesn\'t connect to relays on a custom port yet.</string>
+    <string name="relay_add_private_host">Use the relay\'s domain name. Satori doesn\'t connect to IP addresses or this device here.</string>
+    <string name="relay_add_duplicate">That relay is already in the list.</string>
+    <string name="relay_add_not_local">Use a ws:// address on this device or your local network, such as ws://localhost:4869.</string>
+    <string name="relay_unpublished_changes">You have changes that aren\'t published yet.</string>
+    <string name="relay_discard_changes">Discard changes</string>
 </resources>

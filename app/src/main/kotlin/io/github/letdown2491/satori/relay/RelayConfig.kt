@@ -61,6 +61,32 @@ data class RelayConfig(
             return true
         }
 
+        /** Why [isValidUrl] rejects an address, so the user can be told. */
+        enum class Rejection { NOT_WSS, HAS_PORT, PRIVATE_HOST }
+
+        /** Null when [isValidUrl] accepts [url], otherwise the reason it doesn't. */
+        fun rejection(url: String): Rejection? {
+            if (isValidUrl(url)) return null
+            if (!url.startsWith("wss://")) return Rejection.NOT_WSS
+            val hostPort = url.removePrefix("wss://").split("/", limit = 2)[0]
+            return if (":" in hostPort) Rejection.HAS_PORT else Rejection.PRIVATE_HOST
+        }
+
+        /**
+         * What someone typed as a relay address, tidied: trimmed, without a trailing slash, with
+         * `wss://` added when there's no scheme, and with the scheme and host in lower case.
+         */
+        fun normalizeInput(input: String): String {
+            val t = input.trim().trimEnd('/')
+            if (t.isEmpty()) return t
+            val withScheme = if ("://" in t) t else "wss://$t"
+            val scheme = withScheme.substringBefore("://").lowercase()
+            val rest = withScheme.substringAfter("://")
+            val host = rest.substringBefore('/')
+            val path = rest.substring(host.length)
+            return "$scheme://${host.lowercase()}$path"
+        }
+
         private val LOCAL_HOST_REGEX = Regex(
             "^ws://(" +
                 "localhost|" +

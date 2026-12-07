@@ -68,6 +68,9 @@ fun RelayScreen(
     val searchRelays by viewModel.searchRelays.collectAsState()
     val blockedRelays by viewModel.blockedRelays.collectAsState()
     val newRelayUrl by viewModel.newRelayUrl.collectAsState()
+    val addError by viewModel.addError.collectAsState()
+    val hasDraft by viewModel.hasDraft.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.selectTab(selectedTab) }
     val localRelayConfig by viewModel.localRelay.collectAsState()
 
     val tabs = RelaySetType.entries
@@ -113,6 +116,8 @@ fun RelayScreen(
                                 value = newRelayUrl,
                                 onValueChange = { new -> if (!NsecPasteGuard.blockIfNsec(newRelayUrl, new)) viewModel.updateNewRelayUrl(new) },
                                 label = { Text(stringResource(R.string.local_relay_url_hint)) },
+                                isError = addError != null,
+                                supportingText = addError?.let { { Text(stringResource(it)) } },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
@@ -135,6 +140,8 @@ fun RelayScreen(
                             value = newRelayUrl,
                             onValueChange = { new -> if (!NsecPasteGuard.blockIfNsec(newRelayUrl, new)) viewModel.updateNewRelayUrl(new) },
                             label = { Text(stringResource(R.string.placeholder_relay_url)) },
+                            isError = addError != null,
+                            supportingText = addError?.let { { Text(stringResource(it)) } },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
@@ -154,12 +161,34 @@ fun RelayScreen(
                             RelaySetType.BLOCKED -> stringResource(R.string.broadcast_blocked_relays)
                             RelaySetType.LOCAL -> "" // unreachable
                         }
-                        Button(
-                            onClick = onPublish,
-                            enabled = !publishing,
-                            modifier = Modifier.fillMaxWidth().wrapContentWidth()
+                        if (hasDraft) {
+                            // Unpublished changes hide updates to the published list until
+                            // they're published or discarded.
+                            Text(
+                                text = stringResource(R.string.relay_unpublished_changes),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(bottom = 8.dp)
+                            )
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(buttonLabel)
+                            if (hasDraft) {
+                                androidx.compose.material3.OutlinedButton(
+                                    onClick = { viewModel.discardDraft() },
+                                    enabled = !publishing
+                                ) {
+                                    Text(stringResource(R.string.relay_discard_changes))
+                                }
+                            }
+                            Button(
+                                onClick = onPublish,
+                                enabled = !publishing
+                            ) {
+                                Text(buttonLabel)
+                            }
                         }
                     }
 

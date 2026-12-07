@@ -435,7 +435,7 @@ class EventRouter(
                     DiagnosticLogger.log("SELF_DATA", "kind=${event.kind} pubkey=${event.pubkey.take(8)} " +
                         "myPubkey=${myPubkey?.take(8)} isMine=$isMine sub=$subscriptionId relay=$relayUrl")
                 }
-                if (keyRepo.identity.ownsAccountSettings(event.pubkey) && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
+                if (keyRepo.identity.ownsAccountSettings(event.pubkey) && !keyRepo.hasListDraft(event) && isNewestSelfData(event)) {
                     val relays = Nip65.parseRelayList(event)
                     if (relays.isNotEmpty()) {
                         keyRepo.saveRelays(relays)
@@ -448,7 +448,7 @@ class EventRouter(
             }
             if (event.kind == Nip51.KIND_DM_RELAYS) {
                 relayListRepo.updateDmRelaysFromEvent(event)
-                if (keyRepo.identity.ownsAccountSettings(event.pubkey) && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
+                if (keyRepo.identity.ownsAccountSettings(event.pubkey) && !keyRepo.hasListDraft(event) && isNewestSelfData(event)) {
                     val urls = Nip51.parseRelaySet(event)
                     keyRepo.saveDmRelays(urls)
                     relayPool.updateDmRelays(urls)
@@ -458,12 +458,12 @@ class EventRouter(
                 paymentTargetRepo.updateFromEvent(event)
             }
             if (event.kind == Nip51.KIND_SEARCH_RELAYS) {
-                if (keyRepo.identity.ownsAccountSettings(event.pubkey) && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
+                if (keyRepo.identity.ownsAccountSettings(event.pubkey) && !keyRepo.hasListDraft(event) && isNewestSelfData(event)) {
                     keyRepo.saveSearchRelays(Nip51.parseRelaySet(event))
                 }
             }
             if (event.kind == Nip51.KIND_BLOCKED_RELAYS) {
-                if (keyRepo.identity.ownsAccountSettings(event.pubkey) && isNewestSelfData(event) && !keyRepo.hasListDraft(event)) {
+                if (keyRepo.identity.ownsAccountSettings(event.pubkey) && !keyRepo.hasListDraft(event) && isNewestSelfData(event)) {
                     val urls = Nip51.parseRelaySet(event)
                     keyRepo.saveBlockedRelays(urls)
                     relayPool.updateBlockedUrls(urls)
