@@ -219,6 +219,46 @@ private suspend fun uploadPicked(
     }
 }
 
+/**
+ * The zap dialog as most screens open it (#48): the wallet, payment targets and profiles come from
+ * [feedViewModel], and private zaps are offered when this account has a saved key and both sides
+ * have DM relays. The recipient's DM relays are looked up if they aren't known yet.
+ */
+@Composable
+private fun SharedZapDialog(
+    feedViewModel: FeedViewModel,
+    recipientPubkey: String?,
+    onGoToWallet: () -> Unit,
+    onDismiss: () -> Unit,
+    onZap: (amountMsats: Long, message: String, isAnonymous: Boolean, isPrivate: Boolean) -> Unit,
+    forcePrivate: Boolean = false,
+    initialSatsHint: Int? = null
+) {
+    val userHasDmRelays = feedViewModel.relayPool.hasDmRelays()
+    var recipientHasDmRelays by remember(recipientPubkey) {
+        mutableStateOf(recipientPubkey?.let { feedViewModel.relayListRepo.hasDmRelays(it) } ?: false)
+    }
+    if (recipientPubkey != null && userHasDmRelays && !recipientHasDmRelays) {
+        LaunchedEffect(recipientPubkey) {
+            recipientHasDmRelays = feedViewModel.fetchDmRelaysIfMissing(recipientPubkey)
+        }
+    }
+    ZapDialog(
+        isWalletConnected = feedViewModel.activeWalletProvider.hasConnection(),
+        onDismiss = onDismiss,
+        onZap = onZap,
+        onGoToWallet = onGoToWallet,
+        zapPrefsRepo = feedViewModel.zapPrefs,
+        canPrivateZap = feedViewModel.hasLocalKeypair && userHasDmRelays && recipientHasDmRelays,
+        forcePrivate = forcePrivate,
+        initialSatsHint = initialSatsHint,
+        recipientPubkey = recipientPubkey,
+        recipientHasLud16 = recipientPubkey?.let { zapRecipientHasLud16(feedViewModel, it) } ?: true,
+        fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
+        profileLookup = { feedViewModel.profileRepo.get(it) }
+    )
+}
+
 /** Unknown profile counts as zappable — the zap send path surfaces the error. */
 private fun zapRecipientHasLud16(
     feedViewModel: io.github.letdown2491.satori.viewmodel.FeedViewModel,
@@ -1455,31 +1495,16 @@ fun SatoriNavHost(
                 }
             }
             if (searchZapTarget != null) {
-                val zapRecipient = searchZapTarget!!.pubkey
-                val userHasDmRelays = feedViewModel.relayPool.hasDmRelays()
-                var recipientHasDmRelays by remember(zapRecipient) {
-                    mutableStateOf(feedViewModel.relayListRepo.hasDmRelays(zapRecipient))
-                }
-                if (userHasDmRelays && !recipientHasDmRelays) {
-                    LaunchedEffect(zapRecipient) {
-                        recipientHasDmRelays = feedViewModel.fetchDmRelaysIfMissing(zapRecipient)
-                    }
-                }
-                ZapDialog(
-                    isWalletConnected = feedViewModel.activeWalletProvider.hasConnection(),
+                SharedZapDialog(
+                    feedViewModel = feedViewModel,
+                    recipientPubkey = searchZapTarget?.pubkey,
+                    onGoToWallet = openWallet,
                     onDismiss = { searchZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
-                        val event = searchZapTarget ?: return@ZapDialog
+                        val event = searchZapTarget ?: return@SharedZapDialog
                         searchZapTarget = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
-                    },
-                    onGoToWallet = openWallet,
-                    zapPrefsRepo = feedViewModel.zapPrefs,
-                    canPrivateZap = feedViewModel.hasLocalKeypair && userHasDmRelays && recipientHasDmRelays,
-                    recipientPubkey = searchZapTarget?.pubkey,
-                    recipientHasLud16 = (searchZapTarget?.pubkey)?.let { zapRecipientHasLud16(feedViewModel, it) } ?: true,
-                    fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
-                    profileLookup = { feedViewModel.profileRepo.get(it) }
+                    }
                 )
             }
             SearchScreen(
@@ -1854,38 +1879,23 @@ fun SatoriNavHost(
                     groupRoomZapAnimatingIds = groupRoomZapAnimatingIds - eventId
                 }
             }
-            val isNwcConnected = feedViewModel.activeWalletProvider.hasConnection()
 
             if (groupRoomZapTarget != null) {
-                val zapRecipient = groupRoomZapTarget!!.pubkey
-                var recipientHasDmRelays by remember(zapRecipient) {
-                    mutableStateOf(feedViewModel.relayListRepo.hasDmRelays(zapRecipient))
-                }
-                if (feedViewModel.relayPool.hasDmRelays() && !recipientHasDmRelays) {
-                    LaunchedEffect(zapRecipient) {
-                        recipientHasDmRelays = feedViewModel.fetchDmRelaysIfMissing(zapRecipient)
-                    }
-                }
-                ZapDialog(
-                    isWalletConnected = isNwcConnected,
+                SharedZapDialog(
+                    feedViewModel = feedViewModel,
+                    recipientPubkey = groupRoomZapTarget?.pubkey,
+                    onGoToWallet = openWallet,
                     onDismiss = {
                         groupRoomZapTarget = null
                         groupRoomZapInitialSats = null
                     },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
-                        val event = groupRoomZapTarget ?: return@ZapDialog
+                        val event = groupRoomZapTarget ?: return@SharedZapDialog
                         groupRoomZapTarget = null
                         groupRoomZapInitialSats = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
                     },
-                    onGoToWallet = openWallet,
-                    zapPrefsRepo = feedViewModel.zapPrefs,
-                    canPrivateZap = feedViewModel.hasLocalKeypair && feedViewModel.relayPool.hasDmRelays() && recipientHasDmRelays,
-                    initialSatsHint = groupRoomZapInitialSats,
-                    recipientPubkey = groupRoomZapTarget?.pubkey,
-                    recipientHasLud16 = (groupRoomZapTarget?.pubkey)?.let { zapRecipientHasLud16(feedViewModel, it) } ?: true,
-                    fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
-                    profileLookup = { feedViewModel.profileRepo.get(it) }
+                    initialSatsHint = groupRoomZapInitialSats
                 )
             }
             val groupRoomMediaLauncher = rememberLauncherForActivityResult(
@@ -2113,7 +2123,6 @@ fun SatoriNavHost(
             var threadZapTarget by remember { mutableStateOf<NostrEvent?>(null) }
             val threadZapInProgress by feedViewModel.zapInProgress.collectAsState()
             var threadZapAnimatingIds by remember { mutableStateOf(emptySet<String>()) }
-            val isNwcConnected = feedViewModel.activeWalletProvider.hasConnection()
             var showThreadEmojiLibrary by remember { mutableStateOf(false) }
 
             LaunchedEffect(Unit) {
@@ -2125,32 +2134,17 @@ fun SatoriNavHost(
             }
 
             if (threadZapTarget != null) {
-                val threadZapRecipient = threadZapTarget!!.pubkey
-                val threadUserHasDmRelays = feedViewModel.relayPool.hasDmRelays()
-                var threadRecipientHasDmRelays by remember(threadZapRecipient) {
-                    mutableStateOf(feedViewModel.relayListRepo.hasDmRelays(threadZapRecipient))
-                }
-                if (threadUserHasDmRelays && !threadRecipientHasDmRelays) {
-                    LaunchedEffect(threadZapRecipient) {
-                        threadRecipientHasDmRelays = feedViewModel.fetchDmRelaysIfMissing(threadZapRecipient)
-                    }
-                }
-                ZapDialog(
-                    isWalletConnected = isNwcConnected,
+                SharedZapDialog(
+                    feedViewModel = feedViewModel,
+                    recipientPubkey = threadZapTarget?.pubkey,
+                    onGoToWallet = openWallet,
                     onDismiss = { threadZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
-                        val event = threadZapTarget ?: return@ZapDialog
+                        val event = threadZapTarget ?: return@SharedZapDialog
                         threadZapTarget = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
                     },
-                    onGoToWallet = openWallet,
-                    zapPrefsRepo = feedViewModel.zapPrefs,
-                    canPrivateZap = feedViewModel.hasLocalKeypair && threadUserHasDmRelays && threadRecipientHasDmRelays,
-                    forcePrivate = threadZapTarget?.id?.let { feedViewModel.eventRepo.isPrivate(it) } == true,
-                    recipientPubkey = threadZapTarget?.pubkey,
-                    recipientHasLud16 = (threadZapTarget?.pubkey)?.let { zapRecipientHasLud16(feedViewModel, it) } ?: true,
-                    fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
-                    profileLookup = { feedViewModel.profileRepo.get(it) }
+                    forcePrivate = threadZapTarget?.id?.let { feedViewModel.eventRepo.isPrivate(it) } == true
                 )
             }
             val threadSetListedIds by feedViewModel.bookmarkSetRepo.allListedEventIds.collectAsState()
@@ -2298,7 +2292,6 @@ fun SatoriNavHost(
             var hashtagZapTarget by remember { mutableStateOf<NostrEvent?>(null) }
             val hashtagZapInProgress by feedViewModel.zapInProgress.collectAsState()
             var hashtagZapAnimatingIds by remember { mutableStateOf(emptySet<String>()) }
-            val isHashtagNwcConnected = feedViewModel.activeWalletProvider.hasConnection()
 
             LaunchedEffect(Unit) {
                 feedViewModel.zapSuccess.collect { eventId ->
@@ -2309,31 +2302,16 @@ fun SatoriNavHost(
             }
 
             if (hashtagZapTarget != null) {
-                val hashtagZapRecipient = hashtagZapTarget!!.pubkey
-                val hashtagUserHasDmRelays = feedViewModel.relayPool.hasDmRelays()
-                var hashtagRecipientHasDmRelays by remember(hashtagZapRecipient) {
-                    mutableStateOf(feedViewModel.relayListRepo.hasDmRelays(hashtagZapRecipient))
-                }
-                if (hashtagUserHasDmRelays && !hashtagRecipientHasDmRelays) {
-                    LaunchedEffect(hashtagZapRecipient) {
-                        hashtagRecipientHasDmRelays = feedViewModel.fetchDmRelaysIfMissing(hashtagZapRecipient)
-                    }
-                }
-                ZapDialog(
-                    isWalletConnected = isHashtagNwcConnected,
+                SharedZapDialog(
+                    feedViewModel = feedViewModel,
+                    recipientPubkey = hashtagZapTarget?.pubkey,
+                    onGoToWallet = openWallet,
                     onDismiss = { hashtagZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
-                        val event = hashtagZapTarget ?: return@ZapDialog
+                        val event = hashtagZapTarget ?: return@SharedZapDialog
                         hashtagZapTarget = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
-                    },
-                    onGoToWallet = openWallet,
-                    zapPrefsRepo = feedViewModel.zapPrefs,
-                    canPrivateZap = feedViewModel.hasLocalKeypair && hashtagUserHasDmRelays && hashtagRecipientHasDmRelays,
-                    recipientPubkey = hashtagZapTarget?.pubkey,
-                    recipientHasLud16 = (hashtagZapTarget?.pubkey)?.let { zapRecipientHasLud16(feedViewModel, it) } ?: true,
-                    fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
-                    profileLookup = { feedViewModel.profileRepo.get(it) }
+                    }
                 )
             }
 
@@ -2463,7 +2441,6 @@ fun SatoriNavHost(
             var setFeedZapTarget by remember { mutableStateOf<NostrEvent?>(null) }
             val setFeedZapInProgress by feedViewModel.zapInProgress.collectAsState()
             var setFeedZapAnimatingIds by remember { mutableStateOf(emptySet<String>()) }
-            val isSetFeedNwcConnected = feedViewModel.activeWalletProvider.hasConnection()
 
             LaunchedEffect(Unit) {
                 feedViewModel.zapSuccess.collect { eventId ->
@@ -2474,31 +2451,16 @@ fun SatoriNavHost(
             }
 
             if (setFeedZapTarget != null) {
-                val setFeedZapRecipient = setFeedZapTarget!!.pubkey
-                val setFeedUserHasDmRelays = feedViewModel.relayPool.hasDmRelays()
-                var setFeedRecipientHasDmRelays by remember(setFeedZapRecipient) {
-                    mutableStateOf(feedViewModel.relayListRepo.hasDmRelays(setFeedZapRecipient))
-                }
-                if (setFeedUserHasDmRelays && !setFeedRecipientHasDmRelays) {
-                    LaunchedEffect(setFeedZapRecipient) {
-                        setFeedRecipientHasDmRelays = feedViewModel.fetchDmRelaysIfMissing(setFeedZapRecipient)
-                    }
-                }
-                ZapDialog(
-                    isWalletConnected = isSetFeedNwcConnected,
+                SharedZapDialog(
+                    feedViewModel = feedViewModel,
+                    recipientPubkey = setFeedZapTarget?.pubkey,
+                    onGoToWallet = openWallet,
                     onDismiss = { setFeedZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
-                        val event = setFeedZapTarget ?: return@ZapDialog
+                        val event = setFeedZapTarget ?: return@SharedZapDialog
                         setFeedZapTarget = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
-                    },
-                    onGoToWallet = openWallet,
-                    zapPrefsRepo = feedViewModel.zapPrefs,
-                    canPrivateZap = feedViewModel.hasLocalKeypair && setFeedUserHasDmRelays && setFeedRecipientHasDmRelays,
-                    recipientPubkey = setFeedZapTarget?.pubkey,
-                    recipientHasLud16 = (setFeedZapTarget?.pubkey)?.let { zapRecipientHasLud16(feedViewModel, it) } ?: true,
-                    fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
-                    profileLookup = { feedViewModel.profileRepo.get(it) }
+                    }
                 )
             }
 
@@ -2634,7 +2596,6 @@ fun SatoriNavHost(
             var articleZapTarget by remember { mutableStateOf<io.github.letdown2491.satori.nostr.NostrEvent?>(null) }
             val articleZapInProgress by feedViewModel.zapInProgress.collectAsState()
             var articleZapAnimatingIds by remember { mutableStateOf(emptySet<String>()) }
-            val isNwcConnected = feedViewModel.activeWalletProvider.hasConnection()
             val articleSetListedIds by feedViewModel.bookmarkSetRepo.allListedEventIds.collectAsState()
             val articleBookmarkedIds by feedViewModel.bookmarkRepo.bookmarkedIds.collectAsState()
             val articleListedIds = remember(articleSetListedIds, articleBookmarkedIds) { articleSetListedIds + articleBookmarkedIds }
@@ -2652,31 +2613,16 @@ fun SatoriNavHost(
             }
 
             if (articleZapTarget != null) {
-                val zapRecipient = articleZapTarget!!.pubkey
-                val articleUserHasDmRelays = feedViewModel.relayPool.hasDmRelays()
-                var articleRecipientHasDmRelays by remember(zapRecipient) {
-                    mutableStateOf(feedViewModel.relayListRepo.hasDmRelays(zapRecipient))
-                }
-                if (articleUserHasDmRelays && !articleRecipientHasDmRelays) {
-                    LaunchedEffect(zapRecipient) {
-                        articleRecipientHasDmRelays = feedViewModel.fetchDmRelaysIfMissing(zapRecipient)
-                    }
-                }
-                ZapDialog(
-                    isWalletConnected = isNwcConnected,
+                SharedZapDialog(
+                    feedViewModel = feedViewModel,
+                    recipientPubkey = articleZapTarget?.pubkey,
+                    onGoToWallet = openWallet,
                     onDismiss = { articleZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
-                        val event = articleZapTarget ?: return@ZapDialog
+                        val event = articleZapTarget ?: return@SharedZapDialog
                         articleZapTarget = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
-                    },
-                    onGoToWallet = openWallet,
-                    zapPrefsRepo = feedViewModel.zapPrefs,
-                    canPrivateZap = feedViewModel.hasLocalKeypair && articleUserHasDmRelays && articleRecipientHasDmRelays,
-                    recipientPubkey = articleZapTarget?.pubkey,
-                    recipientHasLud16 = (articleZapTarget?.pubkey)?.let { zapRecipientHasLud16(feedViewModel, it) } ?: true,
-                    fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
-                    profileLookup = { feedViewModel.profileRepo.get(it) }
+                    }
                 )
             }
 
@@ -3508,32 +3454,17 @@ fun SatoriNavHost(
             }
 
             if (notifZapTarget != null) {
-                val notifZapRecipient = notifZapTarget!!.pubkey
-                val notifUserHasDmRelays = feedViewModel.relayPool.hasDmRelays()
-                var notifRecipientHasDmRelays by remember(notifZapRecipient) {
-                    mutableStateOf(feedViewModel.relayListRepo.hasDmRelays(notifZapRecipient))
-                }
-                if (notifUserHasDmRelays && !notifRecipientHasDmRelays) {
-                    LaunchedEffect(notifZapRecipient) {
-                        notifRecipientHasDmRelays = feedViewModel.fetchDmRelaysIfMissing(notifZapRecipient)
-                    }
-                }
-                ZapDialog(
-                    isWalletConnected = isNwcConnected,
+                SharedZapDialog(
+                    feedViewModel = feedViewModel,
+                    recipientPubkey = notifZapTarget?.pubkey,
+                    onGoToWallet = openWallet,
                     onDismiss = { notifZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
-                        val event = notifZapTarget ?: return@ZapDialog
+                        val event = notifZapTarget ?: return@SharedZapDialog
                         notifZapTarget = null
                         feedViewModel.sendZap(event, amountMsats, message, isAnonymous, isPrivate)
                     },
-                    onGoToWallet = openWallet,
-                    zapPrefsRepo = feedViewModel.zapPrefs,
-                    canPrivateZap = feedViewModel.hasLocalKeypair && notifUserHasDmRelays && notifRecipientHasDmRelays,
-                    forcePrivate = notifZapTarget?.id?.let { feedViewModel.eventRepo.isPrivate(it) } == true,
-                    recipientPubkey = notifZapTarget?.pubkey,
-                    recipientHasLud16 = (notifZapTarget?.pubkey)?.let { zapRecipientHasLud16(feedViewModel, it) } ?: true,
-                    fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
-                    profileLookup = { feedViewModel.profileRepo.get(it) }
+                    forcePrivate = notifZapTarget?.id?.let { feedViewModel.eventRepo.isPrivate(it) } == true
                 )
             }
 
