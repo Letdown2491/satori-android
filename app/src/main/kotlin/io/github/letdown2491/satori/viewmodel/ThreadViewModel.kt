@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.viewmodel
 
+import io.github.letdown2491.satori.repo.ReplyRules
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.letdown2491.satori.nostr.ClientMessage
@@ -379,7 +380,7 @@ class ThreadViewModel : ViewModel() {
         for (event in threadEvents.values) {
             if (event.id == rootId) continue
             val parentId = Nip10.getReplyTarget(event) ?: rootId
-            eventRepo.addReplyCount(parentId, event.id)
+            eventRepo.addReplyCount(parentId, event.id, event)
         }
 
         // Track these as already subscribed
@@ -445,9 +446,13 @@ class ThreadViewModel : ViewModel() {
                 val inputs = notes.map { e -> NoteInput(e.content, e.tags, e.created_at) }
                 val score = classifier.score(inputs) ?: continue
                 cache.put(pubkey, score, inputs.size)
-                if (score >= 0.7f) changed = true
+                if (score >= ReplyRules.SPAM_SCORE) changed = true
             }
-            if (changed) withContext(Dispatchers.Main) { scheduleRebuild() }
+            if (changed) {
+                // Reply counts under posts use these scores too.
+                repo.invalidateReplyCounts()
+                withContext(Dispatchers.Main) { scheduleRebuild() }
+            }
         }
     }
 
@@ -467,9 +472,16 @@ class ThreadViewModel : ViewModel() {
         activeMetadataSubs.clear()
     }
 
+    /** Built when needed, because the repositories are set after construction. */
+    private fun replyRules() = ReplyRules(
+        safetyPrefs, contactRepo, spamSignals, { spamClassifier }, spamAuthorCache,
+        { pk -> eventRepoRef?.getCachedEventsByAuthor(pk, 1, 10)?.size ?: 0 },
+        { currentUserPubkey }
+    )
+
     private fun rebuildTree() {
         val parentToChildren = mutableMapOf<String, MutableList<NostrEvent>>()
-        val spamEnabled = safetyPrefs?.spamFilterEnabled?.value == true
+        val replyRules = replyRules()
         val spamEvents = mutableListOf<NostrEvent>()
         val pubkeysToScore = mutableSetOf<String>()
 
@@ -480,24 +492,14 @@ class ThreadViewModel : ViewModel() {
             if (muteRepo?.isBlocked(event.pubkey) == true) continue
             if (Nip10.isStandaloneQuote(event)) continue
 
-            if (spamSignals?.check(event) != null) {
-                spamEvents.add(event)
-                continue
-            }
-            if (spamEnabled && spamClassifier != null &&
-                event.pubkey != currentUserPubkey &&
-                contactRepo?.isFollowing(event.pubkey) != true &&
-                safetyPrefs?.isSpamSafelisted(event.pubkey) != true
-            ) {
-                val noteCount = eventRepoRef?.getCachedEventsByAuthor(event.pubkey, 1, 10)?.size ?: 0
-                val cached = spamAuthorCache?.get(event.pubkey, noteCount)
-                if (cached != null && cached >= 0.7f) {
+            // The same rule the reply counts under posts use.
+            when (replyRules.likelySpam(event)) {
+                ReplyRules.Spam.YES -> {
                     spamEvents.add(event)
                     continue
                 }
-                if (cached == null && event.pubkey !in spamScoringPubkeys) {
-                    pubkeysToScore.add(event.pubkey)
-                }
+                ReplyRules.Spam.UNSCORED -> if (event.pubkey !in spamScoringPubkeys) pubkeysToScore.add(event.pubkey)
+                ReplyRules.Spam.NO -> {}
             }
 
             var parentId = Nip10.getReplyTarget(event) ?: rootId

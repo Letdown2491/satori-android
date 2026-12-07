@@ -51,3 +51,11 @@ internal fun rememberAddressableEvent(
         event
     }
 }
+
+/** Direct replies to [eventId] that count: not muted, likely spam or deleted. */
+@Composable
+internal fun rememberReplyCount(eventRepo: EventRepository?, eventId: String): Int {
+    if (eventRepo == null) return 0
+    val version by eventRepo.replyCountVersion.collectAsState()
+    return remember(eventRepo, eventId, version) { eventRepo.getReplyCount(eventId) }
+}

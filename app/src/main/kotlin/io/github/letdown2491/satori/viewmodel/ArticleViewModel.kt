@@ -225,7 +225,7 @@ class ArticleViewModel : ViewModel() {
         // Seed reply counts from already-loaded comments (before engagement subscriptions)
         for (event in commentEvents.values) {
             val parentId = Nip10.getReplyTarget(event) ?: articleEventId ?: continue
-            eventRepo.addReplyCount(parentId, event.id)
+            eventRepo.addReplyCount(parentId, event.id, event)
         }
 
         // Collect all event IDs we need engagement for: article + comments

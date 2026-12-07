@@ -894,4 +894,8 @@
     <string name="relay_add_not_local">Verwende eine ws://-Adresse auf diesem Gerät oder in deinem lokalen Netzwerk, zum Beispiel ws://localhost:4869.</string>
     <string name="relay_unpublished_changes">Du hast Änderungen, die noch nicht veröffentlicht sind.</string>
     <string name="relay_discard_changes">Änderungen verwerfen</string>
+    <plurals name="cd_reply_count">
+        <item quantity="one">Antworten, %d Antwort</item>
+        <item quantity="other">Antworten, %d Antworten</item>
+    </plurals>
 </resources>

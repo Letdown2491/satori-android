@@ -893,4 +893,8 @@
     <string name="relay_add_not_local">Gebruik een ws://-adres op dit apparaat of je lokale netwerk, zoals ws://localhost:4869.</string>
     <string name="relay_unpublished_changes">Je hebt wijzigingen die nog niet zijn gepubliceerd.</string>
     <string name="relay_discard_changes">Wijzigingen verwerpen</string>
+    <plurals name="cd_reply_count">
+        <item quantity="one">Reageren, %d reactie</item>
+        <item quantity="other">Reageren, %d reacties</item>
+    </plurals>
 </resources>

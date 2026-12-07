@@ -3613,12 +3613,8 @@ fun SatoriNavHost(
                                 tags = tags,
                                 kind = 1,
                                 replyToPubkey = replyToEvent.pubkey,
-                                onPublished = {
-                                    feedViewModel.eventRepo.addReplyCount(replyToEvent.id, "pow-pending")
-                                    val rootId = io.github.letdown2491.satori.nostr.Nip10.getRootId(replyToEvent)
-                                    if (rootId != null && rootId != replyToEvent.id) {
-                                        feedViewModel.eventRepo.addReplyCount(rootId, "pow-pending")
-                                    }
+                                onPublished = { mined ->
+                                    feedViewModel.eventRepo.addReplyCount(replyToEvent.id, mined.id, mined)
                                 }
                             )
                         } else {
@@ -3630,11 +3626,7 @@ fun SatoriNavHost(
                                 feedViewModel.relayPool.sendToWriteRelays(msg)
                             }
                             feedViewModel.eventRepo.cacheEvent(event)
-                            feedViewModel.eventRepo.addReplyCount(replyToEvent.id, event.id)
-                            val rootId = io.github.letdown2491.satori.nostr.Nip10.getRootId(replyToEvent)
-                            if (rootId != null && rootId != replyToEvent.id) {
-                                feedViewModel.eventRepo.addReplyCount(rootId, event.id)
-                            }
+                            feedViewModel.eventRepo.addReplyCount(replyToEvent.id, event.id, event)
                         }
                     }
                 },

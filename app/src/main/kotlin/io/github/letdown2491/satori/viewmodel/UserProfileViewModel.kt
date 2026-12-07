@@ -277,7 +277,7 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
                         9735 -> eventRepo.addEvent(event)
                         1, Nip22.KIND_COMMENT -> {
                             val parentId = Nip10.getReplyTarget(event)
-                            if (parentId != null) eventRepo.addReplyCount(parentId, event.id)
+                            if (parentId != null) eventRepo.addReplyCount(parentId, event.id, event)
                         }
                     }
                     return@collect

@@ -892,4 +892,7 @@
     <string name="relay_add_not_local">请使用本设备或本地网络上的 ws:// 地址，例如 ws://localhost:4869。</string>
     <string name="relay_unpublished_changes">你有尚未发布的更改。</string>
     <string name="relay_discard_changes">放弃更改</string>
+    <plurals name="cd_reply_count">
+        <item quantity="other">回复，%d 条回复</item>
+    </plurals>
 </resources>

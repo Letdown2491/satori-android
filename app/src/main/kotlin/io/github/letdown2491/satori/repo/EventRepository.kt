@@ -162,8 +162,12 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
     private val _eventCacheVersion = MutableStateFlow(0)
     val eventCacheVersion: StateFlow<Int> = _eventCacheVersion
 
-    // Reply count tracking
-    private val replyCounts = LruCache<String, Int>(15000)
+    // Reply count tracking (#38): the replies themselves, checked against the rules when counted
+    private val replyLedger = ReplyLedger()
+    /** Whether a reply counts: not muted, likely spam or deleted. Set by the feed. */
+    @Volatile var replyVisible: (NostrEvent) -> Boolean = { true }
+    /** Each reply's last check, until the rules change. */
+    private val replyVisibility = ConcurrentHashMap<String, Boolean>()
     private val _replyCountVersion = MutableStateFlow(0)
     val replyCountVersion: StateFlow<Int> = _replyCountVersion
 
@@ -200,8 +204,6 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
     // Per-target-event dedup sets — evict with the same lifecycle as their count caches
     private val countedReactionIds = LruCache<String, MutableSet<String>>(15000)
     private val countedZapIds = LruCache<String, MutableSet<String>>(15000)
-    // Reply dedup: parentEventId -> set of counted reply event IDs (LRU so it evicts with replyCounts)
-    private val countedReplyIds = LruCache<String, MutableSet<String>>(15000)
     // Reply index: rootEventId -> set of reply event IDs (for thread cache seeding)
     private val rootReplyIds = ConcurrentHashMap<String, MutableSet<String>>()
 
@@ -1025,6 +1027,7 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
             }
         }
         feedDirty.trySend(Unit)
+        if (replyLedger.remove(eventId)) replyCountDirtyFlag = true
         _removedEvents.tryEmit(eventId)
         var dirty = false
         synchronized(this) {
@@ -1299,19 +1302,30 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
         return synchronized(list) { list.toList() }
     }
 
-    fun addReplyCount(parentEventId: String, replyEventId: String): Boolean {
-        val seen = countedReplyIds.get(parentEventId)
-            ?: mutableSetOf<String>().also { countedReplyIds.put(parentEventId, it) }
-        if (!seen.add(replyEventId)) return false
+    /**
+     * Counts [reply] as a direct reply to [parentEventId]. Pass the reply's event when there is
+     * one, so it can be left out if it's muted or likely spam. Returns false if it was already
+     * counted or has been deleted.
+     */
+    fun addReplyCount(parentEventId: String, replyEventId: String, reply: NostrEvent? = null): Boolean {
+        if (reply != null && Nip10.isStandaloneQuote(reply)) return false
+        if (!replyLedger.add(parentEventId, replyEventId, reply)) return false
         rootReplyIds.getOrPut(parentEventId) { ConcurrentHashMap.newKeySet() }.add(replyEventId)
-        val current = replyCounts.get(parentEventId) ?: 0
-        replyCounts.put(parentEventId, current + 1)
         replyCountDirtyFlag = true
         markEventVersionDirty(parentEventId)
         return true
     }
 
-    fun getReplyCount(eventId: String): Int = replyCounts.get(eventId) ?: 0
+    /** Direct replies to [eventId] that aren't muted, likely spam or deleted. */
+    fun getReplyCount(eventId: String): Int = replyLedger.count(eventId) { reply ->
+        replyVisibility.getOrPut(reply.id) { replyVisible(reply) }
+    }
+
+    /** The rules for which replies count changed, such as a mute or the spam filter. */
+    fun invalidateReplyCounts() {
+        replyVisibility.clear()
+        _replyCountVersion.value++
+    }
 
     /** Returns the current user's most recent reply to [eventId], if cached. */
     fun getMyReplyTo(eventId: String, myPubkey: String): NostrEvent? {
@@ -1859,7 +1873,8 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
         _authorFilter.value = null
         clearFeed()
         clearRelayFeed()
-        replyCounts.evictAll()
+        replyLedger.clear()
+        replyVisibility.clear()
         zapSats.evictAll()
         eventRelays.evictAll()
         repostAuthors.evictAll()
@@ -1874,7 +1889,6 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
         userZaps.evictAll()
         countedReactionIds.evictAll()
         countedZapIds.evictAll()
-        countedReplyIds.evictAll()
         rootReplyIds.clear()
         _profileVersion.value = 0
         _quotedEventVersion.value = 0

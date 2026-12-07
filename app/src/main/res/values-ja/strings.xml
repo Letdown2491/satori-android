@@ -891,4 +891,7 @@
     <string name="relay_add_not_local">この端末またはローカルネットワーク上の ws:// アドレスを使ってください（例: ws://localhost:4869）。</string>
     <string name="relay_unpublished_changes">まだ公開されていない変更があります。</string>
     <string name="relay_discard_changes">変更を破棄</string>
+    <plurals name="cd_reply_count">
+        <item quantity="other">返信、%d 件の返信</item>
+    </plurals>
 </resources>

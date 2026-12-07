@@ -46,7 +46,7 @@ class PowManager(
         kind: Int = 1,
         replyToPubkey: String? = null,
         inboxPubkeys: Collection<String> = replyToPubkey?.let { listOf(it) } ?: emptyList(),
-        onPublished: (() -> Unit)? = null
+        onPublished: ((NostrEvent) -> Unit)? = null
     ) {
         val difficulty = powPrefs.getNoteDifficulty()
         val createdAt = System.currentTimeMillis() / 1000
@@ -102,7 +102,7 @@ class PowManager(
 
                 relayPool.trackPublish(event.id, sentCount)
                 eventRepo.addEvent(event)
-                onPublished?.invoke()
+                onPublished?.invoke(event)
 
                 showBriefly(PowStatus.Done("Published to $sentCount relay${if (sentCount != 1) "s" else ""}"))
             } catch (e: kotlinx.coroutines.CancellationException) {

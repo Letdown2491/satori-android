@@ -858,4 +858,10 @@
     <string name="relay_add_not_local">Используйте адрес ws:// на этом устройстве или в локальной сети, например ws://localhost:4869.</string>
     <string name="relay_unpublished_changes">У вас есть неопубликованные изменения.</string>
     <string name="relay_discard_changes">Отменить изменения</string>
+    <plurals name="cd_reply_count">
+        <item quantity="one">Ответить, %d ответ</item>
+        <item quantity="few">Ответить, %d ответа</item>
+        <item quantity="many">Ответить, %d ответов</item>
+        <item quantity="other">Ответить, %d ответа</item>
+    </plurals>
 </resources>

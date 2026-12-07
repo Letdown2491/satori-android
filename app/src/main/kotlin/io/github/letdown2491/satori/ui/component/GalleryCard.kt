@@ -656,6 +656,7 @@ fun GalleryCard(
         ) {
             ActionBar(
                 onReply = onReply,
+                replyCount = rememberReplyCount(eventRepo, event.id),
                 onReact = onReact,
                 userReactionEmojis = userReactionEmojis,
                 onRepost = onRepost,

@@ -285,6 +285,7 @@ fun ArticleScreen(
                             HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                             ActionBar(
                                 onReply = { onReply(articleEvent) },
+                                replyCount = io.github.letdown2491.satori.ui.component.rememberReplyCount(eventRepo, articleEvent.id),
                                 onReact = { emoji -> onReact(articleEvent, emoji) },
                                 userReactionEmojis = userEmojis,
                                 onRepost = { onRepost(articleEvent) },

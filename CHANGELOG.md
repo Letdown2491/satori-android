@@ -5,6 +5,7 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 ## [Unreleased]
 
 ### Added
+- Reply counts are back beside the Reply button, on posts, galleries and articles. They count direct replies only, and leave out replies that are muted, likely spam or deleted, using the same rules as threads. Counts change straight away when you mute someone or turn the spam filter on or off.
 - You can now start a new message with anyone, not only people you follow. Search by name, or paste an npub, nprofile, public key or NIP-05 address. Satori says when a key isn't valid or no one is found at an address.
 
 ### Fixed

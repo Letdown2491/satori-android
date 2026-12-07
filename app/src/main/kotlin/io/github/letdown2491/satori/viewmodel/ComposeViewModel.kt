@@ -798,14 +798,9 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                 tags = tags,
                 kind = eventKind,
                 inboxPubkeys = inboxPubkeys,
-                onPublished = {
-                    if (replyTo != null) {
-                        eventRepo?.addReplyCount(replyTo.id, "pow-pending")
-                        val rootId = Nip10.getRootId(replyTo)
-                        if (rootId != null && rootId != replyTo.id) {
-                            eventRepo?.addReplyCount(rootId, "pow-pending")
-                        }
-                    }
+                onPublished = { mined ->
+                    // Counted under the signed reply's own ID, so its relay echo isn't counted again.
+                    if (replyTo != null) eventRepo?.addReplyCount(replyTo.id, mined.id, mined)
                 }
             )
             return null
@@ -850,15 +845,8 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         }
         // Insert into feed so the note appears immediately without waiting for relay echo
         eventRepo?.addEvent(event)
-        if (replyTo != null) {
-            // Increment on direct parent so the PostCard showing replyTo updates
-            eventRepo?.addReplyCount(replyTo.id, event.id)
-            // Also increment on root so the thread root PostCard updates
-            val rootId = Nip10.getRootId(replyTo)
-            if (rootId != null && rootId != replyTo.id) {
-                eventRepo?.addReplyCount(rootId, event.id)
-            }
-        }
+        // Only the post replied to counts it: counts are of direct replies.
+        if (replyTo != null) eventRepo?.addReplyCount(replyTo.id, event.id, event)
         return null
     }
 

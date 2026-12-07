@@ -344,6 +344,24 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
                 null
             }
             notifRepo.spamClassifier = nspamClassifier
+            // The classifier changes which replies count as likely spam.
+            eventRepo.invalidateReplyCounts()
+        }
+        // Reply counts leave out muted and likely spam replies, by the same rules as threads (#38).
+        val replyRules = io.github.letdown2491.satori.repo.ReplyRules(
+            safetyPrefs, contactRepo, spamSignals, { nspamClassifier }, spamAuthorCache,
+            { pk -> eventRepo.getCachedEventsByAuthor(pk, 1, 10).size },
+            { eventRepo.currentUserPubkey }
+        )
+        eventRepo.replyVisible = { reply ->
+            !muteRepo.isBlocked(reply.pubkey) && !muteRepo.isEventMuted(reply) &&
+                replyRules.likelySpam(reply) != io.github.letdown2491.satori.repo.ReplyRules.Spam.YES
+        }
+        viewModelScope.launch {
+            kotlinx.coroutines.flow.merge(
+                muteRepo.blockedPubkeys, muteRepo.mutedWords, muteRepo.mutedThreads,
+                safetyPrefs.spamFilterEnabled, safetyPrefs.spamSafelist, contactRepo.followList
+            ).collect { eventRepo.invalidateReplyCounts() }
         }
     }
     val customEmojiRepo = CustomEmojiRepository(accountStorage, pubkeyHex)

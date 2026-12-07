@@ -144,7 +144,7 @@ class HashtagFeedViewModel(app: Application) : AndroidViewModel(app) {
                             6, 7, 1018, 9735 -> eventRepo.addEvent(e)
                             1, Nip22.KIND_COMMENT -> {
                                 val parentId = Nip10.getReplyTarget(e)
-                                if (parentId != null) eventRepo.addReplyCount(parentId, e.id)
+                                if (parentId != null) eventRepo.addReplyCount(parentId, e.id, e)
                             }
                             5 -> eventRepo.addEvent(e)
                         }

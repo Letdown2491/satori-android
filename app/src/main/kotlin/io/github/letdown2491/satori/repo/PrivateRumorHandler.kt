@@ -48,7 +48,7 @@ object PrivateRumorHandler {
         eventRepo.cacheEvent(synthetic)
         if (!Nip10.isStandaloneQuote(synthetic)) {
             val parentId = Nip10.getReplyTarget(synthetic)
-            if (parentId != null) eventRepo.addReplyCount(parentId, synthetic.id)
+            if (parentId != null) eventRepo.addReplyCount(parentId, synthetic.id, synthetic)
         }
         // Self-copy wraps from another device land here too — skip the notification, but
         // the cache write above still surfaces the reply in our thread view.

@@ -1519,6 +1519,7 @@ private fun FeedArticleItem(
             // Action bar
             io.github.letdown2491.satori.ui.component.ActionBar(
                 onReply = onReply,
+                replyCount = io.github.letdown2491.satori.ui.component.rememberReplyCount(viewModel.eventRepo, event.id),
                 onReact = onReact,
                 userReactionEmojis = userEmojis,
                 onRepost = onRepost,

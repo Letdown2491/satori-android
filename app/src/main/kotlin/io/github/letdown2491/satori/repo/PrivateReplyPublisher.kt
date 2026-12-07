@@ -121,10 +121,7 @@ object PrivateReplyPublisher {
         )
         eventRepo?.markPrivate(rumorId)
         eventRepo?.cacheEvent(synthetic)
-        eventRepo?.addReplyCount(replyTo.id, rumorId)
-        Nip10.getRootId(replyTo)?.takeIf { it != replyTo.id }?.let { rootId ->
-            eventRepo?.addReplyCount(rootId, rumorId)
-        }
+        eventRepo?.addReplyCount(replyTo.id, rumorId, synthetic)
         dmRepo.markGiftWrapSeen(userPubkey, selfWrap.id, rumorId)
 
         return Result(sentCount, rumorId)

@@ -1,5 +1,11 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -62,6 +68,8 @@ import kotlin.math.sin
 @Composable
 fun ActionBar(
     onReply: () -> Unit,
+    /** Direct replies that aren't muted or likely spam. Hidden when 0. */
+    replyCount: Int = 0,
     onReact: (String) -> Unit = {},
     userReactionEmojis: Set<String> = emptySet(),
     onRepost: () -> Unit = {},
@@ -91,8 +99,23 @@ fun ActionBar(
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        ActionButton(onClick = onReply) {
-            ActionIcon(R.drawable.ic_satori_reply, stringResource(R.string.cd_reply), muted)
+        ActionButton(onClick = onReply, wide = replyCount > 0) {
+            if (replyCount > 0) {
+                val label = pluralStringResource(R.plurals.cd_reply_count, replyCount, replyCount)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ActionIcon(R.drawable.ic_satori_reply, label, muted)
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = remember(replyCount) { compactCount(replyCount) },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = muted,
+                        maxLines = 1,
+                        modifier = Modifier.clearAndSetSemantics {}
+                    )
+                }
+            } else {
+                ActionIcon(R.drawable.ic_satori_reply, stringResource(R.string.cd_reply), muted)
+            }
         }
         ActionButton(
             onClick = { showEmojiPicker = true },
@@ -230,13 +253,15 @@ private fun RowScope.ActionButton(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     enabled: Boolean = true,
+    /** Grows past 48dp to fit a count beside the icon. */
+    wide: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .weight(1f, fill = false)
-            .size(48.dp)
+            .then(if (wide) Modifier.height(48.dp).widthIn(min = 48.dp).padding(horizontal = 8.dp) else Modifier.size(48.dp))
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = androidx.compose.material3.ripple(bounded = false, radius = 24.dp),
@@ -374,3 +399,10 @@ private fun RepostMenu(
         )
     }
 }
+
+/** A count shortened for the user's language, such as 1.2K. */
+private fun compactCount(n: Int): String =
+    if (n < 1000) n.toString()
+    else android.icu.text.CompactDecimalFormat
+        .getInstance(java.util.Locale.getDefault(), android.icu.text.CompactDecimalFormat.CompactStyle.SHORT)
+        .format(n)
