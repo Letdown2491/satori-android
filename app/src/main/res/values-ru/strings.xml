@@ -259,7 +259,7 @@
     <string name="social_computing_network">Вычисление сети…</string>
     <string name="social_filtering">Фильтрация…</string>
     <string name="social_fetching_relays">Получение списков релеев…</string>
-    <string name="social_warning">Это может занять 2\u20135 минут. Пожалуйста, оставайтесь на этом экране до завершения.</string>
+    <string name="social_warning">Это может занять от 2 до 5 минут. Пожалуйста, оставайтесь на этом экране до завершения.</string>
     <string name="social_top_accounts">Топ Аккаунты</string>
     <string name="social_qualified_from">%1$d квалифицировано из %2$d подписок</string>
     <string name="social_recompute">Пересчитать</string>
@@ -788,4 +788,14 @@
     <string name="tor_setup_failed">Tor не удалось подключиться. Satori не будет подключаться без него, если вы не выберете это сами.</string>
     <string name="tor_setup_retry">Повторить</string>
     <string name="tor_setup_later">Это можно изменить позже в пункте Tor бокового меню.</string>
+    <string name="onboarding_phase_connecting">Подключение к рилэям…</string>
+    <string name="onboarding_phase_discovering">Поиск рилэев…</string>
+    <string name="onboarding_phase_selecting">Выбор рилэев…</string>
+    <string name="onboarding_phase_testing">Проверка рилэев…</string>
+    <string name="onboarding_phase_broadcasting">Публикация списка рилэев…</string>
+    <string name="onboarding_phase_done">Готово</string>
+    <string name="onboarding_phase_failed">Используются рилэи по умолчанию</string>
+    <string name="social_failed_signed_out">Чтобы построить социальный граф, нужно войти.</string>
+    <string name="social_failed_no_follows">Вы пока ни на кого не подписаны, поэтому строить нечего.</string>
+    <string name="social_failed_error">Что-то пошло не так. Проверьте подключение и попробуйте снова.</string>
 </resources>

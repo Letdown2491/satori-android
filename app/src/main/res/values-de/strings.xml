@@ -276,7 +276,7 @@
     <string name="social_computing_network">Netzwerk wird berechnet…</string>
     <string name="social_filtering">Wird gefiltert…</string>
     <string name="social_fetching_relays">Relay-Listen werden abgerufen…</string>
-    <string name="social_warning">Dies kann 2\u20135 Minuten dauern. Bitte bleiben Sie auf diesem Bildschirm, bis es fertig ist.</string>
+    <string name="social_warning">Dies kann 2 bis 5 Minuten dauern. Bitte bleiben Sie auf diesem Bildschirm, bis es fertig ist.</string>
     <string name="social_top_accounts">Top-Konten</string>
     <string name="social_qualified_from">%1$d qualifiziert aus %2$d Follows</string>
     <string name="social_recompute">Neu berechnen</string>
@@ -810,4 +810,14 @@
     <string name="tor_setup_failed">Tor konnte keine Verbindung herstellen. Satori verbindet sich ohne Tor nur, wenn du es auswählst.</string>
     <string name="tor_setup_retry">Erneut versuchen</string>
     <string name="tor_setup_later">Du kannst das später über Tor im Seitenmenü ändern.</string>
+    <string name="onboarding_phase_connecting">Verbinde mit Relays…</string>
+    <string name="onboarding_phase_discovering">Suche Relays…</string>
+    <string name="onboarding_phase_selecting">Wähle Relays aus…</string>
+    <string name="onboarding_phase_testing">Teste Relays…</string>
+    <string name="onboarding_phase_broadcasting">Veröffentliche deine Relay-Liste…</string>
+    <string name="onboarding_phase_done">Fertig</string>
+    <string name="onboarding_phase_failed">Standard-Relays werden verwendet</string>
+    <string name="social_failed_signed_out">Du musst angemeldet sein, um den sozialen Graphen zu erstellen.</string>
+    <string name="social_failed_no_follows">Du folgst noch niemandem, daher gibt es nichts zu erstellen.</string>
+    <string name="social_failed_error">Etwas ist schiefgelaufen. Prüfe deine Verbindung und versuche es erneut.</string>
 </resources>

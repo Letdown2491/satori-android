@@ -798,7 +798,7 @@ private fun StatDetailRow(label: String, value: String) {
 
 @Composable
 private fun FailedContent(
-    reason: String,
+    reason: DiscoveryState.Reason,
     onRetry: () -> Unit
 ) {
     Spacer(modifier = Modifier.height(48.dp))
@@ -812,7 +812,13 @@ private fun FailedContent(
     Spacer(modifier = Modifier.height(8.dp))
 
     Text(
-        text = reason,
+        text = stringResource(
+            when (reason) {
+                DiscoveryState.Reason.SIGNED_OUT -> R.string.social_failed_signed_out
+                DiscoveryState.Reason.NO_FOLLOWS -> R.string.social_failed_no_follows
+                DiscoveryState.Reason.ERROR -> R.string.social_failed_error
+            }
+        ),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )

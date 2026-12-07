@@ -1,6 +1,8 @@
 package io.github.letdown2491.satori.relay
 
 import android.util.Log
+import androidx.annotation.StringRes
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Filter
 import io.github.letdown2491.satori.nostr.Keys
@@ -21,14 +23,14 @@ import okhttp3.OkHttpClient
 
 data class ProbeResult(val url: String, val passed: Boolean, val latencyMs: Long, val reason: String)
 
-enum class OnboardingPhase(val display: String) {
-    CONNECTING("Connecting to bootstrap relays..."),
-    DISCOVERING("Discovering relays..."),
-    SELECTING("Selecting the perfect relays..."),
-    TESTING("Testing relays..."),
-    BROADCASTING("Broadcasting relay list..."),
-    DONE("Done!"),
-    FAILED("Using default relays")
+enum class OnboardingPhase(@param:StringRes val label: Int) {
+    CONNECTING(R.string.onboarding_phase_connecting),
+    DISCOVERING(R.string.onboarding_phase_discovering),
+    SELECTING(R.string.onboarding_phase_selecting),
+    TESTING(R.string.onboarding_phase_testing),
+    BROADCASTING(R.string.onboarding_phase_broadcasting),
+    DONE(R.string.onboarding_phase_done),
+    FAILED(R.string.onboarding_phase_failed)
 }
 
 object RelayProber {

@@ -276,7 +276,7 @@
     <string name="social_computing_network">네트워크 계산 중…</string>
     <string name="social_filtering">필터링 중…</string>
     <string name="social_fetching_relays">릴레이 목록 가져오는 중…</string>
-    <string name="social_warning">2\u20135분이 걸릴 수 있습니다. 완료될 때까지 이 화면을 유지하세요.</string>
+    <string name="social_warning">2~5분이 걸릴 수 있습니다. 완료될 때까지 이 화면을 유지하세요.</string>
     <string name="social_top_accounts">상위 계정</string>
     <string name="social_qualified_from">%2$d명의 팔로우 중 %1$d명 적합</string>
     <string name="social_recompute">재계산</string>
@@ -803,4 +803,14 @@
     <string name="tor_setup_failed">Tor에 연결하지 못했습니다. 직접 선택하지 않는 한 Satori는 Tor 없이 연결하지 않습니다.</string>
     <string name="tor_setup_retry">다시 시도</string>
     <string name="tor_setup_later">나중에 사이드 메뉴의 Tor에서 변경할 수 있습니다.</string>
+    <string name="onboarding_phase_connecting">릴레이에 연결 중…</string>
+    <string name="onboarding_phase_discovering">릴레이 찾는 중…</string>
+    <string name="onboarding_phase_selecting">릴레이 선택 중…</string>
+    <string name="onboarding_phase_testing">릴레이 테스트 중…</string>
+    <string name="onboarding_phase_broadcasting">릴레이 목록 게시 중…</string>
+    <string name="onboarding_phase_done">완료</string>
+    <string name="onboarding_phase_failed">기본 릴레이를 사용합니다</string>
+    <string name="social_failed_signed_out">소셜 그래프를 만들려면 로그인해야 합니다.</string>
+    <string name="social_failed_no_follows">아직 아무도 팔로우하지 않아서 만들 것이 없습니다.</string>
+    <string name="social_failed_error">문제가 발생했습니다. 연결을 확인하고 다시 시도하세요.</string>
 </resources>

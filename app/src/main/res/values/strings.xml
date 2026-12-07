@@ -19,27 +19,27 @@
     <string name="drawer_settings">Settings</string>
     <string name="drawer_interface">Interface</string>
     <string name="drawer_relays">Relays</string>
-    <string name="drawer_media_servers">Media Servers</string>
+    <string name="drawer_media_servers">Media servers</string>
     <string name="drawer_keys">Keys</string>
     <string name="drawer_safety">Safety</string>
     <string name="drawer_tor" translatable="false">Tor</string>
     <string name="tor_status_connecting">Connecting %1$d%%</string>
-    <string name="tor_status_error">Error. Tap to retry</string>
+    <string name="tor_status_error">Error. Tap to try again</string>
     <string name="cd_tor_toggle">Toggle Tor</string>
     <string name="tor_channel_name" translatable="false">Tor</string>
     <string name="tor_channel_description">Status of the embedded Tor connection</string>
-    <string name="drawer_proof_of_work">Proof of Work</string>
-    <string name="drawer_social_graph">Social Graph</string>
-    <string name="drawer_custom_emojis">Custom Emojis</string>
-    <string name="drawer_payment_targets">Payment Targets</string>
-    <string name="drawer_relay_health">Relay Health</string>
+    <string name="drawer_proof_of_work">Proof of work</string>
+    <string name="drawer_social_graph">Social graph</string>
+    <string name="drawer_custom_emojis">Custom emojis</string>
+    <string name="drawer_payment_targets">Payment targets</string>
+    <string name="drawer_relay_health">Relay health</string>
     <string name="drawer_console">Console</string>
 
     <!-- Screen Titles -->
     <string name="title_search">Search</string>
     <string name="title_wallet">Wallet</string>
-    <string name="title_relay_health">Relay Health</string>
-    <string name="title_edit_profile">Edit Profile</string>
+    <string name="title_relay_health">Relay health</string>
+    <string name="title_edit_profile">Edit profile</string>
     <string name="title_quote">Quote</string>
     <string name="title_keys">Keys</string>
     <string name="title_safety">Safety</string>
@@ -49,14 +49,14 @@
     <string name="title_chat">Chat</string>
 
     <!-- Splash Screen -->
-    <string name="splash_create_account">Create Account</string>
-    <string name="splash_log_in">Log In</string>
+    <string name="splash_create_account">Create account</string>
+    <string name="splash_log_in">Sign in</string>
 
     <!-- Auth Screen -->
-    <string name="auth_sign_up">Sign Up</string>
-    <string name="auth_log_in">Log In</string>
-    <string name="auth_login_with_signer">Log in with signer app</string>
-    <string name="auth_or_log_in_with_key">Or log in with your key</string>
+    <string name="auth_sign_up">Sign up</string>
+    <string name="auth_log_in">Sign in</string>
+    <string name="auth_login_with_signer">Sign in with a signer app</string>
+    <string name="auth_or_log_in_with_key">Or sign in with your key</string>
     <string name="auth_satori">Satori</string>
     <string name="auth_tagline">Nostr, with clarity.</string>
     <string name="remove_saved_key_title">Delete the saved private key?</string>
@@ -67,22 +67,22 @@
     <string name="discard_account_title">Remove this account?</string>
     <string name="discard_account_text">Setup isn\'t finished. If you go back, this account and any private key saved for it will be removed from this phone. Without a backup, the key can\'t be recovered. Your other accounts won\'t be affected.</string>
     <string name="discard_account_confirm">Remove account</string>
-    <string name="auth_read_only_notice">Logged in read-only with a public key. You can browse, but posting and reactions are disabled.</string>
+    <string name="auth_read_only_notice">Signed in read-only with a public key. You can browse, but not post or react.</string>
 
     <!-- Buttons -->
     <string name="btn_continue">Continue</string>
     <string name="btn_lets_go">Let\'s go</string>
-    <string name="btn_save_profile">Save Profile</string>
+    <string name="btn_save_profile">Save profile</string>
     <string name="btn_save_draft">Save draft</string>
-    <string name="compose_new_post">New Post</string>
-    <string name="new_group_dm">New Group DM</string>
+    <string name="compose_new_post">New post</string>
+    <string name="new_group_dm">New group DM</string>
     <string name="compose_reply">Reply</string>
     <string name="compose_quote">Quote</string>
     <string name="compose_placeholder">What\'s on your mind?</string>
     <string name="compose_gallery_placeholder">Add a description for your gallery post…</string>
-    <string name="compose_gallery_mode">Gallery Post</string>
+    <string name="compose_gallery_mode">Gallery post</string>
     <string name="compose_gallery_tap_to_add">Tap to add photos or videos</string>
-    <string name="compose_switch_to_text">Switch to Text</string>
+    <string name="compose_switch_to_text">Switch to text</string>
     <string name="compose_publish">Publish</string>
     <string name="compose_publishing">Publishing…</string>
     <string name="compose_uploading">Uploading…</string>
@@ -98,24 +98,24 @@
     <string name="btn_remove">Remove</string>
     <string name="btn_close">Close</string>
     <string name="btn_ok">OK</string>
-    <string name="btn_go_to_social_graph">Go to Social Graph</string>
+    <string name="btn_go_to_social_graph">Go to social graph</string>
     <string name="btn_go_to_wallet">Go to Wallet</string>
-    <string name="btn_reveal_private_key">Reveal Private Key</string>
+    <string name="btn_reveal_private_key">Reveal private key</string>
     <string name="private_key_warning">Never share your private key with anyone!</string>
     <string name="btn_skip">Skip</string>
     <string name="btn_follow">Follow</string>
     <string name="btn_unfollow">Unfollow</string>
-    <string name="btn_follow_all">Follow All</string>
+    <string name="btn_follow_all">Follow all</string>
     <string name="btn_block">Block</string>
     <string name="btn_unblock">Unblock</string>
-    <string name="btn_mute_thread">Mute Thread</string>
-    <string name="btn_add_to_list">Add to List</string>
-    <string name="btn_pin_to_profile">Pin to Profile</string>
-    <string name="btn_unpin_from_profile">Unpin from Profile</string>
+    <string name="btn_mute_thread">Mute thread</string>
+    <string name="btn_add_to_list">Add to list</string>
+    <string name="btn_pin_to_profile">Pin to profile</string>
+    <string name="btn_unpin_from_profile">Unpin from profile</string>
     <string name="btn_share">Share</string>
-    <string name="btn_copy_note_id">Copy Note ID</string>
-    <string name="btn_copy_note_json">Copy Note JSON</string>
-    <string name="btn_copy_text">Copy Text</string>
+    <string name="btn_copy_note_id">Copy post ID</string>
+    <string name="btn_copy_note_json">Copy post JSON</string>
+    <string name="btn_copy_text">Copy text</string>
     <string name="btn_hide">Hide</string>
     <string name="btn_retweet">Repost</string>
     <string name="btn_vote">Vote</string>
@@ -125,11 +125,11 @@
     <string name="btn_load_more">Load more</string>
     <string name="btn_gallery">Gallery</string>
     <string name="btn_go">Go</string>
-    <string name="btn_logout">Logout</string>
-    <string name="btn_use_as_feed">Use as Feed</string>
-    <string name="btn_follow_all_members">Follow All Members</string>
-    <string name="btn_copy_list_json">Copy List JSON</string>
-    <string name="btn_delete_list">Delete List</string>
+    <string name="btn_logout">Sign out</string>
+    <string name="btn_use_as_feed">Use as feed</string>
+    <string name="btn_follow_all_members">Follow all members</string>
+    <string name="btn_copy_list_json">Copy list JSON</string>
+    <string name="btn_delete_list">Delete list</string>
     <string name="btn_copy">Copy</string>
     <string name="btn_undo">Undo</string>
 
@@ -141,10 +141,10 @@
     <string name="placeholder_display_name">Display name</string>
     <string name="placeholder_about">About</string>
     <string name="placeholder_name">Name</string>
-    <string name="placeholder_profile_picture_url">Profile Picture URL</string>
+    <string name="placeholder_profile_picture_url">Profile picture URL</string>
     <string name="placeholder_banner_url">Banner URL</string>
     <string name="placeholder_nip05">NIP-05 (e.g. user@domain.com)</string>
-    <string name="placeholder_lightning_address">Lightning Address</string>
+    <string name="placeholder_lightning_address">Lightning address</string>
     <string name="placeholder_relay_url">wss://</string>
     <string name="placeholder_search_relay">Search relay</string>
     <string name="placeholder_add_relay">wss://relay.example.com</string>
@@ -170,12 +170,12 @@
     <string name="tab_events">Events</string>
     <string name="tab_name">Name</string>
     <string name="tab_all">All</string>
-    <string name="tab_bad_only">Bad Only</string>
+    <string name="tab_bad_only">Bad only</string>
     <string name="tab_errors">Errors</string>
     <string name="tab_connected">Connected</string>
     <string name="tab_bad">Bad</string>
     <string name="tab_people">Profiles</string>
-    <string name="tab_notes">Notes</string>
+    <string name="tab_notes">Posts</string>
     <string name="tab_follows">Follows</string>
     <string name="tab_extended">Extended</string>
     <string name="tab_relay">Relay</string>
@@ -185,15 +185,15 @@
     <string name="interests">Interests</string>
     <string name="no_interest_sets">No interest sets yet. Create one below, or follow hashtags from their feed pages.</string>
     <string name="no_hashtags_yet">No hashtags yet</string>
-    <string name="delete_set">Delete Set</string>
-    <string name="tab_muted_words">Muted Words</string>
-    <string name="tab_muted_users">Muted Users</string>
-    <string name="tab_new_set">New Set</string>
+    <string name="delete_set">Delete set</string>
+    <string name="tab_muted_words">Muted words</string>
+    <string name="tab_muted_users">Muted users</string>
+    <string name="tab_new_set">New set</string>
     <string name="tab_all_relays">All relays</string>
-    <string name="btn_new_set">+ New Set</string>
+    <string name="btn_new_set">+ New set</string>
     <string name="tab_favorites">Favorites</string>
-    <string name="tab_relay_sets">Relay Sets</string>
-    <string name="tab_combined_feed">Combined Feed</string>
+    <string name="tab_relay_sets">Relay sets</string>
+    <string name="tab_combined_feed">Combined feed</string>
     <string name="relay_covers_format">covers %d</string>
     <string name="error_no_relay_scores">No relay scores available yet</string>
     <string name="btn_add_to_set">+Set</string>
@@ -228,7 +228,7 @@
     <string name="filter_reactions">Reactions</string>
     <string name="filter_votes">Votes</string>
     <string name="filter_dms">DMs</string>
-    <string name="notif_filter_title">Notification Filters</string>
+    <string name="notif_filter_title">Notification filters</string>
     <string name="notif_chat_rooms">Chat rooms</string>
     <string name="notif_enable_all">Enable all</string>
     <string name="notif_disable_all">Disable all</string>
@@ -251,13 +251,13 @@
     <string name="cd_mention">Mention</string>
     <string name="cd_vote">Vote</string>
     <string name="cd_send_reply">Send reply</string>
-    <string name="cd_add_to_list">Add to List</string>
+    <string name="cd_add_to_list">Add to list</string>
     <string name="cd_profile_picture">Profile picture</string>
     <string name="cd_attach_media">Attach media</string>
     <string name="cd_send">Send</string>
     <string name="cd_backspace">Backspace</string>
     <string name="cd_confirm">Confirm</string>
-    <string name="cd_qr_code">QR Code</string>
+    <string name="cd_qr_code">QR code</string>
     <string name="cd_copy_npub">Copy npub</string>
     <string name="cd_copy_hex_pubkey">Copy hex pubkey</string>
     <string name="cd_new_post">New post</string>
@@ -271,30 +271,30 @@
     <string name="cd_add_new">Add new</string>
 
     <!-- Custom Emoji Screen -->
-    <string name="emoji_add_custom">Add Custom Emoji</string>
-    <string name="emoji_add_from_keyboard">Add from Keyboard</string>
+    <string name="emoji_add_custom">Add custom emoji</string>
+    <string name="emoji_add_from_keyboard">Add from keyboard</string>
     <string name="emoji_add_from_keyboard_hint">Type or paste an emoji</string>
     <string name="emoji_dialog_add">Add</string>
     <string name="emoji_dialog_cancel">Cancel</string>
     <string name="emoji_done_format">Done (%d)</string>
 
     <!-- Blossom/Media Servers Screen -->
-    <string name="blossom_title">Media Servers</string>
-    <string name="blossom_broadcast">Broadcast Server List</string>
-    <string name="blossom_broadcast_sent">Broadcast Sent</string>
+    <string name="blossom_title">Media servers</string>
+    <string name="blossom_broadcast">Broadcast server list</string>
+    <string name="blossom_broadcast_sent">Broadcast sent</string>
     <string name="blossom_drag_reorder">Drag to reorder priority</string>
 
     <!-- PoW Screen -->
     <string name="pow_description">Proof of Work mines a hash prefix on your events, acting as a spam deterrent. Higher difficulty takes longer but signals more effort.</string>
-    <string name="pow_notes">Notes</string>
-    <string name="pow_enable_notes">Enable PoW for notes</string>
-    <string name="pow_notes_subtitle">Mine proof of work before publishing notes</string>
-    <string name="pow_notes_difficulty">Note difficulty</string>
+    <string name="pow_notes">Posts</string>
+    <string name="pow_enable_notes">Use proof of work for posts</string>
+    <string name="pow_notes_subtitle">Mine proof of work before publishing posts</string>
+    <string name="pow_notes_difficulty">Post difficulty</string>
     <string name="pow_reactions">Reactions</string>
     <string name="pow_enable_reactions">Enable PoW for reactions</string>
     <string name="pow_reactions_subtitle">Mine proof of work on reactions (sub-second at low difficulty)</string>
     <string name="pow_reactions_difficulty">Reaction difficulty</string>
-    <string name="pow_dms">Direct Messages</string>
+    <string name="pow_dms">Direct messages</string>
     <string name="pow_enable_dms">Enable PoW for DMs</string>
     <string name="pow_dms_subtitle">Mine proof of work on gift wraps before sending DMs</string>
     <string name="pow_dms_difficulty">DM difficulty</string>
@@ -310,17 +310,17 @@
     <string name="poll_add_option">+ Add option</string>
     <string name="poll_single_choice">Single choice</string>
     <string name="poll_multiple_choice">Multiple choice</string>
-    <string name="social_compute_now">Compute Now</string>
+    <string name="social_compute_now">Compute now</string>
     <string name="social_fetching_follows">Fetching follow lists…</string>
     <string name="social_building_graph">Building graph…</string>
     <string name="social_computing_network">Computing network…</string>
     <string name="social_filtering">Filtering…</string>
     <string name="social_fetching_relays">Fetching relay lists…</string>
-    <string name="social_warning">This may take 2\u20135 minutes. Please stay on this screen until it finishes.</string>
-    <string name="social_top_accounts">Top Accounts</string>
+    <string name="social_warning">This may take 2 to 5 minutes. Please stay on this screen until it finishes.</string>
+    <string name="social_top_accounts">Top accounts</string>
     <string name="social_qualified_from" tools:ignore="PluralsCandidate">%1$d qualified from %2$d follows</string>
     <string name="social_recompute">Recompute</string>
-    <string name="social_view_profile">View Profile</string>
+    <string name="social_view_profile">View profile</string>
     <string name="social_followed_by">followed by %d</string>
     <string name="social_followed_by_yours">Followed by %d of your follows</string>
     <string name="social_complete">Computation complete</string>
@@ -337,11 +337,11 @@
     <string name="social_stat_relays_covered">Relays covered</string>
 
     <string name="cd_copy_invoice">Copy invoice</string>
-    <string name="cd_invoice_qr_code">Invoice QR Code</string>
+    <string name="cd_invoice_qr_code">Invoice QR code</string>
     <string name="cd_refresh_balance">Refresh balance</string>
     <string name="cd_show_balance">Show balance</string>
     <string name="cd_hide_balance">Hide balance</string>
-    <string name="cd_add_members">Add Members</string>
+    <string name="cd_add_members">Add members</string>
     <string name="cd_already_added">Already added</string>
     <string name="cd_close">Close</string>
     <string name="cd_collapse">Collapse</string>
@@ -362,7 +362,7 @@
     <string name="onboarding_mapping_graph">Mapping your social graph…</string>
     <string name="onboarding_finding_relays">Finding your friends\' relays…</string>
     <string name="onboarding_connecting_network">Connecting to your network…</string>
-    <string name="onboarding_locating_gm">Locating gm notes…</string>
+    <string name="onboarding_locating_gm">Finding gm posts…</string>
     <string name="onboarding_cheering_fiatjaf">Cheering up fiatjaf…</string>
     <string name="onboarding_fun_bitcoins">Have fun playing with your bitcoins…</string>
     <string name="onboarding_one_time_setup">This is a one time setup, lower your time preference…</string>
@@ -373,37 +373,37 @@
 
     <!-- Zap / Wallet -->
     <string name="zap_sats">sats</string>
-    <string name="zap_wallet_not_connected">Wallet Not Connected</string>
+    <string name="zap_wallet_not_connected">Wallet not connected</string>
     <string name="zap_connect_wallet">Connect a Lightning wallet to send zaps.</string>
     <string name="zap_other_ways_to_pay">Other ways to pay</string>
     <string name="zap_connect_wallet_to_zap">Connect a wallet to zap instead</string>
     <string name="zap_private_requires_dm_relays">Private zap requires DM relays on both sides</string>
-    <string name="zap_failed">Zap Failed</string>
-    <string name="lightning_invoice_pay_now">Pay Now</string>
+    <string name="zap_failed">Zap failed</string>
+    <string name="lightning_invoice_pay_now">Pay now</string>
     <string name="lightning_invoice_expired">Expired</string>
     <string name="lightning_invoice_any_amount">Any amount</string>
-    <string name="lightning_invoice_dialog_title">Pay Invoice</string>
+    <string name="lightning_invoice_dialog_title">Pay invoice</string>
     <string name="lightning_invoice_btn_pay">Pay</string>
     <string name="lightning_invoice_paid">Paid</string>
-    <string name="lightning_payment_failed">Payment Failed</string>
+    <string name="lightning_payment_failed">Payment failed</string>
     <string name="wallet_connecting">Connecting…</string>
     <string name="wallet_tap_to_reveal">Tap to reveal</string>
     <string name="dm_you">You</string>
 
     <!-- Settings / Interface -->
-    <string name="settings_text_size">Text Size</string>
+    <string name="settings_text_size">Text size</string>
     <string name="settings_large_text">Large text</string>
     <string name="settings_increase_text_size">Increase text size across the app</string>
     <string name="settings_language">Language</string>
     <string name="settings_popular_themes">Themes</string>
     <string name="settings_choose_color_scheme">Choose a color scheme</string>
-    <string name="settings_accent_color">Accent Color</string>
-    <string name="settings_new_notes_button">New Notes Button</string>
-    <string name="settings_hide_new_notes_button">Hide new notes button</string>
-    <string name="settings_hide_new_notes_description">Hide the floating button that appears when new notes arrive</string>
+    <string name="settings_accent_color">Accent color</string>
+    <string name="settings_new_notes_button">New posts button</string>
+    <string name="settings_hide_new_notes_button">Hide the new posts button</string>
+    <string name="settings_hide_new_notes_description">Hide the floating button that appears when new posts arrive</string>
     <plurals name="new_notes_button">
-        <item quantity="one">%d new note</item>
-        <item quantity="other">%d new notes</item>
+        <item quantity="one">%d new post</item>
+        <item quantity="other">%d new posts</item>
     </plurals>
     <string name="new_notes_hide_temporary">Hide until app restart</string>
     <string name="new_notes_hide_forever">Hide forever</string>
@@ -412,7 +412,7 @@
     <string name="broadcast_broadcasting">Broadcasting (%d/%d)</string>
     <string name="settings_media">Media</string>
     <string name="settings_auto_load_media">Auto-load media</string>
-    <string name="settings_auto_load_description">Automatically download images and videos in notes. When off, tap to load.</string>
+    <string name="settings_auto_load_description">Download images and videos in posts automatically. When off, tap to load.</string>
     <string name="settings_video_autoplay">Video autoplay</string>
     <string name="settings_video_autoplay_description">Automatically play videos when they scroll into view</string>
     <string name="settings_media_layout">Multi-image layout</string>
@@ -424,32 +424,32 @@
     <!-- Notifications display -->
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notif_list_style">List style</string>
-    <string name="settings_notif_list_style_description">Expanded: every notification shows its note, zap message, or poll inline. Compact: one-line rows you tap to open.</string>
+    <string name="settings_notif_list_style_description">Expanded: every notification shows its post, zap message or poll. Compact: one-line rows you tap to open.</string>
     <string name="settings_notif_list_style_expanded">Expanded</string>
     <string name="settings_notif_list_style_compact">Compact</string>
 
-    <string name="settings_client_tag">Client Tag</string>
-    <string name="settings_tag_notes">Tag notes with Satori</string>
+    <string name="settings_client_tag">Client tag</string>
+    <string name="settings_tag_notes">Tag posts with Satori</string>
     <string name="settings_tag_notes_description">Include a tag identifying Satori as the client. This is visible to others.</string>
     <string name="settings_posting">Posting</string>
     <string name="settings_undo_countdown">Undo countdown</string>
     <string name="settings_undo_countdown_description">Holds new posts for a few seconds before publishing so you can cancel.</string>
     <string name="settings_undo_include_replies">Include replies</string>
     <string name="settings_undo_include_replies_description">Off by default, so replies send immediately. Turn on to apply the same countdown to replies.</string>
-    <string name="settings_public_key">Public Key</string>
-    <string name="settings_private_key">Private Key</string>
+    <string name="settings_public_key">Public key</string>
+    <string name="settings_private_key">Private key</string>
     <string name="settings_public_key_copied">Public key copied</string>
     <string name="settings_private_key_copied_autoclear">Private key copied. Clipboard clears in 60 seconds.</string>
     <string name="settings_authenticate_view_key">Authenticate to view your private key</string>
     <string name="settings_auth_failed">Authentication failed: %s</string>
-    <string name="settings_muted_words_description">Notes containing these words will be hidden from your feed.</string>
+    <string name="settings_muted_words_description">Posts containing these words are hidden from your feed.</string>
     <string name="settings_no_muted_users">No muted users</string>
 
     <!-- Safety Filters -->
     <string name="tab_filters">Filters</string>
     <string name="safety_spam_filter_title">Spam replies</string>
     <string name="safety_spam_filter_description">Uses an on-device model to hide likely-bot replies in threads and notifications from people you don\'t follow. Model runs locally, no data leaves your device.</string>
-    <string name="safety_wot_title">Web of Trust</string>
+    <string name="safety_wot_title">Web of trust</string>
     <string name="safety_wot_description">Only show content from accounts within your social graph. Requires a computed social graph.</string>
     <string name="safety_wot_last_computed">Last computed %s ago</string>
     <string name="safety_wot_not_computed">Social graph not computed</string>
@@ -479,7 +479,7 @@
     <string name="error_delete_set_hashtags">Delete %s and all its hashtags?</string>
     <string name="error_relay_broadcast">Relay list broadcast</string>
     <string name="error_no_results_found">No results found</string>
-    <string name="error_search_hint">Search for users and notes on relays</string>
+    <string name="error_search_hint">Search for people and posts on relays</string>
     <string name="error_no_notifications">No notifications yet</string>
     <string name="error_no_messages">No messages yet</string>
     <string name="error_send_message_hint">Send a message from someone\'s profile</string>
@@ -488,7 +488,7 @@
     <string name="loading_finding_friends_progress">Finding your friends… %d/%d</string>
     <string name="loading_discovering_network">Discovering extended network… %d/%d</string>
     <string name="loading_subscribing">Subscribing to feed…</string>
-    <string name="loading_notes">Loading notes…</string>
+    <string name="loading_notes">Loading posts…</string>
     <string name="loading_connecting_relays">Connecting to relays…</string>
     <string name="loading_finding_posts">Finding posts…</string>
     <string name="loading_preparing_feed">Preparing your feed…</string>
@@ -496,29 +496,29 @@
     <string name="error_no_list_members">This list has no members</string>
 
     <!-- Dropdown / Menu Options -->
-    <string name="menu_add_to_relay_set">Add to Relay Set</string>
-    <string name="menu_select_relay">Select Relay</string>
+    <string name="menu_add_to_relay_set">Add to relay set</string>
+    <string name="menu_select_relay">Select relay</string>
     <string name="menu_add_search_relay">Add search relay</string>
 
     <!-- Relay Broadcast -->
-    <string name="broadcast_nip65">Broadcast Relay List (NIP-65)</string>
-    <string name="broadcast_dm_relays">Broadcast DM Relays</string>
-    <string name="broadcast_search_relays">Broadcast Search Relays</string>
-    <string name="broadcast_blocked_relays">Broadcast Blocked Relays</string>
+    <string name="broadcast_nip65">Broadcast relay list (NIP-65)</string>
+    <string name="broadcast_dm_relays">Broadcast DM relays</string>
+    <string name="broadcast_search_relays">Broadcast search relays</string>
+    <string name="broadcast_blocked_relays">Broadcast blocked relays</string>
 
     <!-- Local Relay -->
-    <string name="local_relay_my_relay">My Local Relay</string>
+    <string name="local_relay_my_relay">My local relay</string>
     <string name="local_relay_url_hint">ws://localhost:7777</string>
-    <string name="local_relay_remove">Remove Local Relay</string>
-    <string name="local_relay_write_policy">Write Policy</string>
-    <string name="local_relay_own_notes">My Notes</string>
-    <string name="local_relay_tagged">My Notes and Notes I\'m Tagged In</string>
-    <string name="local_relay_all_notes">All Notes</string>
-    <string name="local_relay_kinds">Event Kinds</string>
+    <string name="local_relay_remove">Remove local relay</string>
+    <string name="local_relay_write_policy">Write policy</string>
+    <string name="local_relay_own_notes">My posts</string>
+    <string name="local_relay_tagged">My posts and posts I\'m tagged in</string>
+    <string name="local_relay_all_notes">All posts</string>
+    <string name="local_relay_kinds">Event kinds</string>
     <string name="local_relay_kind_notes">Notes (1)</string>
     <string name="local_relay_kind_dms">DMs (1059)</string>
     <string name="local_relay_kind_zaps">Zaps (9735)</string>
-    <string name="local_relay_add_kind">Add Kind</string>
+    <string name="local_relay_add_kind">Add kind</string>
 
     <!-- Post Card -->
     <string name="post_pow_x">PoW %d</string>
@@ -533,20 +533,20 @@
     <!-- Time -->
 
     <!-- Profile -->
-    <string name="profile_tab_notes">Notes</string>
+    <string name="profile_tab_notes">Posts</string>
     <string name="profile_tab_replies">Replies</string>
     <string name="profile_tab_gallery">Gallery</string>
     <string name="profile_tab_media">Media</string>
     <string name="profile_tab_following">Following</string>
     <string name="profile_tab_followers">Followers</string>
-    <string name="profile_tab_groups">Chat Rooms</string>
+    <string name="profile_tab_groups">Chat rooms</string>
     <string name="profile_tab_relays">Relays</string>
-    <string name="profile_edit">Edit Profile</string>
+    <string name="profile_edit">Edit profile</string>
     <string name="profile_follows_you">Follows you</string>
-    <string name="profile_add_to_list">Add to List</string>
+    <string name="profile_add_to_list">Add to list</string>
     <string name="profile_block">Block</string>
     <string name="profile_unblock">Unblock</string>
-    <string name="profile_no_notes">No notes yet</string>
+    <string name="profile_no_notes">No posts yet</string>
     <string name="profile_no_replies">No replies yet</string>
     <string name="profile_no_gallery">No gallery posts yet</string>
     <string name="profile_no_media">No media yet</string>
@@ -554,13 +554,13 @@
     <string name="profile_no_followers">No followers found</string>
     <string name="profile_no_groups">No chat rooms</string>
     <string name="profile_no_relays">No relay list published</string>
-    <string name="profile_relay_list">Relay List (NIP-65)</string>
-    <string name="profile_discovered_relays">Discovered Relays</string>
-    <string name="profile_other_discovered_relays">Other Discovered Relays</string>
+    <string name="profile_relay_list">Relay list (NIP-65)</string>
+    <string name="profile_discovered_relays">Discovered relays</string>
+    <string name="profile_other_discovered_relays">Other discovered relays</string>
     <string name="profile_pinned">Pinned</string>
     <string name="profile_send_message">Send message</string>
     <string name="profile_pay_zap">Profile Zap</string>
-    <string name="profile_search_notes">Search notes</string>
+    <string name="profile_search_notes">Search posts</string>
 
     <!-- Drafts & Scheduled -->
     <string name="no_drafts_saved">No drafts saved</string>
@@ -579,11 +579,11 @@
 
     <!-- Compose Errors -->
     <string name="error_post_empty">Post cannot be empty</string>
-    <string name="error_not_logged_in">Not logged in</string>
+    <string name="error_not_logged_in">Not signed in</string>
     <string name="error_publish_failed">Failed to publish: %s</string>
     <string name="error_poll_options">Poll needs at least 2 options</string>
-    <string name="error_no_relays_connected">No relays connected. Note was not published.</string>
-    <string name="error_publish_unconfirmed">No relay confirmed your note. Check your connection and tap Publish to retry.</string>
+    <string name="error_no_relays_connected">No relays are connected, so the post wasn\'t published.</string>
+    <string name="error_publish_unconfirmed">No relay confirmed your post. Check your connection and tap Publish to try again.</string>
 
     <!-- Logout Warning -->
 
@@ -608,17 +608,17 @@
     <string name="wallet_scan_qr">Scan QR</string>
     <string name="wallet_gallery">Gallery</string>
     <string name="wallet_next">Next</string>
-    <string name="wallet_scan_qr_code">Scan QR Code</string>
+    <string name="wallet_scan_qr_code">Scan QR code</string>
     <string name="wallet_point_camera">Point your camera at a Lightning invoice or address QR code</string>
     <string name="wallet_send_to">Send to</string>
     <string name="wallet_resolving">Resolving…</string>
-    <string name="wallet_confirm_payment">Confirm Payment</string>
+    <string name="wallet_confirm_payment">Confirm payment</string>
     <string name="wallet_sats">sats</string>
     <string name="wallet_fees">Fees</string>
     <string name="wallet_total_spent">Total spent</string>
     <string name="wallet_pay">Pay</string>
     <string name="wallet_sending_payment">Sending payment…</string>
-    <string name="wallet_payment_received">Payment Received</string>
+    <string name="wallet_payment_received">Payment received</string>
     <string name="wallet_transactions">Transactions</string>
     <string name="wallet_no_transactions">No transactions yet</string>
     <string name="wallet_load_more">Load more</string>
@@ -627,9 +627,9 @@
     <string name="wallet_fee" tools:ignore="PluralsCandidate">fee: %,d sats</string>
     <string name="wallet_not_supported">Not supported by your wallet</string>
     <string name="wallet_creating_invoice">Creating invoice…</string>
-    <string name="wallet_receive_address_tab">Lightning Address</string>
+    <string name="wallet_receive_address_tab">Lightning address</string>
     <string name="wallet_receive_amount_label">AMOUNT</string>
-    <string name="wallet_receive_note_label">NOTE (OPTIONAL)</string>
+    <string name="wallet_receive_note_label">Note (optional)</string>
     <string name="wallet_receive_note_placeholder">For coffee, etc.</string>
     <string name="wallet_receive_create_invoice">Create invoice</string>
     <!-- Invoice expiry selector -->
@@ -646,48 +646,48 @@
     <string name="wallet_view_all">View all</string>
 
     <!-- NIP-29 Chat Rooms -->
-    <string name="tab_direct_messages">Direct Messages</string>
-    <string name="tab_chat_rooms">Chat Rooms</string>
-    <string name="title_join_chat_room">Join Chat Room</string>
-    <string name="title_create_group">Create Chat Room</string>
+    <string name="tab_direct_messages">Direct messages</string>
+    <string name="tab_chat_rooms">Chat rooms</string>
+    <string name="title_join_chat_room">Join chat room</string>
+    <string name="title_create_group">Create chat room</string>
     <string name="error_invalid_invite_link">Invalid invite link</string>
     <string name="title_join_rejected">Couldn\'t join chat room</string>
     <string name="msg_join_rejected_body">The relay rejected your join request. This room may be invite-only. Ask an admin for an invite link with a code.</string>
     <string name="label_relay_url">Relay URL</string>
-    <string name="label_group_name">Room Name</string>
+    <string name="label_group_name">Room name</string>
     <string name="action_join">Join</string>
     <string name="action_create">Create</string>
     <string name="action_join_group">Join existing chat room</string>
     <string name="action_create_group">Create new chat room</string>
     <string name="action_discover_groups">Discover chat rooms</string>
-    <string name="title_discover_groups">Discover Chat Rooms</string>
+    <string name="title_discover_groups">Discover chat rooms</string>
     <string name="error_no_chat_rooms">No chat rooms yet</string>
     <string name="error_join_room_hint">Tap + to join or create a chat room</string>
     <string name="cd_new_group_dm">New group DM</string>
     <string name="cd_group_actions">Chat room actions</string>
-    <string name="title_group_detail">Chat Room Info</string>
+    <string name="title_group_detail">Chat room info</string>
     <string name="cd_edit_group">Edit chat room</string>
-    <string name="label_invite_link">Invite Link</string>
+    <string name="label_invite_link">Invite link</string>
     <string name="cd_copy_link">Copy link</string>
     <string name="label_members_count">Members (%d)</string>
     <string name="label_members_unavailable">Member list not available</string>
-    <string name="title_remove_user">Remove User</string>
+    <string name="title_remove_user">Remove user</string>
     <string name="msg_remove_user_confirm">Remove %s from this group?</string>
     <string name="action_remove">Remove</string>
-    <string name="title_edit_group">Edit Chat Room</string>
+    <string name="title_edit_group">Edit chat room</string>
     <string name="label_group_about">About</string>
     <string name="action_save">Save</string>
     <string name="cd_remove_user">Remove user</string>
     <string name="label_group_picture">Picture URL</string>
     <string name="cd_upload_group_picture">Upload group picture</string>
-    <string name="action_leave_group">Leave Chat Room</string>
-    <string name="title_leave_group">Leave Chat Room</string>
+    <string name="action_leave_group">Leave chat room</string>
+    <string name="title_leave_group">Leave chat room</string>
     <string name="msg_leave_group_confirm">Leave this chat room? You can rejoin later using the invite link.</string>
-    <string name="action_delete_group">Delete Chat Room</string>
-    <string name="title_delete_group">Delete Chat Room</string>
+    <string name="action_delete_group">Delete chat room</string>
+    <string name="title_delete_group">Delete chat room</string>
     <string name="msg_delete_group_confirm">Permanently delete this chat room? This cannot be undone.</string>
-    <string name="title_delete_note">Delete note?</string>
-    <string name="msg_delete_note_confirm">Send a deletion request to relays for this note? This cannot be guaranteed.</string>
+    <string name="title_delete_note">Delete post?</string>
+    <string name="msg_delete_note_confirm">Ask relays to delete this post? Relays don\'t always honor deletions.</string>
     <string name="label_notifications">Notifications</string>
     <string name="label_notifications_on">On. New messages will be tracked.</string>
     <string name="label_notifications_off">Off. Tap to enable.</string>
@@ -838,4 +838,14 @@
     <string name="tor_setup_failed">Tor couldn\'t connect. Satori won\'t connect without it unless you choose to.</string>
     <string name="tor_setup_retry">Try again</string>
     <string name="tor_setup_later">You can change this later with Tor in the side menu.</string>
+    <string name="onboarding_phase_connecting">Connecting to relays…</string>
+    <string name="onboarding_phase_discovering">Finding relays…</string>
+    <string name="onboarding_phase_selecting">Choosing relays…</string>
+    <string name="onboarding_phase_testing">Testing relays…</string>
+    <string name="onboarding_phase_broadcasting">Publishing your relay list…</string>
+    <string name="onboarding_phase_done">Done</string>
+    <string name="onboarding_phase_failed">Using the default relays</string>
+    <string name="social_failed_signed_out">You need to be signed in to build the social graph.</string>
+    <string name="social_failed_no_follows">You don\'t follow anyone yet, so there\'s nothing to build.</string>
+    <string name="social_failed_error">Something went wrong. Check your connection and try again.</string>
 </resources>

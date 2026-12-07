@@ -53,7 +53,9 @@ sealed class DiscoveryState {
     data class Filtering(val qualified: Int) : DiscoveryState()
     data class FetchingRelayLists(val fetched: Int, val total: Int) : DiscoveryState()
     data class Complete(val stats: NetworkStats) : DiscoveryState()
-    data class Failed(val reason: String) : DiscoveryState()
+    data class Failed(val reason: Reason) : DiscoveryState()
+
+    enum class Reason { SIGNED_OUT, NO_FOLLOWS, ERROR }
 }
 
 class ExtendedNetworkRepository(
@@ -144,13 +146,13 @@ class ExtendedNetworkRepository(
         discoveryInProgress = true
         try {
             val myPubkey = pubkeyHex ?: run {
-                _discoveryState.value = DiscoveryState.Failed("No account logged in")
+                _discoveryState.value = DiscoveryState.Failed(DiscoveryState.Reason.SIGNED_OUT)
                 return
             }
 
             val firstDegree = contactRepo.getFollowList().map { it.pubkey }
             if (firstDegree.isEmpty()) {
-                _discoveryState.value = DiscoveryState.Failed("Follow list is empty")
+                _discoveryState.value = DiscoveryState.Failed(DiscoveryState.Reason.NO_FOLLOWS)
                 return
             }
 
@@ -392,7 +394,7 @@ class ExtendedNetworkRepository(
 
         } catch (e: Exception) {
             Log.e(TAG, "Discovery failed", e)
-            _discoveryState.value = DiscoveryState.Failed(e.message ?: "Unknown error")
+            _discoveryState.value = DiscoveryState.Failed(DiscoveryState.Reason.ERROR)
         } finally {
             discoveryInProgress = false
         }

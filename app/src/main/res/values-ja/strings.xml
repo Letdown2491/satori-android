@@ -276,7 +276,7 @@
     <string name="social_computing_network">ネットワークを計算中…</string>
     <string name="social_filtering">フィルター中…</string>
     <string name="social_fetching_relays">リレーリストを取得中…</string>
-    <string name="social_warning">2\u20135分かかる場合があります。完了するまでこの画面にとどまってください。</string>
+    <string name="social_warning">2〜5分かかる場合があります。完了するまでこの画面にとどまってください。</string>
     <string name="social_top_accounts">トップアカウント</string>
     <string name="social_qualified_from">%2$d人のフォローから%1$d人が適合</string>
     <string name="social_recompute">再計算</string>
@@ -800,4 +800,14 @@
     <string name="tor_setup_failed">Tor に接続できませんでした。選択しない限り、Satori は Tor なしでは接続しません。</string>
     <string name="tor_setup_retry">再試行</string>
     <string name="tor_setup_later">後でサイドメニューの Tor から変更できます。</string>
+    <string name="onboarding_phase_connecting">リレーに接続中…</string>
+    <string name="onboarding_phase_discovering">リレーを検索中…</string>
+    <string name="onboarding_phase_selecting">リレーを選択中…</string>
+    <string name="onboarding_phase_testing">リレーをテスト中…</string>
+    <string name="onboarding_phase_broadcasting">リレーリストを公開中…</string>
+    <string name="onboarding_phase_done">完了</string>
+    <string name="onboarding_phase_failed">デフォルトのリレーを使用します</string>
+    <string name="social_failed_signed_out">ソーシャルグラフを作成するにはサインインが必要です。</string>
+    <string name="social_failed_no_follows">まだ誰もフォローしていないため、作成するものがありません。</string>
+    <string name="social_failed_error">問題が発生しました。接続を確認して、もう一度お試しください。</string>
 </resources>

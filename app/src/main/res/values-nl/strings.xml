@@ -28,17 +28,17 @@
     <string name="drawer_media_servers">Mediaservers</string>
     <string name="drawer_keys">Sleutels</string>
     <string name="drawer_safety">Veiligheid</string>
-    <string name="drawer_proof_of_work">Proof of Work</string>
-    <string name="drawer_social_graph">Sociaal Graaf</string>
-    <string name="drawer_custom_emojis">Aangepaste Emoji\'s</string>
-    <string name="drawer_relay_health">Relay Gezondheid</string>
+    <string name="drawer_proof_of_work">Proof of work</string>
+    <string name="drawer_social_graph">Sociaal graaf</string>
+    <string name="drawer_custom_emojis">Aangepaste emoji\'s</string>
+    <string name="drawer_relay_health">Relay gezondheid</string>
     <string name="drawer_console">Console</string>
 
     <!-- Screen Titles -->
     <string name="title_search">Zoeken</string>
     <string name="title_wallet">Portemonnee</string>
-    <string name="title_relay_health">Relay Gezondheid</string>
-    <string name="title_edit_profile">Profiel Bewerken</string>
+    <string name="title_relay_health">Relay gezondheid</string>
+    <string name="title_edit_profile">Profiel bewerken</string>
     <string name="title_quote">Citeren</string>
     <string name="title_keys">Sleutels</string>
     <string name="title_safety">Veiligheid</string>
@@ -57,14 +57,14 @@
     <!-- Buttons -->
     <string name="btn_continue">Doorgaan</string>
     <string name="btn_lets_go">Laten we gaan</string>
-    <string name="btn_save_profile">Profiel Opslaan</string>
+    <string name="btn_save_profile">Profiel opslaan</string>
     <string name="btn_save_draft">Concept Opslaan</string>
-    <string name="compose_new_post">Nieuw Bericht</string>
-    <string name="new_group_dm">Nieuwe Groep DM</string>
+    <string name="compose_new_post">Nieuw bericht</string>
+    <string name="new_group_dm">Nieuwe groep DM</string>
     <string name="compose_reply">Reageren</string>
     <string name="compose_quote">Citeren</string>
     <string name="compose_placeholder">Waar denk je aan?</string>
-    <string name="compose_switch_to_text">Overschakelen naar Tekst</string>
+    <string name="compose_switch_to_text">Overschakelen naar tekst</string>
     <string name="compose_gallery_mode">Galerij bericht</string>
     <string name="compose_gallery_placeholder">Voeg een beschrijving toe voor je galerij bericht…</string>
     <string name="compose_gallery_tap_to_add">Tik om foto\'s of video\'s toe te voegen</string>
@@ -83,23 +83,23 @@
     <string name="btn_remove">Verwijderen</string>
     <string name="btn_close">Sluiten</string>
     <string name="btn_ok">OK</string>
-    <string name="btn_go_to_social_graph">Ga naar Sociaal Graaf</string>
+    <string name="btn_go_to_social_graph">Ga naar sociaal graaf</string>
     <string name="btn_go_to_wallet">Ga naar Portemonnee</string>
-    <string name="btn_reveal_private_key">Privésleutel Tonen</string>
+    <string name="btn_reveal_private_key">Privésleutel tonen</string>
     <string name="private_key_warning">Deel uw privésleutel nooit met iemand!</string>
     <string name="btn_skip">Overslaan</string>
     <string name="btn_follow">Volgen</string>
     <string name="btn_unfollow">Ontvolgen</string>
-    <string name="btn_follow_all">Allen Volgen</string>
+    <string name="btn_follow_all">Allen volgen</string>
     <string name="btn_block">Blokkeren</string>
     <string name="btn_unblock">Deblokkeren</string>
-    <string name="btn_mute_thread">Thread Dempen</string>
-    <string name="btn_add_to_list">Aan Lijst Toevoegen</string>
-    <string name="btn_pin_to_profile">Aan Profiel Vastmaken</string>
-    <string name="btn_unpin_from_profile">Van Profiel Losmaken</string>
+    <string name="btn_mute_thread">Thread dempen</string>
+    <string name="btn_add_to_list">Aan lijst toevoegen</string>
+    <string name="btn_pin_to_profile">Aan profiel vastmaken</string>
+    <string name="btn_unpin_from_profile">Van profiel losmaken</string>
     <string name="btn_share">Delen</string>
-    <string name="btn_copy_note_id">Notitie-ID Kopiëren</string>
-    <string name="btn_copy_note_json">Notitie-JSON Kopiëren</string>
+    <string name="btn_copy_note_id">Notitie-ID kopiëren</string>
+    <string name="btn_copy_note_json">Notitie-JSON kopiëren</string>
     <string name="btn_hide">Verbergen</string>
     <string name="btn_retweet">Delen</string>
     <string name="btn_vote">Stemmen</string>
@@ -110,10 +110,10 @@
     <string name="btn_gallery">Galerij</string>
     <string name="btn_go">Ga</string>
     <string name="btn_logout">Uitloggen</string>
-    <string name="btn_use_as_feed">Als Feed Gebruiken</string>
-    <string name="btn_follow_all_members">Allen Volgen</string>
-    <string name="btn_copy_list_json">Lijst-JSON Kopiëren</string>
-    <string name="btn_delete_list">Lijst Verwijderen</string>
+    <string name="btn_use_as_feed">Als feed gebruiken</string>
+    <string name="btn_follow_all_members">Allen volgen</string>
+    <string name="btn_copy_list_json">Lijst-JSON kopiëren</string>
+    <string name="btn_delete_list">Lijst verwijderen</string>
     <string name="btn_copy">Kopiëren</string>
     <string name="btn_undo">Ongedaan Maken</string>
 
@@ -125,10 +125,10 @@
     <string name="placeholder_display_name">Weergavenaam</string>
     <string name="placeholder_about">Over</string>
     <string name="placeholder_name">Naam</string>
-    <string name="placeholder_profile_picture_url">URL Profielfoto</string>
+    <string name="placeholder_profile_picture_url">URL profielfoto</string>
     <string name="placeholder_banner_url">URL Banner</string>
     <string name="placeholder_nip05">NIP-05 (bijv. gebruiker@domein.com)</string>
-    <string name="placeholder_lightning_address">Lightning Adres</string>
+    <string name="placeholder_lightning_address">Lightning adres</string>
     <string name="placeholder_relay_url">wss://</string>
     <string name="placeholder_search_relay">Relay zoeken</string>
     <string name="placeholder_add_relay">wss://relay.voorbeeld.com</string>
@@ -153,7 +153,7 @@
     <string name="tab_events">Evenementen</string>
     <string name="tab_name">Naam</string>
     <string name="tab_all">Alle</string>
-    <string name="tab_bad_only">Alleen Slechte</string>
+    <string name="tab_bad_only">Alleen slechte</string>
     <string name="tab_errors">Fouten</string>
     <string name="tab_connected">Verbonden</string>
     <string name="tab_bad">Slecht</string>
@@ -168,13 +168,13 @@
     <string name="no_interest_sets">Nog geen interessesets. Maak er een hieronder aan, of volg hashtags vanaf hun feed-pagina\'s.</string>
     <string name="no_hashtags_yet">Nog geen hashtags</string>
     <string name="delete_set">Set verwijderen</string>
-    <string name="tab_muted_words">Gedempte Woorden</string>
-    <string name="tab_muted_users">Gedempte Gebruikers</string>
-    <string name="tab_new_set">Nieuwe Set</string>
-    <string name="btn_new_set">+ Nieuwe Set</string>
+    <string name="tab_muted_words">Gedempte woorden</string>
+    <string name="tab_muted_users">Gedempte gebruikers</string>
+    <string name="tab_new_set">Nieuwe set</string>
+    <string name="btn_new_set">+ Nieuwe set</string>
     <string name="tab_favorites">Favorieten</string>
-    <string name="tab_relay_sets">Relay Sets</string>
-    <string name="tab_combined_feed">Gecombineerde Feed</string>
+    <string name="tab_relay_sets">Relay sets</string>
+    <string name="tab_combined_feed">Gecombineerde feed</string>
     <string name="relay_covers_format">dekt %d</string>
     <string name="error_no_relay_scores">Nog geen relay-scores beschikbaar</string>
     <string name="btn_add_to_set">+Set</string>
@@ -211,7 +211,7 @@
     <string name="action_failed">Er ging iets mis, dus er is niets verzonden.</string>
     <string name="repost_undo_missing">Je repost is niet gevonden op deze telefoon, dus hij kan nog niet ongedaan worden gemaakt. Probeer het opnieuw als de details van het bericht geladen zijn.</string>
     <string name="cd_zaps">Zaps</string>
-    <string name="cd_add_to_list">Aan Lijst Toevoegen</string>
+    <string name="cd_add_to_list">Aan lijst toevoegen</string>
     <string name="cd_profile_picture">Profielfoto</string>
     <string name="cd_attach_media">Media Bijvoegen</string>
     <string name="cd_send">Verzenden</string>
@@ -231,7 +231,7 @@
     <string name="cd_add_new">Nieuw Toevoegen</string>
 
     <!-- Custom Emoji Screen -->
-    <string name="emoji_add_custom">Aangepaste Emoji Toevoegen</string>
+    <string name="emoji_add_custom">Aangepaste emoji toevoegen</string>
     <string name="emoji_add_from_keyboard">Van toetsenbord toevoegen</string>
     <string name="emoji_add_from_keyboard_hint">Typ of plak een emoji</string>
     <string name="emoji_dialog_add">Toevoegen</string>
@@ -254,7 +254,7 @@
     <string name="pow_enable_reactions">PoW inschakelen voor reacties</string>
     <string name="pow_reactions_subtitle">Mijn proof of work op reacties (minder dan een seconde bij lage moeilijkheidsgraad)</string>
     <string name="pow_reactions_difficulty">Reactie moeilijkheidsgraad</string>
-    <string name="pow_dms">Directe Berichten</string>
+    <string name="pow_dms">Directe berichten</string>
     <string name="pow_enable_dms">PoW inschakelen voor DMs</string>
     <string name="pow_dms_subtitle">Mijn proof of work op gift wraps voordat u DMs verzendt</string>
     <string name="pow_dms_difficulty">DM moeilijkheidsgraad</string>
@@ -270,17 +270,17 @@
     <string name="poll_add_option">+ Optie toevoegen</string>
     <string name="poll_single_choice">Enkele keuze</string>
     <string name="poll_multiple_choice">Meerdere keuzes</string>
-    <string name="social_compute_now">Nu Berekenen</string>
+    <string name="social_compute_now">Nu berekenen</string>
     <string name="social_fetching_follows">Ophalen van follow-lijsten…</string>
     <string name="social_building_graph">Graaf bouwen…</string>
     <string name="social_computing_network">Netwerk berekenen…</string>
     <string name="social_filtering">Filteren…</string>
     <string name="social_fetching_relays">Ophalen van relay-lijsten…</string>
-    <string name="social_warning">Dit kan 2\u20135 minuten duren. Blijf op dit scherm tot het klaar is.</string>
-    <string name="social_top_accounts">Top Accounts</string>
+    <string name="social_warning">Dit kan 2 tot 5 minuten duren. Blijf op dit scherm tot het klaar is.</string>
+    <string name="social_top_accounts">Top accounts</string>
     <string name="social_qualified_from">%1$d gekwalificeerd van %2$d follows</string>
     <string name="social_recompute">Opnieuw Berekenen</string>
-    <string name="social_view_profile">Profiel Bekijken</string>
+    <string name="social_view_profile">Profiel bekijken</string>
     <string name="social_followed_by">gevolgd door %d</string>
     <string name="social_followed_by_yours">Gevolgd door %d van je follows</string>
     <string name="social_complete">Berekening voltooid</string>
@@ -299,7 +299,7 @@
     <string name="cd_copy_invoice">Factuur Kopiëren</string>
     <string name="cd_invoice_qr_code">Factuur QR-code</string>
     <string name="cd_refresh_balance">Saldo Vernieuwen</string>
-    <string name="cd_add_members">Leden Toevoegen</string>
+    <string name="cd_add_members">Leden toevoegen</string>
     <string name="cd_already_added">Al Toegevoegd</string>
     <string name="cd_close">Sluiten</string>
     <string name="cd_collapse">Inklappen</string>
@@ -330,9 +330,9 @@
 
     <!-- Zap / Wallet -->
     <string name="zap_sats">sats</string>
-    <string name="zap_wallet_not_connected">Portemonnee Niet Verbonden</string>
+    <string name="zap_wallet_not_connected">Portemonnee niet verbonden</string>
     <string name="zap_connect_wallet">Verbind een Lightning portemonnee om zaps te verzenden.</string>
-    <string name="zap_failed">Zap Mislukt</string>
+    <string name="zap_failed">Zap mislukt</string>
     <string name="lightning_invoice_pay_now">Nu betalen</string>
     <string name="lightning_invoice_expired">Verlopen</string>
     <string name="lightning_invoice_any_amount">Elk bedrag</string>
@@ -369,10 +369,10 @@
     <string name="settings_video_autoplay_description">Video\'s automatisch afspelen wanneer ze in beeld scrollen</string>
     <string name="settings_hide_live_streams">Livestreams verbergen</string>
     <string name="settings_hide_live_streams_description">De livestream-rij bovenaan je feed verbergen</string>
-    <string name="settings_client_tag">Client Tag</string>
+    <string name="settings_client_tag">Client tag</string>
     <string name="settings_tag_notes">Notities taggen met Satori</string>
     <string name="settings_tag_notes_description">Voeg een tag toe die Satori als client identificeert. Dit is zichtbaar voor anderen.</string>
-    <string name="settings_public_key">Publieke Sleutel</string>
+    <string name="settings_public_key">Publieke sleutel</string>
     <string name="settings_private_key">Privésleutel</string>
     <string name="settings_public_key_copied">Publieke sleutel gekopieerd</string>
     <string name="settings_authenticate_view_key">Authenticeer om je privéd sleutel te bekijken</string>
@@ -410,15 +410,15 @@
     <string name="error_no_list_members">Deze lijst heeft geen leden</string>
 
     <!-- Dropdown / Menu Options -->
-    <string name="menu_add_to_relay_set">Aan Relay Set Toevoegen</string>
-    <string name="menu_select_relay">Relay Selecteren</string>
+    <string name="menu_add_to_relay_set">Aan relay set toevoegen</string>
+    <string name="menu_select_relay">Relay selecteren</string>
     <string name="menu_add_search_relay">Zoek relay toevoegen</string>
 
     <!-- Relay Broadcast -->
-    <string name="broadcast_nip65">Relay Lijst Uitzenden (NIP-65)</string>
-    <string name="broadcast_dm_relays">DM Relays Uitzenden</string>
-    <string name="broadcast_search_relays">Zoek Relays Uitzenden</string>
-    <string name="broadcast_blocked_relays">Geblokkeerde Relays Uitzenden</string>
+    <string name="broadcast_nip65">Relay lijst uitzenden (NIP-65)</string>
+    <string name="broadcast_dm_relays">DM relays uitzenden</string>
+    <string name="broadcast_search_relays">Zoek relays uitzenden</string>
+    <string name="broadcast_blocked_relays">Geblokkeerde relays uitzenden</string>
 
     <!-- Post Card -->
     <string name="post_pow_x">PoW %d</string>
@@ -439,9 +439,9 @@
     <string name="profile_tab_following">Volgend</string>
     <string name="profile_tab_followers">Volgers</string>
     <string name="profile_tab_relays">Relays</string>
-    <string name="profile_edit">Profiel Bewerken</string>
+    <string name="profile_edit">Profiel bewerken</string>
     <string name="profile_follows_you">Volgt jou</string>
-    <string name="profile_add_to_list">Aan Lijst Toevoegen</string>
+    <string name="profile_add_to_list">Aan lijst toevoegen</string>
     <string name="profile_block">Blokkeren</string>
     <string name="profile_unblock">Deblokkeren</string>
     <string name="profile_no_notes">Nog geen notities</string>
@@ -450,9 +450,9 @@
     <string name="profile_not_following">Volgt niemand</string>
     <string name="profile_no_followers">Geen volgers gevonden</string>
     <string name="profile_no_relays">Geen relay lijst gepubliceerd</string>
-    <string name="profile_relay_list">Relay Lijst (NIP-65)</string>
-    <string name="profile_discovered_relays">Ontdekte Relays</string>
-    <string name="profile_other_discovered_relays">Andere Ontdekte Relays</string>
+    <string name="profile_relay_list">Relay lijst (NIP-65)</string>
+    <string name="profile_discovered_relays">Ontdekte relays</string>
+    <string name="profile_other_discovered_relays">Andere ontdekte relays</string>
     <string name="profile_pinned">Vastgemaakt</string>
     <string name="profile_send_message">Bericht Sturen</string>
     <string name="profile_search_notes">Notities Zoeken</string>
@@ -466,17 +466,17 @@
     <string name="wallet_scan_qr">QR Scannen</string>
     <string name="wallet_gallery">Galerij</string>
     <string name="wallet_next">Volgende</string>
-    <string name="wallet_scan_qr_code">QR Code Scannen</string>
+    <string name="wallet_scan_qr_code">QR code scannen</string>
     <string name="wallet_point_camera">Richt je camera op een Lightning factuur of adres QR code</string>
     <string name="wallet_send_to">Verzenden naar</string>
     <string name="wallet_resolving">Oplossen…</string>
-    <string name="wallet_confirm_payment">Betaling Bevestigen</string>
+    <string name="wallet_confirm_payment">Betaling bevestigen</string>
     <string name="wallet_sats">sats</string>
     <string name="wallet_fees">Kosten</string>
     <string name="wallet_total_spent">Totaal besteed</string>
     <string name="wallet_pay">Betaling</string>
     <string name="wallet_sending_payment">Betaling verzenden…</string>
-    <string name="wallet_payment_received">Betaling Ontvangen</string>
+    <string name="wallet_payment_received">Betaling ontvangen</string>
     <string name="wallet_transactions">Transacties</string>
     <string name="wallet_no_transactions">Nog geen transacties</string>
     <string name="wallet_load_more">Meer laden</string>
@@ -809,4 +809,14 @@
     <string name="tor_setup_failed">Tor kon geen verbinding maken. Satori maakt zonder Tor geen verbinding, tenzij je daarvoor kiest.</string>
     <string name="tor_setup_retry">Opnieuw proberen</string>
     <string name="tor_setup_later">Je kunt dit later wijzigen via Tor in het zijmenu.</string>
+    <string name="onboarding_phase_connecting">Verbinden met relays…</string>
+    <string name="onboarding_phase_discovering">Relays zoeken…</string>
+    <string name="onboarding_phase_selecting">Relays kiezen…</string>
+    <string name="onboarding_phase_testing">Relays testen…</string>
+    <string name="onboarding_phase_broadcasting">Je relaylijst publiceren…</string>
+    <string name="onboarding_phase_done">Klaar</string>
+    <string name="onboarding_phase_failed">Standaardrelays worden gebruikt</string>
+    <string name="social_failed_signed_out">Je moet ingelogd zijn om de sociale graaf te maken.</string>
+    <string name="social_failed_no_follows">Je volgt nog niemand, dus er valt niets te maken.</string>
+    <string name="social_failed_error">Er ging iets mis. Controleer je verbinding en probeer het opnieuw.</string>
 </resources>

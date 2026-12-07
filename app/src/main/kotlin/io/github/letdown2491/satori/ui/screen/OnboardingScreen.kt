@@ -189,7 +189,7 @@ fun OnboardingScreen(
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = phase.display,
+                        text = stringResource(phase.label),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -204,7 +204,7 @@ fun OnboardingScreen(
             }
         } else {
             Text(
-                text = phase.display,
+                text = stringResource(phase.label),
                 style = MaterialTheme.typography.bodyMedium,
                 color = SatoriThemeColors.linkColor,
                 fontWeight = FontWeight.Medium,
