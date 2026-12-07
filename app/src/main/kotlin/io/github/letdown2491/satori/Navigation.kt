@@ -84,6 +84,7 @@ import io.github.letdown2491.satori.ui.screen.SocialGraphScreen
 import io.github.letdown2491.satori.ui.screen.BookmarkSetScreen
 import io.github.letdown2491.satori.ui.screen.ArticleScreen
 import io.github.letdown2491.satori.ui.screen.BookmarksScreen
+import io.github.letdown2491.satori.ui.screen.SettingsScreen
 import io.github.letdown2491.satori.ui.screen.HashtagFeedScreen
 import io.github.letdown2491.satori.ui.screen.KeysScreen
 import io.github.letdown2491.satori.ui.screen.ListScreen
@@ -182,6 +183,7 @@ object Routes {
     const val SOCIAL_GRAPH = "social_graph"
     const val POW_SETTINGS = "pow_settings"
     const val INTERFACE_SETTINGS = "interface_settings"
+    const val SETTINGS = "settings"
     const val RELAY_HEALTH = "relay_health"
     const val ARTICLE = "article/{kind}/{author}/{dTag}"
     const val LIVE_STREAM = "live_stream/{hostPubkey}/{dTag}?relayHint={relayHint}"
@@ -994,9 +996,6 @@ fun SatoriNavHost(
                 onProfileClick = { pubkey ->
                     navController.navigate("profile/$pubkey")
                 },
-                onDms = {
-                    navController.navigate(Routes.DM_LIST)
-                },
                 onReact = { event, emoji ->
                     feedViewModel.toggleReaction(event, emoji)
                 },
@@ -1055,9 +1054,6 @@ fun SatoriNavHost(
                     }
                     }
                 },
-                onMediaServers = {
-                    navController.navigate(Routes.BLOSSOM_SERVERS)
-                },
                 onWallet = openWallet,
                 onLists = {
                     navController.navigate(Routes.LISTS_HUB)
@@ -1065,39 +1061,14 @@ fun SatoriNavHost(
                 onDrafts = {
                     navController.navigate(Routes.DRAFTS)
                 },
-                onSafety = {
-                    navController.navigate(Routes.SAFETY)
+                onBookmarks = {
+                    navController.navigate(Routes.BOOKMARKS)
                 },
-                onSearch = {
-                    navController.navigate(Routes.SEARCH) {
-                        popUpTo(Routes.FEED) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
+                onSettings = {
+                    navController.navigate(Routes.SETTINGS)
                 },
                 onSocialGraph = {
                     navController.navigate(Routes.SOCIAL_GRAPH)
-                },
-                onCustomEmojis = {
-                    navController.navigate(Routes.CUSTOM_EMOJIS)
-                },
-                onPaymentTargets = {
-                    navController.navigate(Routes.PAYMENT_TARGETS)
-                },
-                onConsole = {
-                    navController.navigate(Routes.CONSOLE)
-                },
-                onRelayHealth = {
-                    navController.navigate(Routes.RELAY_HEALTH)
-                },
-                onKeys = {
-                    navController.navigate(Routes.KEYS)
-                },
-                onPowSettings = {
-                    navController.navigate(Routes.POW_SETTINGS)
-                },
-                onInterfaceSettings = {
-                    navController.navigate(Routes.INTERFACE_SETTINGS)
                 },
                 onAddToList = { eventId -> addToListEventId = eventId },
                 onRelayDetail = { url ->
@@ -2989,6 +2960,25 @@ fun SatoriNavHost(
                 isNetworkReady = { feedViewModel.extendedNetworkRepo.isNetworkReady() },
                 onNavigateToSocialGraph = { navController.navigate(Routes.SOCIAL_GRAPH) },
                 onWotToggled = { feedViewModel.eventRepo.rebuildFeedFromCache() }
+            )
+        }
+
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                anonModeActive = anonMode != null,
+                onBack = { navController.popBackStack() },
+                onKeys = { navController.navigate(Routes.KEYS) },
+                onPowSettings = { navController.navigate(Routes.POW_SETTINGS) },
+                onCustomEmojis = { navController.navigate(Routes.CUSTOM_EMOJIS) },
+                onSafety = { navController.navigate(Routes.SAFETY) },
+                onSocialGraph = { navController.navigate(Routes.SOCIAL_GRAPH) },
+                onRelays = { navController.navigate(Routes.RELAYS) },
+                onMediaServers = { navController.navigate(Routes.BLOSSOM_SERVERS) },
+                onRelayHealth = { navController.navigate(Routes.RELAY_HEALTH) },
+                onWallet = openWallet,
+                onPaymentTargets = { navController.navigate(Routes.PAYMENT_TARGETS) },
+                onInterface = { navController.navigate(Routes.INTERFACE_SETTINGS) },
+                onConsole = { navController.navigate(Routes.CONSOLE) }
             )
         }
 

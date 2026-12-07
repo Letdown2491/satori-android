@@ -158,31 +158,22 @@ fun FeedScreen(
     onRelays: () -> Unit,
     onProfileEdit: () -> Unit = {},
     onProfileClick: (String) -> Unit = {},
-    onDms: () -> Unit = {},
     onReact: (NostrEvent, String) -> Unit = { _, _ -> },
     onRepost: (NostrEvent) -> Unit = {},
     onQuote: (NostrEvent) -> Unit = {},
     onNoteClick: (NostrEvent) -> Unit = {},
     onQuotedNoteClick: ((String) -> Unit)? = null,
-    onSearch: () -> Unit = {},
     accounts: List<AccountInfo> = emptyList(),
     onSwitchAccount: (String) -> Unit = {},
     onAddAccount: () -> Unit = {},
     onMoveAccount: (pubkeyHex: String, offset: Int) -> Unit = { _, _ -> },
     onLogout: () -> Unit = {},
-    onMediaServers: () -> Unit = {},
     onWallet: () -> Unit = {},
     onLists: () -> Unit = {},
     onDrafts: () -> Unit = {},
+    onBookmarks: () -> Unit = {},
+    onSettings: () -> Unit = {},
     onSocialGraph: () -> Unit = {},
-    onSafety: () -> Unit = {},
-    onCustomEmojis: () -> Unit = {},
-    onPaymentTargets: () -> Unit = {},
-    onConsole: () -> Unit = {},
-    onRelayHealth: () -> Unit = {},
-    onKeys: () -> Unit = {},
-    onPowSettings: () -> Unit = {},
-    onInterfaceSettings: () -> Unit = {},
     onAddToList: (String) -> Unit = {},
     onRelayDetail: (String) -> Unit = {},
     onHashtagClick: ((String) -> Unit)? = null,
@@ -654,20 +645,9 @@ fun FeedScreen(
                     scope.launch { drawerState.close() }
                     onProfileEdit()
                 },
-                onFeed = {
+                onBookmarks = {
                     scope.launch { drawerState.close() }
-                },
-                onSearch = {
-                    scope.launch { drawerState.close() }
-                    onSearch()
-                },
-                onMessages = {
-                    scope.launch { drawerState.close() }
-                    onDms()
-                },
-                onWallet = {
-                    scope.launch { drawerState.close() }
-                    onWallet()
+                    onBookmarks()
                 },
                 onLists = {
                     scope.launch { drawerState.close() }
@@ -677,49 +657,17 @@ fun FeedScreen(
                     scope.launch { drawerState.close() }
                     onDrafts()
                 },
-                onMediaServers = {
+                onWallet = {
                     scope.launch { drawerState.close() }
-                    onMediaServers()
-                },
-                onSocialGraph = {
-                    scope.launch { drawerState.close() }
-                    onSocialGraph()
-                },
-                onSafety = {
-                    scope.launch { drawerState.close() }
-                    onSafety()
-                },
-                onCustomEmojis = {
-                    scope.launch { drawerState.close() }
-                    onCustomEmojis()
-                },
-                onPaymentTargets = {
-                    scope.launch { drawerState.close() }
-                    onPaymentTargets()
-                },
-                onKeys = {
-                    scope.launch { drawerState.close() }
-                    onKeys()
-                },
-                onPowSettings = {
-                    scope.launch { drawerState.close() }
-                    onPowSettings()
-                },
-                onConsole = {
-                    scope.launch { drawerState.close() }
-                    onConsole()
-                },
-                onRelayHealth = {
-                    scope.launch { drawerState.close() }
-                    onRelayHealth()
+                    onWallet()
                 },
                 onRelaySettings = {
                     scope.launch { drawerState.close() }
                     onRelays()
                 },
-                onInterfaceSettings = {
+                onSettings = {
                     scope.launch { drawerState.close() }
-                    onInterfaceSettings()
+                    onSettings()
                 },
                 onLogout = {
                     scope.launch { drawerState.close() }

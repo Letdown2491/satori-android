@@ -2,6 +2,12 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
+## [Unreleased]
+
+### Changed
+- The side menu, opened from your avatar on Home, now matches Satori for desktop: Profile, Bookmarks, Lists, Drafts, Wallet and Relays, then Settings, Switch account, Tor and Logout. Feeds, Search and Messages left the menu, since they're already in the bottom bar, and Bookmarks no longer hides inside Lists.
+- Settings is now its own screen instead of a long list that expanded in the menu. It's grouped as Account, Feed, Relays, Wallet, Appearance and About, and the app's version is under About.
+
 ## [1.5.2] - 2026-12-03
 
 Notifications are back after a restart, and Satori now catches more spam on your phone, including from brand-new accounts.

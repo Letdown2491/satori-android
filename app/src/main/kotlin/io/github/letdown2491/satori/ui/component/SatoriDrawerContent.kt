@@ -2,7 +2,6 @@ package io.github.letdown2491.satori.ui.component
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,29 +29,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.EmojiEmotions
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FormatListBulleted
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.QrCodeScanner
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -64,11 +53,9 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,8 +74,6 @@ import io.github.letdown2491.satori.repo.AccountInfo
 import io.github.letdown2491.satori.repo.WalletBalanceDisplayMode
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.util.AmountFormatter
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 @Composable
@@ -106,23 +91,12 @@ fun SatoriDrawerContent(
     onEnterAnonMode: () -> Unit = {},
     onExitAnonMode: () -> Unit = {},
     onProfile: () -> Unit,
-    onFeed: () -> Unit,
-    onSearch: () -> Unit,
-    onMessages: () -> Unit,
+    onBookmarks: () -> Unit,
+    onLists: () -> Unit,
+    onDrafts: () -> Unit,
     onWallet: () -> Unit,
-    onLists: () -> Unit = {},
-    onDrafts: () -> Unit = {},
-    onMediaServers: () -> Unit,
-    onKeys: () -> Unit = {},
-    onSocialGraph: () -> Unit = {},
-    onSafety: () -> Unit = {},
-    onPowSettings: () -> Unit = {},
-    onCustomEmojis: () -> Unit = {},
-    onPaymentTargets: () -> Unit = {},
-    onConsole: () -> Unit = {},
-    onRelayHealth: () -> Unit = {},
     onRelaySettings: () -> Unit,
-    onInterfaceSettings: () -> Unit = {},
+    onSettings: () -> Unit,
     onLogout: () -> Unit,
     torState: TorManager.State = TorManager.State.Off,
     onToggleTor: () -> Unit = {},
@@ -140,7 +114,6 @@ fun SatoriDrawerContent(
         windowInsets = androidx.compose.foundation.layout.WindowInsets(0)
     ) {
         val scrollState = rememberScrollState()
-        val scope = rememberCoroutineScope()
         Column(modifier = Modifier
             .fillMaxHeight()
             .statusBarsPadding()
@@ -157,35 +130,6 @@ fun SatoriDrawerContent(
             ) {
                 Box(modifier = Modifier.clickable(onClick = onProfile)) {
                     ProfilePicture(url = profile?.picture, size = 64)
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                // Icon-only affordance that opens the account switcher modal.
-                // Same action (switch or add an account) regardless of how many
-                // accounts are signed in; shows a "+N" badge counting the other
-                // accounts when more than one is signed in.
-                val otherAccountCount = (accounts.size - 1).coerceAtLeast(0)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .clickable { showAccountSwitcher = true }
-                        .heightIn(min = 48.dp)
-                        .padding(horizontal = 12.dp)
-                ) {
-                    Icon(
-                        Icons.Outlined.People,
-                        contentDescription = stringResource(R.string.cd_switch_account),
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (otherAccountCount > 0) {
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "+$otherAccountCount",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 IconButton(onClick = onToggleTheme) {
@@ -439,50 +383,24 @@ fun SatoriDrawerContent(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Mini-wallet stripe — replaces the plain Wallet menu row with a
-        // live-balance card (hide/show toggle sharing the dashboard's
-        // per-pubkey hidden state, or a "Set up wallet" CTA). Watch-only
-        // accounts need it too, because Wallet isn't in the footer. It's
-        // hidden in anonymous mode.
-        if (!anonModeActive) {
-            DrawerMiniWalletRow(
-                pubkey = pubkey,
-                walletConfigured = walletConfigured,
-                balanceMsats = walletBalanceMsats,
-                onOpenWallet = onWallet
-            )
-        }
-
+        // Your menu, in the shared design's order (satori-desktop
+        // docs/design.md, Navigation): Profile, Bookmarks, Lists, Drafts,
+        // Wallet, Relays, then Settings after a separator. Android adds
+        // Switch account, Tor and Log out below it.
         NavigationDrawerItem(
             icon = { Icon(Icons.Outlined.Person, contentDescription = null) },
-            label = { Text(stringResource(R.string.drawer_my_profile)) },
+            label = { Text(stringResource(R.string.drawer_profile)) },
             selected = false,
             onClick = onProfile,
             modifier = Modifier.height(48.dp).padding(horizontal = 12.dp)
         )
         NavigationDrawerItem(
-            icon = { Icon(painterResource(R.drawable.ic_satori_home), contentDescription = null) },
-            label = { Text(stringResource(R.string.drawer_feeds)) },
+            icon = { Icon(Icons.Outlined.BookmarkBorder, contentDescription = null) },
+            label = { Text(stringResource(R.string.drawer_bookmarks)) },
             selected = false,
-            onClick = onFeed,
+            onClick = onBookmarks,
             modifier = Modifier.height(48.dp).padding(horizontal = 12.dp)
         )
-        NavigationDrawerItem(
-            icon = { Icon(painterResource(R.drawable.ic_satori_search), contentDescription = null) },
-            label = { Text(stringResource(R.string.title_search)) },
-            selected = false,
-            onClick = onSearch,
-            modifier = Modifier.height(48.dp).padding(horizontal = 12.dp)
-        )
-        NavigationDrawerItem(
-            icon = { Icon(painterResource(R.drawable.ic_satori_messages), contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_messages)) },
-            selected = false,
-            onClick = onMessages,
-            modifier = Modifier.height(48.dp).padding(horizontal = 12.dp)
-        )
-        // Wallet lives in the mini-wallet widget near the top of the
-        // drawer now.
         NavigationDrawerItem(
             icon = { Icon(Icons.Outlined.FormatListBulleted, contentDescription = null) },
             label = { Text(stringResource(R.string.drawer_lists)) },
@@ -495,6 +413,51 @@ fun SatoriDrawerContent(
             label = { Text(stringResource(R.string.drawer_drafts)) },
             selected = false,
             onClick = onDrafts,
+            modifier = Modifier.height(48.dp).padding(horizontal = 12.dp)
+        )
+        // Wallet is the mini-wallet stripe, which shows the balance. Watch-only
+        // accounts need it too, because Wallet isn't in the footer. The wallet
+        // and relays belong to the account, so Anon Mode hides them.
+        if (!anonModeActive) {
+            DrawerMiniWalletRow(
+                pubkey = pubkey,
+                walletConfigured = walletConfigured,
+                balanceMsats = walletBalanceMsats,
+                onOpenWallet = onWallet
+            )
+            NavigationDrawerItem(
+                icon = { Icon(Icons.Outlined.Hub, contentDescription = null) },
+                label = { Text(stringResource(R.string.drawer_relays)) },
+                selected = false,
+                onClick = onRelaySettings,
+                modifier = Modifier.height(48.dp).padding(horizontal = 12.dp)
+            )
+        }
+
+        HorizontalDivider(modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
+
+        NavigationDrawerItem(
+            icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
+            label = { Text(stringResource(R.string.drawer_settings)) },
+            selected = false,
+            onClick = onSettings,
+            modifier = Modifier.height(48.dp).padding(horizontal = 12.dp)
+        )
+        // Opens the account switcher, which also adds accounts. The badge
+        // counts the other signed-in accounts.
+        val otherAccountCount = (accounts.size - 1).coerceAtLeast(0)
+        NavigationDrawerItem(
+            icon = { Icon(Icons.Outlined.People, contentDescription = null) },
+            label = { Text(stringResource(R.string.cd_switch_account)) },
+            badge = if (otherAccountCount > 0) {{
+                Text(
+                    text = "+$otherAccountCount",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }} else null,
+            selected = false,
+            onClick = { showAccountSwitcher = true },
             modifier = Modifier.height(48.dp).padding(horizontal = 12.dp)
         )
         NavigationDrawerItem(
@@ -535,117 +498,6 @@ fun SatoriDrawerContent(
             onClick = onToggleTor,
             modifier = Modifier.height(48.dp).padding(horizontal = 12.dp)
         )
-        var settingsExpanded by remember { mutableStateOf(false) }
-        LaunchedEffect(settingsExpanded) {
-            if (settingsExpanded) {
-                delay(300) // wait for AnimatedVisibility expansion
-                scrollState.animateScrollTo(scrollState.maxValue)
-            }
-        }
-        NavigationDrawerItem(
-            icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
-            label = { Text(stringResource(R.string.drawer_settings)) },
-            badge = {
-                Icon(
-                    if (settingsExpanded) Icons.Outlined.KeyboardArrowDown
-                    else Icons.Outlined.KeyboardArrowRight,
-                    contentDescription = null
-                )
-            },
-            selected = false,
-            onClick = { settingsExpanded = !settingsExpanded },
-            modifier = Modifier.height(48.dp).padding(horizontal = 12.dp)
-        )
-        AnimatedVisibility(visible = settingsExpanded) {
-            Column {
-                NavigationDrawerItem(
-                    icon = { Icon(Icons.Outlined.Palette, contentDescription = null) },
-                    label = { Text(stringResource(R.string.drawer_interface)) },
-                    selected = false,
-                    onClick = onInterfaceSettings,
-                    modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                )
-                // These belong to the account, not the anonymous key
-                if (!anonModeActive) {
-                    NavigationDrawerItem(
-                        icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
-                        label = { Text(stringResource(R.string.drawer_relays)) },
-                        selected = false,
-                        onClick = onRelaySettings,
-                        modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                    )
-                }
-                if (!anonModeActive) {
-                    NavigationDrawerItem(
-                        icon = { Icon(Icons.Outlined.Cloud, contentDescription = null) },
-                        label = { Text(stringResource(R.string.drawer_media_servers)) },
-                        selected = false,
-                        onClick = onMediaServers,
-                        modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                    )
-                }
-                NavigationDrawerItem(
-                    icon = { Icon(Icons.Outlined.Key, contentDescription = null) },
-                    label = { Text(stringResource(R.string.drawer_keys)) },
-                    selected = false,
-                    onClick = onKeys,
-                    modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                )
-                NavigationDrawerItem(
-                    icon = { Icon(Icons.Outlined.Block, contentDescription = null) },
-                    label = { Text(stringResource(R.string.drawer_safety)) },
-                    selected = false,
-                    onClick = onSafety,
-                    modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                )
-                NavigationDrawerItem(
-                    icon = { Icon(Icons.Outlined.Shield, contentDescription = null) },
-                    label = { Text(stringResource(R.string.drawer_proof_of_work)) },
-                    selected = false,
-                    onClick = onPowSettings,
-                    modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                )
-                NavigationDrawerItem(
-                    icon = { Icon(Icons.Outlined.Hub, contentDescription = null) },
-                    label = { Text(stringResource(R.string.drawer_social_graph)) },
-                    selected = false,
-                    onClick = onSocialGraph,
-                    modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                )
-                NavigationDrawerItem(
-                    icon = { Icon(Icons.Outlined.EmojiEmotions, contentDescription = null) },
-                    label = { Text(stringResource(R.string.drawer_custom_emojis)) },
-                    selected = false,
-                    onClick = onCustomEmojis,
-                    modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                )
-                if (!anonModeActive) {
-                    NavigationDrawerItem(
-                        icon = { Icon(Icons.Outlined.TrackChanges, contentDescription = null) },
-                        label = { Text(stringResource(R.string.drawer_payment_targets)) },
-                        selected = false,
-                        onClick = onPaymentTargets,
-                        modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                    )
-                }
-                NavigationDrawerItem(
-                    icon = { Icon(Icons.Outlined.FavoriteBorder, contentDescription = null) },
-                    label = { Text(stringResource(R.string.drawer_relay_health)) },
-                    selected = false,
-                    onClick = onRelayHealth,
-                    modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                )
-                NavigationDrawerItem(
-                    icon = { Icon(Icons.Outlined.BugReport, contentDescription = null) },
-                    label = { Text(stringResource(R.string.drawer_console)) },
-                    selected = false,
-                    onClick = onConsole,
-                    modifier = Modifier.height(48.dp).padding(start = 36.dp, end = 12.dp)
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
 
         var showLogoutDialog by remember { mutableStateOf(false) }
 
@@ -707,34 +559,6 @@ fun SatoriDrawerContent(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-
-        // Version info with satori logo
-        val versionContext = androidx.compose.ui.platform.LocalContext.current
-        val versionName = remember {
-            try {
-                versionContext.packageManager.getPackageInfo(versionContext.packageName, 0).versionName ?: "?"
-            } catch (_: Exception) { "?" }
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_satori_logo),
-                contentDescription = null,
-                tint = androidx.compose.ui.graphics.Color.Unspecified,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                text = "Satori v$versionName",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
         }
     }
 }

@@ -7,8 +7,12 @@
     <string name="nav_notifications">通知</string>
 
     <!-- Drawer Menu -->
-    <string name="drawer_my_profile">我的资料</string>
-    <string name="drawer_feeds">动态</string>
+    <string name="drawer_profile">个人资料</string>
+    <string name="drawer_bookmarks">书签</string>
+    <string name="settings_group_account">账户</string>
+    <string name="settings_group_feed">动态</string>
+    <string name="settings_group_appearance">外观</string>
+    <string name="settings_group_about">关于</string>
     <string name="drawer_lists">列表</string>
     <string name="drawer_drafts">草稿</string>
     <string name="drawer_settings">设置</string>

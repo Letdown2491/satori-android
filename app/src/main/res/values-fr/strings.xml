@@ -7,8 +7,12 @@
     <string name="nav_notifications">Notifications</string>
 
     <!-- Drawer Menu -->
-    <string name="drawer_my_profile">Mon Profil</string>
-    <string name="drawer_feeds">Flux</string>
+    <string name="drawer_profile">Profil</string>
+    <string name="drawer_bookmarks">Signets</string>
+    <string name="settings_group_account">Compte</string>
+    <string name="settings_group_feed">Fil</string>
+    <string name="settings_group_appearance">Apparence</string>
+    <string name="settings_group_about">À propos</string>
     <string name="drawer_lists">Listes</string>
     <string name="drawer_drafts">Brouillons</string>
     <string name="drawer_settings">Paramètres</string>

@@ -4,8 +4,12 @@
     <string name="nav_search">Поиск</string>
     <string name="nav_messages">Сообщения</string>
     <string name="nav_notifications">Уведомления</string>
-    <string name="drawer_my_profile">Мой профиль</string>
-    <string name="drawer_feeds">Ленты</string>
+    <string name="drawer_profile">Профиль</string>
+    <string name="drawer_bookmarks">Закладки</string>
+    <string name="settings_group_account">Аккаунт</string>
+    <string name="settings_group_feed">Лента</string>
+    <string name="settings_group_appearance">Оформление</string>
+    <string name="settings_group_about">О приложении</string>
     <string name="drawer_lists">Списки</string>
     <string name="drawer_drafts">Черновики</string>
     <string name="drawer_settings">Настройки</string>

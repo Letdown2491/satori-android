@@ -7,8 +7,12 @@
     <string name="nav_notifications">Meldingen</string>
 
     <!-- Drawer Menu -->
-    <string name="drawer_my_profile">Mijn Profiel</string>
-    <string name="drawer_feeds">Feeds</string>
+    <string name="drawer_profile">Profiel</string>
+    <string name="drawer_bookmarks">Bladwijzers</string>
+    <string name="settings_group_account">Account</string>
+    <string name="settings_group_feed">Feed</string>
+    <string name="settings_group_appearance">Weergave</string>
+    <string name="settings_group_about">Over</string>
     <string name="drawer_lists">Lijsten</string>
     <string name="drawer_drafts">Concepten</string>
     <string name="drawer_settings">Instellingen</string>
