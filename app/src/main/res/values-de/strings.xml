@@ -820,4 +820,12 @@
     <string name="social_failed_signed_out">Du musst angemeldet sein, um den sozialen Graphen zu erstellen.</string>
     <string name="social_failed_no_follows">Du folgst noch niemandem, daher gibt es nichts zu erstellen.</string>
     <string name="social_failed_error">Etwas ist schiefgelaufen. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="btn_copy_link">Link kopieren</string>
+    <string name="btn_mute_author">Autor stummschalten</string>
+    <plurals name="post_replying_to_others">
+        <item quantity="one">Antwort an %1$s und %2$d weitere Person</item>
+        <item quantity="other">Antwort an %1$s und %2$d weitere Personen</item>
+    </plurals>
+    <string name="notif_on_your_post">Zu deinem Beitrag</string>
+    <string name="notif_on_their_post">Zum Beitrag von %s</string>
 </resources>

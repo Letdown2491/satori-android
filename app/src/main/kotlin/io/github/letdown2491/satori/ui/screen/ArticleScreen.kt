@@ -368,7 +368,6 @@ fun ArticleScreen(
                                 event = event,
                                 profile = commentProfile,
                                 avatarSize = 28,
-                                showReplyPreview = false,
                                 onReply = { onReply(event) },
                                 onProfileClick = { onProfileClick(event.pubkey) },
                                 onNavigateToProfile = onProfileClick,

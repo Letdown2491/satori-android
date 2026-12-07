@@ -431,7 +431,6 @@ fun ThreadScreen(
                                         textStyle = if (isMainPost) MaterialTheme.typography.mainPost
                                             else MaterialTheme.typography.bodyLarge,
                                         showFullText = isMainPost,
-                                        showReplyPreview = false,
                                         modifier = Modifier.padding(start = indentPadding)
                                     )
                                 }

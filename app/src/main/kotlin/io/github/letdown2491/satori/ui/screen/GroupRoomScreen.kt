@@ -1471,7 +1471,7 @@ private fun GroupMessageBubble(
                                                 Text(
                                                     text = "+${reactors.size - 3}",
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    fontSize = 11.sp,
+                                                    fontSize = 12.sp,
                                                     modifier = Modifier.offset(x = (displayReactors.size * -4).dp)
                                                 )
                                             }

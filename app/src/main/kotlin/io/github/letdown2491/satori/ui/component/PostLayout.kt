@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import io.github.letdown2491.satori.nostr.NostrEvent
-import io.github.letdown2491.satori.repo.MuteRepository
 
 /**
  * Extends past the parent's padding. This lines up an icon with the text above
@@ -135,24 +134,3 @@ internal fun ContentWarningCover(warning: List<String>, onReveal: () -> Unit) {
     }
 }
 
-private val LinksAndMentions = Regex("""(?i)(https?://|nostr:)\S+""")
-private val Whitespace = Regex("""\s+""")
-
-/**
- * One line from the post being replied to. Returns null if there's no text to
- * show, or if the post or its thread is muted, or it has a content warning. The event repository
- * already hides blocked and deleted posts.
- */
-internal fun replyPreview(target: NostrEvent?, muteRepo: MuteRepository?): String? =
-    replyPreview(target) { muteRepo != null && (muteRepo.isEventMuted(it) || muteRepo.isInMutedThread(it)) }
-
-internal fun replyPreview(target: NostrEvent?, isMuted: (NostrEvent) -> Boolean): String? {
-    if (target == null || isMuted(target)) return null
-    if (target.tags.any { it.firstOrNull() == "content-warning" }) return null
-    return target.content
-        .replace(LinksAndMentions, " ")
-        .replace(Whitespace, " ")
-        .trim()
-        .take(200)
-        .ifEmpty { null }
-}

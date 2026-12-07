@@ -829,4 +829,13 @@
     <string name="social_failed_signed_out">Vous devez être connecté pour créer le graphe social.</string>
     <string name="social_failed_no_follows">Vous ne suivez encore personne, il n\'y a donc rien à créer.</string>
     <string name="social_failed_error">Une erreur s\'est produite. Vérifiez votre connexion et réessayez.</string>
+    <string name="btn_copy_link">Copier le lien</string>
+    <string name="btn_mute_author">Masquer l\'auteur</string>
+    <plurals name="post_replying_to_others">
+        <item quantity="one">En réponse à %1$s et %2$d autre</item>
+        <item quantity="many">En réponse à %1$s et %2$d autres</item>
+        <item quantity="other">En réponse à %1$s et %2$d autres</item>
+    </plurals>
+    <string name="notif_on_your_post">Sur votre publication</string>
+    <string name="notif_on_their_post">Sur la publication de %s</string>
 </resources>

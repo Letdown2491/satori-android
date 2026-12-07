@@ -813,4 +813,11 @@
     <string name="social_failed_signed_out">소셜 그래프를 만들려면 로그인해야 합니다.</string>
     <string name="social_failed_no_follows">아직 아무도 팔로우하지 않아서 만들 것이 없습니다.</string>
     <string name="social_failed_error">문제가 발생했습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="btn_copy_link">링크 복사</string>
+    <string name="btn_mute_author">작성자 뮤트</string>
+    <plurals name="post_replying_to_others">
+        <item quantity="other">%1$s 외 %2$d명에게 답글</item>
+    </plurals>
+    <string name="notif_on_your_post">내 게시물</string>
+    <string name="notif_on_their_post">%s 님의 게시물</string>
 </resources>

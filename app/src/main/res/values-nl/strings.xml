@@ -819,4 +819,12 @@
     <string name="social_failed_signed_out">Je moet ingelogd zijn om de sociale graaf te maken.</string>
     <string name="social_failed_no_follows">Je volgt nog niemand, dus er valt niets te maken.</string>
     <string name="social_failed_error">Er ging iets mis. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="btn_copy_link">Link kopiëren</string>
+    <string name="btn_mute_author">Auteur dempen</string>
+    <plurals name="post_replying_to_others">
+        <item quantity="one">Antwoord aan %1$s en %2$d ander</item>
+        <item quantity="other">Antwoord aan %1$s en %2$d anderen</item>
+    </plurals>
+    <string name="notif_on_your_post">Op je bericht</string>
+    <string name="notif_on_their_post">Op het bericht van %s</string>
 </resources>

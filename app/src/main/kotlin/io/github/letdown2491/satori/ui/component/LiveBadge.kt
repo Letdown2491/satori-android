@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 
 /** A colored dot next to a label. The label keeps the normal text color, so it's always readable. */
 @Composable
@@ -28,7 +27,10 @@ fun DotLabel(text: String, dotColor: Color, modifier: Modifier = Modifier) {
     }
 }
 
+/** The shared design's live green, the same in every theme and in Satori for desktop. */
+val LiveColor = Color(0xFF4CAF6A)
+
 @Composable
 fun LiveBadge(modifier: Modifier = Modifier) {
-    DotLabel("LIVE", SatoriThemeColors.repostColor, modifier)
+    DotLabel("LIVE", LiveColor, modifier)
 }

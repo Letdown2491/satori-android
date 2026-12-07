@@ -1305,14 +1305,26 @@ private fun ReplyExpansion(
     ) {
         // Original note (the note being replied to) — compact bordered card
         if (item.referencedEventId.isNotBlank() && postCardParams != null) {
+            // "On your post" or "On Alice's post", from the shared design.
+            val parentRepo = postCardParams.eventRepo
+            val parentVersion = parentRepo?.quotedEventVersion?.collectAsState()?.value ?: 0
+            val parentAuthor = remember(item.referencedEventId, parentVersion) {
+                parentRepo?.getEvent(item.referencedEventId)?.pubkey
+            }
+            val parentName = remember(parentAuthor, postCardParams.profileVersion) {
+                parentAuthor?.let { parentRepo?.getProfileData(it)?.displayString ?: (it.take(8) + "…") }
+            }
             Text(
-                text = "replying to",
+                text = when {
+                    parentAuthor == null || parentAuthor == postCardParams.userPubkey ->
+                        stringResource(R.string.notif_on_your_post)
+                    else -> stringResource(R.string.notif_on_their_post, parentName ?: "")
+                },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 2.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.End
+                    .padding(horizontal = 16.dp, vertical = 2.dp)
             )
             Surface(
                 shape = RoundedCornerShape(12.dp),

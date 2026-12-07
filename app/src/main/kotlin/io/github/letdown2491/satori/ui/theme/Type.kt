@@ -70,6 +70,6 @@ internal fun satoriTypography(isLargeText: Boolean): Typography {
         bodySmall = TextStyle(fontFamily = Inter, fontSize = size(13)),
         labelLarge = base.labelLarge.copy(fontFamily = Inter),
         labelMedium = base.labelMedium.copy(fontFamily = Inter),
-        labelSmall = TextStyle(fontFamily = Inter, fontSize = size(11))
+        labelSmall = TextStyle(fontFamily = Inter, fontSize = size(12))
     )
 }

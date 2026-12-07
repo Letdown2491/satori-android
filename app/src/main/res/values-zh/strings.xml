@@ -811,4 +811,11 @@
     <string name="social_failed_signed_out">需要登录才能构建社交图谱。</string>
     <string name="social_failed_no_follows">你还没有关注任何人，因此无法构建。</string>
     <string name="social_failed_error">出了点问题。请检查网络连接后重试。</string>
+    <string name="btn_copy_link">复制链接</string>
+    <string name="btn_mute_author">屏蔽作者</string>
+    <plurals name="post_replying_to_others">
+        <item quantity="other">回复 %1$s 和其他 %2$d 人</item>
+    </plurals>
+    <string name="notif_on_your_post">在你的帖子上</string>
+    <string name="notif_on_their_post">在 %s 的帖子上</string>
 </resources>

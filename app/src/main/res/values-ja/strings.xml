@@ -810,4 +810,11 @@
     <string name="social_failed_signed_out">ソーシャルグラフを作成するにはサインインが必要です。</string>
     <string name="social_failed_no_follows">まだ誰もフォローしていないため、作成するものがありません。</string>
     <string name="social_failed_error">問題が発生しました。接続を確認して、もう一度お試しください。</string>
+    <string name="btn_copy_link">リンクをコピー</string>
+    <string name="btn_mute_author">投稿者をミュート</string>
+    <plurals name="post_replying_to_others">
+        <item quantity="other">%1$s さん他 %2$d 人への返信</item>
+    </plurals>
+    <string name="notif_on_your_post">あなたの投稿</string>
+    <string name="notif_on_their_post">%s さんの投稿</string>
 </resources>

@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.ui.res.pluralStringResource
 import io.github.letdown2491.satori.ui.util.windowWidthDp
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -161,7 +162,6 @@ fun PostCard(
     avatarSize: Int = 32,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     /** Shows a line from the post being replied to. Threads already show that post. */
-    showReplyPreview: Boolean = true,
     /** Shows a long post whole, as the opened post in a thread does. */
     showFullText: Boolean = false
 ) {
@@ -379,24 +379,62 @@ fun PostCard(
                     expanded = menuExpanded,
                     onDismissRequest = { menuExpanded = false }
                 ) {
-                    // Each of these publishes something, which a read-only account can't sign.
-                    if (LocalCanSign.current) {
-                        if (!isOwnEvent) {
-                            DropdownMenuItem(
-                                text = { Text(if (isFollowingAuthor) stringResource(R.string.btn_unfollow) else stringResource(R.string.btn_follow)) },
-                                onClick = {
-                                    menuExpanded = false
-                                    onFollowAuthor()
-                                }
+                    // The shared design's order: copying and sharing first, then the actions
+                    // that publish something, which a read-only account can't sign.
+                    val nevent = remember(event.id) {
+                        runCatching {
+                            Nip19.neventEncode(
+                                eventId = event.id.hexToByteArray(),
+                                relays = eventRepo?.getEventRelays(event.id)?.take(3)?.toList() ?: emptyList(),
+                                author = event.pubkey.hexToByteArray()
                             )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.btn_block)) },
-                                onClick = {
-                                    menuExpanded = false
-                                    onBlockAuthor()
-                                }
-                            )
+                        }.getOrNull()
+                    }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.btn_copy_text)) },
+                        onClick = {
+                            menuExpanded = false
+                            clipboardManager.setText(AnnotatedString(event.content))
                         }
+                    )
+                    if (nevent != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.btn_copy_note_id)) },
+                            onClick = {
+                                menuExpanded = false
+                                clipboardManager.setText(AnnotatedString(nevent))
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.btn_copy_link)) },
+                            onClick = {
+                                menuExpanded = false
+                                clipboardManager.setText(AnnotatedString("https://njump.me/$nevent"))
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.btn_share)) },
+                            onClick = {
+                                menuExpanded = false
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, "https://njump.me/$nevent")
+                                }
+                                try {
+                                    context.startActivity(Intent.createChooser(intent, null))
+                                } catch (_: Exception) {}
+                            }
+                        )
+                    }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.btn_copy_note_json)) },
+                        onClick = {
+                            menuExpanded = false
+                            clipboardManager.setText(AnnotatedString(event.toJson()))
+                        }
+                    )
+                    if (LocalCanSign.current) {
+                        HorizontalDivider()
                         if (onMuteThread != null) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.btn_mute_thread)) },
@@ -406,13 +444,23 @@ fun PostCard(
                                 }
                             )
                         }
+                        if (!isOwnEvent) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.btn_add_to_list)) },
-                            onClick = {
-                                menuExpanded = false
-                                onAddToList()
-                            }
-                        )
+                                text = { Text(stringResource(R.string.btn_mute_author)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onBlockAuthor()
+                                }
+                            )
+                            // Android keeps Follow here, since a post is often where you meet someone.
+                            DropdownMenuItem(
+                                text = { Text(if (isFollowingAuthor) stringResource(R.string.btn_unfollow) else stringResource(R.string.btn_follow)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onFollowAuthor()
+                                }
+                            )
+                        }
                         if (isOwnEvent) {
                             DropdownMenuItem(
                                 text = { Text(if (isPinned) stringResource(R.string.btn_unpin_from_profile) else stringResource(R.string.btn_pin_to_profile)) },
@@ -430,43 +478,6 @@ fun PostCard(
                             )
                         }
                     }
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.btn_share)) },
-                        onClick = {
-                            menuExpanded = false
-                            try {
-                                val nevent = Nip19.neventEncode(event.id.hexToByteArray())
-                                val url = "https://njump.me/$nevent"
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, url)
-                                }
-                                context.startActivity(Intent.createChooser(intent, null))
-                            } catch (_: Exception) {}
-                        }
-                    )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.btn_copy_note_id)) },
-                        onClick = {
-                            menuExpanded = false
-                            try {
-                                val relays = eventRepo?.getEventRelays(event.id)?.take(3)?.toList() ?: emptyList()
-                                val neventId = Nip19.neventEncode(
-                                    eventId = event.id.hexToByteArray(),
-                                    relays = relays,
-                                    author = event.pubkey.hexToByteArray()
-                                )
-                                clipboardManager.setText(AnnotatedString(neventId))
-                            } catch (_: Exception) {}
-                        }
-                    )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.btn_copy_note_json)) },
-                        onClick = {
-                            menuExpanded = false
-                            clipboardManager.setText(AnnotatedString(event.toJson()))
-                        }
-                    )
                 }
                 if (showDeleteConfirm) {
                     AlertDialog(
@@ -497,28 +508,27 @@ fun PostCard(
             val replyToPubkey = replyTarget?.pubkey
                 ?: event.tags.firstOrNull { it.size >= 2 && it[0] == "p" }?.get(1)
             val replyProfile = rememberProfile(eventRepo, replyToPubkey)
-            val replyToName = replyProfile?.displayString ?: replyToPubkey?.let { it.take(8) + "..." }
+            val replyToName = replyProfile?.displayString ?: replyToPubkey?.let { it.take(8) + "…" }
+            // Everyone else the reply is addressed to, as "and 2 others".
+            val others = remember(event.id, replyToPubkey) {
+                event.tags.asSequence()
+                    .filter { it.size >= 2 && it[0] == "p" }
+                    .map { it[1] }
+                    .filter { it != replyToPubkey && it != event.pubkey }
+                    .distinct()
+                    .count()
+            }
             if (replyToName != null) {
-                Column(modifier = Modifier.padding(start = (avatarSize + 8).dp, bottom = 2.dp)) {
-                    Text(
-                        text = "\u21B3 " + stringResource(R.string.post_replying_to, replyToName),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    val preview = if (showReplyPreview) replyPreview(replyTarget, eventRepo?.muteRepo) else null
-                    if (preview != null) {
-                        Text(
-                            text = preview,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontStyle = FontStyle.Italic,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
+                // The shared design leaves out the parent's text, so the post's own words are the focus.
+                Text(
+                    text = if (others == 0) stringResource(R.string.post_replying_to, replyToName)
+                        else pluralStringResource(R.plurals.post_replying_to_others, others, replyToName, others),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = (avatarSize + 8).dp, bottom = 2.dp)
+                )
             }
         }
         if (isQuote) Spacer(Modifier.height(2.dp))
