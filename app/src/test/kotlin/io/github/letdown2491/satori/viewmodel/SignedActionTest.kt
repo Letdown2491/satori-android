@@ -8,7 +8,10 @@ import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.nostr.SignerRejectedException
 import io.github.letdown2491.satori.nostr.SignerUnavailableException
 import io.github.letdown2491.satori.nostr.toHex
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -85,6 +88,26 @@ class SignedActionTest {
         val job = action(FakeSigner(local, reply = CompletableDeferred()))
             .launch(onFinish = { finished = true }) { s -> s.signEvent(7, "+") }!!
         job.cancelAndJoin()
+        assertTrue(finished)
+        assertTrue(errors.isEmpty())
+    }
+
+    @Test
+    fun `onFinish runs when cancelled before the action starts`() = runBlocking {
+        // A dispatcher that is busy until released, so the action can't start before it's cancelled.
+        val executor = Executors.newSingleThreadExecutor()
+        val release = CountDownLatch(1)
+        executor.execute { release.await() }
+        val busy = CoroutineScope(SupervisorJob() + executor.asCoroutineDispatcher())
+        var finished = false
+        var ran = false
+        val job = SignedAction(busy, { local }, { account }) { synchronized(errors) { errors += it } }
+            .launch(onFinish = { finished = true }) { ran = true }!!
+        job.cancel()
+        release.countDown()
+        job.join()
+        executor.shutdown()
+        assertFalse(ran)
         assertTrue(finished)
         assertTrue(errors.isEmpty())
     }

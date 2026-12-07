@@ -26,7 +26,10 @@ internal class SignedAction(
     private val getUserPubkey: () -> String?,
     private val report: (Int) -> Unit
 ) {
-    /** Returns null without doing anything if there's no signer. */
+    /**
+     * Returns null without doing anything if there's no signer. [onFinish] runs once the job ends,
+     * however it ends, on whichever thread ends it.
+     */
     fun launch(onFinish: () -> Unit = {}, action: suspend CoroutineScope.(NostrSigner) -> Unit): Job? {
         val signer = getSigner() ?: return null
         val account = getUserPubkey()
@@ -34,17 +37,18 @@ internal class SignedAction(
             currentCoroutineContext().ensureActive()
             if (getUserPubkey() != account) throw CancellationException("The account changed")
         }
-        return scope.launch {
+        val job = scope.launch {
             try {
                 action(checked)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 report(errorMessage(e))
-            } finally {
-                onFinish()
             }
         }
+        // Runs even when the job is cancelled before it starts, which a finally block would miss.
+        job.invokeOnCompletion { onFinish() }
+        return job
     }
 
     /** Call after publishing. A message that reached no relay is queued until one connects. */
