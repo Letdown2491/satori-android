@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.core.graphics.set
+import androidx.core.graphics.createBitmap
 import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.compose.foundation.Image
@@ -191,10 +193,10 @@ internal fun generateQrBitmap(content: String, size: Int = 512): Bitmap {
     val hints = mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.H)
     val writer = QRCodeWriter()
     val matrix = writer.encode(content, BarcodeFormat.QR_CODE, size, size, hints)
-    val bitmap = Bitmap.createBitmap(matrix.width, matrix.height, Bitmap.Config.RGB_565)
+    val bitmap = createBitmap(matrix.width, matrix.height, Bitmap.Config.RGB_565)
     for (x in 0 until matrix.width) {
         for (y in 0 until matrix.height) {
-            bitmap.setPixel(x, y, if (matrix.get(x, y)) Color.BLACK else Color.WHITE)
+            bitmap[x, y] = if (matrix.get(x, y)) Color.BLACK else Color.WHITE
         }
     }
     return bitmap

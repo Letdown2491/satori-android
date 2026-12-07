@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.database.sqlite.transaction
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
@@ -76,19 +77,15 @@ class SocialGraphDb(private val context: Context, initialPubkeyHex: String? = nu
     fun insertBatch(rows: List<Pair<String, String>>) {
         if (rows.isEmpty()) return
         val db = helper.writableDatabase
-        db.beginTransaction()
-        try {
+        db.transaction {
             val stmt: SQLiteStatement =
-                db.compileStatement("INSERT OR IGNORE INTO followed_by (pubkey, follower) VALUES (?, ?)")
+                compileStatement("INSERT OR IGNORE INTO followed_by (pubkey, follower) VALUES (?, ?)")
             for ((pubkey, follower) in rows) {
                 stmt.bindString(1, pubkey)
                 stmt.bindString(2, follower)
                 stmt.executeInsert()
                 stmt.clearBindings()
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
     }
 

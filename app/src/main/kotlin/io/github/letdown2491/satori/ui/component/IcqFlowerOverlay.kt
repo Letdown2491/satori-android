@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.runtime.mutableIntStateOf
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
@@ -45,7 +46,7 @@ fun IcqFlowerBurstEffect(
         onDispose { replySound.release() }
     }
 
-    var petalCount by remember { mutableStateOf(8) }
+    var petalCount by remember { mutableIntStateOf(8) }
     val progress = remember { Animatable(0f) }
     val rotation = remember { Animatable(0f) }
 

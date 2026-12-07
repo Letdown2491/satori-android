@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.relay
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -256,7 +257,7 @@ class RelayScoreBoard(
         authorToRelays = mutableMapOf()
         hintAuthorRelays = mutableMapOf()
         cachedFollowSet = emptySet()
-        if (clearPersisted) prefs.edit().clear().apply()
+        if (clearPersisted) prefs.edit { clear() }
     }
 
     @Synchronized fun reload(pubkeyHex: String?) {
@@ -266,26 +267,26 @@ class RelayScoreBoard(
     }
 
     private fun saveToPrefs() {
-        val editor = prefs.edit()
-        // Scored relay URLs
-        editor.putString("scored_urls", scoredRelays.joinToString(",") { it.url })
-        // Author → relay mapping (compact: relay\tauthor1,author2,...)
-        val mapEntries = relayAuthorsMap.entries.joinToString("\n") { (url, authors) ->
-            "$url\t${authors.joinToString(",")}"
-        }
-        editor.putString("author_relay_map", mapEntries)
-        // Follow set used to build this cache
-        editor.putString("cached_follows", cachedFollowSet.joinToString(","))
-        // Hint-based relay mappings (separate from confirmed relay lists)
-        if (hintAuthorRelays.isNotEmpty()) {
-            val hintEntries = hintAuthorRelays.entries.joinToString("\n") { (pubkey, urls) ->
-                "$pubkey\t${urls.joinToString(",")}"
+        prefs.edit {
+            // Scored relay URLs
+            putString("scored_urls", scoredRelays.joinToString(",") { it.url })
+            // Author → relay mapping (compact: relay\tauthor1,author2,...)
+            val mapEntries = relayAuthorsMap.entries.joinToString("\n") { (url, authors) ->
+                "$url\t${authors.joinToString(",")}"
             }
-            editor.putString("hint_author_relay_map", hintEntries)
-        } else {
-            editor.remove("hint_author_relay_map")
+            putString("author_relay_map", mapEntries)
+            // Follow set used to build this cache
+            putString("cached_follows", cachedFollowSet.joinToString(","))
+            // Hint-based relay mappings (separate from confirmed relay lists)
+            if (hintAuthorRelays.isNotEmpty()) {
+                val hintEntries = hintAuthorRelays.entries.joinToString("\n") { (pubkey, urls) ->
+                    "$pubkey\t${urls.joinToString(",")}"
+                }
+                putString("hint_author_relay_map", hintEntries)
+            } else {
+                remove("hint_author_relay_map")
+            }
         }
-        editor.apply()
     }
 
     private fun loadFromPrefs() {

@@ -139,7 +139,7 @@ object Nip44 {
     // --- Crypto Primitives ---
 
     private fun chacha20Encrypt(key: ByteArray, nonce: ByteArray, input: ByteArray): ByteArray {
-        val engine = chachaLocal.get()
+        val engine = checkNotNull(chachaLocal.get())
         engine.init(true, ParametersWithIV(KeyParameter(key), nonce))
         val output = ByteArray(input.size)
         engine.processBytes(input, 0, input.size, output, 0)

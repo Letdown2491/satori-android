@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.SharedPreferences
 
 /**
@@ -55,14 +56,14 @@ enum class WalletBalanceDisplayMode {
                 return values().firstOrNull { it.name.equals(raw, ignoreCase = true) } ?: SATS
             }
             val initial = if (prefs.getBoolean(LEGACY_HIDDEN_KEY, false)) HIDDEN else SATS
-            prefs.edit().putString(key, initial.name.lowercase()).apply()
+            prefs.edit { putString(key, initial.name.lowercase()) }
             return initial
         }
 
         /** Persist [mode] for [pubkey]. No-op when [pubkey] is null. */
         fun write(prefs: SharedPreferences, pubkey: String?, mode: WalletBalanceDisplayMode) {
             if (pubkey.isNullOrBlank()) return
-            prefs.edit().putString(storageKey(pubkey), mode.name.lowercase()).apply()
+            prefs.edit { putString(storageKey(pubkey), mode.name.lowercase()) }
         }
     }
 }

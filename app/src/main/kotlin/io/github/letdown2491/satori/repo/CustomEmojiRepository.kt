@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.LruCache
@@ -186,11 +187,11 @@ class CustomEmojiRepository(private val context: Context, pubkeyHex: String? = n
         val refsArr = JSONArray()
         for (ref in list.setReferences) refsArr.put(ref)
 
-        prefs.edit()
-            .putString("user_emoji_list", emojisArr.toString())
-            .putString("user_emoji_refs", refsArr.toString())
-            .putLong("user_emoji_updated", list.createdAt)
-            .apply()
+        prefs.edit {
+            putString("user_emoji_list", emojisArr.toString())
+            putString("user_emoji_refs", refsArr.toString())
+            putLong("user_emoji_updated", list.createdAt)
+        }
     }
 
     private fun saveOwnSetsToPrefs() {
@@ -212,7 +213,7 @@ class CustomEmojiRepository(private val context: Context, pubkeyHex: String? = n
             obj.put("emojis", emojisArr)
             arr.put(obj)
         }
-        prefs.edit().putString("own_sets", arr.toString()).apply()
+        prefs.edit { putString("own_sets", arr.toString()) }
     }
 
     private fun saveReferencedSetsToPrefs() {
@@ -223,7 +224,7 @@ class CustomEmojiRepository(private val context: Context, pubkeyHex: String? = n
         }.toSet()
         val setsToSave = emojiSets.filter { it.key in referencedKeys && it.value.pubkey != ownerPubkey }
         if (setsToSave.isEmpty()) {
-            prefs.edit().remove("referenced_sets").apply()
+            prefs.edit { remove("referenced_sets") }
             return
         }
         val arr = JSONArray()
@@ -243,19 +244,19 @@ class CustomEmojiRepository(private val context: Context, pubkeyHex: String? = n
             obj.put("emojis", emojisArr)
             arr.put(obj)
         }
-        prefs.edit().putString("referenced_sets", arr.toString()).apply()
+        prefs.edit { putString("referenced_sets", arr.toString()) }
     }
 
     private fun saveUnicodeToPrefs() {
         val arr = JSONArray()
         _unicodeEmojis.value.forEach { arr.put(it) }
-        prefs.edit().putString("unicode_emojis", arr.toString()).apply()
+        prefs.edit { putString("unicode_emojis", arr.toString()) }
     }
 
     private fun saveFrequencyToPrefs() {
         val obj = JSONObject()
         for ((emoji, count) in _emojiFrequency.value) obj.put(emoji, count)
-        prefs.edit().putString("emoji_frequency", obj.toString()).apply()
+        prefs.edit { putString("emoji_frequency", obj.toString()) }
     }
 
     private fun loadFromPrefs() {

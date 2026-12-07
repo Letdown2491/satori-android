@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.relay
 
+import androidx.core.content.edit
 import android.content.SharedPreferences
 import android.util.Log
 import android.util.LruCache
@@ -94,7 +95,7 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
         synchronized(authLock) {
             if (_pendingAuthRequest.value !== request || authSessions[request.relayUrl] !== request) return
             userApprovedAuthRelays.add(request.relayUrl)
-            prefs?.edit()?.putStringSet(PREF_APPROVED_AUTH_RELAYS, userApprovedAuthRelays.toSet())?.apply()
+            prefs?.edit { putStringSet(PREF_APPROVED_AUTH_RELAYS, userApprovedAuthRelays.toSet()) }
             _pendingAuthRequest.value = null
         }
         scope.launch { sendAuth(request) }
@@ -1526,7 +1527,7 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
 
         localRelayConfig = config
 
-        if (oldUrl == config.url && oldRelay != null) {
+        if (oldRelay != null && oldUrl == config.url) {
             // URL unchanged — just update config, reconnect if needed
             if (!oldRelay.isConnected) oldRelay.connect()
             return

@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import io.github.letdown2491.satori.nostr.Nip51
@@ -90,11 +91,11 @@ class RelaySetRepository(private val context: Context, pubkeyHex: String? = null
         val serializable = sets.map {
             SerializableRelaySet(it.pubkey, it.dTag, it.name, it.relays.toList(), it.createdAt)
         }
-        prefs.edit().putString("relay_sets", json.encodeToString(serializable)).apply()
+        prefs.edit { putString("relay_sets", json.encodeToString(serializable)) }
     }
 
     private fun saveFavoritesToPrefs(urls: List<String>) {
-        prefs.edit().putString("favorite_relays", json.encodeToString(urls)).apply()
+        prefs.edit { putString("favorite_relays", json.encodeToString(urls)) }
     }
 
     private fun loadFromPrefs() {

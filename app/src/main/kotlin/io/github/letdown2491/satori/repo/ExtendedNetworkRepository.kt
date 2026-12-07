@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -525,7 +526,7 @@ class ExtendedNetworkRepository(
     private fun saveToPrefs(cache: ExtendedNetworkCache) {
         try {
             val data = json.encodeToString(cache)
-            prefs.edit().putString("cache", data).apply()
+            prefs.edit { putString("cache", data) }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to save cache", e)
         }

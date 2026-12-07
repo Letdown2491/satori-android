@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.LruCache
@@ -396,7 +397,7 @@ class DmRepository(
     fun updateLatestGiftWrapTimestamp(ts: Long) {
         if (ts > latestGiftWrapTs) {
             latestGiftWrapTs = ts
-            prefs?.edit()?.putLong("latest_gwrap_ts", ts)?.apply()
+            prefs?.edit { putLong("latest_gwrap_ts", ts) }
         }
     }
 
@@ -408,7 +409,7 @@ class DmRepository(
         }
         if (latestTimestamp > lastReadDmTimestamp) {
             lastReadDmTimestamp = latestTimestamp
-            prefs?.edit()?.putLong("last_read_dm", latestTimestamp)?.apply()
+            prefs?.edit { putLong("last_read_dm", latestTimestamp) }
         }
     }
 
@@ -506,7 +507,7 @@ class DmRepository(
         soundEligibleAfter = System.currentTimeMillis() / 1000
         latestGiftWrapTs = 0L
         lastReadDmTimestamp = 0L
-        if (clearPersisted) prefs?.edit()?.clear()?.apply()
+        if (clearPersisted) prefs?.edit { clear() }
     }
 
     private fun updateConversationList() {

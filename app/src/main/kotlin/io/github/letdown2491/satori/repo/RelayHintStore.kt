@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -75,7 +76,7 @@ class RelayHintStore(context: Context) {
         val serialized = entries.joinToString("\n") { (pubkey, urls) ->
             "$pubkey\t${urls.joinToString(",")}"
         }
-        prefs.edit().putString("hints", serialized).apply()
+        prefs.edit { putString("hints", serialized) }
         Log.d(TAG, "flush(): persisted ${entries.size} entries")
     }
 
@@ -83,7 +84,7 @@ class RelayHintStore(context: Context) {
     fun clear() {
         cache.evictAll()
         dirty = false
-        prefs.edit().clear().apply()
+        prefs.edit { clear() }
     }
 
     private fun loadFromPrefs() {

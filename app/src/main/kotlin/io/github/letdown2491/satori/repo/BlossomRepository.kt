@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import io.github.letdown2491.satori.nostr.Blossom
@@ -50,7 +51,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
 
     fun saveBlossomServers(urls: List<String>) {
         val list = urls.ifEmpty { listOf(Blossom.DEFAULT_SERVER) }
-        prefs.edit().putString("blossom_servers", json.encodeToString(list)).apply()
+        prefs.edit { putString("blossom_servers", json.encodeToString(list)) }
         _servers.value = list
     }
 

@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.core.net.toUri
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -134,7 +135,7 @@ fun PaymentTargetSheet(target: NipA3.PaymentTarget, onDismiss: () -> Unit) {
                 onClick = {
                     try {
                         context.startActivity(
-                            Intent(Intent.ACTION_VIEW, Uri.parse(NipA3.nativeUri(target)))
+                            Intent(Intent.ACTION_VIEW, NipA3.nativeUri(target).toUri())
                         )
                     } catch (_: ActivityNotFoundException) {
                         Toast.makeText(

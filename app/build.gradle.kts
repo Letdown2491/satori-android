@@ -35,6 +35,13 @@ android {
         }
     }
 
+    // The app changes language itself (LocaleRepository), so a bundle must keep every language.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     signingConfigs {
         create("release") {
             prop("RELEASE_STORE_FILE")?.let { path ->
@@ -101,8 +108,9 @@ android {
 }
 
 dependencies {
+    implementation(libs.exifinterface)
     testImplementation(libs.kotlinx.serialization.json)
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.junit)
     // Lets unit tests sign and encrypt on a computer. It isn't included in the app.
     testImplementation(libs.secp256k1.kmp.jni.jvm)
 

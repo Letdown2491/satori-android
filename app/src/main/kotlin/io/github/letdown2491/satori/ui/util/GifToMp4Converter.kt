@@ -2,6 +2,7 @@
 
 package io.github.letdown2491.satori.ui.util
 
+import androidx.core.graphics.createBitmap
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -88,7 +89,7 @@ object GifToMp4Converter {
 
             val egl = EglCore(inputSurface)
             try {
-                val bitmap = Bitmap.createBitmap(srcW, srcH, Bitmap.Config.ARGB_8888)
+                val bitmap = createBitmap(srcW, srcH)
                 val canvas = Canvas(bitmap)
                 val renderer = TextureRenderer()
                 renderer.init()

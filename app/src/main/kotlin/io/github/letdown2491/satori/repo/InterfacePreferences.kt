@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 
 class InterfacePreferences(context: Context) {
@@ -33,13 +34,13 @@ class InterfacePreferences(context: Context) {
     private val prefs = context.getSharedPreferences("satori_settings", Context.MODE_PRIVATE)
 
     fun getAccentColor(): Int = prefs.getInt("accent_color", 0xFFFF9800.toInt())
-    fun setAccentColor(colorInt: Int) = prefs.edit().putInt("accent_color", colorInt).apply()
+    fun setAccentColor(colorInt: Int) = prefs.edit { putInt("accent_color", colorInt) }
 
     fun isLargeText(): Boolean = prefs.getBoolean("large_text", false)
-    fun setLargeText(enabled: Boolean) = prefs.edit().putBoolean("large_text", enabled).apply()
+    fun setLargeText(enabled: Boolean) = prefs.edit { putBoolean("large_text", enabled) }
 
     fun isNewNotesButtonHidden(): Boolean = prefs.getBoolean("new_notes_button_hidden", false)
-    fun setNewNotesButtonHidden(hidden: Boolean) = prefs.edit().putBoolean("new_notes_button_hidden", hidden).apply()
+    fun setNewNotesButtonHidden(hidden: Boolean) = prefs.edit { putBoolean("new_notes_button_hidden", hidden) }
 
     /**
      * Satori unless a theme was chosen. Accent colors only work with "custom", so
@@ -47,21 +48,21 @@ class InterfacePreferences(context: Context) {
      */
     fun getTheme(): String = prefs.getString("theme", null)
         ?: if (prefs.contains("accent_color")) "custom" else "satori"
-    fun setTheme(theme: String) = prefs.edit().putString("theme", theme).apply()
+    fun setTheme(theme: String) = prefs.edit { putString("theme", theme) }
 
     fun isClientTagEnabled(): Boolean = prefs.getBoolean("client_tag_enabled", true)
-    fun setClientTagEnabled(enabled: Boolean) = prefs.edit().putBoolean("client_tag_enabled", enabled).apply()
+    fun setClientTagEnabled(enabled: Boolean) = prefs.edit { putBoolean("client_tag_enabled", enabled) }
 
     fun isAutoLoadMedia(): Boolean = prefs.getBoolean("auto_load_media", true)
-    fun setAutoLoadMedia(enabled: Boolean) = prefs.edit().putBoolean("auto_load_media", enabled).apply()
+    fun setAutoLoadMedia(enabled: Boolean) = prefs.edit { putBoolean("auto_load_media", enabled) }
 
     fun isVideoAutoPlay(): Boolean = prefs.getBoolean("video_auto_play", true)
-    fun setVideoAutoPlay(enabled: Boolean) = prefs.edit().putBoolean("video_auto_play", enabled).apply()
+    fun setVideoAutoPlay(enabled: Boolean) = prefs.edit { putBoolean("video_auto_play", enabled) }
 
     fun getMediaLayoutStyle(): MediaLayoutStyle =
         MediaLayoutStyle.fromKey(prefs.getString("media_layout_style", null))
     fun setMediaLayoutStyle(style: MediaLayoutStyle) =
-        prefs.edit().putString("media_layout_style", style.key).apply()
+        prefs.edit { putString("media_layout_style", style.key) }
 
     /**
      * Display density of the notifications list. Defaults to
@@ -72,28 +73,28 @@ class InterfacePreferences(context: Context) {
     fun getNotificationFeedStyle(): NotificationFeedStyle =
         NotificationFeedStyle.fromKey(prefs.getString(KEY_NOTIFICATION_FEED_STYLE, null))
     fun setNotificationFeedStyle(style: NotificationFeedStyle) =
-        prefs.edit().putString(KEY_NOTIFICATION_FEED_STYLE, style.key).apply()
+        prefs.edit { putString(KEY_NOTIFICATION_FEED_STYLE, style.key) }
 
     fun getLanguage(): String = prefs.getString("language", "system") ?: "system"
-    fun setLanguage(language: String) = prefs.edit().putString("language", language).apply()
+    fun setLanguage(language: String) = prefs.edit { putString("language", language) }
 
     fun isZapBoltIcon(): Boolean = prefs.getBoolean("zap_bolt_icon", true)
-    fun setZapBoltIcon(enabled: Boolean) = prefs.edit().putBoolean("zap_bolt_icon", enabled).apply()
+    fun setZapBoltIcon(enabled: Boolean) = prefs.edit { putBoolean("zap_bolt_icon", enabled) }
 
     fun isLiveStreamsHidden(): Boolean = prefs.getBoolean("live_streams_hidden", false)
-    fun setLiveStreamsHidden(hidden: Boolean) = prefs.edit().putBoolean("live_streams_hidden", hidden).apply()
+    fun setLiveStreamsHidden(hidden: Boolean) = prefs.edit { putBoolean("live_streams_hidden", hidden) }
 
     fun isPostUndoTimerEnabled(): Boolean = prefs.getBoolean("post_undo_timer_enabled", true)
-    fun setPostUndoTimerEnabled(enabled: Boolean) = prefs.edit().putBoolean("post_undo_timer_enabled", enabled).apply()
+    fun setPostUndoTimerEnabled(enabled: Boolean) = prefs.edit { putBoolean("post_undo_timer_enabled", enabled) }
 
     fun getPostUndoTimerSeconds(): Int {
         val stored = prefs.getInt("post_undo_timer_seconds", 10)
         return if (stored in postUndoTimerOptions) stored else 10
     }
-    fun setPostUndoTimerSeconds(seconds: Int) = prefs.edit().putInt("post_undo_timer_seconds", seconds).apply()
+    fun setPostUndoTimerSeconds(seconds: Int) = prefs.edit { putInt("post_undo_timer_seconds", seconds) }
 
     fun isPostUndoTimerForReplies(): Boolean = prefs.getBoolean("post_undo_timer_for_replies", false)
-    fun setPostUndoTimerForReplies(enabled: Boolean) = prefs.edit().putBoolean("post_undo_timer_for_replies", enabled).apply()
+    fun setPostUndoTimerForReplies(enabled: Boolean) = prefs.edit { putBoolean("post_undo_timer_for_replies", enabled) }
 
     // ── Instant (a.k.a. quick) zaps ─────────────────────────────────────────
     // Hold-to-zap on the post-card fires immediately at the configured
@@ -108,7 +109,7 @@ class InterfacePreferences(context: Context) {
 
     fun isQuickZapEnabled(): Boolean = prefs.getBoolean(quickZapKey("quick_zap_enabled"), false)
     fun setQuickZapEnabled(enabled: Boolean) =
-        prefs.edit().putBoolean(quickZapKey("quick_zap_enabled"), enabled).apply()
+        prefs.edit { putBoolean(quickZapKey("quick_zap_enabled"), enabled) }
 
     fun getQuickZapAmountSats(): Long =
         prefs.getLong(quickZapKey("quick_zap_amount_sats"), 21L).coerceIn(1L, QUICK_ZAP_MAX_SATS)
@@ -116,12 +117,12 @@ class InterfacePreferences(context: Context) {
         // Hard clamp at 10K sats so an instant zap never bypasses the soft
         // confirmation dialog in the ZapSheet (which fires at >10K).
         val clamped = amount.coerceIn(1L, QUICK_ZAP_MAX_SATS)
-        prefs.edit().putLong(quickZapKey("quick_zap_amount_sats"), clamped).apply()
+        prefs.edit { putLong(quickZapKey("quick_zap_amount_sats"), clamped) }
     }
 
     fun getQuickZapMessage(): String = prefs.getString(quickZapKey("quick_zap_message"), "") ?: ""
     fun setQuickZapMessage(message: String) =
-        prefs.edit().putString(quickZapKey("quick_zap_message"), message).apply()
+        prefs.edit { putString(quickZapKey("quick_zap_message"), message) }
 
     /**
      * Update the active account scope for instant-zap keys. Call on every
@@ -139,14 +140,15 @@ class InterfacePreferences(context: Context) {
     private fun migrateGlobalIfNeeded(pubkey: String) {
         val migKey = "quick_zap_migrated_v1_$pubkey"
         if (prefs.getBoolean(migKey, false)) return
-        val edit = prefs.edit().putBoolean(migKey, true)
-        if (!prefs.contains("quick_zap_amount_sats_$pubkey") && prefs.contains("quick_zap_amount_sats"))
-            edit.putLong("quick_zap_amount_sats_$pubkey", prefs.getLong("quick_zap_amount_sats", 21L))
-        if (!prefs.contains("quick_zap_enabled_$pubkey") && prefs.contains("quick_zap_enabled"))
-            edit.putBoolean("quick_zap_enabled_$pubkey", prefs.getBoolean("quick_zap_enabled", false))
-        if (!prefs.contains("quick_zap_message_$pubkey") && prefs.contains("quick_zap_message"))
-            prefs.getString("quick_zap_message", null)?.let { edit.putString("quick_zap_message_$pubkey", it) }
-        edit.apply()
+        prefs.edit {
+            putBoolean(migKey, true)
+            if (!prefs.contains("quick_zap_amount_sats_$pubkey") && prefs.contains("quick_zap_amount_sats"))
+                putLong("quick_zap_amount_sats_$pubkey", prefs.getLong("quick_zap_amount_sats", 21L))
+            if (!prefs.contains("quick_zap_enabled_$pubkey") && prefs.contains("quick_zap_enabled"))
+                putBoolean("quick_zap_enabled_$pubkey", prefs.getBoolean("quick_zap_enabled", false))
+            if (!prefs.contains("quick_zap_message_$pubkey") && prefs.contains("quick_zap_message"))
+                prefs.getString("quick_zap_message", null)?.let { putString("quick_zap_message_$pubkey", it) }
+        }
     }
 
     companion object {
@@ -164,20 +166,20 @@ class InterfacePreferences(context: Context) {
 
     /** Reset all interface preferences to defaults (called on full logout). */
     fun reset() {
-        prefs.edit()
-            .remove("accent_color")
-            .remove("theme")
-            .remove("large_text")
-            .remove("new_notes_button_hidden")
-            .remove("zap_bolt_icon")
-            .remove("dark_theme")
-            .remove("balance_hidden")
-            .remove("live_streams_hidden")
-            .remove("post_undo_timer_enabled")
-            .remove("post_undo_timer_seconds")
-            .remove("post_undo_timer_for_replies")
-            .remove("media_layout_style")
-            .remove(KEY_NOTIFICATION_FEED_STYLE)
-            .apply()
+        prefs.edit {
+            remove("accent_color")
+            remove("theme")
+            remove("large_text")
+            remove("new_notes_button_hidden")
+            remove("zap_bolt_icon")
+            remove("dark_theme")
+            remove("balance_hidden")
+            remove("live_streams_hidden")
+            remove("post_undo_timer_enabled")
+            remove("post_undo_timer_seconds")
+            remove("post_undo_timer_for_replies")
+            remove("media_layout_style")
+            remove(KEY_NOTIFICATION_FEED_STYLE)
+        }
     }
 }

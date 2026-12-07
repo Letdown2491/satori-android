@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +64,7 @@ fun EmojiLibrarySheet(
     var selectedEmojis by remember { mutableStateOf(emptySet<String>()) }
     val utfCategories = remember { EmojiData.categories }
     val currentEmojiSet = remember(currentEmojis) { currentEmojis.toSet() }
-    var selectedTabIndex by remember { mutableStateOf(0) }
+    var selectedTabIndex by remember { mutableIntStateOf(0) }
     val gridState = rememberLazyGridState()
     var showKeyboardDialog by remember { mutableStateOf(false) }
 

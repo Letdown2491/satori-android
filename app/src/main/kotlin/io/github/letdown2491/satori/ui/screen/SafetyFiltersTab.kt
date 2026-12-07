@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -117,7 +118,7 @@ fun SafetyFiltersTab(
                 )
                 Column {
                     Text(
-                        text = stringResource(R.string.safety_wot_ready, cache.stats.qualifiedCount),
+                        text = pluralStringResource(R.plurals.safety_wot_ready, cache.stats.qualifiedCount, cache.stats.qualifiedCount),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )

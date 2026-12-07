@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.graphics.Color
 import io.github.letdown2491.satori.ui.component.BackButton
 import androidx.compose.foundation.layout.WindowInsets
@@ -585,7 +586,7 @@ private fun SpamToggle(count: Int, expanded: Boolean, onToggle: () -> Unit) {
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = stringResource(R.string.thread_hidden_spam, count),
+                text = pluralStringResource(R.plurals.thread_hidden_spam, count, count),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)

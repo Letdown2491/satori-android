@@ -175,7 +175,6 @@
     <string name="tab_favorites">お気に入り</string>
     <string name="tab_relay_sets">リレースキーマ</string>
     <string name="tab_combined_feed">統合フィード</string>
-    <string name="relay_count_format">%d件のリレー</string>
     <string name="relay_covers_format">%dをカバー</string>
     <string name="error_no_relay_scores">リレースコアがありません</string>
     <string name="btn_add_to_set">+セット</string>
@@ -259,7 +258,6 @@
     <string name="pow_enable_dms">DMにPoWを有効化</string>
     <string name="pow_dms_subtitle">DM送信前にGift WrapsでProof of Workをマイニング</string>
     <string name="pow_dms_difficulty">DMの難易度</string>
-    <string name="pow_bits_format">%d bits</string>
 
     <!-- Social Graph Screen -->
     <string name="social_not_computed">ソーシャルグラフはまだ計算されていません。</string>
@@ -273,11 +271,11 @@
     <string name="poll_single_choice">単一選択</string>
     <string name="poll_multiple_choice">複数選択</string>
     <string name="social_compute_now">今すぐ計算</string>
-    <string name="social_fetching_follows">フォローリストを取得中...</string>
-    <string name="social_building_graph">グラフを構築中...</string>
-    <string name="social_computing_network">ネットワークを計算中...</string>
-    <string name="social_filtering">フィルター中...</string>
-    <string name="social_fetching_relays">リレーリストを取得中...</string>
+    <string name="social_fetching_follows">フォローリストを取得中…</string>
+    <string name="social_building_graph">グラフを構築中…</string>
+    <string name="social_computing_network">ネットワークを計算中…</string>
+    <string name="social_filtering">フィルター中…</string>
+    <string name="social_fetching_relays">リレーリストを取得中…</string>
     <string name="social_warning">2\u20135分かかる場合があります。完了するまでこの画面にとどまってください。</string>
     <string name="social_top_accounts">トップアカウント</string>
     <string name="social_qualified_from">%2$d人のフォローから%1$d人が適合</string>
@@ -363,8 +361,6 @@
     <string name="broadcast_mining">PoW採掘中 (%dk)…</string>
     <string name="broadcast_cancel_mining">採掘をキャンセル</string>
     <string name="broadcast_broadcasting">ブロードキャスト中 (%d/%d)</string>
-    <string name="broadcast_published">%d個のリレーに公開</string>
-    <string name="broadcast_published_plural">%d個のリレーに公開</string>
     <string name="settings_media">メディア</string>
     <string name="settings_auto_load_media">メディアを自動読み込み</string>
     <string name="settings_auto_load_description">ノートの画像と動画を自動的にダウンロード。オフの場合、タップして読み込み。</string>
@@ -404,7 +400,6 @@
     <string name="loading_finding_friends">友達を検索中…</string>
     <string name="loading_finding_friends_progress">友達を検索中… %d/%d</string>
     <string name="loading_discovering_network">拡張ネットワークを検出中… %d/%d</string>
-    <string name="loading_expanding_relays">%d個拡張リレーに接続中…</string>
     <string name="loading_subscribing">フィードを購読中…</string>
     <string name="loading_notes">ノートを読み込み中…</string>
     <string name="loading_connecting_relays">リレーに接続中…</string>
@@ -621,14 +616,12 @@
     <string name="safety_spam_filter_description">端末上のモデルを使い、スレッドと通知で、フォローしていない人からのボットと思われる返信を非表示にします。モデルは端末内で動作し、データが端末の外に送信されることはありません。</string>
     <string name="safety_wot_title">信頼の輪</string>
     <string name="safety_wot_description">ソーシャルグラフに含まれるアカウントのコンテンツだけを表示します。先にソーシャルグラフの計算が必要です。</string>
-    <string name="safety_wot_ready">ソーシャルグラフの準備完了（対象アカウント：%d件）</string>
     <string name="safety_wot_last_computed">前回の計算：%s前</string>
     <string name="safety_wot_not_computed">ソーシャルグラフは未計算です</string>
     <string name="safety_wot_stale">ソーシャルグラフが古くなっています</string>
     <string name="safety_wot_compute_now">今すぐ計算</string>
     <string name="safety_wot_recompute">再計算</string>
     <string name="safety_wot_inactive">グラフを計算するまでフィルターは機能しません</string>
-    <string name="thread_hidden_spam">スパムの可能性があるアカウントからの返信%d件を非表示にしています</string>
     <string name="thread_tap_to_show">表示</string>
     <string name="thread_tap_to_hide">非表示</string>
     <string name="thread_not_spam">スパムではない</string>
@@ -778,5 +771,23 @@
     <string name="relay_discard_changes">変更を破棄</string>
     <plurals name="cd_reply_count">
         <item quantity="other">返信、%d 件の返信</item>
+    </plurals>
+    <plurals name="relay_count_format">
+        <item quantity="other">%d件のリレー</item>
+    </plurals>
+    <plurals name="pow_bits_format">
+        <item quantity="other">%d bits</item>
+    </plurals>
+    <plurals name="safety_wot_ready">
+        <item quantity="other">ソーシャルグラフの準備完了（対象アカウント：%d件）</item>
+    </plurals>
+    <plurals name="thread_hidden_spam">
+        <item quantity="other">スパムの可能性があるアカウントからの返信%d件を非表示にしています</item>
+    </plurals>
+    <plurals name="loading_expanding_relays">
+        <item quantity="other">%d個拡張リレーに接続中…</item>
+    </plurals>
+    <plurals name="broadcast_published">
+        <item quantity="other">%d個のリレーに公開</item>
     </plurals>
 </resources>

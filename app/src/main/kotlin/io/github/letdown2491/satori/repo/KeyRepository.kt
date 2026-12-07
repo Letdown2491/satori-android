@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
@@ -33,7 +34,8 @@ data class AccountInfo(
     val picture: String? = null
 )
 
-class KeyRepository(private val context: Context) {
+class KeyRepository(context: Context) {
+    private val context: Context = context.applicationContext
     private val masterKey = MasterKey.Builder(context)
         .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
         .build()
@@ -155,7 +157,7 @@ class KeyRepository(private val context: Context) {
 
     /** Older versions saved the anonymous public key and name on the phone. */
     fun deleteSavedAnonSession() =
-        context.getSharedPreferences("satori_anon", Context.MODE_PRIVATE).edit().clear().apply()
+        context.getSharedPreferences("satori_anon", Context.MODE_PRIVATE).edit { clear() }
 
     fun getNpub(): String? {
         val pubHex = encPrefs.getString("pubkey", null) ?: return null
@@ -186,7 +188,7 @@ class KeyRepository(private val context: Context) {
     }
 
     fun saveRelays(relays: List<RelayConfig>) {
-        prefs.edit().putString("relays", json.encodeToString(relays)).apply()
+        prefs.edit { putString("relays", json.encodeToString(relays)) }
         _relays.value = relays
     }
 
@@ -202,7 +204,7 @@ class KeyRepository(private val context: Context) {
     }
 
     fun saveDmRelays(urls: List<String>) {
-        prefs.edit().putString("dm_relays", json.encodeToString(urls)).apply()
+        prefs.edit { putString("dm_relays", json.encodeToString(urls)) }
         _dmRelays.value = urls
     }
 
@@ -214,7 +216,7 @@ class KeyRepository(private val context: Context) {
     }
 
     fun saveSearchRelays(urls: List<String>) {
-        prefs.edit().putString("search_relays", json.encodeToString(urls)).apply()
+        prefs.edit { putString("search_relays", json.encodeToString(urls)) }
         _searchRelays.value = urls
     }
 
@@ -226,7 +228,7 @@ class KeyRepository(private val context: Context) {
     }
 
     fun saveBlockedRelays(urls: List<String>) {
-        prefs.edit().putString("blocked_relays", json.encodeToString(urls)).apply()
+        prefs.edit { putString("blocked_relays", json.encodeToString(urls)) }
         _blockedRelays.value = urls
     }
 
@@ -239,9 +241,9 @@ class KeyRepository(private val context: Context) {
 
     fun saveLocalRelay(config: LocalRelayConfig?) {
         if (config != null) {
-            prefs.edit().putString("local_relay", json.encodeToString(config)).apply()
+            prefs.edit { putString("local_relay", json.encodeToString(config)) }
         } else {
-            prefs.edit().remove("local_relay").apply()
+            prefs.edit { remove("local_relay") }
         }
         _localRelay.value = config
     }
@@ -267,7 +269,7 @@ class KeyRepository(private val context: Context) {
     }
 
     fun markOnboardingComplete() =
-        prefs.edit().putBoolean("onboarding_done", true).apply()
+        prefs.edit { putBoolean("onboarding_done", true) }
 
     companion object {
         /** Shared because several view models create their own [KeyRepository]. */

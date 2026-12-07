@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -59,10 +60,10 @@ class ZapSender(
                 while (_zapRecipients.size > MAX_ENTRIES) {
                     val first = _zapRecipients.keys.first()
                     _zapRecipients.remove(first)
-                    prefs?.edit()?.remove(first)?.apply()
+                    prefs?.edit { remove(first) }
                 }
             }
-            prefs?.edit()?.putString(paymentHash, recipientPubkey)?.apply()
+            prefs?.edit { putString(paymentHash, recipientPubkey) }
         }
 
     }

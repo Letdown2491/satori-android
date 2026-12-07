@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -1092,7 +1093,7 @@ private fun EditPresetsSheet(
     var instantIdx by remember {
         val savedSats = interfacePrefs.getQuickZapAmountSats()
         val idx = initial.indexOfFirst { it.amountSats == savedSats }
-        mutableStateOf(if (idx >= 0) idx else 0)
+        mutableIntStateOf(if (idx >= 0) idx else 0)
     }
     fun closeSheet(commit: Boolean) {
         scope.launch { sheetState.hide() }.invokeOnCompletion {

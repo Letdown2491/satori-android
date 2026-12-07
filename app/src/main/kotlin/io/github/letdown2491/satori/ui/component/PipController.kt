@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -131,7 +132,7 @@ fun FloatingVideoPlayer(
         var offsetY by remember { mutableFloatStateOf(0f) }
 
         var showControls by remember { mutableStateOf(false) }
-        var controlsTrigger by remember { mutableStateOf(0) }
+        var controlsTrigger by remember { mutableIntStateOf(0) }
 
         LaunchedEffect(controlsTrigger, showControls) {
             if (showControls) {

@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import io.github.letdown2491.satori.nostr.Nip02
@@ -88,7 +89,7 @@ class ContactRepository(private val context: Context, pubkeyHex: String? = null)
         confirmed = emptyList()
         pending.clear()
         lastUpdated = 0
-        if (clearPersisted) prefs.edit().clear().apply()
+        if (clearPersisted) prefs.edit { clear() }
     }
 
     fun reload(pubkeyHex: String?) {
@@ -99,10 +100,10 @@ class ContactRepository(private val context: Context, pubkeyHex: String? = null)
 
     private fun saveToPrefs(entries: List<Nip02.FollowEntry>) {
         val serializable = entries.map { SerializableFollow(it.pubkey, it.relayHint, it.petname) }
-        prefs.edit()
-            .putString("follows", json.encodeToString(serializable))
-            .putLong("follows_updated", lastUpdated)
-            .apply()
+        prefs.edit {
+            putString("follows", json.encodeToString(serializable))
+            putLong("follows_updated", lastUpdated)
+        }
     }
 
     private fun loadFromPrefs() {

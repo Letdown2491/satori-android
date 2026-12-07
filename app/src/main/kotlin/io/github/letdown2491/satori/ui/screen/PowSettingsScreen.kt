@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.res.pluralStringResource
 import io.github.letdown2491.satori.ui.component.BackButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -222,7 +223,7 @@ private fun DifficultySelector(
             Text("\u2212", style = MaterialTheme.typography.titleMedium)
         }
         Text(
-            text = stringResource(R.string.pow_bits_format, value),
+            text = pluralStringResource(R.plurals.pow_bits_format, value, value),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.width(56.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center

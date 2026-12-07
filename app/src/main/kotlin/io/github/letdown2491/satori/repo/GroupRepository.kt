@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import io.github.letdown2491.satori.db.GroupPersistence
 import io.github.letdown2491.satori.db.SatoriObjectBox
@@ -116,7 +117,7 @@ class GroupRepository(private val context: Context, pubkeyHex: String? = null) {
         rooms.putIfAbsent(key, room)
         persistRooms()
         if (!localName.isNullOrEmpty()) {
-            prefs.edit().putString("local_name_$key", localName).apply()
+            prefs.edit { putString("local_name_$key", localName) }
         }
         val currentRoom = rooms[key] ?: room
         ownerPubkey?.let { persistence?.upsertRoomMeta(it, currentRoom) }
@@ -126,7 +127,7 @@ class GroupRepository(private val context: Context, pubkeyHex: String? = null) {
     fun removeGroup(relayUrl: String, groupId: String) {
         val key = roomKey(relayUrl, groupId)
         rooms.remove(key)
-        prefs.edit().remove("local_name_$key").apply()
+        prefs.edit { remove("local_name_$key") }
         persistRooms()
         ownerPubkey?.let { persistence?.deleteRoom(it, relayUrl, groupId) }
         emit()
@@ -243,7 +244,7 @@ class GroupRepository(private val context: Context, pubkeyHex: String? = null) {
             _unreadGroups.value = _unreadGroups.value - key
         }
         _notifiedGroups.value = current
-        prefs.edit().putStringSet("notified_groups", current).apply()
+        prefs.edit { putStringSet("notified_groups", current) }
     }
 
     /** Returns the set of (relayUrl, groupId) pairs that have notifications enabled. */
@@ -260,7 +261,7 @@ class GroupRepository(private val context: Context, pubkeyHex: String? = null) {
         val lastMsg = room.messages.lastOrNull() ?: return
         lastSeenMessageIds[key] = lastMsg.id
         _unreadGroups.value = _unreadGroups.value - key
-        prefs.edit().putString("last_seen_$key", lastMsg.id).apply()
+        prefs.edit { putString("last_seen_$key", lastMsg.id) }
     }
 
     fun hasUnread(relayUrl: String, groupId: String): Boolean =
@@ -302,7 +303,7 @@ class GroupRepository(private val context: Context, pubkeyHex: String? = null) {
 
     private fun persistRooms() {
         val entries = rooms.values.map { "${it.relayUrl}|${it.groupId}" }.toSet()
-        prefs.edit().putStringSet("rooms", entries).apply()
+        prefs.edit { putStringSet("rooms", entries) }
     }
 
     private fun emit() {

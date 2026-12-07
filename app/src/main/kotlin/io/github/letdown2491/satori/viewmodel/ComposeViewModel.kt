@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.viewmodel
 
+import androidx.core.graphics.scale
 import io.github.letdown2491.satori.util.PickedFile
 import android.app.Application
 import android.content.ContentResolver
@@ -976,13 +977,8 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
             ) ?: return null
 
             val scaled = if (bitmap.width <= 100 && bitmap.height <= 100) bitmap else {
-                val scale = minOf(100f / bitmap.width, 100f / bitmap.height)
-                Bitmap.createScaledBitmap(
-                    bitmap,
-                    (bitmap.width * scale).toInt().coerceAtLeast(1),
-                    (bitmap.height * scale).toInt().coerceAtLeast(1),
-                    true
-                )
+                val factor = minOf(100f / bitmap.width, 100f / bitmap.height)
+                bitmap.scale((bitmap.width * factor).toInt().coerceAtLeast(1), (bitmap.height * factor).toInt().coerceAtLeast(1))
             }
 
             try {

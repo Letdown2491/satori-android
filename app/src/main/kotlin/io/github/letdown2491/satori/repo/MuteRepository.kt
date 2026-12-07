@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import io.github.letdown2491.satori.ml.Lookalike
 import io.github.letdown2491.satori.nostr.Nip22
 import io.github.letdown2491.satori.nostr.Nip10
@@ -132,7 +133,7 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
         foldedWords = emptyList()
         threadSet = HashSet()
         lastUpdated = 0
-        if (clearPersisted) prefs.edit().clear().apply()
+        if (clearPersisted) prefs.edit { clear() }
     }
 
     fun reload(pubkeyHex: String?) {
@@ -147,12 +148,12 @@ class MuteRepository(private val context: Context, pubkeyHex: String? = null) {
     }
 
     private fun saveToPrefs() {
-        prefs.edit()
-            .putStringSet("blocked_pubkeys", blockedSet.toSet())
-            .putStringSet("muted_words", wordSet.toSet())
-            .putStringSet("muted_threads", threadSet.toSet())
-            .putLong(KEY_COMPLETE, lastUpdated)
-            .apply()
+        prefs.edit {
+            putStringSet("blocked_pubkeys", blockedSet.toSet())
+            putStringSet("muted_words", wordSet.toSet())
+            putStringSet("muted_threads", threadSet.toSet())
+            putLong(KEY_COMPLETE, lastUpdated)
+        }
     }
 
     private fun loadFromPrefs() {

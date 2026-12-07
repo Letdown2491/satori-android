@@ -64,7 +64,7 @@ import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Block
@@ -371,7 +371,7 @@ fun GroupRoomScreen(
                         modifier = Modifier.size(36.dp)
                     ) {
                         Icon(
-                            Icons.Filled.KeyboardArrowLeft,
+                            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                             contentDescription = stringResource(R.string.cd_back),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(24.dp)
@@ -866,9 +866,9 @@ private fun JoinRoomPrompt(
     groupId: String,
     fetchGroupPreview: (suspend (String, String) -> GroupPreview?)?,
     onJoin: () -> Unit,
+    modifier: Modifier = Modifier,
     onAlreadyMember: (() -> Unit)? = null,
     myPubkey: String? = null,
-    modifier: Modifier = Modifier
 ) {
     var preview by remember(relayUrl, groupId) { mutableStateOf<GroupPreview?>(null) }
     var metadataLoading by remember(relayUrl, groupId) { mutableStateOf(fetchGroupPreview != null) }

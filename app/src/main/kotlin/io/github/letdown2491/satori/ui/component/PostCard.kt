@@ -105,6 +105,7 @@ fun PostCard(
     event: NostrEvent,
     profile: ProfileData?,
     onReply: () -> Unit,
+    modifier: Modifier = Modifier,
     onProfileClick: () -> Unit = {},
     onNavigateToProfile: ((String) -> Unit)? = null,
     onNoteClick: () -> Unit = {},
@@ -156,7 +157,6 @@ fun PostCard(
     userZapPollVote: Int? = null,
     onZapPollVote: (Int) -> Unit = {},
     quoteDepth: Int = 0,
-    modifier: Modifier = Modifier,
     showDivider: Boolean = false,
     avatarSize: Int = 32,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
@@ -1213,13 +1213,13 @@ internal fun Nip05Badge(
     nip05: String,
     pubkey: String,
     nip05Repo: Nip05Repository?,
+    modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     maxLines: Int = 1,
     /** When false, render only the verification icon — no handle text. The handle itself
      *  is reserved for the profile screen; everywhere else (feed, threads, comments) just
      *  the badge icon appears next to the username. */
     showHandle: Boolean = true,
-    modifier: Modifier = Modifier
 ) {
     if (nip05.isBlank()) return
     LaunchedEffect(nip05Repo, pubkey, nip05) {

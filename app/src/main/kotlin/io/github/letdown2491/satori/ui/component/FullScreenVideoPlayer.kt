@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.core.net.toUri
 import android.app.Activity
 import android.app.Dialog
 import android.content.ClipData
@@ -66,7 +67,7 @@ fun FullScreenVideoPlayer(
 
         val ownsPlayer = existingPlayer == null
         val exoPlayer = existingPlayer ?: HttpClientFactory.createExoPlayer(context).apply {
-            setMediaItem(MediaItem.fromUri(Uri.parse(videoUrl)))
+            setMediaItem(MediaItem.fromUri(videoUrl.toUri()))
             prepare()
             seekTo(startPositionMs)
             playWhenReady = true

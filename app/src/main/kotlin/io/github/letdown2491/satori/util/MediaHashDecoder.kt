@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.util
 
+import androidx.core.graphics.scale
+import androidx.core.graphics.createBitmap
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.util.Base64
@@ -18,7 +20,7 @@ object MediaHashDecoder {
         return try {
             val decoded = decodeThumbHashBytes(thumbHash) ?: return null
             val image = ThumbHash.thumbHashToRGBA(decoded)
-            val bitmap = Bitmap.createBitmap(image.width, image.height, Bitmap.Config.ARGB_8888)
+            val bitmap = createBitmap(image.width, image.height)
             val pixels = IntArray(image.width * image.height)
             for (i in pixels.indices) {
                 val px = i * 4
@@ -31,7 +33,7 @@ object MediaHashDecoder {
             }
             bitmap.setPixels(pixels, 0, image.width, 0, 0, image.width, image.height)
             if (image.width == width && image.height == height) bitmap
-            else Bitmap.createScaledBitmap(bitmap, width, height, true)
+            else bitmap.scale(width, height)
         } catch (_: Exception) {
             null
         }

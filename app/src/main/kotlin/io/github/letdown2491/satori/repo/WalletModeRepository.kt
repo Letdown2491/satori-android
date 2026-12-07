@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 
 enum class WalletMode { NONE, NWC }
@@ -23,7 +24,7 @@ class WalletModeRepository(private val context: Context, pubkeyHex: String? = nu
     }
 
     fun setMode(mode: WalletMode) {
-        prefs.edit().putString("wallet_mode", mode.name).apply()
+        prefs.edit { putString("wallet_mode", mode.name) }
     }
 
     fun getBalanceUnit(): BalanceUnit {
@@ -32,7 +33,7 @@ class WalletModeRepository(private val context: Context, pubkeyHex: String? = nu
     }
 
     fun setBalanceUnit(unit: BalanceUnit) {
-        prefs.edit().putString("balance_unit", unit.name).apply()
+        prefs.edit { putString("balance_unit", unit.name) }
     }
 
     companion object {

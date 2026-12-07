@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -200,7 +201,7 @@ private fun AuthorAvatar(url: String?) {
 @Composable
 private fun ExpandedControls(state: AudioPlaybackState) {
     var scrubbing by remember { mutableStateOf(false) }
-    var scrubValue by remember { mutableStateOf(0f) }
+    var scrubValue by remember { mutableFloatStateOf(0f) }
 
     val position = if (scrubbing) scrubValue.toLong() else state.positionMs
     val duration = state.durationMs.coerceAtLeast(0L)

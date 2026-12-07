@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,12 +23,12 @@ class SafetyPreferences(private val context: Context, pubkeyHex: String? = null)
 
     fun setSpamFilterEnabled(enabled: Boolean) {
         _spamFilterEnabled.value = enabled
-        prefs.edit().putBoolean(KEY_SPAM_FILTER, enabled).apply()
+        prefs.edit { putBoolean(KEY_SPAM_FILTER, enabled) }
     }
 
     fun setWotFilterEnabled(enabled: Boolean) {
         _wotFilterEnabled.value = enabled
-        prefs.edit().putBoolean(KEY_WOT_FILTER, enabled).apply()
+        prefs.edit { putBoolean(KEY_WOT_FILTER, enabled) }
     }
 
     fun isSpamSafelisted(pubkey: String): Boolean = safelistSet.contains(pubkey)
@@ -35,13 +36,13 @@ class SafetyPreferences(private val context: Context, pubkeyHex: String? = null)
     fun addToSpamSafelist(pubkey: String) {
         safelistSet.add(pubkey)
         _spamSafelist.value = safelistSet.toSet()
-        prefs.edit().putStringSet(KEY_SPAM_SAFELIST, safelistSet.toSet()).apply()
+        prefs.edit { putStringSet(KEY_SPAM_SAFELIST, safelistSet.toSet()) }
     }
 
     fun removeFromSpamSafelist(pubkey: String) {
         safelistSet.remove(pubkey)
         _spamSafelist.value = safelistSet.toSet()
-        prefs.edit().putStringSet(KEY_SPAM_SAFELIST, safelistSet.toSet()).apply()
+        prefs.edit { putStringSet(KEY_SPAM_SAFELIST, safelistSet.toSet()) }
     }
 
     /** Re-point to the new account's prefs file and refresh all StateFlows. */

@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -18,10 +19,13 @@ class ListDrafts(context: Context, pubkey: String?) {
 
     /** Keeps the first value until the draft is published. */
     fun begin(kind: Int, shown: List<List<String>>) {
-        if (!hasDraft(kind)) prefs.edit().putString(kind.toString(), Json.encodeToString(shown)).apply()
+        if (!hasDraft(kind)) prefs.edit { putString(kind.toString(), Json.encodeToString(shown)) }
     }
 
-    fun clear(kind: Int) = prefs.edit().remove(kind.toString()).remove(publishedKey(kind)).apply()
+    fun clear(kind: Int) = prefs.edit {
+        remove(kind.toString())
+        remove(publishedKey(kind))
+    }
 
     /**
      * Remembers the newest published version that arrived while there was a draft, so it can be
@@ -31,7 +35,7 @@ class ListDrafts(context: Context, pubkey: String?) {
         if (!hasDraft(kind)) return
         val current = published(kind)
         if (current != null && current.created_at >= event.created_at) return
-        prefs.edit().putString(publishedKey(kind), Json.encodeToString(event)).apply()
+        prefs.edit { putString(publishedKey(kind), Json.encodeToString(event)) }
     }
 
     fun published(kind: Int): io.github.letdown2491.satori.nostr.NostrEvent? =

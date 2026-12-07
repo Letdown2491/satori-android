@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.relay
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -269,7 +270,7 @@ class RelayHealthTracker(
         sessionHistory.clear()
         lifetimeStats.clear()
         badRelays.clear()
-        if (clearPersisted) prefs.edit().clear().apply()
+        if (clearPersisted) prefs.edit { clear() }
     }
 
     fun reload(pubkeyHex: String?) {
@@ -300,34 +301,33 @@ class RelayHealthTracker(
 
     @Synchronized
     private fun saveToPrefs() {
-        val editor = prefs.edit()
+        prefs.edit {
 
-        // Bad relays with timestamps: "url\ttimestamp" per line
-        val badRelayEntries = badRelays.snapshot().joinToString("\n") { (url, markedAt) -> "$url\t$markedAt" }
-        editor.putString("bad_relays_v2", badRelayEntries)
-        editor.remove("bad_relays") // Remove old format
+            // Bad relays with timestamps: "url\ttimestamp" per line
+            val badRelayEntries = badRelays.snapshot().joinToString("\n") { (url, markedAt) -> "$url\t$markedAt" }
+            putString("bad_relays_v2", badRelayEntries)
+            remove("bad_relays") // Remove old format
 
-        // Session history: url -> "events,failure,duration;..."
-        val historySnapshot = HashMap(sessionHistory)
-        val historyEntries = historySnapshot.entries.joinToString("\n") { (url, records) ->
-            val recordStr = records.toList().joinToString(";") { r ->
-                "${r.eventsReceived},${if (r.hadMidSessionFailure) 1 else 0},${r.durationMs}"
+            // Session history: url -> "events,failure,duration;..."
+            val historySnapshot = HashMap(sessionHistory)
+            val historyEntries = historySnapshot.entries.joinToString("\n") { (url, records) ->
+                val recordStr = records.toList().joinToString(";") { r ->
+                    "${r.eventsReceived},${if (r.hadMidSessionFailure) 1 else 0},${r.durationMs}"
+                }
+                "$url\t$recordStr"
             }
-            "$url\t$recordStr"
-        }
-        editor.putString("session_history_v2", historyEntries)
-        editor.remove("session_history") // Remove old format (had rate limit field)
+            putString("session_history_v2", historyEntries)
+            remove("session_history") // Remove old format (had rate limit field)
 
-        // Lifetime stats: url -> "evRcv,evSent,byRcv,bySent,conns,connMs,fails,rl,first,last"
-        val statsSnapshot = HashMap(lifetimeStats)
-        val statsEntries = statsSnapshot.entries.joinToString("\n") { (url, s) ->
-            "$url\t${s.totalEventsReceived},${s.totalEventsSent},${s.bytesReceived},${s.bytesSent}," +
-                    "${s.totalConnections},${s.totalConnectedMs},${s.totalFailures},${s.totalRateLimits}," +
-                    "${s.firstSeenAt},${s.lastConnectedAt}"
+            // Lifetime stats: url -> "evRcv,evSent,byRcv,bySent,conns,connMs,fails,rl,first,last"
+            val statsSnapshot = HashMap(lifetimeStats)
+            val statsEntries = statsSnapshot.entries.joinToString("\n") { (url, s) ->
+                "$url\t${s.totalEventsReceived},${s.totalEventsSent},${s.bytesReceived},${s.bytesSent}," +
+                        "${s.totalConnections},${s.totalConnectedMs},${s.totalFailures},${s.totalRateLimits}," +
+                        "${s.firstSeenAt},${s.lastConnectedAt}"
+            }
+            putString("lifetime_stats", statsEntries)
         }
-        editor.putString("lifetime_stats", statsEntries)
-
-        editor.apply()
     }
 
     private fun loadFromPrefs() {
@@ -351,7 +351,7 @@ class RelayHealthTracker(
             prefs.getStringSet("bad_relays", null)?.let { oldSet ->
                 if (oldSet.isNotEmpty()) {
                     Log.d(TAG, "Discarding ${oldSet.size} bad relays from old format (no timestamps)")
-                    prefs.edit().remove("bad_relays").apply()
+                    prefs.edit { remove("bad_relays") }
                 }
             }
         }

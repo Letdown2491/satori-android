@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori
 
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.core.content.edit
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
@@ -471,12 +473,12 @@ fun SatoriNavHost(
             navController.navigate(Routes.WALLET) { launchSingleTop = true }
         }
     }
-    var scrollToTopTrigger by remember { mutableStateOf(0) }
+    var scrollToTopTrigger by remember { mutableIntStateOf(0) }
     var addToListEventId by remember { mutableStateOf<String?>(null) }
 
     // Multi-account state
     val accounts by authViewModel.accountsFlow.collectAsState()
-    var groupListInitKey by rememberSaveable { mutableStateOf(0) }
+    var groupListInitKey by rememberSaveable { mutableIntStateOf(0) }
 
     val onSwitchAccount: (String) -> Unit = { pubkeyHex ->
         val started = feedViewModel.beginAccountSwitch(
@@ -902,7 +904,7 @@ fun SatoriNavHost(
     var pipFullScreenVideoUrl by remember { mutableStateOf<String?>(null) }
     var pipFullScreenStartPosition by remember { mutableLongStateOf(0L) }
     var pipFullScreenPlayer by remember { mutableStateOf<ExoPlayer?>(null) }
-    var pipFullScreenAspectRatio by remember { mutableStateOf(16f / 9f) }
+    var pipFullScreenAspectRatio by remember { mutableFloatStateOf(16f / 9f) }
 
     Box(
         modifier = Modifier
@@ -3428,7 +3430,7 @@ fun SatoriNavHost(
             var notifZapTarget by remember { mutableStateOf<NostrEvent?>(null) }
             data class NotifDmZapInfo(val peerPubkey: String, val rumorId: String, val senderPubkey: String)
             var notifDmZapTarget by remember { mutableStateOf<NotifDmZapInfo?>(null) }
-            var notifDmZapPendingSats by remember { mutableStateOf(0L) }
+            var notifDmZapPendingSats by remember { mutableLongStateOf(0L) }
             var lastNotifDmZapSenderPubkey by remember { mutableStateOf<String?>(null) }
             var notifDmZapSatsMap by remember { mutableStateOf(mapOf<String, Long>()) }
             val notifZapInProgress by feedViewModel.zapInProgress.collectAsState()
@@ -3502,7 +3504,7 @@ fun SatoriNavHost(
                 notifSoundEnabled = notifSoundEnabled,
                 onToggleNotifSound = {
                     notifSoundEnabled = !notifSoundEnabled
-                    notifPrefs.edit().putBoolean("notif_sound_enabled", notifSoundEnabled).apply()
+                    notifPrefs.edit { putBoolean("notif_sound_enabled", notifSoundEnabled) }
                 },
                 onBack = { navController.popBackStack() },
                 onNoteClick = { eventId ->
@@ -3551,11 +3553,7 @@ fun SatoriNavHost(
                         } else {
                             val event = signer.signEvent(kind = 1, content = content, tags = tags)
                             val msg = io.github.letdown2491.satori.nostr.ClientMessage.event(event)
-                            if (feedViewModel.outboxRouter != null) {
-                                feedViewModel.outboxRouter!!.publishToInbox(msg, replyToEvent.pubkey)
-                            } else {
-                                feedViewModel.relayPool.sendToWriteRelays(msg)
-                            }
+                            feedViewModel.outboxRouter.publishToInbox(msg, replyToEvent.pubkey)
                             feedViewModel.eventRepo.cacheEvent(event)
                             feedViewModel.eventRepo.addReplyCount(replyToEvent.id, event.id, event)
                         }

@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.core.net.toUri
 import android.content.Context
 import android.net.Uri
 import androidx.media3.common.MediaItem
@@ -72,7 +73,7 @@ object AudioPlayerController {
                 MediaMetadata.Builder()
                     .setTitle(track.title ?: track.url.substringAfterLast('/').substringBeforeLast('.'))
                     .setArtist(track.artist)
-                    .apply { track.artworkUrl?.let { setArtworkUri(Uri.parse(it)) } }
+                    .apply { track.artworkUrl?.let { setArtworkUri(it.toUri()) } }
                     .build()
             )
             .build()

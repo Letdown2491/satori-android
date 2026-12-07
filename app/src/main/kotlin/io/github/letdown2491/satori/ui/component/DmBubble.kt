@@ -105,6 +105,7 @@ fun DmBubble(
     isSent: Boolean,
     isSelected: Boolean,
     conversationMessages: List<DmMessage>,
+    modifier: Modifier = Modifier,
     eventRepo: EventRepository? = null,
     relayIcons: List<Pair<String, String?>> = emptyList(),
     onSelect: () -> Unit,
@@ -119,7 +120,6 @@ fun DmBubble(
     resolvedEmojis: Map<String, String> = emptyMap(),
     unicodeEmojis: List<String> = emptyList(),
     onOpenEmojiLibrary: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
 ) {
     var swipeOffsetPx by remember(message.id) { mutableFloatStateOf(0f) }
     var swipeTriggered by remember(message.id) { mutableStateOf(false) }

@@ -113,6 +113,7 @@ private val galleryDateTimeYearFormat = SimpleDateFormat("MMM d, yyyy", Locale.U
 fun GalleryCard(
     event: NostrEvent,
     profile: ProfileData?,
+    modifier: Modifier = Modifier,
     onReply: () -> Unit = {},
     onProfileClick: () -> Unit = {},
     onNavigateToProfile: ((String) -> Unit)? = null,
@@ -152,7 +153,6 @@ fun GalleryCard(
     isPinned: Boolean = false,
     onDelete: () -> Unit = {},
     quoteDepth: Int = 0,
-    modifier: Modifier = Modifier,
     showDivider: Boolean = false,
     avatarSize: Int = 32
 ) {

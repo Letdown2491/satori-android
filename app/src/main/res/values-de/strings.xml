@@ -175,7 +175,6 @@
     <string name="tab_favorites">Favoriten</string>
     <string name="tab_relay_sets">Relay-Sets</string>
     <string name="tab_combined_feed">Kombinierter Feed</string>
-    <string name="relay_count_format">%d Relays</string>
     <string name="relay_covers_format">Abdeckung %d</string>
     <string name="error_no_relay_scores">Noch keine Relay-Bewertungen verfügbar</string>
     <string name="btn_add_to_set">+Set</string>
@@ -259,7 +258,6 @@
     <string name="pow_enable_dms">PoW für DMs aktivieren</string>
     <string name="pow_dms_subtitle">Proof of Work auf Gift Wraps vor dem Senden von DMs schürfen</string>
     <string name="pow_dms_difficulty">DM-Schwierigkeit</string>
-    <string name="pow_bits_format">%d bits</string>
 
     <!-- Social Graph Screen -->
     <string name="social_not_computed">Sozialer Graph wurde noch nicht berechnet.</string>
@@ -273,11 +271,11 @@
     <string name="poll_single_choice">Einzelwahl</string>
     <string name="poll_multiple_choice">Mehrfachauswahl</string>
     <string name="social_compute_now">Jetzt berechnen</string>
-    <string name="social_fetching_follows">Follow-Listen werden abgerufen...</string>
-    <string name="social_building_graph">Graph wird aufgebaut...</string>
-    <string name="social_computing_network">Netzwerk wird berechnet...</string>
-    <string name="social_filtering">Wird gefiltert...</string>
-    <string name="social_fetching_relays">Relay-Listen werden abgerufen...</string>
+    <string name="social_fetching_follows">Follow-Listen werden abgerufen…</string>
+    <string name="social_building_graph">Graph wird aufgebaut…</string>
+    <string name="social_computing_network">Netzwerk wird berechnet…</string>
+    <string name="social_filtering">Wird gefiltert…</string>
+    <string name="social_fetching_relays">Relay-Listen werden abgerufen…</string>
     <string name="social_warning">Dies kann 2\u20135 Minuten dauern. Bitte bleiben Sie auf diesem Bildschirm, bis es fertig ist.</string>
     <string name="social_top_accounts">Top-Konten</string>
     <string name="social_qualified_from">%1$d qualifiziert aus %2$d Follows</string>
@@ -364,8 +362,6 @@
     <string name="broadcast_mining">Mining PoW (%dk)…</string>
     <string name="broadcast_cancel_mining">Mining abbrechen</string>
     <string name="broadcast_broadcasting">Broadcasting (%d/%d)</string>
-    <string name="broadcast_published">Veröffentlicht auf %d Relay</string>
-    <string name="broadcast_published_plural">Veröffentlicht auf %d Relays</string>
     <string name="settings_media">Medien</string>
     <string name="settings_auto_load_media">Medien automatisch laden</string>
     <string name="settings_auto_load_description">Bilder und Videos in Notizen automatisch herunterladen. Wenn aus, tippen zum Laden.</string>
@@ -405,7 +401,6 @@
     <string name="loading_finding_friends">Finde deine Freunde…</string>
     <string name="loading_finding_friends_progress">Finde deine Freunde… %d/%d</string>
     <string name="loading_discovering_network">Entdecke erweitertes Netzwerk… %d/%d</string>
-    <string name="loading_expanding_relays">Verbinde mit %d erweiterten Relays…</string>
     <string name="loading_subscribing">Abonniere Feed…</string>
     <string name="loading_notes">Lade Notizen…</string>
     <string name="loading_connecting_relays">Verbinde mit Relays…</string>
@@ -623,14 +618,12 @@
     <string name="safety_spam_filter_description">Nutzt ein Modell auf deinem Gerät, um wahrscheinliche Bot-Antworten von Personen, denen du nicht folgst, in Threads und Benachrichtigungen auszublenden. Das Modell läuft lokal, keine Daten verlassen dein Gerät.</string>
     <string name="safety_wot_title">Web of Trust</string>
     <string name="safety_wot_description">Nur Inhalte von Konten in deinem sozialen Graphen anzeigen. Dafür muss der soziale Graph berechnet sein.</string>
-    <string name="safety_wot_ready">Sozialer Graph bereit (%d qualifizierte Konten)</string>
     <string name="safety_wot_last_computed">Zuletzt vor %s berechnet</string>
     <string name="safety_wot_not_computed">Sozialer Graph nicht berechnet</string>
     <string name="safety_wot_stale">Sozialer Graph ist veraltet</string>
     <string name="safety_wot_compute_now">Jetzt berechnen</string>
     <string name="safety_wot_recompute">Neu berechnen</string>
     <string name="safety_wot_inactive">Der Filter ist inaktiv, bis der Graph berechnet wurde</string>
-    <string name="thread_hidden_spam">%d ausgeblendete Antworten von mutmaßlichen Spam-Konten</string>
     <string name="thread_tap_to_show">Anzeigen</string>
     <string name="thread_tap_to_hide">Ausblenden</string>
     <string name="thread_not_spam">Kein Spam</string>
@@ -782,5 +775,29 @@
     <plurals name="cd_reply_count">
         <item quantity="one">Antworten, %d Antwort</item>
         <item quantity="other">Antworten, %d Antworten</item>
+    </plurals>
+    <plurals name="relay_count_format">
+        <item quantity="one">%d Relay</item>
+        <item quantity="other">%d Relays</item>
+    </plurals>
+    <plurals name="pow_bits_format">
+        <item quantity="one">%d Bit</item>
+        <item quantity="other">%d bits</item>
+    </plurals>
+    <plurals name="safety_wot_ready">
+        <item quantity="one">Sozialer Graph bereit (%d qualifiziertes Konto)</item>
+        <item quantity="other">Sozialer Graph bereit (%d qualifizierte Konten)</item>
+    </plurals>
+    <plurals name="thread_hidden_spam">
+        <item quantity="one">%d ausgeblendete Antwort von mutmaßlichen Spam-Konten</item>
+        <item quantity="other">%d ausgeblendete Antworten von mutmaßlichen Spam-Konten</item>
+    </plurals>
+    <plurals name="loading_expanding_relays">
+        <item quantity="one">Verbinde mit %d erweiterten Relay…</item>
+        <item quantity="other">Verbinde mit %d erweiterten Relays…</item>
+    </plurals>
+    <plurals name="broadcast_published">
+        <item quantity="one">Veröffentlicht auf %d Relay</item>
+        <item quantity="other">Veröffentlicht auf %d Relays</item>
     </plurals>
 </resources>

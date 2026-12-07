@@ -588,7 +588,7 @@ private fun EditEmojiSetDialog(
     var title by remember { mutableStateOf(set.title) }
     var shortcode by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
-    var emojis by remember { mutableStateOf(set.emojis.toMutableList()) }
+    var emojis by remember { mutableStateOf(set.emojis.toList()) }
     var uploading by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val editPickerLauncher = rememberLauncherForActivityResult(
@@ -649,7 +649,7 @@ private fun EditEmojiSetDialog(
                     IconButton(
                         onClick = {
                             if (shortcode.isNotBlank() && url.isNotBlank()) {
-                                emojis = (emojis + CustomEmoji(shortcode.trim(), url.trim())).toMutableList()
+                                emojis = emojis + CustomEmoji(shortcode.trim(), url.trim())
                                 shortcode = ""
                                 url = ""
                             }

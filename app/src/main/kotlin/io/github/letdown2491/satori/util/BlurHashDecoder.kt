@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.util
 
+import androidx.core.graphics.createBitmap
 import android.graphics.Bitmap
 import android.graphics.Color
 import kotlin.math.cos
@@ -29,7 +30,7 @@ object BlurHashDecoder {
             }
         }
 
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(width, height)
         val pixels = IntArray(width * height)
 
         for (y in 0 until height) {

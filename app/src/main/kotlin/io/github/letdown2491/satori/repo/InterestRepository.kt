@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import io.github.letdown2491.satori.nostr.InterestSet
@@ -83,7 +84,7 @@ class InterestRepository(
         val serializable = sets.map {
             SerializableInterestSet(it.dTag, it.name, it.hashtags.toList(), it.createdAt)
         }
-        prefs.edit().putString("interest_sets", json.encodeToString(serializable)).apply()
+        prefs.edit { putString("interest_sets", json.encodeToString(serializable)) }
     }
 
     private fun loadFromPrefs() {

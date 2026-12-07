@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.viewmodel
 
+import androidx.core.content.edit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import android.app.Application
@@ -405,7 +406,7 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleChatRooms() {
         val newValue = !_chatRoomsEnabled.value
         _chatRoomsEnabled.value = newValue
-        settingsPrefs.edit().putBoolean(PREF_CHAT_ROOMS_NOTIF_ENABLED, newValue).apply()
+        settingsPrefs.edit { putBoolean(PREF_CHAT_ROOMS_NOTIF_ENABLED, newValue) }
     }
 
     /** Show only this notification type (single atomic update, no intermediate empty state). */
@@ -418,18 +419,18 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
         _enabledTypes.value = ALL_TYPES
         _chatRoomsEnabled.value = true
         saveEnabledTypes(ALL_TYPES)
-        settingsPrefs.edit().putBoolean(PREF_CHAT_ROOMS_NOTIF_ENABLED, true).apply()
+        settingsPrefs.edit { putBoolean(PREF_CHAT_ROOMS_NOTIF_ENABLED, true) }
     }
 
     fun disableAll() {
         _enabledTypes.value = emptySet()
         _chatRoomsEnabled.value = false
         saveEnabledTypes(emptySet())
-        settingsPrefs.edit().putBoolean(PREF_CHAT_ROOMS_NOTIF_ENABLED, false).apply()
+        settingsPrefs.edit { putBoolean(PREF_CHAT_ROOMS_NOTIF_ENABLED, false) }
     }
 
     private fun saveEnabledTypes(types: Set<NotificationFilter>) {
-        settingsPrefs.edit().putStringSet(PREF_ENABLED_NOTIF_TYPES, types.map { it.name }.toSet()).apply()
+        settingsPrefs.edit { putStringSet(PREF_ENABLED_NOTIF_TYPES, types.map { it.name }.toSet()) }
     }
 
     private fun loadEnabledTypes(): Set<NotificationFilter> {
@@ -442,12 +443,12 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
         // Migrate from old single-filter pref
         val oldFilter = settingsPrefs.getString(PREF_NOTIFICATION_FILTER, null)
         if (oldFilter != null) {
-            settingsPrefs.edit().remove(PREF_NOTIFICATION_FILTER).apply()
+            settingsPrefs.edit { remove(PREF_NOTIFICATION_FILTER) }
         }
         // Migrate from old global sound toggle
         val soundEnabled = settingsPrefs.getBoolean("notif_sound_enabled", true)
         if (!soundEnabled) {
-            settingsPrefs.edit().remove("notif_sound_enabled").apply()
+            settingsPrefs.edit { remove("notif_sound_enabled") }
             val empty = emptySet<NotificationFilter>()
             saveEnabledTypes(empty)
             return empty

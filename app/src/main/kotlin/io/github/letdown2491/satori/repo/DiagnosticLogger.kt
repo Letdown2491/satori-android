@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.util.Log
 import java.io.BufferedWriter
@@ -47,7 +48,7 @@ object DiagnosticLogger {
 
     fun setEnabled(context: Context, enabled: Boolean) {
         context.getSharedPreferences("satori_settings", Context.MODE_PRIVATE)
-            .edit().putBoolean("diagnostic_mode", enabled).apply()
+            .edit { putBoolean("diagnostic_mode", enabled) }
         isEnabled = enabled
         if (enabled) {
             openWriter(context)

@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.viewmodel
 
+import androidx.core.content.edit
 import io.github.letdown2491.satori.repo.NoWallet
 import io.github.letdown2491.satori.R
 import android.app.Application
@@ -147,6 +148,8 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         it.endAnonSession()
         it.deleteSavedAnonSession()
     }
+    // Wraps the application context only, so it cannot leak an activity.
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private val accountStorage = AccountStorage(app)
     private val pubkeyHex: String? = keyRepo.getPubkeyHex()
 
@@ -474,13 +477,13 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     fun hideNewNotesButton(permanent: Boolean) {
         _newNotesButtonHidden.value = true
         if (permanent) {
-            settingsPrefs.edit().putBoolean("new_notes_button_hidden", true).apply()
+            settingsPrefs.edit { putBoolean("new_notes_button_hidden", true) }
         }
     }
 
     fun showNewNotesButton() {
         _newNotesButtonHidden.value = false
-        settingsPrefs.edit().putBoolean("new_notes_button_hidden", false).apply()
+        settingsPrefs.edit { putBoolean("new_notes_button_hidden", false) }
     }
 
     val initialLoadDone: StateFlow<Boolean> = feedSub.initialLoadDone
@@ -638,7 +641,6 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshFeed() = feedSub.refreshFeed()
     fun retryRelayFeed() = feedSub.retryRelayFeed()
     fun loadMore() = feedSub.loadMore()
-    fun onVisibleRangeChanged(first: Int, last: Int) = feedSub.onViewportChanged(first, last)
     fun onViewportChanged(visibleEventIds: List<String>) = feedSub.onViewportChanged(visibleEventIds)
     fun setFeedContentFilter(filter: FeedContentFilter) = feedSub.setFeedContentFilter(filter)
     fun pauseEngagement() = feedSub.pauseEngagement()

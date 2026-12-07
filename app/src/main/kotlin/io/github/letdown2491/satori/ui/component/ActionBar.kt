@@ -68,6 +68,7 @@ import kotlin.math.sin
 @Composable
 fun ActionBar(
     onReply: () -> Unit,
+    modifier: Modifier = Modifier,
     /** Direct replies that aren't muted or likely spam. Hidden when 0. */
     replyCount: Int = 0,
     onReact: (String) -> Unit = {},
@@ -89,7 +90,6 @@ fun ActionBar(
     isPrivate: Boolean = false,
     zapEnabled: Boolean = true,
     onZapDisabledTap: () -> Unit = {},
-    modifier: Modifier = Modifier
 ) {
     // Every button here signs something, so a read-only account gets none of them.
     if (!LocalCanSign.current) return

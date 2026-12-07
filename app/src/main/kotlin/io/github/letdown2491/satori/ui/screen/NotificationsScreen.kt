@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.runtime.mutableIntStateOf
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -48,8 +49,8 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.VolumeOff
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.outlined.AddReaction
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.BarChart
@@ -292,7 +293,7 @@ fun NotificationsScreen(
         )
     }
 
-    var handledScrollTrigger by rememberSaveable { mutableStateOf(scrollToTopTrigger) }
+    var handledScrollTrigger by rememberSaveable { mutableIntStateOf(scrollToTopTrigger) }
     LaunchedEffect(scrollToTopTrigger) {
         if (scrollToTopTrigger != handledScrollTrigger) {
             handledScrollTrigger = scrollToTopTrigger
@@ -346,7 +347,7 @@ fun NotificationsScreen(
                     }
                     IconButton(onClick = onToggleNotifSound) {
                         Icon(
-                            if (notifSoundEnabled) Icons.Filled.VolumeUp else Icons.Filled.VolumeOff,
+                            if (notifSoundEnabled) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
                             contentDescription = if (notifSoundEnabled) stringResource(R.string.cd_mute_notifications)
                                                  else stringResource(R.string.cd_unmute_notifications)
                         )
@@ -1631,11 +1632,11 @@ private data class NotifPostCardParams(
 private fun InlineSentReply(
     content: String,
     profile: ProfileData?,
+    modifier: Modifier = Modifier,
     eventRepo: EventRepository? = null,
     onProfileClick: (String) -> Unit,
     onNoteClick: (String) -> Unit,
     resolvedEmojis: Map<String, String> = emptyMap(),
-    modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -1713,6 +1714,7 @@ private fun SentNoteCard(
 @Composable
 private fun InlineReplyComposer(
     onSend: (String) -> Unit,
+    modifier: Modifier = Modifier,
     onUploadMedia: ((List<Uri>, onUrl: (String) -> Unit) -> Unit)? = null,
     onFocused: () -> Unit = {},
     placeholder: String = "Reply...",
@@ -1723,7 +1725,6 @@ private fun InlineReplyComposer(
     onMentionSelect: ((MentionCandidate, String, Int) -> TextFieldValue)? = null,
     onMentionClear: (() -> Unit)? = null,
     resolveDisplayName: ((String) -> String?)? = null,
-    modifier: Modifier = Modifier
 ) {
     val textFieldState = remember { TextFieldState() }
 

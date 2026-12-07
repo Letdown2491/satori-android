@@ -195,10 +195,11 @@ class EventPersistence(
             if (count <= maxEvents) return
 
             val cutoff = System.currentTimeMillis() / 1000 - maxAgeDays * 86400L
-            val query = if (currentUserPubkey != null) {
+            val self = currentUserPubkey
+            val query = if (self != null) {
                 box.query(
                     EventEntity_.createdAt.less(cutoff)
-                        .and(EventEntity_.pubkey.notEqual(currentUserPubkey))
+                        .and(EventEntity_.pubkey.notEqual(self))
                 ).build()
             } else {
                 box.query(EventEntity_.createdAt.less(cutoff)).build()

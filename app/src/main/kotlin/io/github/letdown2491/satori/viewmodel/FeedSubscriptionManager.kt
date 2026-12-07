@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.viewmodel
 
+import androidx.core.content.edit
 import android.content.SharedPreferences
 import android.util.Log
 import io.github.letdown2491.satori.nostr.ClientMessage
@@ -271,10 +272,11 @@ class FeedSubscriptionManager(
         _selectedRelaySet.value = null
         _selectedRelay.value = url
         if (_feedType.value == FeedType.RELAY) {
-            prefs.edit()
-                .putString(KEY_LAST_RELAY_URL, url)
-                .remove(KEY_LAST_RELAY_SET_NAME).remove(KEY_LAST_RELAY_SET_RELAYS)
-                .apply()
+            prefs.edit {
+                putString(KEY_LAST_RELAY_URL, url)
+                remove(KEY_LAST_RELAY_SET_NAME)
+                remove(KEY_LAST_RELAY_SET_RELAYS)
+            }
             eventRepo.clearRelayFeed()
             subscribeRelayFeed()
         }
@@ -284,11 +286,11 @@ class FeedSubscriptionManager(
         _selectedRelaySet.value = relaySet
         _selectedRelay.value = null
         if (_feedType.value == FeedType.RELAY) {
-            prefs.edit()
-                .putString(KEY_LAST_RELAY_SET_NAME, relaySet.name)
-                .putString(KEY_LAST_RELAY_SET_RELAYS, relaySet.relays.joinToString(","))
-                .remove(KEY_LAST_RELAY_URL)
-                .apply()
+            prefs.edit {
+                putString(KEY_LAST_RELAY_SET_NAME, relaySet.name)
+                putString(KEY_LAST_RELAY_SET_RELAYS, relaySet.relays.joinToString(","))
+                remove(KEY_LAST_RELAY_URL)
+            }
             eventRepo.clearRelayFeed()
             subscribeRelayFeed()
         }
@@ -460,7 +462,7 @@ class FeedSubscriptionManager(
             if (catchupFeed && timestampKey != null) eventRepo.getNewestFeedEventTimestamp()?.let { ts ->
                 val now = System.currentTimeMillis() / 1000
                 val safeTsVal = minOf(ts, now)
-                prefs.edit().putLong(timestampKey, safeTsVal).apply()
+                prefs.edit { putLong(timestampKey, safeTsVal) }
                 Log.d("RLC", "[FeedSub] saved latest_follows_feed_ts=$safeTsVal (raw=$ts, now=$now)")
             }
             _initialLoadDone.value = true
@@ -951,18 +953,6 @@ class FeedSubscriptionManager(
         }
     }
 
-    /** Transitional adapter for the existing FeedViewModel caller. Screen owners should pass
-     * rendered event IDs instead: lazy-list positions include headers and filtered-out rows. */
-    @Deprecated("Pass visible event IDs from rendered row keys instead of lazy-list positions")
-    fun onViewportChanged(firstVisible: Int, lastVisible: Int) {
-        val feed = currentFeedEvents()
-        if (feed.isEmpty() || firstVisible > lastVisible || lastVisible < 0 || firstVisible >= feed.size) {
-            onViewportChanged(emptyList())
-            return
-        }
-        onViewportChanged(feed.subList(firstVisible.coerceAtLeast(0), lastVisible.coerceAtMost(feed.lastIndex) + 1).map { it.id })
-    }
-
     /** FeedScreen -> FeedViewModel must forward visible event IDs (not header keys/indices).
      * Re-emit after displayed-feed/filter changes even when the lazy-list positions are unchanged. */
     fun onViewportChanged(visibleEventIds: List<String>) {
@@ -1087,39 +1077,43 @@ class FeedSubscriptionManager(
         _selectedRelaySet.value = null
         isLoadingMore = false
         hasRestoredFeedType = false
-        prefs.edit()
-            .remove(KEY_LAST_FEED_TYPE).remove(KEY_LAST_RELAY_URL)
-            .remove(KEY_LAST_RELAY_SET_NAME).remove(KEY_LAST_RELAY_SET_RELAYS)
-            .remove(KEY_LAST_LIST_PUBKEY).remove(KEY_LAST_LIST_DTAG)
-            .apply()
+        prefs.edit {
+            remove(KEY_LAST_FEED_TYPE)
+            remove(KEY_LAST_RELAY_URL)
+            remove(KEY_LAST_RELAY_SET_NAME)
+            remove(KEY_LAST_RELAY_SET_RELAYS)
+            remove(KEY_LAST_LIST_PUBKEY)
+            remove(KEY_LAST_LIST_DTAG)
+        }
     }
 
     private fun persistFeedSelection(type: FeedType) {
         if (keyRepo.identity.isAnonymous) return
-        val editor = prefs.edit().putString(KEY_LAST_FEED_TYPE, type.name)
-        when (type) {
-            FeedType.RELAY -> {
-                val set = _selectedRelaySet.value
-                if (set != null) {
-                    editor.putString(KEY_LAST_RELAY_SET_NAME, set.name)
-                    editor.putString(KEY_LAST_RELAY_SET_RELAYS, set.relays.joinToString(","))
-                    editor.remove(KEY_LAST_RELAY_URL)
-                } else {
-                    val url = _selectedRelay.value
-                    if (url != null) editor.putString(KEY_LAST_RELAY_URL, url)
-                    editor.remove(KEY_LAST_RELAY_SET_NAME).remove(KEY_LAST_RELAY_SET_RELAYS)
+        prefs.edit {
+            putString(KEY_LAST_FEED_TYPE, type.name)
+            when (type) {
+                FeedType.RELAY -> {
+                    val set = _selectedRelaySet.value
+                    if (set != null) {
+                        putString(KEY_LAST_RELAY_SET_NAME, set.name)
+                        putString(KEY_LAST_RELAY_SET_RELAYS, set.relays.joinToString(","))
+                        remove(KEY_LAST_RELAY_URL)
+                    } else {
+                        val url = _selectedRelay.value
+                        if (url != null) putString(KEY_LAST_RELAY_URL, url)
+                        remove(KEY_LAST_RELAY_SET_NAME).remove(KEY_LAST_RELAY_SET_RELAYS)
+                    }
                 }
-            }
-            FeedType.LIST -> {
-                val list = listRepo.selectedList.value
-                if (list != null) {
-                    editor.putString(KEY_LAST_LIST_PUBKEY, list.pubkey)
-                    editor.putString(KEY_LAST_LIST_DTAG, list.dTag)
+                FeedType.LIST -> {
+                    val list = listRepo.selectedList.value
+                    if (list != null) {
+                        putString(KEY_LAST_LIST_PUBKEY, list.pubkey)
+                        putString(KEY_LAST_LIST_DTAG, list.dTag)
+                    }
                 }
+                else -> {}
             }
-            else -> {}
         }
-        editor.apply()
     }
 
     private fun restoreSavedFeedType() {

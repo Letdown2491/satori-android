@@ -1,10 +1,11 @@
 package io.github.letdown2491.satori.ui.util
 
+import androidx.core.graphics.scale
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.graphics.Matrix
-import android.media.ExifInterface
+import androidx.exifinterface.media.ExifInterface
 import android.os.Build
 import androidx.annotation.RequiresApi
 import kotlinx.coroutines.Dispatchers
@@ -107,7 +108,7 @@ object MediaCompressor {
         val scale = maxDim.toFloat() / longest.toFloat()
         val newW = (width * scale).roundToInt().coerceAtLeast(1)
         val newH = (height * scale).roundToInt().coerceAtLeast(1)
-        return Bitmap.createScaledBitmap(this, newW, newH, true)
+        return this.scale(newW, newH)
     }
 
     private fun Bitmap.rotated(degrees: Int): Bitmap {

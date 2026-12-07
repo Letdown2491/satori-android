@@ -175,7 +175,6 @@
     <string name="tab_favorites">즐겨찾기</string>
     <string name="tab_relay_sets">릴레이 세트</string>
     <string name="tab_combined_feed">통합 피드</string>
-    <string name="relay_count_format">%d개 릴레이</string>
     <string name="relay_covers_format">%d 커버</string>
     <string name="error_no_relay_scores">사용 가능한 릴레이 점수 없음</string>
     <string name="btn_add_to_set">+세트</string>
@@ -259,7 +258,6 @@
     <string name="pow_enable_dms">DM에 PoW 활성화</string>
     <string name="pow_dms_subtitle">DM 전송 전에 Gift Wraps에서 Proof of Work 마이닝</string>
     <string name="pow_dms_difficulty">DM 난이도</string>
-    <string name="pow_bits_format">%d bits</string>
 
     <!-- Social Graph Screen -->
     <string name="social_not_computed">소셜 그래프가 아직 계산되지 않았습니다.</string>
@@ -273,11 +271,11 @@
     <string name="poll_single_choice">단일 선택</string>
     <string name="poll_multiple_choice">다중 선택</string>
     <string name="social_compute_now">지금 계산</string>
-    <string name="social_fetching_follows">팔로우 목록 가져오는 중...</string>
-    <string name="social_building_graph">그래프 구축 중...</string>
-    <string name="social_computing_network">네트워크 계산 중...</string>
-    <string name="social_filtering">필터링 중...</string>
-    <string name="social_fetching_relays">릴레이 목록 가져오는 중...</string>
+    <string name="social_fetching_follows">팔로우 목록 가져오는 중…</string>
+    <string name="social_building_graph">그래프 구축 중…</string>
+    <string name="social_computing_network">네트워크 계산 중…</string>
+    <string name="social_filtering">필터링 중…</string>
+    <string name="social_fetching_relays">릴레이 목록 가져오는 중…</string>
     <string name="social_warning">2\u20135분이 걸릴 수 있습니다. 완료될 때까지 이 화면을 유지하세요.</string>
     <string name="social_top_accounts">상위 계정</string>
     <string name="social_qualified_from">%2$d명의 팔로우 중 %1$d명 적합</string>
@@ -363,8 +361,6 @@
     <string name="broadcast_mining">PoW 채굴 중 (%dk)…</string>
     <string name="broadcast_cancel_mining">채굴 취소</string>
     <string name="broadcast_broadcasting">브로드캐스트 중 (%d/%d)</string>
-    <string name="broadcast_published">%d개 릴레이에 게시됨</string>
-    <string name="broadcast_published_plural">%d개 릴레이에 게시됨</string>
     <string name="settings_media">미디어</string>
     <string name="settings_auto_load_media">미디어 자동 로드</string>
     <string name="settings_auto_load_description">노트의 이미지 및 비디오 자동 다운로드. 꺼짐 시 탭하여 로드.</string>
@@ -394,7 +390,6 @@
     <string name="loading_finding_friends">친구 찾는 중…</string>
     <string name="loading_finding_friends_progress">친구 찾는 중… %d/%d</string>
     <string name="loading_discovering_network">확장 네트워크 검색 중… %d/%d</string>
-    <string name="loading_expanding_relays">%d개의 확장 릴레이에 연결 중…</string>
     <string name="loading_subscribing">피드 구독 중…</string>
     <string name="loading_notes">노트 로딩 중…</string>
     <string name="loading_connecting_relays">릴레이에 연결 중…</string>
@@ -622,14 +617,12 @@
     <string name="safety_spam_filter_description">기기에 있는 모델을 사용하여 스레드와 알림에서 팔로우하지 않는 사람이 보낸 봇으로 의심되는 답글을 숨깁니다. 모델은 기기에서 실행되며 데이터는 기기 밖으로 전송되지 않습니다.</string>
     <string name="safety_wot_title">신뢰망</string>
     <string name="safety_wot_description">소셜 그래프에 있는 계정의 콘텐츠만 표시합니다. 먼저 소셜 그래프를 계산해야 합니다.</string>
-    <string name="safety_wot_ready">소셜 그래프 준비 완료(조건에 맞는 계정 %d개)</string>
     <string name="safety_wot_last_computed">마지막 계산: %s 전</string>
     <string name="safety_wot_not_computed">소셜 그래프가 계산되지 않음</string>
     <string name="safety_wot_stale">소셜 그래프가 오래됨</string>
     <string name="safety_wot_compute_now">지금 계산</string>
     <string name="safety_wot_recompute">다시 계산</string>
     <string name="safety_wot_inactive">그래프를 계산할 때까지 필터가 작동하지 않습니다</string>
-    <string name="thread_hidden_spam">스팸으로 의심되는 계정의 숨겨진 답글 %d개</string>
     <string name="thread_tap_to_show">표시</string>
     <string name="thread_tap_to_hide">숨기기</string>
     <string name="thread_not_spam">스팸 아님</string>
@@ -781,5 +774,23 @@
     <string name="relay_discard_changes">변경 사항 취소</string>
     <plurals name="cd_reply_count">
         <item quantity="other">답글, 답글 %d개</item>
+    </plurals>
+    <plurals name="relay_count_format">
+        <item quantity="other">%d개 릴레이</item>
+    </plurals>
+    <plurals name="pow_bits_format">
+        <item quantity="other">%d bits</item>
+    </plurals>
+    <plurals name="safety_wot_ready">
+        <item quantity="other">소셜 그래프 준비 완료(조건에 맞는 계정 %d개)</item>
+    </plurals>
+    <plurals name="thread_hidden_spam">
+        <item quantity="other">스팸으로 의심되는 계정의 숨겨진 답글 %d개</item>
+    </plurals>
+    <plurals name="loading_expanding_relays">
+        <item quantity="other">%d개의 확장 릴레이에 연결 중…</item>
+    </plurals>
+    <plurals name="broadcast_published">
+        <item quantity="other">%d개 릴레이에 게시됨</item>
     </plurals>
 </resources>

@@ -175,7 +175,6 @@
     <string name="tab_favorites">Favorieten</string>
     <string name="tab_relay_sets">Relay Sets</string>
     <string name="tab_combined_feed">Gecombineerde Feed</string>
-    <string name="relay_count_format">%d relays</string>
     <string name="relay_covers_format">dekt %d</string>
     <string name="error_no_relay_scores">Nog geen relay-scores beschikbaar</string>
     <string name="btn_add_to_set">+Set</string>
@@ -259,7 +258,6 @@
     <string name="pow_enable_dms">PoW inschakelen voor DMs</string>
     <string name="pow_dms_subtitle">Mijn proof of work op gift wraps voordat u DMs verzendt</string>
     <string name="pow_dms_difficulty">DM moeilijkheidsgraad</string>
-    <string name="pow_bits_format">%d bits</string>
 
     <!-- Social Graph Screen -->
     <string name="social_not_computed">Sociaal graaf is nog niet berekend.</string>
@@ -273,11 +271,11 @@
     <string name="poll_single_choice">Enkele keuze</string>
     <string name="poll_multiple_choice">Meerdere keuzes</string>
     <string name="social_compute_now">Nu Berekenen</string>
-    <string name="social_fetching_follows">Ophalen van follow-lijsten...</string>
-    <string name="social_building_graph">Graaf bouwen...</string>
-    <string name="social_computing_network">Netwerk berekenen...</string>
-    <string name="social_filtering">Filteren...</string>
-    <string name="social_fetching_relays">Ophalen van relay-lijsten...</string>
+    <string name="social_fetching_follows">Ophalen van follow-lijsten…</string>
+    <string name="social_building_graph">Graaf bouwen…</string>
+    <string name="social_computing_network">Netwerk berekenen…</string>
+    <string name="social_filtering">Filteren…</string>
+    <string name="social_fetching_relays">Ophalen van relay-lijsten…</string>
     <string name="social_warning">Dit kan 2\u20135 minuten duren. Blijf op dit scherm tot het klaar is.</string>
     <string name="social_top_accounts">Top Accounts</string>
     <string name="social_qualified_from">%1$d gekwalificeerd van %2$d follows</string>
@@ -364,8 +362,6 @@
     <string name="broadcast_mining">PoW minen (%dk)…</string>
     <string name="broadcast_cancel_mining">Minen annuleren</string>
     <string name="broadcast_broadcasting">Broadcasten (%d/%d)</string>
-    <string name="broadcast_published">Gepubliceerd naar %d relay</string>
-    <string name="broadcast_published_plural">Gepubliceerd naar %d relays</string>
     <string name="settings_media">Media</string>
     <string name="settings_auto_load_media">Media automatisch laden</string>
     <string name="settings_auto_load_description">Afbeeldingen en video\'s in notities automatisch downloaden. Als uit, tik om te laden.</string>
@@ -405,7 +401,6 @@
     <string name="loading_finding_friends">Je vrienden zoeken…</string>
     <string name="loading_finding_friends_progress">Je vrienden zoeken… %d/%d</string>
     <string name="loading_discovering_network">Uitgebreid netwerk ontdekken… %d/%d</string>
-    <string name="loading_expanding_relays">Verbinden met %d uitgebreide relays…</string>
     <string name="loading_subscribing">Abonneren op feed…</string>
     <string name="loading_notes">Notities laden…</string>
     <string name="loading_connecting_relays">Verbinden met relays…</string>
@@ -622,14 +617,12 @@
     <string name="safety_spam_filter_description">Gebruikt een model op je apparaat om in gesprekken en meldingen reacties te verbergen die waarschijnlijk van bots komen, van mensen die je niet volgt. Het model draait lokaal en er verlaten geen gegevens je apparaat.</string>
     <string name="safety_wot_title">Vertrouwensnetwerk</string>
     <string name="safety_wot_description">Toon alleen inhoud van accounts in je sociale graaf. De sociale graaf moet eerst worden berekend.</string>
-    <string name="safety_wot_ready">Sociale graaf gereed (%d geschikte accounts)</string>
     <string name="safety_wot_last_computed">Laatst berekend: %s geleden</string>
     <string name="safety_wot_not_computed">Sociale graaf niet berekend</string>
     <string name="safety_wot_stale">Sociale graaf is verouderd</string>
     <string name="safety_wot_compute_now">Nu berekenen</string>
     <string name="safety_wot_recompute">Opnieuw berekenen</string>
     <string name="safety_wot_inactive">Het filter is inactief totdat de graaf is berekend</string>
-    <string name="thread_hidden_spam">%d verborgen reacties van vermoedelijke spamaccounts</string>
     <string name="thread_tap_to_show">Tonen</string>
     <string name="thread_tap_to_hide">Verbergen</string>
     <string name="thread_not_spam">Geen spam</string>
@@ -781,5 +774,29 @@
     <plurals name="cd_reply_count">
         <item quantity="one">Reageren, %d reactie</item>
         <item quantity="other">Reageren, %d reacties</item>
+    </plurals>
+    <plurals name="relay_count_format">
+        <item quantity="one">%d relay</item>
+        <item quantity="other">%d relays</item>
+    </plurals>
+    <plurals name="pow_bits_format">
+        <item quantity="one">%d bit</item>
+        <item quantity="other">%d bits</item>
+    </plurals>
+    <plurals name="safety_wot_ready">
+        <item quantity="one">Sociale graaf gereed (%d geschikt account)</item>
+        <item quantity="other">Sociale graaf gereed (%d geschikte accounts)</item>
+    </plurals>
+    <plurals name="thread_hidden_spam">
+        <item quantity="one">%d verborgen reactie van vermoedelijke spamaccounts</item>
+        <item quantity="other">%d verborgen reacties van vermoedelijke spamaccounts</item>
+    </plurals>
+    <plurals name="loading_expanding_relays">
+        <item quantity="one">Verbinden met %d uitgebreide relay…</item>
+        <item quantity="other">Verbinden met %d uitgebreide relays…</item>
+    </plurals>
+    <plurals name="broadcast_published">
+        <item quantity="one">Gepubliceerd naar %d relay</item>
+        <item quantity="other">Gepubliceerd naar %d relays</item>
     </plurals>
 </resources>

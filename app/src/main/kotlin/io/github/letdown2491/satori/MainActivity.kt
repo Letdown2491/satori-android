@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -85,7 +86,7 @@ class MainActivity : FragmentActivity() {
                         isDarkTheme = isDarkTheme,
                         onToggleTheme = {
                             isDarkTheme = !isDarkTheme
-                            prefs.edit().putBoolean("dark_theme", isDarkTheme).apply()
+                            prefs.edit { putBoolean("dark_theme", isDarkTheme) }
                         },
                         accentColor = accentColor,
                         isLargeText = isLargeText,

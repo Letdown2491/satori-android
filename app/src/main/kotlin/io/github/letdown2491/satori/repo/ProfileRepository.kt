@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -28,9 +29,10 @@ class ProfileRepository internal constructor(prefs: SharedPreferences, val avata
         private fun migratedPrefs(context: Context): SharedPreferences {
             val prefs = context.getSharedPreferences("satori_profiles", Context.MODE_PRIVATE)
             if (prefs.getInt("schema_version", 0) >= SCHEMA_VERSION) return prefs
-            val editor = prefs.edit()
-            prefs.all.keys.filter { it.startsWith("p_ts_") }.forEach { editor.remove(it) }
-            editor.putInt("schema_version", SCHEMA_VERSION).apply()
+            prefs.edit {
+                prefs.all.keys.filter { it.startsWith("p_ts_") }.forEach { remove(it) }
+                putInt("schema_version", SCHEMA_VERSION)
+            }
             return prefs
         }
     }

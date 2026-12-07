@@ -235,11 +235,11 @@ fun ZapRow(
 fun ReactionDetailsSection(
     reactionDetails: Map<String, List<String>>,
     zapDetails: List<ZapDetail>,
+    modifier: Modifier = Modifier,
     repostDetails: List<String> = emptyList(),
     resolveProfile: (String) -> ProfileData?,
     onProfileClick: (String) -> Unit,
     reactionEmojiUrls: Map<String, String> = emptyMap(),
-    modifier: Modifier = Modifier,
     eventRepo: EventRepository? = null
 ) {
     // Group multiple zaps from the same pubkey into one row showing the

@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.nostr
 
+import androidx.core.net.toUri
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
@@ -128,7 +129,7 @@ class RemoteSigner(
         eventJson: String,
         unsigned: NostrEvent
     ): NostrEvent? = withContext(Dispatchers.IO) {
-        val uri = Uri.parse("content://${signerPackage}.SIGN_EVENT")
+        val uri = "content://${signerPackage}.SIGN_EVENT".toUri()
         val projection = arrayOf(eventJson, "", npub)
         android.util.Log.d("RemoteSigner", "tryContentResolverSign: uri=$uri, npub=$npub, kind=${unsigned.kind}")
         val cursor = contentResolver.query(uri, projection, null, null, null)
@@ -158,7 +159,7 @@ class RemoteSigner(
         data: String,
         peerPubkey: String = ""
     ): String? = withContext(Dispatchers.IO) {
-        val uri = Uri.parse("content://${signerPackage}.$method")
+        val uri = "content://${signerPackage}.$method".toUri()
         val projection = arrayOf(data, peerPubkey, npub)
         android.util.Log.d("RemoteSigner", "tryContentResolver: uri=$uri, method=$method")
         val cursor = contentResolver.query(uri, projection, null, null, null)
@@ -228,7 +229,7 @@ class RemoteSigner(
         type: String,
         extras: Intent.() -> Unit = {}
     ): Intent {
-        return Intent(Intent.ACTION_VIEW, Uri.parse(uriString)).apply {
+        return Intent(Intent.ACTION_VIEW, uriString.toUri()).apply {
             addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             `package` = signerPackage
             putExtra("type", type)
@@ -243,7 +244,7 @@ class RemoteSigner(
  */
 object RemoteSignerBridge {
     fun isSignerAvailable(context: Context): Boolean {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("nostrsigner:"))
+        val intent = Intent(Intent.ACTION_VIEW, "nostrsigner:".toUri())
         val infos = context.packageManager.queryIntentActivities(intent, 0)
         return infos.isNotEmpty()
     }
@@ -253,7 +254,7 @@ object RemoteSignerBridge {
             SIGNER_METHODS.map { """{"type":"$it"}""" }).joinToString(",", "[", "]")
 
     fun buildGetPublicKeyIntent(): Intent {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("nostrsigner:"))
+        val intent = Intent(Intent.ACTION_VIEW, "nostrsigner:".toUri())
         intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         intent.putExtra("type", "get_public_key")
         intent.putExtra("permissions", permissions())

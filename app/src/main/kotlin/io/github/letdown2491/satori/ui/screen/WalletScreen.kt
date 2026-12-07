@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.core.graphics.set
+import androidx.core.graphics.createBitmap
 import androidx.compose.foundation.layout.wrapContentWidth
 import android.Manifest
 import android.content.ClipData
@@ -1004,6 +1006,7 @@ private fun WalletConnectionContent(
 private fun WalletHomeContent(
     onBack: () -> Unit,
     balanceMsats: Long,
+    modifier: Modifier = Modifier,
     balanceUnit: BalanceUnit = BalanceUnit.BITCOIN,
     onSend: () -> Unit,
     onReceive: () -> Unit,
@@ -1015,7 +1018,6 @@ private fun WalletHomeContent(
     profileLookup: (String) -> io.github.letdown2491.satori.nostr.ProfileData? = { null },
     nwcNodeAlias: String? = null,
     pubkey: String? = null,
-    modifier: Modifier = Modifier
 ) {
     val balanceSats = balanceMsats / 1000
     val context = LocalContext.current
@@ -2148,10 +2150,10 @@ private fun ReceiveAmountContent(
                 val qrBitmap = remember(lightningAddress) {
                     val writer = QRCodeWriter()
                     val matrix = writer.encode(lightningAddress, BarcodeFormat.QR_CODE, 512, 512)
-                    val bmp = Bitmap.createBitmap(matrix.width, matrix.height, Bitmap.Config.RGB_565)
+                    val bmp = createBitmap(matrix.width, matrix.height, Bitmap.Config.RGB_565)
                     for (x in 0 until matrix.width) {
                         for (y in 0 until matrix.height) {
-                            bmp.setPixel(x, y, if (matrix.get(x, y)) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+                            bmp[x, y] = if (matrix.get(x, y)) android.graphics.Color.BLACK else android.graphics.Color.WHITE
                         }
                     }
                     bmp
@@ -2281,10 +2283,10 @@ private fun ReceiveInvoiceContent(
         val writer = QRCodeWriter()
         val data = "lightning:$invoice"
         val matrix = writer.encode(data, BarcodeFormat.QR_CODE, 512, 512)
-        val bitmap = Bitmap.createBitmap(matrix.width, matrix.height, Bitmap.Config.RGB_565)
+        val bitmap = createBitmap(matrix.width, matrix.height, Bitmap.Config.RGB_565)
         for (x in 0 until matrix.width) {
             for (y in 0 until matrix.height) {
-                bitmap.setPixel(x, y, if (matrix.get(x, y)) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+                bitmap[x, y] = if (matrix.get(x, y)) android.graphics.Color.BLACK else android.graphics.Color.WHITE
             }
         }
         bitmap
@@ -2517,13 +2519,13 @@ private fun TransactionHistoryContent(
     transactions: List<WalletTransaction>,
     error: String?,
     isLoading: Boolean,
+    modifier: Modifier = Modifier,
     isLoadingMore: Boolean = false,
     hasMore: Boolean = false,
     onLoadMore: () -> Unit = {},
     profileLookup: (String) -> io.github.letdown2491.satori.nostr.ProfileData?,
     profileRefreshKey: Int = 0,
     pubkey: String? = null,
-    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("satori_settings", android.content.Context.MODE_PRIVATE) }
@@ -2998,6 +3000,7 @@ private fun WalletModeRow(
 
 @Composable
 private fun WalletSettingsContent(
+    modifier: Modifier = Modifier,
     balanceUnit: BalanceUnit = BalanceUnit.BITCOIN,
     onBalanceUnitChange: (BalanceUnit) -> Unit = {},
     lightningAddress: String?,
@@ -3008,7 +3011,6 @@ private fun WalletSettingsContent(
     nwcNodeAlias: String? = null,
     nwcConnectionInfo: io.github.letdown2491.satori.repo.NwcRepository.ConnectionInfo? = null,
     nwcSupportedMethods: List<String> = emptyList(),
-    modifier: Modifier = Modifier
 ) {
     val clipboardManager = LocalClipboardManager.current
 

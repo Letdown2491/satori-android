@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONArray
@@ -38,14 +39,15 @@ class ZapPreferences(private val context: Context, pubkeyHex: String? = null) {
             if (pubkeyHex == null) return
             if (perAccount.getBoolean(KEY_MIGRATED_FROM_GLOBAL, false)) return
             if (perAccount.contains(KEY_ZAP_PRESETS)) {
-                perAccount.edit().putBoolean(KEY_MIGRATED_FROM_GLOBAL, true).apply()
+                perAccount.edit { putBoolean(KEY_MIGRATED_FROM_GLOBAL, true) }
                 return
             }
             val global = context.getSharedPreferences("zap_prefs", Context.MODE_PRIVATE)
             val globalJson = global.getString(KEY_ZAP_PRESETS, null)
-            val edit = perAccount.edit().putBoolean(KEY_MIGRATED_FROM_GLOBAL, true)
-            if (globalJson != null) edit.putString(KEY_ZAP_PRESETS, globalJson)
-            edit.apply()
+            perAccount.edit {
+                putBoolean(KEY_MIGRATED_FROM_GLOBAL, true)
+                if (globalJson != null) putString(KEY_ZAP_PRESETS, globalJson)
+            }
         }
 
         val DEFAULT_PRESETS = listOf(
@@ -84,7 +86,7 @@ class ZapPreferences(private val context: Context, pubkeyHex: String? = null) {
             if (preset.message.isNotEmpty()) obj.put("message", preset.message)
             arr.put(obj)
         }
-        prefs.edit().putString(KEY_ZAP_PRESETS, arr.toString()).apply()
+        prefs.edit { putString(KEY_ZAP_PRESETS, arr.toString()) }
     }
 
     fun addPreset(preset: ZapPreset): List<ZapPreset> {

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_search">Search</string>
@@ -194,7 +194,6 @@
     <string name="tab_favorites">Favorites</string>
     <string name="tab_relay_sets">Relay Sets</string>
     <string name="tab_combined_feed">Combined Feed</string>
-    <string name="relay_count_format">%d relays</string>
     <string name="relay_covers_format">covers %d</string>
     <string name="error_no_relay_scores">No relay scores available yet</string>
     <string name="btn_add_to_set">+Set</string>
@@ -299,7 +298,6 @@
     <string name="pow_enable_dms">Enable PoW for DMs</string>
     <string name="pow_dms_subtitle">Mine proof of work on gift wraps before sending DMs</string>
     <string name="pow_dms_difficulty">DM difficulty</string>
-    <string name="pow_bits_format">%d bits</string>
 
     <!-- Social Graph Screen -->
     <string name="social_not_computed">Social graph has not been computed yet.</string>
@@ -313,14 +311,14 @@
     <string name="poll_single_choice">Single choice</string>
     <string name="poll_multiple_choice">Multiple choice</string>
     <string name="social_compute_now">Compute Now</string>
-    <string name="social_fetching_follows">Fetching follow lists...</string>
-    <string name="social_building_graph">Building graph...</string>
-    <string name="social_computing_network">Computing network...</string>
-    <string name="social_filtering">Filtering...</string>
-    <string name="social_fetching_relays">Fetching relay lists...</string>
+    <string name="social_fetching_follows">Fetching follow lists…</string>
+    <string name="social_building_graph">Building graph…</string>
+    <string name="social_computing_network">Computing network…</string>
+    <string name="social_filtering">Filtering…</string>
+    <string name="social_fetching_relays">Fetching relay lists…</string>
     <string name="social_warning">This may take 2\u20135 minutes. Please stay on this screen until it finishes.</string>
     <string name="social_top_accounts">Top Accounts</string>
-    <string name="social_qualified_from">%1$d qualified from %2$d follows</string>
+    <string name="social_qualified_from" tools:ignore="PluralsCandidate">%1$d qualified from %2$d follows</string>
     <string name="social_recompute">Recompute</string>
     <string name="social_view_profile">View Profile</string>
     <string name="social_followed_by">followed by %d</string>
@@ -412,8 +410,6 @@
     <string name="broadcast_mining">Mining PoW (%dk)…</string>
     <string name="broadcast_cancel_mining">Cancel mining</string>
     <string name="broadcast_broadcasting">Broadcasting (%d/%d)</string>
-    <string name="broadcast_published">Published to %d relay</string>
-    <string name="broadcast_published_plural">Published to %d relays</string>
     <string name="settings_media">Media</string>
     <string name="settings_auto_load_media">Auto-load media</string>
     <string name="settings_auto_load_description">Automatically download images and videos in notes. When off, tap to load.</string>
@@ -455,14 +451,12 @@
     <string name="safety_spam_filter_description">Uses an on-device model to hide likely-bot replies in threads and notifications from people you don\'t follow. Model runs locally, no data leaves your device.</string>
     <string name="safety_wot_title">Web of Trust</string>
     <string name="safety_wot_description">Only show content from accounts within your social graph. Requires a computed social graph.</string>
-    <string name="safety_wot_ready">Social graph ready (%d qualified accounts)</string>
     <string name="safety_wot_last_computed">Last computed %s ago</string>
     <string name="safety_wot_not_computed">Social graph not computed</string>
     <string name="safety_wot_stale">Social graph is stale</string>
     <string name="safety_wot_compute_now">Compute now</string>
     <string name="safety_wot_recompute">Recompute</string>
     <string name="safety_wot_inactive">Filter is inactive until graph is computed</string>
-    <string name="thread_hidden_spam">%d hidden replies from likely spam accounts</string>
     <string name="thread_tap_to_show">Show</string>
     <string name="thread_tap_to_hide">Hide</string>
     <string name="thread_not_spam">Not spam</string>
@@ -493,7 +487,6 @@
     <string name="loading_finding_friends">Finding your friends…</string>
     <string name="loading_finding_friends_progress">Finding your friends… %d/%d</string>
     <string name="loading_discovering_network">Discovering extended network… %d/%d</string>
-    <string name="loading_expanding_relays">Connecting to %d extended relays…</string>
     <string name="loading_subscribing">Subscribing to feed…</string>
     <string name="loading_notes">Loading notes…</string>
     <string name="loading_connecting_relays">Connecting to relays…</string>
@@ -631,7 +624,7 @@
     <string name="wallet_load_more">Load more</string>
     <string name="wallet_received">Received</string>
     <string name="wallet_sent">Sent</string>
-    <string name="wallet_fee">fee: %,d sats</string>
+    <string name="wallet_fee" tools:ignore="PluralsCandidate">fee: %,d sats</string>
     <string name="wallet_not_supported">Not supported by your wallet</string>
     <string name="wallet_creating_invoice">Creating invoice…</string>
     <string name="wallet_receive_address_tab">Lightning Address</string>
@@ -748,7 +741,7 @@
     <string name="cd_remove_image">Remove image</string>
     <string name="alt_editor_explainer">A short description makes your photo accessible to screen reader users, and gives everyone context if the image doesn\'t load.</string>
     <string name="alt_editor_hint">Describe this image…</string>
-    <string name="alt_editor_chars_remaining">%1$d remaining</string>
+    <string name="alt_editor_chars_remaining" tools:ignore="PluralsCandidate">%1$d remaining</string>
     <string name="alt_editor_clear">Clear description</string>
 
     <string name="btn_undo_repost">Undo repost</string>
@@ -810,5 +803,29 @@
     <plurals name="cd_reply_count">
         <item quantity="one">Reply, %d reply</item>
         <item quantity="other">Reply, %d replies</item>
+    </plurals>
+    <plurals name="relay_count_format">
+        <item quantity="one">%d relay</item>
+        <item quantity="other">%d relays</item>
+    </plurals>
+    <plurals name="pow_bits_format">
+        <item quantity="one">%d bit</item>
+        <item quantity="other">%d bits</item>
+    </plurals>
+    <plurals name="safety_wot_ready">
+        <item quantity="one">Social graph ready (%d qualified account)</item>
+        <item quantity="other">Social graph ready (%d qualified accounts)</item>
+    </plurals>
+    <plurals name="thread_hidden_spam">
+        <item quantity="one">%d hidden reply from likely spam accounts</item>
+        <item quantity="other">%d hidden replies from likely spam accounts</item>
+    </plurals>
+    <plurals name="loading_expanding_relays">
+        <item quantity="one">Connecting to %d extended relay…</item>
+        <item quantity="other">Connecting to %d extended relays…</item>
+    </plurals>
+    <plurals name="broadcast_published">
+        <item quantity="one">Published to %d relay</item>
+        <item quantity="other">Published to %d relays</item>
     </plurals>
 </resources>

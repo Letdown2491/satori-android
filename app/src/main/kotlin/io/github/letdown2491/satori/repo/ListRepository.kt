@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import io.github.letdown2491.satori.nostr.FollowSet
@@ -100,7 +101,7 @@ class ListRepository(private val context: Context, pubkeyHex: String? = null) {
         val serializable = lists.map {
             SerializableFollowSet(it.pubkey, it.dTag, it.name, it.members.toList(), it.createdAt, it.isPrivate)
         }
-        prefs.edit().putString("follow_sets", json.encodeToString(serializable)).apply()
+        prefs.edit { putString("follow_sets", json.encodeToString(serializable)) }
     }
 
     private fun loadFromPrefs() {

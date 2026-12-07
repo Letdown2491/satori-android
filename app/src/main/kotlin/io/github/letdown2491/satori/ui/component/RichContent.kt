@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.core.net.toUri
 import android.net.Uri
 import android.util.LruCache
 import androidx.annotation.OptIn
@@ -234,7 +235,7 @@ private fun classifyByMime(mime: String): String? = when {
 
 private fun isBlossomUrl(url: String): Boolean {
     return try {
-        val uri = Uri.parse(url)
+        val uri = url.toUri()
         val path = uri.path ?: return false
         blossomPathRegex.matches(path)
     } catch (_: Exception) {
@@ -665,6 +666,7 @@ private fun LightningInvoiceCard(
 @Composable
 fun RichContent(
     content: String,
+    modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.bodyLarge,
     color: Color = MaterialTheme.colorScheme.onSurface,
     linkColor: Color = Color.Unspecified,
@@ -679,7 +681,6 @@ fun RichContent(
     noteActions: NoteActions? = null,
     authorPubkey: String? = null,
     quoteDepth: Int = 0,
-    modifier: Modifier = Modifier
 ) {
     val segments = remember(content, emojiMap, imetaMap, plainLinks) { parseContent(content.trimEnd('\n', '\r'), emojiMap, imetaMap, trimBlankLines = !plainLinks) }
     // Click handlers are read through updated-state refs so the memoized
@@ -2322,7 +2323,7 @@ internal fun InlineVideoPlayerWithFullscreen(meta: MediaMeta, onFullScreen: (pos
         if (!playerWanted) return@DisposableEffect onDispose {}
         val player = (PipController.reclaimPlayer(url)
             ?: HttpClientFactory.createExoPlayer(context).apply {
-                setMediaItem(MediaItem.fromUri(Uri.parse(url)))
+                setMediaItem(MediaItem.fromUri(url.toUri()))
                 prepare()
                 volume = if (globalMuted.value) 0f else 1f
                 playWhenReady = false
@@ -2677,7 +2678,7 @@ private fun InlineVideoPlayer(url: String, modifier: Modifier = Modifier) {
         if (!playerWanted) return@DisposableEffect onDispose {}
         val player = (PipController.reclaimPlayer(url)
             ?: HttpClientFactory.createExoPlayer(context).apply {
-                setMediaItem(MediaItem.fromUri(Uri.parse(url)))
+                setMediaItem(MediaItem.fromUri(url.toUri()))
                 prepare()
                 volume = if (globalMuted.value) 0f else 1f
                 playWhenReady = false
@@ -3127,7 +3128,7 @@ private fun LinkPreview(url: String) {
                     } ?: run {
                         // Fall back to domain
                         val host = try {
-                            Uri.parse(url).host?.removePrefix("www.")?.uppercase() ?: ""
+                            url.toUri().host?.removePrefix("www.")?.uppercase() ?: ""
                         } catch (_: Exception) { "" }
                         if (host.isNotEmpty()) {
                             Text(

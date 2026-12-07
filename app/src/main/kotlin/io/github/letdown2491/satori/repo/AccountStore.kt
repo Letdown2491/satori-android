@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.SharedPreferences
 import io.github.letdown2491.satori.nostr.BunkerConnection
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,7 +70,7 @@ class AccountStore(private val prefs: SharedPreferences) {
     fun updateBunkerRelays(pubkeyHex: String, connection: BunkerConnection, relays: List<String>) {
         val saved = bunker(pubkeyHex)
         if (saved?.clientKey != connection.clientKey) return
-        prefs.edit().putString("bunker_$pubkeyHex", json.encodeToString(saved.copy(relays = relays))).apply()
+        prefs.edit { putString("bunker_$pubkeyHex", json.encodeToString(saved.copy(relays = relays))) }
     }
 
     private fun save(
@@ -80,13 +81,13 @@ class AccountStore(private val prefs: SharedPreferences) {
     ) {
         val pubkey = account.pubkeyHex
         val updated = load().filterNot { it.pubkeyHex == pubkey } + account
-        prefs.edit()
-            .putString("accounts", json.encodeToString(updated))
-            .putOrRemove("privkey_$pubkey", privkeyHex)
-            .putOrRemove("signer_package_$pubkey", signerPackage)
-            .putOrRemove("bunker_$pubkey", bunker?.let { json.encodeToString(it) })
-            .setActive(account, privkeyHex, signerPackage)
-            .apply()
+        prefs.edit {
+            putString("accounts", json.encodeToString(updated))
+            putOrRemove("privkey_$pubkey", privkeyHex)
+            putOrRemove("signer_package_$pubkey", signerPackage)
+            putOrRemove("bunker_$pubkey", bunker?.let { json.encodeToString(it) })
+            setActive(account, privkeyHex, signerPackage)
+        }
         _accounts.value = updated
     }
 
@@ -96,19 +97,19 @@ class AccountStore(private val prefs: SharedPreferences) {
             .takeIf { account.signingMode == SigningMode.LOCAL }
         val signer = prefs.getString("signer_package_$pubkeyHex", null)
             .takeIf { account.signingMode == SigningMode.REMOTE }
-        prefs.edit().setActive(account, privkey, signer).apply()
+        prefs.edit { setActive(account, privkey, signer) }
     }
 
     /** Removes one account and its key. Other accounts aren't changed. */
     fun remove(pubkeyHex: String) {
         val updated = load().filterNot { it.pubkeyHex == pubkeyHex }
-        val editor = prefs.edit()
-            .putString("accounts", json.encodeToString(updated))
-            .remove("privkey_$pubkeyHex")
-            .remove("signer_package_$pubkeyHex")
-            .remove("bunker_$pubkeyHex")
-        if (activePubkey == pubkeyHex) ACTIVE_KEYS.forEach { editor.remove(it) }
-        editor.apply()
+        prefs.edit {
+            putString("accounts", json.encodeToString(updated))
+            remove("privkey_$pubkeyHex")
+            remove("signer_package_$pubkeyHex")
+            remove("bunker_$pubkeyHex")
+            if (activePubkey == pubkeyHex) ACTIVE_KEYS.forEach { remove(it) }
+        }
         _accounts.value = updated
     }
 
@@ -131,7 +132,7 @@ class AccountStore(private val prefs: SharedPreferences) {
     }
 
     private fun saveList(accounts: List<AccountInfo>) {
-        prefs.edit().putString("accounts", json.encodeToString(accounts)).apply()
+        prefs.edit { putString("accounts", json.encodeToString(accounts)) }
         _accounts.value = accounts
     }
 

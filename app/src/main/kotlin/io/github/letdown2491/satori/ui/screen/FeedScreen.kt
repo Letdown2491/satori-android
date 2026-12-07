@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.outlined.Check
@@ -210,7 +212,7 @@ fun FeedScreen(
     val anonMode by viewModel.anonMode.collectAsState()
     val listState = rememberLazyListState()
 
-    var handledScrollTrigger by rememberSaveable { mutableStateOf(scrollToTopTrigger) }
+    var handledScrollTrigger by rememberSaveable { mutableIntStateOf(scrollToTopTrigger) }
     LaunchedEffect(scrollToTopTrigger) {
         if (scrollToTopTrigger != handledScrollTrigger) {
             handledScrollTrigger = scrollToTopTrigger
@@ -1786,7 +1788,7 @@ private fun RelayPickerDialog(
                                         modifier = Modifier.weight(1f)
                                     )
                                     Text(
-                                        stringResource(R.string.relay_count_format, relaySet.relays.size),
+                                        pluralStringResource(R.plurals.relay_count_format, relaySet.relays.size, relaySet.relays.size),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -2803,9 +2805,9 @@ private fun RelayFeedEmptyState(
 @Composable
 fun BroadcastStatusBar(
     broadcastState: BroadcastState?,
+    modifier: Modifier = Modifier,
     powStatus: PowStatus = PowStatus.Idle,
     onCancelMining: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
 ) {
     val showPow = powStatus !is PowStatus.Idle
     val showBroadcast = broadcastState != null && !showPow
@@ -2882,8 +2884,7 @@ fun BroadcastStatusBar(
                             text = if (state.accepted < state.sent) {
                                 stringResource(R.string.broadcast_broadcasting, state.accepted, state.sent)
                             } else {
-                                if (state.accepted != 1) stringResource(R.string.broadcast_published_plural, state.accepted)
-                                else stringResource(R.string.broadcast_published, state.accepted)
+                                pluralStringResource(R.plurals.broadcast_published, state.accepted, state.accepted)
                             },
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

@@ -175,7 +175,6 @@
     <string name="tab_favorites">Favoritos</string>
     <string name="tab_relay_sets">Conjuntos de Relays</string>
     <string name="tab_combined_feed">Feed Combinado</string>
-    <string name="relay_count_format">%d relays</string>
     <string name="relay_covers_format">cubre %d</string>
     <string name="error_no_relay_scores">Aún no hay puntuaciones de relays disponibles</string>
     <string name="btn_add_to_set">+Set</string>
@@ -259,7 +258,6 @@
     <string name="pow_enable_dms">Habilitar PoW para DMs</string>
     <string name="pow_dms_subtitle">Minar proof of work en gift wraps antes de enviar DMs</string>
     <string name="pow_dms_difficulty">Dificultad de DM</string>
-    <string name="pow_bits_format">%d bits</string>
 
     <!-- Social Graph Screen -->
     <string name="social_not_computed">El grafo social aún no se ha calculado.</string>
@@ -273,11 +271,11 @@
     <string name="poll_single_choice">Opción única</string>
     <string name="poll_multiple_choice">Opciones múltiples</string>
     <string name="social_compute_now">Calcular Ahora</string>
-    <string name="social_fetching_follows">Obteniendo listas de follows...</string>
-    <string name="social_building_graph">Construyendo grafo...</string>
-    <string name="social_computing_network">Calculando red...</string>
-    <string name="social_filtering">Filtrando...</string>
-    <string name="social_fetching_relays">Obteniendo listas de relays...</string>
+    <string name="social_fetching_follows">Obteniendo listas de follows…</string>
+    <string name="social_building_graph">Construyendo grafo…</string>
+    <string name="social_computing_network">Calculando red…</string>
+    <string name="social_filtering">Filtrando…</string>
+    <string name="social_fetching_relays">Obteniendo listas de relays…</string>
     <string name="social_warning">Esto puede tomar 2\u20135 minutos. Por favor mantente en esta pantalla hasta que termine.</string>
     <string name="social_top_accounts">Cuentas Principales</string>
     <string name="social_qualified_from">%1$d cualificados de %2$d follows</string>
@@ -365,8 +363,6 @@
     <string name="broadcast_mining">Minería PoW (%dk)…</string>
     <string name="broadcast_cancel_mining">Cancelar minería</string>
     <string name="broadcast_broadcasting">Broadcasting (%d/%d)</string>
-    <string name="broadcast_published">Publicado en %d relay</string>
-    <string name="broadcast_published_plural">Publicado en %d relays</string>
     <string name="settings_media">Medios</string>
     <string name="settings_auto_load_media">Cargar medios automáticamente</string>
     <string name="settings_auto_load_description">Descargar automáticamente imágenes y videos en notas. Cuando está desactivado, toca para cargar.</string>
@@ -396,7 +392,6 @@
     <string name="loading_finding_friends">Buscando tus amigos…</string>
     <string name="loading_finding_friends_progress">Buscando tus amigos… %d/%d</string>
     <string name="loading_discovering_network">Descubriendo red extendida… %d/%d</string>
-    <string name="loading_expanding_relays">Conectando a %d relays extendidos…</string>
     <string name="loading_subscribing">Suscribiendo al feed…</string>
     <string name="loading_notes">Cargando notas…</string>
     <string name="loading_connecting_relays">Conectando a relays…</string>
@@ -623,14 +618,12 @@
     <string name="safety_spam_filter_description">Usa un modelo en tu dispositivo para ocultar, en hilos y notificaciones, respuestas que probablemente sean de bots y vengan de personas que no sigues. El modelo se ejecuta localmente y ningún dato sale de tu dispositivo.</string>
     <string name="safety_wot_title">Red de confianza</string>
     <string name="safety_wot_description">Muestra solo contenido de cuentas de tu grafo social. Primero hay que calcular el grafo social.</string>
-    <string name="safety_wot_ready">Grafo social listo (%d cuentas aptas)</string>
     <string name="safety_wot_last_computed">Último cálculo hace %s</string>
     <string name="safety_wot_not_computed">Grafo social no calculado</string>
     <string name="safety_wot_stale">El grafo social está desactualizado</string>
     <string name="safety_wot_compute_now">Calcular ahora</string>
     <string name="safety_wot_recompute">Volver a calcular</string>
     <string name="safety_wot_inactive">El filtro estará inactivo hasta que se calcule el grafo</string>
-    <string name="thread_hidden_spam">%d respuestas ocultas de cuentas que probablemente son spam</string>
     <string name="thread_tap_to_show">Mostrar</string>
     <string name="thread_tap_to_hide">Ocultar</string>
     <string name="thread_not_spam">No es spam</string>
@@ -786,5 +779,35 @@
         <item quantity="one">Responder, %d respuesta</item>
         <item quantity="many">Responder, %d respuestas</item>
         <item quantity="other">Responder, %d respuestas</item>
+    </plurals>
+    <plurals name="relay_count_format">
+        <item quantity="one">%d relay</item>
+        <item quantity="many">%d relays</item>
+        <item quantity="other">%d relays</item>
+    </plurals>
+    <plurals name="pow_bits_format">
+        <item quantity="one">%d bit</item>
+        <item quantity="many">%d bits</item>
+        <item quantity="other">%d bits</item>
+    </plurals>
+    <plurals name="safety_wot_ready">
+        <item quantity="one">Grafo social listo (%d cuenta apta)</item>
+        <item quantity="many">Grafo social listo (%d cuentas aptas)</item>
+        <item quantity="other">Grafo social listo (%d cuentas aptas)</item>
+    </plurals>
+    <plurals name="thread_hidden_spam">
+        <item quantity="one">%d respuesta oculta de cuentas que probablemente son spam</item>
+        <item quantity="many">%d respuestas ocultas de cuentas que probablemente son spam</item>
+        <item quantity="other">%d respuestas ocultas de cuentas que probablemente son spam</item>
+    </plurals>
+    <plurals name="loading_expanding_relays">
+        <item quantity="one">Conectando a %d relay extendido…</item>
+        <item quantity="many">Conectando a %d relays extendidos…</item>
+        <item quantity="other">Conectando a %d relays extendidos…</item>
+    </plurals>
+    <plurals name="broadcast_published">
+        <item quantity="one">Publicado en %d relay</item>
+        <item quantity="many">Publicado en %d relays</item>
+        <item quantity="other">Publicado en %d relays</item>
     </plurals>
 </resources>

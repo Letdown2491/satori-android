@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.util.Log
 import androidx.security.crypto.EncryptedSharedPreferences
@@ -69,13 +70,13 @@ class NwcRepository(private val context: Context, private val relayPool: RelayPo
     override fun hasConnection(): Boolean = encPrefs.getString("nwc_uri", null) != null
 
     fun saveConnectionString(uri: String) {
-        encPrefs.edit().putString("nwc_uri", uri).apply()
+        encPrefs.edit { putString("nwc_uri", uri) }
     }
 
     fun getConnectionString(): String? = encPrefs.getString("nwc_uri", null)
 
     fun clearConnection() {
-        encPrefs.edit().remove("nwc_uri").apply()
+        encPrefs.edit { remove("nwc_uri") }
         _balance.value = null
         _isConnected.value = false
         _isReady.value = false

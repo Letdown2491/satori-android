@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -134,7 +136,7 @@ fun LoadingScreen(
         (initLoadingState is InitLoadingState.Done && stickyPicture != null && cachedProfile != null)
 
     // Rotating status text for warm start
-    var warmMessageIndex by remember { mutableStateOf(0) }
+    var warmMessageIndex by remember { mutableIntStateOf(0) }
     if (isWarmStart) {
         LaunchedEffect(Unit) {
             while (true) {
@@ -244,7 +246,11 @@ fun LoadingScreen(
                             label = "status"
                         ) { (resId, formatArgs) ->
                             Text(
-                                text = stringResource(resId, *formatArgs),
+                                text = if (resId == R.plurals.loading_expanding_relays) {
+                                    pluralStringResource(resId, formatArgs[0] as Int, *formatArgs)
+                                } else {
+                                    stringResource(resId, *formatArgs)
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -285,7 +291,7 @@ internal fun initLoadingText(state: InitLoadingState): Pair<Int, Array<Any>> {
             else R.string.loading_finding_friends to emptyArray()
         }
         is InitLoadingState.DiscoveringNetwork -> R.string.loading_discovering_network to arrayOf(state.fetched, state.total)
-        is InitLoadingState.ExpandingRelays -> R.string.loading_expanding_relays to arrayOf(state.relayCount)
+        is InitLoadingState.ExpandingRelays -> R.plurals.loading_expanding_relays to arrayOf(state.relayCount)
         is InitLoadingState.WarmLoading -> 0 to emptyArray()
         is InitLoadingState.Subscribing -> R.string.loading_subscribing to emptyArray()
         is InitLoadingState.Done -> R.string.loading_notes to emptyArray()

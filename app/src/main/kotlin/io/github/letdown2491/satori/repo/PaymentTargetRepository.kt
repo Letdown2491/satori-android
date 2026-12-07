@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.LruCache
@@ -52,16 +53,16 @@ class PaymentTargetRepository(context: Context) {
     fun clear() {
         cache.evictAll()
         timestamps.evictAll()
-        prefs.edit().clear().apply()
+        prefs.edit { clear() }
         _version.value++
     }
 
     private fun saveToPrefs(pubkey: String, targets: List<NipA3.PaymentTarget>, timestamp: Long) {
         val serializable = targets.map { SerializableTarget(it.type, it.authority) }
-        prefs.edit()
-            .putString("pt_$pubkey", json.encodeToString(serializable))
-            .putLong("pt_ts_$pubkey", timestamp)
-            .apply()
+        prefs.edit {
+            putString("pt_$pubkey", json.encodeToString(serializable))
+            putLong("pt_ts_$pubkey", timestamp)
+        }
     }
 
     private fun loadFromPrefs() {

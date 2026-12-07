@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import io.github.letdown2491.satori.nostr.NostrEvent
@@ -58,7 +59,7 @@ class DeletedEventsRepository(
     fun clear(clearPersisted: Boolean = false) {
         deletedIds = HashSet()
         deletedAddresses = HashSet()
-        if (clearPersisted) prefs.edit().clear().apply()
+        if (clearPersisted) prefs.edit { clear() }
     }
 
     /** Opens another account's list. The current account's saved list is kept. */
@@ -69,15 +70,11 @@ class DeletedEventsRepository(
     }
 
     private fun saveIdsToPrefs() {
-        prefs.edit()
-            .putStringSet("deleted_event_ids", deletedIds.toSet())
-            .apply()
+        prefs.edit { putStringSet("deleted_event_ids", deletedIds.toSet()) }
     }
 
     private fun saveAddressesToPrefs() {
-        prefs.edit()
-            .putStringSet("deleted_event_addresses", deletedAddresses.toSet())
-            .apply()
+        prefs.edit { putStringSet("deleted_event_addresses", deletedAddresses.toSet()) }
     }
 
     private fun loadFromPrefs() {

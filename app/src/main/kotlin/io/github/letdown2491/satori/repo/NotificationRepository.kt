@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.LruCache
@@ -134,7 +135,7 @@ class NotificationRepository(
             seenEvents.put(event.id, true)
             if (event.created_at > latestNotifTs) {
                 latestNotifTs = event.created_at
-                prefs.edit().putLong(KEY_LATEST_NOTIF_TS, event.created_at).apply()
+                prefs.edit { putLong(KEY_LATEST_NOTIF_TS, event.created_at) }
             }
 
             val key = "reply:${event.id}"
@@ -163,7 +164,7 @@ class NotificationRepository(
             if (event.created_at > lastReadTimestamp) {
                 if (isViewing) {
                     lastReadTimestamp = event.created_at
-                    prefs.edit().putLong(KEY_LAST_READ, event.created_at).apply()
+                    prefs.edit { putLong(KEY_LAST_READ, event.created_at) }
                 } else {
                     _hasUnread.value = true
                 }
@@ -273,7 +274,7 @@ class NotificationRepository(
             seenEvents.put(event.id, true)
             if (event.created_at > latestNotifTs) {
                 latestNotifTs = event.created_at
-                prefs.edit().putLong(KEY_LATEST_NOTIF_TS, event.created_at).apply()
+                prefs.edit { putLong(KEY_LATEST_NOTIF_TS, event.created_at) }
             }
 
             val threadRoot = resolveThreadRoot(event)
@@ -313,7 +314,7 @@ class NotificationRepository(
             if (event.created_at > lastReadTimestamp) {
                 if (isViewing) {
                     lastReadTimestamp = event.created_at
-                    prefs.edit().putLong(KEY_LAST_READ, event.created_at).apply()
+                    prefs.edit { putLong(KEY_LAST_READ, event.created_at) }
                 } else {
                     _hasUnread.value = true
                 }
@@ -340,7 +341,7 @@ class NotificationRepository(
         val latestTimestamp = _notifications.value.firstOrNull()?.latestTimestamp ?: return
         if (latestTimestamp > lastReadTimestamp) {
             lastReadTimestamp = latestTimestamp
-            prefs.edit().putLong(KEY_LAST_READ, latestTimestamp).apply()
+            prefs.edit { putLong(KEY_LAST_READ, latestTimestamp) }
         }
     }
 
@@ -359,7 +360,7 @@ class NotificationRepository(
             soundEligibleAfter = System.currentTimeMillis() / 1000
             myOwnEventIds = emptySet()
             if (clearPersisted) {
-                prefs.edit().clear().apply()
+                prefs.edit { clear() }
                 lastReadTimestamp = 0L
                 latestNotifTs = 0L
             }

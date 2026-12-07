@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import io.github.letdown2491.satori.nostr.Nip51
@@ -47,10 +48,10 @@ class PinRepository(private val context: Context, pubkeyHex: String? = null) {
     }
 
     private fun saveToPrefs() {
-        prefs.edit()
-            .putStringSet("pinned_ids", idSet.toSet())
-            .putLong("pin_updated", lastUpdated)
-            .apply()
+        prefs.edit {
+            putStringSet("pinned_ids", idSet.toSet())
+            putLong("pin_updated", lastUpdated)
+        }
     }
 
     private fun loadFromPrefs() {

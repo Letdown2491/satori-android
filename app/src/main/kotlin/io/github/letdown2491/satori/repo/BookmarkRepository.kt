@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import io.github.letdown2491.satori.nostr.Nip51
@@ -56,12 +57,12 @@ class BookmarkRepository(private val context: Context, pubkeyHex: String? = null
     }
 
     private fun saveToPrefs() {
-        prefs.edit()
-            .putStringSet("bookmark_ids", idSet.toSet())
-            .putStringSet("bookmark_coords", coordinateSet.toSet())
-            .putStringSet("bookmark_hashtags", hashtagSet.toSet())
-            .putLong("bookmark_updated", lastUpdated)
-            .apply()
+        prefs.edit {
+            putStringSet("bookmark_ids", idSet.toSet())
+            putStringSet("bookmark_coords", coordinateSet.toSet())
+            putStringSet("bookmark_hashtags", hashtagSet.toSet())
+            putLong("bookmark_updated", lastUpdated)
+        }
     }
 
     private fun loadFromPrefs() {

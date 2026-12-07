@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- "npub1" is how every Nostr public key starts, and "usuario@dominio.com" is an example
+         address, where accents aren't allowed. -->
+    <issue id="Typos">
+        <ignore regexp="npub1|usuario" />
+    </issue>
+    <!-- The app ships for arm64 only, which ARM Chromebooks run. -->
+    <issue id="ChromeOsAbiSupport" severity="ignore" />
+</lint>

@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -82,7 +83,7 @@ class RelayListRepository internal constructor(private val prefs: SharedPreferen
 
     /** Record that a full relay-list network fetch just completed. */
     fun markSyncComplete() {
-        prefs.edit().putLong(SYNC_TIME_KEY, System.currentTimeMillis()).apply()
+        prefs.edit { putLong(SYNC_TIME_KEY, System.currentTimeMillis()) }
     }
 
     /** Account switches evict decoded values, not the shared public relay directory. */
@@ -92,7 +93,7 @@ class RelayListRepository internal constructor(private val prefs: SharedPreferen
         cache.clearMemory()
         dmRelayCache.clearMemory()
         // Sync freshness describes the previous account's follow set, unlike relay metadata.
-        prefs.edit().remove(SYNC_TIME_KEY).apply()
+        prefs.edit { remove(SYNC_TIME_KEY) }
     }
 
     suspend fun flush() {

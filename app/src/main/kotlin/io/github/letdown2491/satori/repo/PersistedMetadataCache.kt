@@ -25,6 +25,8 @@ internal class PersistedMetadataCache<T>(
     private val writer = BatchWriter<Unit>(onFailure = onFailure) {
         val snapshot = synchronized(lock) { dirty.toMap() }
         if (snapshot.isNotEmpty()) {
+            // Not the edit {} helper: commit() reports whether the write succeeded.
+            @android.annotation.SuppressLint("UseKtx")
             val editor = prefs.edit()
             for ((key, record) in snapshot) {
                 editor.putString("$prefix$key", encode(record.value))

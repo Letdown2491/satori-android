@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import io.github.letdown2491.satori.nostr.BookmarkSet
@@ -88,7 +89,7 @@ class BookmarkSetRepository(private val context: Context, pubkeyHex: String? = n
                 it.createdAt, it.isPrivate
             )
         }
-        prefs.edit().putString("bookmark_sets", json.encodeToString(serializable)).apply()
+        prefs.edit { putString("bookmark_sets", json.encodeToString(serializable)) }
     }
 
     private fun loadFromPrefs() {

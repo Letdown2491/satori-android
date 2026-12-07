@@ -87,7 +87,7 @@ data class NostrEvent(
                 append('"')
                 append(']')
             }
-            val digest = sha256Local.get().apply { reset() }
+            val digest = checkNotNull(sha256Local.get()).apply { reset() }
             return digest.digest(serialized.toByteArray(Charsets.UTF_8)).toHex()
         }
 
