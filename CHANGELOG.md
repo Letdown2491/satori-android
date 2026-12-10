@@ -2,6 +2,19 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
+## [1.6.1] - 2026-12-10
+
+Satori now recognizes Scruple payment targets, and checks payment addresses more carefully.
+
+### Added
+- Scruple (XSL) is now one of the payment target types you can pick, with its own icon. Satori checks Scruple addresses for typos, and scanning a Scruple address QR code picks the type for you. "Open in wallet" isn't offered yet, because no Android wallet handles Scruple links, but the QR code and Copy work.
+
+### Fixed
+- Satori no longer lets you publish a Bitcoin, silent payments or Scruple address from a test network, since those can't receive real coins.
+- A Lightning payment target with the same address as your zap address no longer shows twice on your profile.
+- Lightning no longer shows the ticker "LBTC", which belongs to Liquid Bitcoin.
+- Bitcoin addresses scanned from an uppercase QR code are now saved in lowercase, as wallets show them.
+
 ## [1.6.0] - 2026-12-06
 
 Satori for Android now looks and reads like Satori for desktop, shows reply counts, asks about Tor during setup, and runs on updated libraries.
