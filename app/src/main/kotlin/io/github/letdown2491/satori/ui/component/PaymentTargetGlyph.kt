@@ -36,6 +36,8 @@ fun paymentTargetIcon(type: String): Int? = when (type) {
     "litecoin" -> R.drawable.ic_pt_litecoin
     "monero" -> R.drawable.ic_pt_monero
     "nano" -> R.drawable.ic_pt_nano
+    // Scruple's own mark (scruple-money/scruple, MIT).
+    "scruple" -> R.drawable.ic_pt_scruple
     "solana" -> R.drawable.ic_pt_solana
     "zcash" -> R.drawable.ic_pt_zcash
     // Lightning reuses the in-repo bolt so it matches zap affordances elsewhere.

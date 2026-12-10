@@ -18,14 +18,15 @@ object NipA3 {
     data class TargetStyle(val displayName: String, val ticker: String?)
 
     /**
-     * Types the UI styles and offers as quick-pick chips. The first group is the
-     * NIP-A3 "Commonly Used Tags" list; the second is our own additions, which the
-     * spec allows since unrecognized types stay valid and fall back to payto://.
+     * Types the UI styles and offers as quick-pick chips, in menu order: the Bitcoin
+     * family, other coins roughly by size, then payment apps A to Z. It mixes the
+     * NIP-A3 "Commonly Used Tags" with our own additions, which the spec allows
+     * since unrecognized types stay valid and fall back to payto://.
      * Display names and tickers are ours — the spec prescribes no stylization.
      * Visual marks live in PaymentTargetGlyph, not here (protocol layer stays UI-free).
      */
     val RECOGNIZED: Map<String, TargetStyle> = mapOf(
-        "lightning" to TargetStyle("Lightning", "LBTC"),
+        "lightning" to TargetStyle("Lightning", null),
         "bitcoin" to TargetStyle("Bitcoin", "BTC"),
         "bip352" to TargetStyle("Silent Payments", null),
         "bip353" to TargetStyle("DNS Address", null),
@@ -37,6 +38,7 @@ object NipA3 {
         "bitcoincash" to TargetStyle("Bitcoin Cash", "BCH"),
         "dash" to TargetStyle("Dash", "DASH"),
         "nano" to TargetStyle("Nano", "XNO"),
+        "scruple" to TargetStyle("Scruple", "XSL"),
         "cashme" to TargetStyle("Cash App", null),
         "paypal" to TargetStyle("PayPal", null),
         "revolut" to TargetStyle("Revolut", null),
@@ -45,7 +47,10 @@ object NipA3 {
 
     private val TYPE_REGEX = Regex("^[a-z0-9-]+$")
 
-    /** Types with a widely supported native Android URI scheme; preferred over payto://. */
+    /**
+     * Types with a widely supported native Android URI scheme; preferred over payto://.
+     * Scruple is left out until an Android wallet registers `scruple:`.
+     */
     private val NATIVE_SCHEMES = mapOf(
         "bitcoin" to "bitcoin:",
         "bitcoincash" to "bitcoincash:",
@@ -149,6 +154,83 @@ object NipA3 {
     }
 
     /**
+     * True for Bitcoin test network addresses, which can't receive real BTC:
+     * bech32 `tb1`/`bcrt1`, silent payments `tsp1`, and base58 addresses that
+     * start with m, n or 2.
+     */
+    fun isBitcoinTestnetAddress(authority: String): Boolean {
+        val a = authority.trim()
+        val lower = a.lowercase()
+        if (lower.startsWith("tb1") || lower.startsWith("bcrt1") || lower.startsWith("tsp1")) return true
+        return a.length in 26..35 && a.first() in "mn2" && a.all { it in BASE58_CHARSET }
+    }
+
+    private const val BASE58_CHARSET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+    /**
+     * Wallets often put bech32 addresses in capitals because uppercase makes a
+     * smaller QR code. Bech32 ignores case, so store them lowercase like wallets
+     * show them. Other addresses keep their case, since base58 depends on it.
+     */
+    private fun lowercaseBech32(authority: String): String {
+        if (authority.any { it.isLowerCase() }) return authority
+        val lower = authority.lowercase()
+        val bech32 = listOf("bc1", "tb1", "bcrt1", "sp1", "tsp1").any { lower.startsWith(it) }
+        return if (bech32) lower else authority
+    }
+
+    enum class ScrupleNetwork { MAINNET, TESTNET, DEVNET }
+
+    private val SCRUPLE_LEGACY_REGEX = Regex("^xsl[12]:[0-9a-fA-F]{64}$")
+
+    private fun bech32Polymod(values: IntArray): Int {
+        val gen = intArrayOf(0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3)
+        var chk = 1
+        for (v in values) {
+            val top = chk ushr 25
+            chk = ((chk and 0x1ffffff) shl 5) xor v
+            for (i in 0 until 5) if (((top ushr i) and 1) != 0) chk = chk xor gen[i]
+        }
+        return chk
+    }
+
+    private fun isBech32mChecksumValid(hrp: String, data: IntArray): Boolean {
+        val expanded = hrp.map { it.code ushr 5 } + 0 + hrp.map { it.code and 31 }
+        return bech32Polymod((expanded + data.toList()).toIntArray()) == 0x2bc830a3
+    }
+
+    /**
+     * The network of a Scruple address, or null when it isn't one. Bech32m
+     * addresses carry a version (1 or 2), a 32-byte hash and a checksum, so a
+     * typo is caught here. The legacy `xsl1:<hex>` and `xsl2:<hex>` forms name
+     * no network and are only used on mainnet.
+     */
+    fun scrupleNetwork(address: String): ScrupleNetwork? {
+        val a = address.trim()
+        if (SCRUPLE_LEGACY_REGEX.matches(a)) return ScrupleNetwork.MAINNET
+        if (a.any { it.isLowerCase() } && a.any { it.isUpperCase() }) return null
+        val lower = a.lowercase()
+        val sep = lower.lastIndexOf('1')
+        if (sep < 0) return null
+        val network = when (lower.substring(0, sep)) {
+            "xsl" -> ScrupleNetwork.MAINNET
+            "txsl" -> ScrupleNetwork.TESTNET
+            "dxsl" -> ScrupleNetwork.DEVNET
+            else -> return null
+        }
+        val dataPart = lower.substring(sep + 1)
+        // Version, 52 words of hash, 6 of checksum.
+        if (dataPart.length != 59) return null
+        val values = IntArray(dataPart.length) { BECH32_CHARSET.indexOf(dataPart[it]) }
+        if (values.any { it < 0 }) return null
+        if (values[0] != 1 && values[0] != 2) return null
+        if (!isBech32mChecksumValid(lower.substring(0, sep), values)) return null
+        // 52 words carry 260 bits for a 256-bit hash; the last 4 must be zero padding.
+        if ((values[52] and 0x0f) != 0) return null
+        return network
+    }
+
+    /**
      * BOLT11 invoices expire and LNURL is a callback, not an address, so neither
      * belongs in a replaceable target list. A BIP-21 unified QR carries an invoice
      * alongside the on-chain address, which makes this easy to scan by accident.
@@ -174,6 +256,15 @@ object NipA3 {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return ScanResult(null, "")
 
+        // A Scruple address, checked first because the legacy xsl1:<hex> form
+        // would otherwise read as an "xsl1" URI scheme. Bech32m QR codes are often
+        // uppercase, so those are stored lowercase like the wallet shows them.
+        val scrupleCandidate = trimmed.substringBefore('?')
+        if (scrupleNetwork(scrupleCandidate) != null) {
+            val address = if (':' in scrupleCandidate) scrupleCandidate else scrupleCandidate.lowercase()
+            return ScanResult("scruple", address)
+        }
+
         // payto://<type>/<address>
         val paytoPrefix = "payto://"
         if (trimmed.regionMatches(0, paytoPrefix, 0, paytoPrefix.length, ignoreCase = true)) {
@@ -182,7 +273,8 @@ object NipA3 {
             val authority = rest.substringAfter('/', "").let {
                 try { java.net.URLDecoder.decode(it, "UTF-8") } catch (_: Exception) { it }
             }
-            return ScanResult(refineType(type, authority), authority)
+            val address = lowercaseBech32(authority)
+            return ScanResult(refineType(type, address), address)
         }
 
         val match = SCHEME_REGEX.find(trimmed)
@@ -195,12 +287,13 @@ object NipA3 {
                 .substringBefore('#')
             if (scheme in NON_PAYMENT_SCHEMES) return ScanResult(null, trimmed)
             val type = SCHEME_TO_TYPE[scheme] ?: normalizeType(scheme)
-            return ScanResult(refineType(type, body), body)
+            val address = lowercaseBech32(body)
+            return ScanResult(refineType(type, address), address)
         }
 
         // Bare address — the caller keeps whichever type is already selected,
         // unless the address shape itself identifies a Bitcoin format.
-        val bare = trimmed.substringBefore('?')
+        val bare = lowercaseBech32(trimmed.substringBefore('?'))
         return ScanResult(refineType(null, bare), bare)
     }
 }

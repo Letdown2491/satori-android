@@ -325,6 +325,26 @@ class WalletViewModel(
                 "Enter a Lightning address like you@example.com. Invoices and LNURLs expire or can't be reused."
             return false
         }
+        if ((type == "bitcoin" || type == "bip352") && NipA3.isBitcoinTestnetAddress(trimmedAuthority)) {
+            _paymentTargetsError.value =
+                "That's a Bitcoin testnet address, which can't receive real BTC. Use a mainnet address."
+            return false
+        }
+        if (type == "scruple") {
+            when (NipA3.scrupleNetwork(trimmedAuthority)) {
+                NipA3.ScrupleNetwork.MAINNET -> Unit
+                NipA3.ScrupleNetwork.TESTNET, NipA3.ScrupleNetwork.DEVNET -> {
+                    _paymentTargetsError.value =
+                        "That's a testnet or devnet address, which can't receive real XSL. Use a mainnet address starting with xsl1."
+                    return false
+                }
+                null -> {
+                    _paymentTargetsError.value =
+                        "Enter a Scruple address starting with xsl1. Check it for typos."
+                    return false
+                }
+            }
+        }
         // One address per type: replacing an address means removing the existing
         // entry first, so a stale address can never linger alongside its successor.
         if (_paymentTargets.value.any { it.type == type }) {

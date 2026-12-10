@@ -1395,8 +1395,13 @@ private fun ProfileHeader(
         val (lightningTargets, gridTargets) = visibleTargets.partition {
             it.type.equals("lightning", ignoreCase = true)
         }
+        // The lud16 row above already shows this address, so don't show it twice.
+        val zapAddress = profile?.lud16?.trim()
+        val extraLightningTargets = lightningTargets.filterNot {
+            zapAddress != null && it.authority.trim().equals(zapAddress, ignoreCase = true)
+        }
 
-        lightningTargets.forEach { target ->
+        extraLightningTargets.forEach { target ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
