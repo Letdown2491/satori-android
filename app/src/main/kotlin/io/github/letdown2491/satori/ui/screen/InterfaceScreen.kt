@@ -317,7 +317,7 @@ fun InterfaceScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Tap to customize",
+                                text = stringResource(R.string.appearance_tap_customize),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -629,7 +629,7 @@ fun InterfaceScreen(
                                 count = InterfacePreferences.postUndoTimerOptions.size
                             )
                         ) {
-                            Text("${secs}s")
+                            Text(stringResource(R.string.appearance_seconds, secs))
                         }
                     }
                 }
@@ -676,12 +676,12 @@ fun InterfaceScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Zap icon", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.appearance_zap_icon), style = MaterialTheme.typography.bodyMedium)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(
                         Icons.Outlined.CurrencyBitcoin,
-                        contentDescription = "Bitcoin symbol",
+                        contentDescription = stringResource(R.string.cd_bitcoin_symbol),
                         tint = if (!zapBoltIcon) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         modifier = Modifier
@@ -693,7 +693,7 @@ fun InterfaceScreen(
                     )
                     Icon(
                         painter = painterResource(R.drawable.ic_bolt),
-                        contentDescription = "Lightning bolt",
+                        contentDescription = stringResource(R.string.cd_lightning_bolt),
                         tint = if (zapBoltIcon) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         modifier = Modifier

@@ -951,4 +951,47 @@
     <plurals name="notif_zaps_total">
         <item quantity="other">%1$d 件のZap · 合計 %2$s sats</item>
     </plurals>
+    <string name="zap_presets">プリセット</string>
+    <string name="cd_copy_ln_address">Lightningアドレスをコピー</string>
+    <string name="zap_message_optional">メッセージ（任意）</string>
+    <string name="zap_anonymous">匿名</string>
+    <string name="zap_confirm_large_title">%1$s sats をZapしますか？</string>
+    <string name="zap_confirm_large_body">高額です。送信前にもう一度確認してください。</string>
+    <string name="zap_save_preset">プリセットとして保存</string>
+    <string name="zap_delete_preset">プリセットを削除</string>
+    <string name="qr_scan">スキャン</string>
+    <string name="cd_avatar">アバター</string>
+    <string name="cd_ln_qr">LightningのQRコード</string>
+    <string name="topics_title">トピックをフォロー</string>
+    <string name="topics_hint">いくつかハッシュタグを選ぶと、フィードの内容が増えます</string>
+    <string name="topics_search">トピックを検索または追加</string>
+    <string name="topics_add">トピックを追加</string>
+    <string name="topics_yours">あなたのトピック（%1$d）</string>
+    <string name="topics_popular">人気のトピック</string>
+    <string name="pt_remove">支払い先を削除</string>
+    <string name="pt_already_added">追加済みです。アドレスを変えるには、先に既存のものを削除してください。</string>
+    <string name="pt_lightning_same">プロフィールはすでにZapに %1$s を使っています。ずれないよう両方を同じにしてください。</string>
+    <string name="pt_custom_type">小文字の種類なら何でも使えます: 英字、数字、ハイフン。</string>
+    <string name="pt_address">アドレス</string>
+    <string name="pt_scan_qr">アドレスのQRコードをスキャン</string>
+    <string name="pt_save_publish">保存して公開</string>
+    <string name="cd_previous_image">前の画像</string>
+    <string name="cd_next_image">次の画像</string>
+    <string name="cd_blocked">ブロック中</string>
+    <string name="cd_private_zap">非公開のZap</string>
+    <string name="appearance_tap_customize">タップしてカスタマイズ</string>
+    <string name="appearance_seconds">%1$d秒</string>
+    <string name="appearance_zap_icon">Zapのアイコン</string>
+    <string name="cd_bitcoin_symbol">ビットコインの記号</string>
+    <string name="cd_lightning_bolt">稲妻</string>
+    <string name="sugg_title">フォローする人を見つける</string>
+    <string name="sugg_creator">作者に会う</string>
+    <string name="sugg_active">今アクティブ</string>
+    <string name="sugg_no_active">アクティブなユーザーが見つかりません</string>
+    <plurals name="sugg_follow_at_least">
+        <item quantity="other">フィードを作るには %d 件以上のアカウントをフォローしてください</item>
+    </plurals>
+    <plurals name="sugg_posting_now">
+        <item quantity="other">%d 人が今投稿中</item>
+    </plurals>
 </resources>

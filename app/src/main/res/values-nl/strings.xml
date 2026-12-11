@@ -969,4 +969,49 @@
         <item quantity="one">%1$d zap · %2$s sats totaal</item>
         <item quantity="other">%1$d zaps · %2$s sats totaal</item>
     </plurals>
+    <string name="zap_presets">Voorinstellingen</string>
+    <string name="cd_copy_ln_address">Lightning-adres kopiëren</string>
+    <string name="zap_message_optional">Bericht (optioneel)</string>
+    <string name="zap_anonymous">Anoniem</string>
+    <string name="zap_confirm_large_title">%1$s sats zappen?</string>
+    <string name="zap_confirm_large_body">Dit is een groot bedrag. Controleer het voor je verstuurt.</string>
+    <string name="zap_save_preset">Opslaan als voorinstelling</string>
+    <string name="zap_delete_preset">Voorinstelling verwijderen</string>
+    <string name="qr_scan">Scannen</string>
+    <string name="cd_avatar">Avatar</string>
+    <string name="cd_ln_qr">Lightning-QR-code</string>
+    <string name="topics_title">Onderwerpen volgen</string>
+    <string name="topics_hint">Kies een paar hashtags zodat je feed meer te tonen heeft</string>
+    <string name="topics_search">Onderwerp zoeken of toevoegen</string>
+    <string name="topics_add">Onderwerp toevoegen</string>
+    <string name="topics_yours">Jouw onderwerpen (%1$d)</string>
+    <string name="topics_popular">Populaire onderwerpen</string>
+    <string name="pt_remove">Betaaldoel verwijderen</string>
+    <string name="pt_already_added">Al toegevoegd. Verwijder eerst het bestaande om het adres te wijzigen.</string>
+    <string name="pt_lightning_same">Je profiel gebruikt %1$s al voor zaps. Houd ze gelijk zodat ze niet uit elkaar lopen.</string>
+    <string name="pt_custom_type">Elk type in kleine letters werkt: letters, cijfers en koppeltekens.</string>
+    <string name="pt_address">Adres</string>
+    <string name="pt_scan_qr">QR-code van het adres scannen</string>
+    <string name="pt_save_publish">Opslaan en publiceren</string>
+    <string name="cd_previous_image">Vorige afbeelding</string>
+    <string name="cd_next_image">Volgende afbeelding</string>
+    <string name="cd_blocked">Geblokkeerd</string>
+    <string name="cd_private_zap">Privézap</string>
+    <string name="appearance_tap_customize">Tik om aan te passen</string>
+    <string name="appearance_seconds">%1$d s</string>
+    <string name="appearance_zap_icon">Zap-pictogram</string>
+    <string name="cd_bitcoin_symbol">Bitcoin-symbool</string>
+    <string name="cd_lightning_bolt">Bliksem</string>
+    <string name="sugg_title">Vind mensen om te volgen</string>
+    <string name="sugg_creator">Maak kennis met de maker</string>
+    <string name="sugg_active">Nu actief</string>
+    <string name="sugg_no_active">Geen actieve gebruikers gevonden</string>
+    <plurals name="sugg_follow_at_least">
+        <item quantity="one">Volg minstens %d account om je feed op te bouwen</item>
+        <item quantity="other">Volg minstens %d accounts om je feed op te bouwen</item>
+    </plurals>
+    <plurals name="sugg_posting_now">
+        <item quantity="one">%d persoon post nu</item>
+        <item quantity="other">%d mensen posten nu</item>
+    </plurals>
 </resources>

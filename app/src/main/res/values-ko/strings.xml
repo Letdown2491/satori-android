@@ -954,4 +954,47 @@
     <plurals name="notif_zaps_total">
         <item quantity="other">잽 %1$d개 · 총 %2$s sats</item>
     </plurals>
+    <string name="zap_presets">프리셋</string>
+    <string name="cd_copy_ln_address">라이트닝 주소 복사</string>
+    <string name="zap_message_optional">메시지(선택)</string>
+    <string name="zap_anonymous">익명</string>
+    <string name="zap_confirm_large_title">%1$s sats를 잽할까요?</string>
+    <string name="zap_confirm_large_body">큰 금액입니다. 보내기 전에 다시 확인하세요.</string>
+    <string name="zap_save_preset">프리셋으로 저장</string>
+    <string name="zap_delete_preset">프리셋 삭제</string>
+    <string name="qr_scan">스캔</string>
+    <string name="cd_avatar">아바타</string>
+    <string name="cd_ln_qr">라이트닝 QR 코드</string>
+    <string name="topics_title">주제 팔로우</string>
+    <string name="topics_hint">해시태그를 몇 개 고르면 피드에 더 많은 내용이 표시됩니다</string>
+    <string name="topics_search">주제 검색 또는 추가</string>
+    <string name="topics_add">주제 추가</string>
+    <string name="topics_yours">내 주제(%1$d)</string>
+    <string name="topics_popular">인기 주제</string>
+    <string name="pt_remove">결제 대상 삭제</string>
+    <string name="pt_already_added">이미 추가되었습니다. 주소를 바꾸려면 먼저 기존 항목을 삭제하세요.</string>
+    <string name="pt_lightning_same">프로필이 이미 잽에 %1$s 주소를 쓰고 있습니다. 서로 어긋나지 않게 같게 유지하세요.</string>
+    <string name="pt_custom_type">소문자 유형이면 무엇이든 됩니다: 글자, 숫자, 하이픈.</string>
+    <string name="pt_address">주소</string>
+    <string name="pt_scan_qr">주소 QR 코드 스캔</string>
+    <string name="pt_save_publish">저장 후 게시</string>
+    <string name="cd_previous_image">이전 이미지</string>
+    <string name="cd_next_image">다음 이미지</string>
+    <string name="cd_blocked">차단됨</string>
+    <string name="cd_private_zap">비공개 잽</string>
+    <string name="appearance_tap_customize">탭하여 사용자 지정</string>
+    <string name="appearance_seconds">%1$d초</string>
+    <string name="appearance_zap_icon">잽 아이콘</string>
+    <string name="cd_bitcoin_symbol">비트코인 기호</string>
+    <string name="cd_lightning_bolt">번개</string>
+    <string name="sugg_title">팔로우할 사람 찾기</string>
+    <string name="sugg_creator">만든 사람 만나기</string>
+    <string name="sugg_active">지금 활동 중</string>
+    <string name="sugg_no_active">활동 중인 사용자가 없습니다</string>
+    <plurals name="sugg_follow_at_least">
+        <item quantity="other">피드를 만들려면 계정을 %d개 이상 팔로우하세요</item>
+    </plurals>
+    <plurals name="sugg_posting_now">
+        <item quantity="other">%d명이 지금 게시 중</item>
+    </plurals>
 </resources>

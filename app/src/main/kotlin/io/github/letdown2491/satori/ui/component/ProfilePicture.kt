@@ -33,6 +33,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.letdown2491.satori.R
@@ -120,7 +121,7 @@ private fun HighlightedProfilePicture(
         val fallbackPainter = painterResource(R.drawable.ic_profile_placeholder)
         AsyncImage(
             model = url,
-            contentDescription = "Profile picture",
+            contentDescription = stringResource(R.string.cd_profile_picture),
             contentScale = ContentScale.Crop,
             fallback = fallbackPainter,
             error = fallbackPainter,
@@ -165,7 +166,7 @@ private fun BaseProfilePicture(
         val fallbackPainter = painterResource(R.drawable.ic_profile_placeholder)
         AsyncImage(
             model = url,
-            contentDescription = "Profile picture",
+            contentDescription = stringResource(R.string.cd_profile_picture),
             contentScale = ContentScale.Crop,
             fallback = fallbackPainter,
             error = fallbackPainter,
@@ -206,7 +207,7 @@ private fun FollowBadge(size: Int, modifier: Modifier = Modifier) {
     ) {
         Icon(
             Icons.Default.Check,
-            contentDescription = "Following",
+            contentDescription = stringResource(R.string.profile_tab_following),
             tint = MaterialTheme.colorScheme.surface,
             modifier = Modifier.size((badgeSize * 0.65f).dp)
         )
@@ -226,7 +227,7 @@ private fun BlockedBadge(size: Int, modifier: Modifier = Modifier) {
     ) {
         Icon(
             Icons.Default.Block,
-            contentDescription = "Blocked",
+            contentDescription = stringResource(R.string.cd_blocked),
             tint = MaterialTheme.colorScheme.onError,
             modifier = Modifier.size((badgeSize * 0.65f).dp)
         )

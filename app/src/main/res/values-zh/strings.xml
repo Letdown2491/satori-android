@@ -952,4 +952,47 @@
     <plurals name="notif_zaps_total">
         <item quantity="other">%1$d 次 Zap · 共 %2$s sats</item>
     </plurals>
+    <string name="zap_presets">预设</string>
+    <string name="cd_copy_ln_address">复制闪电地址</string>
+    <string name="zap_message_optional">留言（可选）</string>
+    <string name="zap_anonymous">匿名</string>
+    <string name="zap_confirm_large_title">Zap %1$s sats？</string>
+    <string name="zap_confirm_large_body">金额较大，发送前请再次确认。</string>
+    <string name="zap_save_preset">保存为预设</string>
+    <string name="zap_delete_preset">删除预设</string>
+    <string name="qr_scan">扫描</string>
+    <string name="cd_avatar">头像</string>
+    <string name="cd_ln_qr">闪电二维码</string>
+    <string name="topics_title">关注话题</string>
+    <string name="topics_hint">选几个话题标签，让你的动态更丰富</string>
+    <string name="topics_search">搜索或添加话题</string>
+    <string name="topics_add">添加话题</string>
+    <string name="topics_yours">你的话题（%1$d）</string>
+    <string name="topics_popular">热门话题</string>
+    <string name="pt_remove">移除付款目标</string>
+    <string name="pt_already_added">已添加。要更改地址，请先移除现有的。</string>
+    <string name="pt_lightning_same">你的个人资料已使用 %1$s 接收 Zap。请保持两者一致，以免不同步。</string>
+    <string name="pt_custom_type">任何小写类型都可以：字母、数字和连字符。</string>
+    <string name="pt_address">地址</string>
+    <string name="pt_scan_qr">扫描地址二维码</string>
+    <string name="pt_save_publish">保存并发布</string>
+    <string name="cd_previous_image">上一张图片</string>
+    <string name="cd_next_image">下一张图片</string>
+    <string name="cd_blocked">已屏蔽</string>
+    <string name="cd_private_zap">私密 Zap</string>
+    <string name="appearance_tap_customize">点按以自定义</string>
+    <string name="appearance_seconds">%1$d 秒</string>
+    <string name="appearance_zap_icon">Zap 图标</string>
+    <string name="cd_bitcoin_symbol">比特币符号</string>
+    <string name="cd_lightning_bolt">闪电</string>
+    <string name="sugg_title">寻找要关注的人</string>
+    <string name="sugg_creator">认识创作者</string>
+    <string name="sugg_active">正在活跃</string>
+    <string name="sugg_no_active">未找到活跃用户</string>
+    <plurals name="sugg_follow_at_least">
+        <item quantity="other">至少关注 %d 个账号来建立你的动态</item>
+    </plurals>
+    <plurals name="sugg_posting_now">
+        <item quantity="other">%d 人正在发帖</item>
+    </plurals>
 </resources>

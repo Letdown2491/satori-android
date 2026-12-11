@@ -966,4 +966,53 @@
         <item quantity="many">%1$d запов · всего %2$s сат.</item>
         <item quantity="other">%1$d запов · всего %2$s сат.</item>
     </plurals>
+    <string name="zap_presets">Шаблоны</string>
+    <string name="cd_copy_ln_address">Копировать адрес Lightning</string>
+    <string name="zap_message_optional">Сообщение (необязательно)</string>
+    <string name="zap_anonymous">Анонимно</string>
+    <string name="zap_confirm_large_title">Отправить зап на %1$s сат.?</string>
+    <string name="zap_confirm_large_body">Это крупная сумма. Проверьте её перед отправкой.</string>
+    <string name="zap_save_preset">Сохранить как шаблон</string>
+    <string name="zap_delete_preset">Удалить шаблон</string>
+    <string name="qr_scan">Сканировать</string>
+    <string name="cd_avatar">Аватар</string>
+    <string name="cd_ln_qr">QR-код Lightning</string>
+    <string name="topics_title">Подписаться на темы</string>
+    <string name="topics_hint">Выберите несколько хештегов, чтобы в ленте было больше постов</string>
+    <string name="topics_search">Найти или добавить тему</string>
+    <string name="topics_add">Добавить тему</string>
+    <string name="topics_yours">Ваши темы (%1$d)</string>
+    <string name="topics_popular">Популярные темы</string>
+    <string name="pt_remove">Удалить платёжный адрес</string>
+    <string name="pt_already_added">Уже добавлено. Чтобы изменить адрес, сначала удалите существующий.</string>
+    <string name="pt_lightning_same">В профиле для запов уже указан %1$s. Держите адреса одинаковыми, чтобы они не расходились.</string>
+    <string name="pt_custom_type">Подойдёт любой тип в нижнем регистре: буквы, цифры и дефисы.</string>
+    <string name="pt_address">Адрес</string>
+    <string name="pt_scan_qr">Сканировать QR-код адреса</string>
+    <string name="pt_save_publish">Сохранить и опубликовать</string>
+    <string name="cd_previous_image">Предыдущее изображение</string>
+    <string name="cd_next_image">Следующее изображение</string>
+    <string name="cd_blocked">Заблокирован</string>
+    <string name="cd_private_zap">Личный зап</string>
+    <string name="appearance_tap_customize">Нажмите, чтобы настроить</string>
+    <string name="appearance_seconds">%1$d с</string>
+    <string name="appearance_zap_icon">Значок запа</string>
+    <string name="cd_bitcoin_symbol">Символ биткоина</string>
+    <string name="cd_lightning_bolt">Молния</string>
+    <string name="sugg_title">Найдите, на кого подписаться</string>
+    <string name="sugg_creator">Знакомьтесь: автор</string>
+    <string name="sugg_active">Сейчас в сети</string>
+    <string name="sugg_no_active">Активных пользователей не найдено</string>
+    <plurals name="sugg_follow_at_least">
+        <item quantity="one">Подпишитесь хотя бы на %d аккаунт, чтобы собрать ленту</item>
+        <item quantity="few">Подпишитесь хотя бы на %d аккаунта, чтобы собрать ленту</item>
+        <item quantity="many">Подпишитесь хотя бы на %d аккаунтов, чтобы собрать ленту</item>
+        <item quantity="other">Подпишитесь хотя бы на %d аккаунтов, чтобы собрать ленту</item>
+    </plurals>
+    <plurals name="sugg_posting_now">
+        <item quantity="one">%d человек публикует сейчас</item>
+        <item quantity="few">%d человека публикуют сейчас</item>
+        <item quantity="many">%d человек публикуют сейчас</item>
+        <item quantity="other">%d человек публикуют сейчас</item>
+    </plurals>
 </resources>

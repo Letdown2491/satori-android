@@ -38,8 +38,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import io.github.letdown2491.satori.ui.component.TextButton
 import io.github.letdown2491.satori.viewmodel.TopicOnboardingViewModel
@@ -71,17 +73,17 @@ fun OnboardingTopicsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Follow topics",
+                    text = stringResource(R.string.topics_title),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 TextButton(onClick = onSkip) {
-                    Text("Skip", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.btn_skip), style = MaterialTheme.typography.labelLarge)
                 }
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Pick a few hashtags so your feed has more to show",
+                text = stringResource(R.string.topics_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -91,14 +93,14 @@ fun OnboardingTopicsScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { viewModel.updateQuery(it) },
-                placeholder = { Text("Search or add a topic") },
+                placeholder = { Text(stringResource(R.string.topics_search)) },
                 singleLine = true,
                 trailingIcon = {
                     if (query.isNotBlank()) {
                         IconButton(onClick = { viewModel.addCustomTopic() }) {
                             Icon(
                                 imageVector = Icons.Default.Add,
-                                contentDescription = "Add topic"
+                                contentDescription = stringResource(R.string.topics_add)
                             )
                         }
                     }
@@ -130,7 +132,7 @@ fun OnboardingTopicsScreen(
             if (selectedTopics.isNotEmpty()) {
                 Spacer(Modifier.height(24.dp))
                 Text(
-                    text = "Your topics (${selectedTopics.size})",
+                    text = stringResource(R.string.topics_yours, selectedTopics.size),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -159,7 +161,7 @@ fun OnboardingTopicsScreen(
 
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Popular topics",
+                text = stringResource(R.string.topics_popular),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface
             )

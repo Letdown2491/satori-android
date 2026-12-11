@@ -193,7 +193,7 @@ fun ZapRow(
                 if (isPrivate) {
                     Icon(
                         painter = androidx.compose.ui.res.painterResource(io.github.letdown2491.satori.R.drawable.ic_private_zap),
-                        contentDescription = "Private zap",
+                        contentDescription = stringResource(R.string.cd_private_zap),
                         modifier = Modifier.size(16.dp),
                         tint = SatoriThemeColors.paidColor
                     )
@@ -531,7 +531,7 @@ fun ZapInspectorDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_close)) }
         }
     )
 }

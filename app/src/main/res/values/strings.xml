@@ -998,4 +998,49 @@
         <item quantity="one">%1$d zap · %2$s sats total</item>
         <item quantity="other">%1$d zaps · %2$s sats total</item>
     </plurals>
+    <string name="zap_presets">Presets</string>
+    <string name="cd_copy_ln_address">Copy lightning address</string>
+    <string name="zap_message_optional">Message (optional)</string>
+    <string name="zap_anonymous">Anonymous</string>
+    <string name="zap_confirm_large_title">Zap %1$s sats?</string>
+    <string name="zap_confirm_large_body">This is a large amount, double-check before sending.</string>
+    <string name="zap_save_preset">Save as preset</string>
+    <string name="zap_delete_preset">Delete preset</string>
+    <string name="qr_scan">Scan</string>
+    <string name="cd_avatar">Avatar</string>
+    <string name="cd_ln_qr">Lightning QR code</string>
+    <string name="topics_title">Follow topics</string>
+    <string name="topics_hint">Pick a few hashtags so your feed has more to show</string>
+    <string name="topics_search">Search or add a topic</string>
+    <string name="topics_add">Add topic</string>
+    <string name="topics_yours">Your topics (%1$d)</string>
+    <string name="topics_popular">Popular topics</string>
+    <string name="pt_remove">Remove payment target</string>
+    <string name="pt_already_added">Already added. Remove the existing one first to change its address.</string>
+    <string name="pt_lightning_same">Your profile already uses %1$s for zaps. Keep the two the same so they don\'t drift apart.</string>
+    <string name="pt_custom_type">Any lowercase type works: letters, digits and hyphens.</string>
+    <string name="pt_address">Address</string>
+    <string name="pt_scan_qr">Scan address QR code</string>
+    <string name="pt_save_publish">Save and publish</string>
+    <string name="cd_previous_image">Previous image</string>
+    <string name="cd_next_image">Next image</string>
+    <string name="cd_blocked">Blocked</string>
+    <string name="cd_private_zap">Private zap</string>
+    <string name="appearance_tap_customize">Tap to customize</string>
+    <string name="appearance_seconds">%1$ds</string>
+    <string name="appearance_zap_icon">Zap icon</string>
+    <string name="cd_bitcoin_symbol">Bitcoin symbol</string>
+    <string name="cd_lightning_bolt">Lightning bolt</string>
+    <string name="sugg_title">Find people to follow</string>
+    <string name="sugg_creator">Meet the creator</string>
+    <string name="sugg_active">Active right now</string>
+    <string name="sugg_no_active">No active users found</string>
+    <plurals name="sugg_follow_at_least">
+        <item quantity="one">Follow at least %d account to build your feed</item>
+        <item quantity="other">Follow at least %d accounts to build your feed</item>
+    </plurals>
+    <plurals name="sugg_posting_now">
+        <item quantity="one">%d person posting right now</item>
+        <item quantity="other">%d people posting right now</item>
+    </plurals>
 </resources>

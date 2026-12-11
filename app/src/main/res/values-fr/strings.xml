@@ -980,4 +980,49 @@
         <item quantity="one">%1$d zap · %2$s sats au total</item>
         <item quantity="other">%1$d zaps · %2$s sats au total</item>
     </plurals>
+    <string name="zap_presets">Préréglages</string>
+    <string name="cd_copy_ln_address">Copier l\'adresse Lightning</string>
+    <string name="zap_message_optional">Message (facultatif)</string>
+    <string name="zap_anonymous">Anonyme</string>
+    <string name="zap_confirm_large_title">Zapper %1$s sats ?</string>
+    <string name="zap_confirm_large_body">C\'est un montant élevé. Vérifie-le avant d\'envoyer.</string>
+    <string name="zap_save_preset">Enregistrer comme préréglage</string>
+    <string name="zap_delete_preset">Supprimer le préréglage</string>
+    <string name="qr_scan">Scanner</string>
+    <string name="cd_avatar">Avatar</string>
+    <string name="cd_ln_qr">QR code Lightning</string>
+    <string name="topics_title">Suivre des sujets</string>
+    <string name="topics_hint">Choisis quelques hashtags pour que ton fil ait plus à montrer</string>
+    <string name="topics_search">Rechercher ou ajouter un sujet</string>
+    <string name="topics_add">Ajouter un sujet</string>
+    <string name="topics_yours">Tes sujets (%1$d)</string>
+    <string name="topics_popular">Sujets populaires</string>
+    <string name="pt_remove">Supprimer la cible de paiement</string>
+    <string name="pt_already_added">Déjà ajouté. Supprime d\'abord l\'existant pour changer son adresse.</string>
+    <string name="pt_lightning_same">Ton profil utilise déjà %1$s pour les zaps. Garde les deux identiques pour qu\'ils ne divergent pas.</string>
+    <string name="pt_custom_type">Tout type en minuscules fonctionne : lettres, chiffres et tirets.</string>
+    <string name="pt_address">Adresse</string>
+    <string name="pt_scan_qr">Scanner le QR code de l\'adresse</string>
+    <string name="pt_save_publish">Enregistrer et publier</string>
+    <string name="cd_previous_image">Image précédente</string>
+    <string name="cd_next_image">Image suivante</string>
+    <string name="cd_blocked">Bloqué</string>
+    <string name="cd_private_zap">Zap privé</string>
+    <string name="appearance_tap_customize">Touche pour personnaliser</string>
+    <string name="appearance_seconds">%1$d s</string>
+    <string name="appearance_zap_icon">Icône de zap</string>
+    <string name="cd_bitcoin_symbol">Symbole Bitcoin</string>
+    <string name="cd_lightning_bolt">Éclair</string>
+    <string name="sugg_title">Trouve des personnes à suivre</string>
+    <string name="sugg_creator">Rencontre le créateur</string>
+    <string name="sugg_active">Actifs en ce moment</string>
+    <string name="sugg_no_active">Aucun utilisateur actif trouvé</string>
+    <plurals name="sugg_follow_at_least">
+        <item quantity="one">Suis au moins %d compte pour construire ton fil</item>
+        <item quantity="other">Suis au moins %d comptes pour construire ton fil</item>
+    </plurals>
+    <plurals name="sugg_posting_now">
+        <item quantity="one">%d personne publie en ce moment</item>
+        <item quantity="other">%d personnes publient en ce moment</item>
+    </plurals>
 </resources>

@@ -97,7 +97,7 @@ fun PaymentTargetsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Payment targets") },
+                title = { Text(stringResource(R.string.drawer_payment_targets)) },
                 navigationIcon = {
                     BackButton(onClick = { if (scanning) scanning = false else onBack() })
                 }
@@ -200,7 +200,7 @@ fun PaymentTargetsScreen(
                         IconButton(onClick = { onRemove(target) }) {
                             Icon(
                                 Icons.Default.Close,
-                                contentDescription = "Remove payment target",
+                                contentDescription = stringResource(R.string.pt_remove),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -246,17 +246,17 @@ fun PaymentTargetsScreen(
                     supportingText = when {
                         typeAlreadyUsed -> {
                             {
-                                Text("Already added. Remove the existing one first to change its address.")
+                                Text(stringResource(R.string.pt_already_added))
                             }
                         }
                         lightningSelected && profileLn != null -> {
                             {
-                                Text("Your profile already uses $profileLn for zaps. Keep the two the same so they don't drift apart.")
+                                Text(stringResource(R.string.pt_lightning_same, profileLn))
                             }
                         }
                         customType -> {
                             {
-                                Text("Any lowercase type works: letters, digits and hyphens.")
+                                Text(stringResource(R.string.pt_custom_type))
                             }
                         }
                         else -> null
@@ -337,7 +337,7 @@ fun PaymentTargetsScreen(
             OutlinedTextField(
                 value = authorityInput,
                 onValueChange = { authorityInput = it },
-                label = { Text("Address") },
+                label = { Text(stringResource(R.string.pt_address)) },
                 placeholder = { Text("bc1q…") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
@@ -345,7 +345,7 @@ fun PaymentTargetsScreen(
                     IconButton(onClick = { scanning = true }) {
                         Icon(
                             Icons.Outlined.QrCodeScanner,
-                            contentDescription = "Scan address QR code"
+                            contentDescription = stringResource(R.string.pt_scan_qr)
                         )
                     }
                 }
@@ -372,7 +372,7 @@ fun PaymentTargetsScreen(
                 enabled = typeInput.trim().isNotEmpty() && authorityInput.trim().isNotEmpty() && !typeAlreadyUsed,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Add")
+                Text(stringResource(R.string.btn_add))
             }
 
             Spacer(Modifier.height(24.dp))
@@ -400,7 +400,7 @@ fun PaymentTargetsScreen(
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 } else {
-                    Text("Save and publish")
+                    Text(stringResource(R.string.pt_save_publish))
                 }
             }
 

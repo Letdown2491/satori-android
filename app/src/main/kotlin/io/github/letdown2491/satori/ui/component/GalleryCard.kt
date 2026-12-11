@@ -820,7 +820,7 @@ fun FullScreenGalleryViewer(
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = "Previous image"
+                            contentDescription = stringResource(R.string.cd_previous_image)
                         )
                     }
                 }
@@ -837,7 +837,7 @@ fun FullScreenGalleryViewer(
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = "Next image"
+                            contentDescription = stringResource(R.string.cd_next_image)
                         )
                     }
                 }
@@ -898,7 +898,7 @@ fun FullScreenGalleryViewer(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_download),
-                        contentDescription = "Download"
+                        contentDescription = stringResource(R.string.media_download)
                     )
                 }
                 Spacer(Modifier.width(8.dp))
@@ -907,7 +907,7 @@ fun FullScreenGalleryViewer(
                     colors = buttonColors,
                     modifier = Modifier.size(40.dp)
                 ) {
-                    Icon(Icons.Default.ContentCopy, contentDescription = "Copy URL")
+                    Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.media_copy_url))
                 }
                 Spacer(Modifier.width(8.dp))
                 IconButton(
@@ -915,7 +915,7 @@ fun FullScreenGalleryViewer(
                     colors = buttonColors,
                     modifier = Modifier.size(40.dp)
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = "Close")
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_close))
                 }
             }
 

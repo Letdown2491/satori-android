@@ -132,7 +132,7 @@ fun ProfileQrSheet(
                     )
                 }
                 SegmentedTab(
-                    label = "Scan",
+                    label = stringResource(R.string.qr_scan),
                     icon = { Icon(Icons.Outlined.QrCodeScanner, null, modifier = Modifier.size(16.dp)) },
                     selected = pagerState.currentPage == scanPage,
                     modifier = Modifier.weight(1f),
@@ -184,7 +184,7 @@ fun ProfileQrSheet(
                                     if (avatarUrl != null) {
                                         AsyncImage(
                                             model = avatarUrl,
-                                            contentDescription = "Avatar",
+                                            contentDescription = stringResource(R.string.cd_avatar),
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.matchParentSize().clip(CircleShape)
                                         )
@@ -223,7 +223,7 @@ fun ProfileQrSheet(
                                 ) {
                                     Image(
                                         bitmap = lightningQr.asImageBitmap(),
-                                        contentDescription = "Lightning QR code",
+                                        contentDescription = stringResource(R.string.cd_ln_qr),
                                         modifier = Modifier.matchParentSize()
                                     )
                                     // Avatar in the QR center, matching iOS's
@@ -238,7 +238,7 @@ fun ProfileQrSheet(
                                         if (avatarUrl != null) {
                                             AsyncImage(
                                                 model = avatarUrl,
-                                                contentDescription = "Avatar",
+                                                contentDescription = stringResource(R.string.cd_avatar),
                                                 contentScale = ContentScale.Crop,
                                                 modifier = Modifier.matchParentSize().clip(CircleShape)
                                             )
@@ -356,7 +356,7 @@ private fun CopyableRow(text: String, onCopy: () -> Unit) {
         IconButton(onClick = onCopy) {
             Icon(
                 Icons.Default.ContentCopy,
-                contentDescription = "Copy",
+                contentDescription = stringResource(R.string.btn_copy),
                 modifier = Modifier.size(18.dp)
             )
         }

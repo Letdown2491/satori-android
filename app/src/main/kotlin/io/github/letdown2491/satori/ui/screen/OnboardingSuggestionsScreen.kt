@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -84,7 +85,7 @@ fun OnboardingSuggestionsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Find people to follow",
+                    text = stringResource(R.string.sugg_title),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -94,7 +95,7 @@ fun OnboardingSuggestionsScreen(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Follow at least $requiredCount account${if (requiredCount == 1) "" else "s"} to build your feed",
+                text = pluralStringResource(R.plurals.sugg_follow_at_least, requiredCount, requiredCount),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -164,7 +165,7 @@ private fun CreatorsSection(
     onTogglePubkey: (String) -> Unit
 ) {
     Text(
-        text = "Meet the creator",
+        text = stringResource(R.string.sugg_creator),
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
         color = MaterialTheme.colorScheme.onSurface
     )
@@ -255,13 +256,13 @@ private fun ActiveNowSection(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Active right now",
+                text = stringResource(R.string.sugg_active),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface
             )
             if (!section.isLoading && section.profiles.isNotEmpty()) {
                 Text(
-                    text = "${section.profiles.size} people posting right now",
+                    text = pluralStringResource(R.plurals.sugg_posting_now, section.profiles.size, section.profiles.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -296,7 +297,7 @@ private fun ActiveNowSection(
         }
     } else if (section.profiles.isEmpty()) {
         Text(
-            text = "No active users found",
+            text = stringResource(R.string.sugg_no_active),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(vertical = 8.dp)

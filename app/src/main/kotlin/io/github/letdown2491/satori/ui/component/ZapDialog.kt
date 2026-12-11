@@ -330,7 +330,7 @@ fun ZapDialog(
             ) {
                 PillButton(text = stringResource(R.string.btn_close), onClick = { closeSheet() })
                 PillButton(
-                    text = "Presets",
+                    text = stringResource(R.string.zap_presets),
                     onClick = { showEditPresetsSheet = true },
                     contentColor = accent,
                     borderColor = accent.copy(alpha = 0.45f)
@@ -375,7 +375,7 @@ fun ZapDialog(
                         }) {
                             Icon(
                                 Icons.Filled.ContentCopy,
-                                contentDescription = "Copy lightning address",
+                                contentDescription = stringResource(R.string.cd_copy_ln_address),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -508,7 +508,7 @@ fun ZapDialog(
             OutlinedTextField(
                 value = message,
                 onValueChange = { message = it },
-                placeholder = { Text("Message (optional)") },
+                placeholder = { Text(stringResource(R.string.zap_message_optional)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -563,7 +563,7 @@ fun ZapDialog(
                         onDismissRequest = { privacyMenuExpanded = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Public") },
+                            text = { Text(stringResource(R.string.group_flag_public_label)) },
                             leadingIcon = { Icon(Icons.Outlined.Visibility, null) },
                             onClick = {
                                 isPrivate = false
@@ -572,7 +572,7 @@ fun ZapDialog(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Anonymous") },
+                            text = { Text(stringResource(R.string.zap_anonymous)) },
                             leadingIcon = { Icon(Icons.Outlined.VisibilityOff, null) },
                             onClick = {
                                 isAnonymous = true
@@ -582,7 +582,7 @@ fun ZapDialog(
                         )
                         if (canPrivateZap) {
                             DropdownMenuItem(
-                                text = { Text("Private") },
+                                text = { Text(stringResource(R.string.btn_private)) },
                                 leadingIcon = { Icon(Icons.Filled.Lock, null) },
                                 onClick = {
                                     isPrivate = true
@@ -769,8 +769,8 @@ fun ZapDialog(
     if (showLargeAmountConfirm) {
         AlertDialog(
             onDismissRequest = { showLargeAmountConfirm = false },
-            title = { Text("Zap %,d sats?".format(effectiveAmount)) },
-            text = { Text("This is a large amount, double-check before sending.") },
+            title = { Text(stringResource(R.string.zap_confirm_large_title, "%,d".format(effectiveAmount))) },
+            text = { Text(stringResource(R.string.zap_confirm_large_body)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -778,7 +778,7 @@ fun ZapDialog(
                         onZap(effectiveAmount * 1000, effectiveMessage.ifEmpty { message }, isAnonymous, isPrivate)
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = accent)
-                ) { Text("Send", fontWeight = FontWeight.Bold) }
+                ) { Text(stringResource(R.string.cd_send), fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
                 TextButton(onClick = { showLargeAmountConfirm = false }) {
@@ -1017,7 +1017,7 @@ private fun CustomPlusPill(
                 ) {
                     Icon(
                         Icons.Filled.Add,
-                        contentDescription = "Save as preset",
+                        contentDescription = stringResource(R.string.zap_save_preset),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(14.dp)
                     )
@@ -1250,7 +1250,7 @@ private fun EditPresetsSheet(
                                 ) {
                                     Icon(
                                         Icons.Filled.Delete,
-                                        contentDescription = "Delete preset",
+                                        contentDescription = stringResource(R.string.zap_delete_preset),
                                         tint = MaterialTheme.colorScheme.onError,
                                         modifier = Modifier.padding(end = 24.dp)
                                     )
