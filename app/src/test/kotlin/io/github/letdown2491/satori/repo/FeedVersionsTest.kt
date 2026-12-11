@@ -41,4 +41,24 @@ class FeedVersionsTest {
             assertEquals(Placement.Add, placeVersion(list, event("p2", kind, 200)))
         }
     }
+
+    @Test fun `replacing swaps the post and its id, and tells the caller what it replaced`() {
+        val list = feed.toMutableList()
+        val ids = list.map { it.id }.toMutableSet()
+        var replaced: NostrEvent? = null
+        val edit = event("b2", 30023, 200)
+        assertEquals(Placement.Replace(1), replaceVersion(list, ids, edit) { replaced = it })
+        assertEquals(listOf("n1", "b2", "n2"), list.map { it.id })
+        assertEquals(setOf("n1", "b2", "n2"), ids)
+        assertEquals("b1", replaced?.id)
+    }
+
+    @Test fun `an older version or a new post leaves the list alone`() {
+        val list = feed.toMutableList()
+        val ids = list.map { it.id }.toMutableSet()
+        assertEquals(Placement.Older, replaceVersion(list, ids, event("b0", 30023, 90)) { error("not replaced") })
+        assertEquals(Placement.Add, replaceVersion(list, ids, event("x", 30023, 200, d = "other")) { error("not replaced") })
+        assertEquals(feed, list)
+        assertEquals(feed.map { it.id }.toSet(), ids)
+    }
 }

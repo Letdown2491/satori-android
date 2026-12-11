@@ -31,6 +31,30 @@ internal fun placeVersion(list: List<NostrEvent>, event: NostrEvent): Placement 
     return if (isNewerVersion(event, list[at])) Placement.Replace(at) else Placement.Older
 }
 
+/**
+ * Puts [event] in [list] if it is a newer version of a post already there, and keeps [ids],
+ * the set of ids in [list], in step. [onReplace] runs first, with the version being replaced,
+ * so the caller can carry over what it keeps per post, such as the sort time. Returns where
+ * the event went: on [Placement.Add] the caller still has to insert it, and on
+ * [Placement.Older] nothing changed.
+ */
+internal fun replaceVersion(
+    list: MutableList<NostrEvent>,
+    ids: MutableSet<String>?,
+    event: NostrEvent,
+    onReplace: (old: NostrEvent) -> Unit = {},
+): Placement {
+    val place = placeVersion(list, event)
+    if (place is Placement.Replace) {
+        val old = list[place.index]
+        onReplace(old)
+        ids?.remove(old.id)
+        ids?.add(event.id)
+        list[place.index] = event
+    }
+    return place
+}
+
 /** NIP-01: the later version wins, and on a tie the one with the lower id. */
 private fun isNewerVersion(new: NostrEvent, old: NostrEvent): Boolean =
     new.created_at > old.created_at || (new.created_at == old.created_at && new.id < old.id)

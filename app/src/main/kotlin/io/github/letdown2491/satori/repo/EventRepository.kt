@@ -939,11 +939,11 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
                 return  // already in feed
             }
             // An edited article takes the old version's place (#74).
-            when (val place = placeVersion(feedList, event)) {
+            var shownChanged = false
+            when (replaceVersion(feedList, feedIds, event) { old -> shownChanged = carryOver(old, event) }) {
                 Placement.Older -> return
                 is Placement.Replace -> {
-                    replaceInFeed(place.index, event)
-                    feedInserted.trySend(Unit)
+                    if (shownChanged) feedInserted.trySend(Unit)
                     return
                 }
                 Placement.Add -> feedIds.add(event.id)
@@ -971,23 +971,16 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
     }
 
     /**
-     * Put [event], a newer version of the post at [at], in its place: the same spot in the
-     * feed and in the filtered feed, so the edit doesn't move it or count as a new post.
-     * Caller must hold the feedList monitor.
+     * Gives [event], a newer version of [old], what the feed keeps for [old]: its sort time, the
+     * filter that loaded it, and its spot in the filtered feed, so the edit doesn't move or count
+     * as a new post. The old sort time stays in [feedSortTime], which the relay feed shares.
+     * Returns true if the version on screen changed. Caller must hold the feedList monitor.
      */
-    private fun replaceInFeed(at: Int, event: NostrEvent) {
-        val old = feedList[at]
+    private fun carryOver(old: NostrEvent, event: NostrEvent): Boolean {
         feedSortTime.put(event.id, effectiveSortTime(old))
-        feedIds.remove(old.id)
-        feedIds.add(event.id)
-        feedList[at] = event
         val loadedBy = loadedByFilter.remove(old.id)
         if (loadedBy != null) loadedByFilter[event.id] = loadedBy else loadedByFilter.remove(event.id)
-        if (filteredFeedIds.remove(old.id)) {
-            filteredFeedIds.add(event.id)
-            val shown = filteredFeed.indexOfFirst { it.id == old.id }
-            if (shown >= 0) filteredFeed[shown] = event
-        }
+        return replaceVersion(filteredFeed, filteredFeedIds, event) != Placement.Add
     }
 
     fun getRecentEventIdsByAuthor(pubkey: String, limit: Int = 50): List<String> {
@@ -1860,15 +1853,9 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
         synchronized(relayFeedList) {
             if (event.id in relayFeedIds) return
             // An edited article takes the old version's place (#74).
-            when (val place = placeVersion(relayFeedList, event)) {
+            when (replaceVersion(relayFeedList, relayFeedIds, event) { old -> feedSortTime.put(event.id, effectiveSortTime(old)) }) {
                 Placement.Older -> return
-                is Placement.Replace -> {
-                    val old = relayFeedList[place.index]
-                    feedSortTime.put(event.id, effectiveSortTime(old))
-                    relayFeedIds.remove(old.id)
-                    relayFeedIds.add(event.id)
-                    relayFeedList[place.index] = event
-                }
+                is Placement.Replace -> {}
                 Placement.Add -> {
                     relayFeedIds.add(event.id)
                     var low = 0

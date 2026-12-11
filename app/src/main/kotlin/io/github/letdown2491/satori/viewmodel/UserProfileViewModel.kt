@@ -29,7 +29,7 @@ import io.github.letdown2491.satori.repo.PaymentTargetRepository
 import io.github.letdown2491.satori.repo.Placement
 import io.github.letdown2491.satori.repo.RelayHintStore
 import io.github.letdown2491.satori.repo.RelayListRepository
-import io.github.letdown2491.satori.repo.placeVersion
+import io.github.letdown2491.satori.repo.replaceVersion
 import io.github.letdown2491.satori.relay.SubscriptionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -330,14 +330,12 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
                             val current = _rootNotes.value.toMutableList()
                             if (current.none { it.id == event.id }) {
                                 // An edited article takes the old version's place (#74).
-                                when (val place = placeVersion(current, event)) {
+                                val place = replaceVersion(current, null, event) { old ->
+                                    _repostSortTime[event.id] = _repostSortTime[old.id] ?: old.created_at
+                                }
+                                when (place) {
                                     Placement.Older -> {}
-                                    is Placement.Replace -> {
-                                        val old = current[place.index]
-                                        _repostSortTime[event.id] = _repostSortTime[old.id] ?: old.created_at
-                                        current[place.index] = event
-                                        _rootNotes.value = current
-                                    }
+                                    is Placement.Replace -> _rootNotes.value = current
                                     Placement.Add -> {
                                         current.add(event)
                                         current.sortByDescending { _repostSortTime[it.id] ?: it.created_at }
