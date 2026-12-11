@@ -2,7 +2,9 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
-## [Unreleased]
+## [1.7.0] - 2026-12-11
+
+Satori now shows its text in your language across the whole app, and feeds show one version of each edited article.
 
 ### Added
 - Articles and profiles now show the "Back to top" button that threads have, while you scroll up. Tap it to jump to the top. On a profile it sits below the tabs, so it never covers them. Its label is translated, and now reads "Back to top".
