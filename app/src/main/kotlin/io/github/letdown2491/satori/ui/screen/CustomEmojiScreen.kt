@@ -51,9 +51,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.CustomEmoji
 import io.github.letdown2491.satori.nostr.EmojiSet
 import io.github.letdown2491.satori.repo.CustomEmojiRepository
@@ -95,7 +98,7 @@ fun CustomEmojiScreen(
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Custom emojis") },
+                title = { Text(stringResource(R.string.emoji_screen_title)) },
                 navigationIcon = {
                     BackButton(onClick = onBack)
                 }
@@ -103,7 +106,7 @@ fun CustomEmojiScreen(
         },
         floatingActionButton = {
             ActionFab(onClick = { showCreateSetDialog = true }) {
-                Icon(Icons.Default.Add, contentDescription = "Create emoji set")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.emoji_set_create))
             }
         }
     ) { padding ->
@@ -117,12 +120,12 @@ fun CustomEmojiScreen(
             // Quick Reactions section
             item {
                 Text(
-                    text = "Quick reactions",
+                    text = stringResource(R.string.emoji_quick_reactions),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
                 )
                 Text(
-                    text = "Unicode emojis shown in the reaction picker",
+                    text = stringResource(R.string.emoji_quick_reactions_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -168,12 +171,12 @@ fun CustomEmojiScreen(
             item {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Custom image emojis",
+                    text = stringResource(R.string.emoji_image_title),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
                 Text(
-                    text = "Image emojis from your emoji list (kind 10030)",
+                    text = stringResource(R.string.emoji_image_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -230,11 +233,11 @@ fun CustomEmojiScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Available custom emojis",
+                                text = stringResource(R.string.emoji_available_title),
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                text = "All custom emojis available in your reaction picker",
+                                text = stringResource(R.string.emoji_available_hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -244,7 +247,7 @@ fun CustomEmojiScreen(
                                 managingEmojis = true
                                 removedShortcodes = emptySet()
                             }) {
-                                Text("Manage")
+                                Text(stringResource(R.string.emoji_manage))
                             }
                         }
                     }
@@ -286,7 +289,7 @@ fun CustomEmojiScreen(
                                     ) {
                                         Icon(
                                             Icons.Default.Close,
-                                            contentDescription = "Remove",
+                                            contentDescription = stringResource(R.string.btn_remove),
                                             tint = MaterialTheme.colorScheme.onError,
                                             modifier = Modifier.size(14.dp).padding(2.dp)
                                         )
@@ -306,7 +309,7 @@ fun CustomEmojiScreen(
                                 managingEmojis = false
                                 removedShortcodes = emptySet()
                             }) {
-                                Text("Cancel")
+                                Text(stringResource(R.string.btn_cancel))
                             }
                             Button(
                                 onClick = {
@@ -320,7 +323,7 @@ fun CustomEmojiScreen(
                                 },
                                 enabled = removedShortcodes.isNotEmpty()
                             ) {
-                                Text("Save (${removedShortcodes.size} removed)")
+                                Text(pluralStringResource(R.plurals.emoji_save_removed, removedShortcodes.size, removedShortcodes.size))
                             }
                         }
                     }
@@ -331,7 +334,7 @@ fun CustomEmojiScreen(
             item {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "My emoji sets",
+                    text = stringResource(R.string.emoji_sets_title),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
@@ -339,7 +342,7 @@ fun CustomEmojiScreen(
             if (ownSets.isEmpty()) {
                 item {
                     Text(
-                        text = "No emoji sets yet. Tap + to create one.",
+                        text = stringResource(R.string.emoji_sets_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -387,13 +390,13 @@ fun CustomEmojiScreen(
         }
         AlertDialog(
             onDismissRequest = { showAddDirectEmojiDialog = false },
-            title = { Text("Add custom emoji") },
+            title = { Text(stringResource(R.string.emoji_add_custom)) },
             text = {
                 Column {
                     OutlinedTextField(
                         value = shortcode,
                         onValueChange = { shortcode = it.replace(Regex("[^a-zA-Z0-9_-]"), "") },
-                        placeholder = { Text("Shortcode (e.g. pepe)") },
+                        placeholder = { Text(stringResource(R.string.emoji_shortcode_example)) },
                         singleLine = true
                     )
                     Row(
@@ -403,7 +406,7 @@ fun CustomEmojiScreen(
                         OutlinedTextField(
                             value = url,
                             onValueChange = { new -> if (!NsecPasteGuard.blockIfNsec(url, new)) url = new },
-                            placeholder = { Text("Image URL") },
+                            placeholder = { Text(stringResource(R.string.emoji_image_url)) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
@@ -418,14 +421,14 @@ fun CustomEmojiScreen(
                             if (uploading) {
                                 CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                             } else {
-                                Icon(Icons.Outlined.FileUpload, contentDescription = "Upload image")
+                                Icon(Icons.Outlined.FileUpload, contentDescription = stringResource(R.string.emoji_upload_image))
                             }
                         }
                     }
                     if (url.isNotBlank()) {
                         AsyncImage(
                             model = url,
-                            contentDescription = "Preview",
+                            contentDescription = stringResource(R.string.emoji_preview),
                             modifier = Modifier
                                 .size(48.dp)
                                 .padding(top = 8.dp)
@@ -442,10 +445,10 @@ fun CustomEmojiScreen(
                         showAddDirectEmojiDialog = false
                     },
                     enabled = shortcode.isNotBlank() && url.isNotBlank()
-                ) { Text("Add") }
+                ) { Text(stringResource(R.string.btn_add)) }
             },
             dismissButton = {
-                TextButton(onClick = { showAddDirectEmojiDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showAddDirectEmojiDialog = false }) { Text(stringResource(R.string.btn_cancel)) }
             }
         )
     }
@@ -496,7 +499,7 @@ private fun EmojiSetCard(
                         style = MaterialTheme.typography.titleSmall
                     )
                     Text(
-                        text = "${set.emojis.size} emojis",
+                        text = pluralStringResource(R.plurals.emoji_count, set.emojis.size, set.emojis.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -510,14 +513,14 @@ private fun EmojiSetCard(
                 IconButton(onClick = onEdit) {
                     Icon(
                         Icons.Default.Add,
-                        contentDescription = "Edit",
+                        contentDescription = stringResource(R.string.btn_edit),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
                 IconButton(onClick = onDelete) {
                     Icon(
                         Icons.Default.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = stringResource(R.string.btn_delete),
                         tint = MaterialTheme.colorScheme.error
                     )
                 }
@@ -557,12 +560,12 @@ private fun CreateEmojiSetDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Create emoji set") },
+        title = { Text(stringResource(R.string.emoji_set_create)) },
         text = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { new -> if (!NsecPasteGuard.blockIfNsec(name, new)) name = new },
-                placeholder = { Text("Set name") },
+                placeholder = { Text(stringResource(R.string.emoji_set_name)) },
                 singleLine = true
             )
         },
@@ -570,10 +573,10 @@ private fun CreateEmojiSetDialog(
             TextButton(
                 onClick = { onConfirm(name.trim(), emptyList()) },
                 enabled = name.isNotBlank()
-            ) { Text("Create") }
+            ) { Text(stringResource(R.string.btn_create)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) }
         }
     )
 }
@@ -605,22 +608,22 @@ private fun EditEmojiSetDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit: ${set.title}") },
+        title = { Text(stringResource(R.string.emoji_set_edit_title, set.title)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { new -> if (!NsecPasteGuard.blockIfNsec(title, new)) title = new },
-                    label = { Text("Set name") },
+                    label = { Text(stringResource(R.string.emoji_set_name)) },
                     singleLine = true
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("Add emoji:", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.emoji_add_label), style = MaterialTheme.typography.labelMedium)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = shortcode,
                         onValueChange = { shortcode = it.replace(Regex("[^a-zA-Z0-9_-]"), "") },
-                        placeholder = { Text("shortcode") },
+                        placeholder = { Text(stringResource(R.string.emoji_shortcode)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -628,7 +631,7 @@ private fun EditEmojiSetDialog(
                     OutlinedTextField(
                         value = url,
                         onValueChange = { new -> if (!NsecPasteGuard.blockIfNsec(url, new)) url = new },
-                        placeholder = { Text("URL") },
+                        placeholder = { Text(stringResource(R.string.emoji_url)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -643,7 +646,7 @@ private fun EditEmojiSetDialog(
                         if (uploading) {
                             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                         } else {
-                            Icon(Icons.Outlined.FileUpload, contentDescription = "Upload image")
+                            Icon(Icons.Outlined.FileUpload, contentDescription = stringResource(R.string.emoji_upload_image))
                         }
                     }
                     IconButton(
@@ -655,7 +658,7 @@ private fun EditEmojiSetDialog(
                             }
                         }
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = "Add")
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.btn_add))
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -680,7 +683,7 @@ private fun EditEmojiSetDialog(
                         }) {
                             Icon(
                                 Icons.Default.Delete,
-                                contentDescription = "Remove",
+                                contentDescription = stringResource(R.string.btn_remove),
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.error
                             )
@@ -693,10 +696,10 @@ private fun EditEmojiSetDialog(
             TextButton(
                 onClick = { onConfirm(set.dTag, title.trim(), emojis) },
                 enabled = title.isNotBlank()
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.btn_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) }
         }
     )
 }

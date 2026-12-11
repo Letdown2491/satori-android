@@ -857,4 +857,33 @@
     </plurals>
     <string name="notif_on_your_post">On your post</string>
     <string name="notif_on_their_post">On %s\'s post</string>
+    <string name="emoji_screen_title">Custom emojis</string>
+    <string name="emoji_set_create">Create emoji set</string>
+    <string name="emoji_quick_reactions">Quick reactions</string>
+    <string name="emoji_quick_reactions_hint">Unicode emojis shown in the reaction picker</string>
+    <string name="emoji_image_title">Custom image emojis</string>
+    <string name="emoji_image_hint">Image emojis from your emoji list (kind 10030)</string>
+    <string name="emoji_available_title">Available custom emojis</string>
+    <string name="emoji_available_hint">All custom emojis available in your reaction picker</string>
+    <string name="emoji_manage">Manage</string>
+    <string name="emoji_sets_title">My emoji sets</string>
+    <string name="emoji_sets_empty">No emoji sets yet. Tap + to create one.</string>
+    <string name="emoji_shortcode_example">Shortcode (e.g. pepe)</string>
+    <string name="emoji_image_url">Image URL</string>
+    <string name="emoji_upload_image">Upload image</string>
+    <string name="emoji_preview">Preview</string>
+    <string name="btn_edit">Edit</string>
+    <string name="emoji_set_name">Set name</string>
+    <string name="emoji_set_edit_title">Edit: %1$s</string>
+    <string name="emoji_add_label">Add emoji:</string>
+    <string name="emoji_shortcode">shortcode</string>
+    <string name="emoji_url">URL</string>
+    <plurals name="emoji_save_removed">
+        <item quantity="one">Save (%d removed)</item>
+        <item quantity="other">Save (%d removed)</item>
+    </plurals>
+    <plurals name="emoji_count">
+        <item quantity="one">%d emoji</item>
+        <item quantity="other">%d emojis</item>
+    </plurals>
 </resources>

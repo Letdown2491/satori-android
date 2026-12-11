@@ -809,4 +809,37 @@
     </plurals>
     <string name="notif_on_your_post">К вашему посту</string>
     <string name="notif_on_their_post">К посту %s</string>
+    <string name="emoji_screen_title">Свои эмодзи</string>
+    <string name="emoji_set_create">Создать набор эмодзи</string>
+    <string name="emoji_quick_reactions">Быстрые реакции</string>
+    <string name="emoji_quick_reactions_hint">Эмодзи Unicode в выборе реакций</string>
+    <string name="emoji_image_title">Свои эмодзи-картинки</string>
+    <string name="emoji_image_hint">Эмодзи-картинки из вашего списка (kind 10030)</string>
+    <string name="emoji_available_title">Доступные свои эмодзи</string>
+    <string name="emoji_available_hint">Все свои эмодзи, доступные в выборе реакций</string>
+    <string name="emoji_manage">Управлять</string>
+    <string name="emoji_sets_title">Мои наборы эмодзи</string>
+    <string name="emoji_sets_empty">Наборов эмодзи пока нет. Нажмите +, чтобы создать.</string>
+    <string name="emoji_shortcode_example">Короткий код (например, pepe)</string>
+    <string name="emoji_image_url">URL изображения</string>
+    <string name="emoji_upload_image">Загрузить изображение</string>
+    <string name="emoji_preview">Предпросмотр</string>
+    <string name="btn_edit">Изменить</string>
+    <string name="emoji_set_name">Название набора</string>
+    <string name="emoji_set_edit_title">Изменить: %1$s</string>
+    <string name="emoji_add_label">Добавить эмодзи:</string>
+    <string name="emoji_shortcode">короткий код</string>
+    <string name="emoji_url">URL</string>
+    <plurals name="emoji_save_removed">
+        <item quantity="one">Сохранить (удалён %d)</item>
+        <item quantity="few">Сохранить (удалено %d)</item>
+        <item quantity="many">Сохранить (удалено %d)</item>
+        <item quantity="other">Сохранить (удалено %d)</item>
+    </plurals>
+    <plurals name="emoji_count">
+        <item quantity="one">%d эмодзи</item>
+        <item quantity="few">%d эмодзи</item>
+        <item quantity="many">%d эмодзи</item>
+        <item quantity="other">%d эмодзи</item>
+    </plurals>
 </resources>

@@ -819,4 +819,31 @@
     </plurals>
     <string name="notif_on_your_post">在你的帖子上</string>
     <string name="notif_on_their_post">在 %s 的帖子上</string>
+    <string name="emoji_screen_title">自定义表情</string>
+    <string name="emoji_set_create">创建表情集</string>
+    <string name="emoji_quick_reactions">快捷回应</string>
+    <string name="emoji_quick_reactions_hint">回应选择器中显示的 Unicode 表情</string>
+    <string name="emoji_image_title">自定义图片表情</string>
+    <string name="emoji_image_hint">来自你的表情列表的图片表情（kind 10030）</string>
+    <string name="emoji_available_title">可用的自定义表情</string>
+    <string name="emoji_available_hint">回应选择器中可用的所有自定义表情</string>
+    <string name="emoji_manage">管理</string>
+    <string name="emoji_sets_title">我的表情集</string>
+    <string name="emoji_sets_empty">还没有表情集。点按 + 创建一个。</string>
+    <string name="emoji_shortcode_example">短代码（例如 pepe）</string>
+    <string name="emoji_image_url">图片网址</string>
+    <string name="emoji_upload_image">上传图片</string>
+    <string name="emoji_preview">预览</string>
+    <string name="btn_edit">编辑</string>
+    <string name="emoji_set_name">表情集名称</string>
+    <string name="emoji_set_edit_title">编辑：%1$s</string>
+    <string name="emoji_add_label">添加表情：</string>
+    <string name="emoji_shortcode">短代码</string>
+    <string name="emoji_url">网址</string>
+    <plurals name="emoji_save_removed">
+        <item quantity="other">保存（已移除 %d 个）</item>
+    </plurals>
+    <plurals name="emoji_count">
+        <item quantity="other">%d 个表情</item>
+    </plurals>
 </resources>

@@ -821,4 +821,31 @@
     </plurals>
     <string name="notif_on_your_post">내 게시물</string>
     <string name="notif_on_their_post">%s 님의 게시물</string>
+    <string name="emoji_screen_title">사용자 지정 이모지</string>
+    <string name="emoji_set_create">이모지 세트 만들기</string>
+    <string name="emoji_quick_reactions">빠른 반응</string>
+    <string name="emoji_quick_reactions_hint">반응 선택기에 표시되는 유니코드 이모지</string>
+    <string name="emoji_image_title">사용자 지정 이미지 이모지</string>
+    <string name="emoji_image_hint">이모지 목록의 이미지 이모지(kind 10030)</string>
+    <string name="emoji_available_title">사용 가능한 사용자 지정 이모지</string>
+    <string name="emoji_available_hint">반응 선택기에서 쓸 수 있는 모든 사용자 지정 이모지</string>
+    <string name="emoji_manage">관리</string>
+    <string name="emoji_sets_title">내 이모지 세트</string>
+    <string name="emoji_sets_empty">아직 이모지 세트가 없습니다. +를 눌러 만드세요.</string>
+    <string name="emoji_shortcode_example">단축 코드(예: pepe)</string>
+    <string name="emoji_image_url">이미지 URL</string>
+    <string name="emoji_upload_image">이미지 업로드</string>
+    <string name="emoji_preview">미리보기</string>
+    <string name="btn_edit">편집</string>
+    <string name="emoji_set_name">세트 이름</string>
+    <string name="emoji_set_edit_title">편집: %1$s</string>
+    <string name="emoji_add_label">이모지 추가:</string>
+    <string name="emoji_shortcode">단축 코드</string>
+    <string name="emoji_url">URL</string>
+    <plurals name="emoji_save_removed">
+        <item quantity="other">저장(%d개 제거됨)</item>
+    </plurals>
+    <plurals name="emoji_count">
+        <item quantity="other">이모지 %d개</item>
+    </plurals>
 </resources>

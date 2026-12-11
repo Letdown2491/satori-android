@@ -828,4 +828,33 @@
     </plurals>
     <string name="notif_on_your_post">Op je bericht</string>
     <string name="notif_on_their_post">Op het bericht van %s</string>
+    <string name="emoji_screen_title">Aangepaste emoji\'s</string>
+    <string name="emoji_set_create">Emojiset maken</string>
+    <string name="emoji_quick_reactions">Snelle reacties</string>
+    <string name="emoji_quick_reactions_hint">Unicode-emoji\'s in de reactiekiezer</string>
+    <string name="emoji_image_title">Aangepaste afbeeldingsemoji\'s</string>
+    <string name="emoji_image_hint">Afbeeldingsemoji\'s uit je emojilijst (kind 10030)</string>
+    <string name="emoji_available_title">Beschikbare aangepaste emoji\'s</string>
+    <string name="emoji_available_hint">Alle aangepaste emoji\'s in je reactiekiezer</string>
+    <string name="emoji_manage">Beheren</string>
+    <string name="emoji_sets_title">Mijn emojisets</string>
+    <string name="emoji_sets_empty">Nog geen emojisets. Tik op + om er een te maken.</string>
+    <string name="emoji_shortcode_example">Korte code (bijv. pepe)</string>
+    <string name="emoji_image_url">Afbeeldings-URL</string>
+    <string name="emoji_upload_image">Afbeelding uploaden</string>
+    <string name="emoji_preview">Voorbeeld</string>
+    <string name="btn_edit">Bewerken</string>
+    <string name="emoji_set_name">Naam van de set</string>
+    <string name="emoji_set_edit_title">Bewerken: %1$s</string>
+    <string name="emoji_add_label">Emoji toevoegen:</string>
+    <string name="emoji_shortcode">korte code</string>
+    <string name="emoji_url">URL</string>
+    <plurals name="emoji_save_removed">
+        <item quantity="one">Opslaan (%d verwijderd)</item>
+        <item quantity="other">Opslaan (%d verwijderd)</item>
+    </plurals>
+    <plurals name="emoji_count">
+        <item quantity="one">%d emoji</item>
+        <item quantity="other">%d emoji\'s</item>
+    </plurals>
 </resources>

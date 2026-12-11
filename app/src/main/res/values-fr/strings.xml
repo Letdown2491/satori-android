@@ -839,4 +839,33 @@
     </plurals>
     <string name="notif_on_your_post">Sur votre publication</string>
     <string name="notif_on_their_post">Sur la publication de %s</string>
+    <string name="emoji_screen_title">Émojis personnalisés</string>
+    <string name="emoji_set_create">Créer un ensemble d\'émojis</string>
+    <string name="emoji_quick_reactions">Réactions rapides</string>
+    <string name="emoji_quick_reactions_hint">Émojis Unicode affichés dans le sélecteur de réactions</string>
+    <string name="emoji_image_title">Émojis image personnalisés</string>
+    <string name="emoji_image_hint">Émojis image de ta liste d\'émojis (kind 10030)</string>
+    <string name="emoji_available_title">Émojis personnalisés disponibles</string>
+    <string name="emoji_available_hint">Tous les émojis personnalisés disponibles dans ton sélecteur de réactions</string>
+    <string name="emoji_manage">Gérer</string>
+    <string name="emoji_sets_title">Mes ensembles d\'émojis</string>
+    <string name="emoji_sets_empty">Aucun ensemble d\'émojis pour l\'instant. Touche + pour en créer un.</string>
+    <string name="emoji_shortcode_example">Code court (ex. pepe)</string>
+    <string name="emoji_image_url">URL de l\'image</string>
+    <string name="emoji_upload_image">Téléverser une image</string>
+    <string name="emoji_preview">Aperçu</string>
+    <string name="btn_edit">Modifier</string>
+    <string name="emoji_set_name">Nom de l\'ensemble</string>
+    <string name="emoji_set_edit_title">Modifier : %1$s</string>
+    <string name="emoji_add_label">Ajouter un émoji :</string>
+    <string name="emoji_shortcode">code court</string>
+    <string name="emoji_url">URL</string>
+    <plurals name="emoji_save_removed">
+        <item quantity="one">Enregistrer (%d supprimé)</item>
+        <item quantity="other">Enregistrer (%d supprimés)</item>
+    </plurals>
+    <plurals name="emoji_count">
+        <item quantity="one">%d émoji</item>
+        <item quantity="other">%d émojis</item>
+    </plurals>
 </resources>

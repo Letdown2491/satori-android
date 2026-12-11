@@ -840,4 +840,33 @@
     </plurals>
     <string name="notif_on_your_post">Na sua publicação</string>
     <string name="notif_on_their_post">Na publicação de %s</string>
+    <string name="emoji_screen_title">Emojis personalizados</string>
+    <string name="emoji_set_create">Criar conjunto de emojis</string>
+    <string name="emoji_quick_reactions">Reações rápidas</string>
+    <string name="emoji_quick_reactions_hint">Emojis Unicode mostrados no seletor de reações</string>
+    <string name="emoji_image_title">Emojis de imagem personalizados</string>
+    <string name="emoji_image_hint">Emojis de imagem da sua lista de emojis (kind 10030)</string>
+    <string name="emoji_available_title">Emojis personalizados disponíveis</string>
+    <string name="emoji_available_hint">Todos os emojis personalizados disponíveis no seletor de reações</string>
+    <string name="emoji_manage">Gerenciar</string>
+    <string name="emoji_sets_title">Meus conjuntos de emojis</string>
+    <string name="emoji_sets_empty">Ainda não há conjuntos de emojis. Toque em + para criar um.</string>
+    <string name="emoji_shortcode_example">Código curto (ex.: pepe)</string>
+    <string name="emoji_image_url">URL da imagem</string>
+    <string name="emoji_upload_image">Enviar imagem</string>
+    <string name="emoji_preview">Pré-visualização</string>
+    <string name="btn_edit">Editar</string>
+    <string name="emoji_set_name">Nome do conjunto</string>
+    <string name="emoji_set_edit_title">Editar: %1$s</string>
+    <string name="emoji_add_label">Adicionar emoji:</string>
+    <string name="emoji_shortcode">código curto</string>
+    <string name="emoji_url">URL</string>
+    <plurals name="emoji_save_removed">
+        <item quantity="one">Salvar (%d removido)</item>
+        <item quantity="other">Salvar (%d removidos)</item>
+    </plurals>
+    <plurals name="emoji_count">
+        <item quantity="one">%d emoji</item>
+        <item quantity="other">%d emojis</item>
+    </plurals>
 </resources>
