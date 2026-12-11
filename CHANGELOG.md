@@ -2,6 +2,11 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
+## [Unreleased]
+
+### Fixed
+- An edited article no longer shows twice in your feeds, relay feeds or on a profile. Satori shows the newest version in the place the first one held, so an edit never moves what you're reading.
+
 ## [1.6.1] - 2026-12-10
 
 Satori now recognizes Scruple payment targets, and checks payment addresses more carefully.

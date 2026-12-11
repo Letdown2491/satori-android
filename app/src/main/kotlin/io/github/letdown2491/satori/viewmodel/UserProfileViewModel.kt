@@ -26,8 +26,10 @@ import io.github.letdown2491.satori.repo.DiscoveryState
 import io.github.letdown2491.satori.repo.ExtendedNetworkRepository
 import io.github.letdown2491.satori.repo.KeyRepository
 import io.github.letdown2491.satori.repo.PaymentTargetRepository
+import io.github.letdown2491.satori.repo.Placement
 import io.github.letdown2491.satori.repo.RelayHintStore
 import io.github.letdown2491.satori.repo.RelayListRepository
+import io.github.letdown2491.satori.repo.placeVersion
 import io.github.letdown2491.satori.relay.SubscriptionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -57,6 +59,8 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
     val repostAuthors: Map<String, String> get() = _repostAuthors
 
     // Track each profile repost event so NIP-09 can remove the correct embedded note.
+    // Where a post sorts when not by its own time: a repost's time, or the first
+    // version's time for an edited article (#74).
     private val _repostSortTime = mutableMapOf<String, Long>()
     private val _repostEventIdsByTarget = mutableMapOf<String, MutableSet<String>>()
     private val _repostEventTargets = mutableMapOf<String, String>()
@@ -325,9 +329,21 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
                             if (event.created_at < oldestNoteTimestamp) oldestNoteTimestamp = event.created_at
                             val current = _rootNotes.value.toMutableList()
                             if (current.none { it.id == event.id }) {
-                                current.add(event)
-                                current.sortByDescending { _repostSortTime[it.id] ?: it.created_at }
-                                _rootNotes.value = current
+                                // An edited article takes the old version's place (#74).
+                                when (val place = placeVersion(current, event)) {
+                                    Placement.Older -> {}
+                                    is Placement.Replace -> {
+                                        val old = current[place.index]
+                                        _repostSortTime[event.id] = _repostSortTime[old.id] ?: old.created_at
+                                        current[place.index] = event
+                                        _rootNotes.value = current
+                                    }
+                                    Placement.Add -> {
+                                        current.add(event)
+                                        current.sortByDescending { _repostSortTime[it.id] ?: it.created_at }
+                                        _rootNotes.value = current
+                                    }
+                                }
                             }
                         }
                         20, 21, 22 -> {

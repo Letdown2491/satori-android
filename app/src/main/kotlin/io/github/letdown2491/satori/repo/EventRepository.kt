@@ -932,11 +932,21 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
     private fun binaryInsert(event: NostrEvent, sortTime: Long = event.created_at, fromFeed: Boolean = false) {
         var filteredChanged = false
         synchronized(feedList) {
-            if (!feedIds.add(event.id)) {
+            if (event.id in feedIds) {
                 if (event.kind in intArrayOf(20, 21, 22)) {
                     Log.d("GALLERY", "[EventRepo] binaryInsert DEDUP kind=${event.kind} id=${event.id.take(12)} — already in feedIds")
                 }
                 return  // already in feed
+            }
+            // An edited article takes the old version's place (#74).
+            when (val place = placeVersion(feedList, event)) {
+                Placement.Older -> return
+                is Placement.Replace -> {
+                    replaceInFeed(place.index, event)
+                    feedInserted.trySend(Unit)
+                    return
+                }
+                Placement.Add -> feedIds.add(event.id)
             }
             var low = 0
             var high = feedList.size
@@ -957,6 +967,26 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
         if (fromFeed && countNewNotes && sortTime > newNotesCutoff) {
             val filter = _authorFilter.value
             if (filter == null || event.pubkey in filter || isRepostedByAny(event.id, filter)) _newNoteCount.value++
+        }
+    }
+
+    /**
+     * Put [event], a newer version of the post at [at], in its place: the same spot in the
+     * feed and in the filtered feed, so the edit doesn't move it or count as a new post.
+     * Caller must hold the feedList monitor.
+     */
+    private fun replaceInFeed(at: Int, event: NostrEvent) {
+        val old = feedList[at]
+        feedSortTime.put(event.id, effectiveSortTime(old))
+        feedIds.remove(old.id)
+        feedIds.add(event.id)
+        feedList[at] = event
+        val loadedBy = loadedByFilter.remove(old.id)
+        if (loadedBy != null) loadedByFilter[event.id] = loadedBy else loadedByFilter.remove(event.id)
+        if (filteredFeedIds.remove(old.id)) {
+            filteredFeedIds.add(event.id)
+            val shown = filteredFeed.indexOfFirst { it.id == old.id }
+            if (shown >= 0) filteredFeed[shown] = event
         }
     }
 
@@ -1828,14 +1858,28 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
 
     private fun relayFeedBinaryInsert(event: NostrEvent, sortTime: Long = event.created_at) {
         synchronized(relayFeedList) {
-            if (!relayFeedIds.add(event.id)) return
-            var low = 0
-            var high = relayFeedList.size
-            while (low < high) {
-                val mid = (low + high) / 2
-                if (effectiveSortTime(relayFeedList[mid]) > sortTime) low = mid + 1 else high = mid
+            if (event.id in relayFeedIds) return
+            // An edited article takes the old version's place (#74).
+            when (val place = placeVersion(relayFeedList, event)) {
+                Placement.Older -> return
+                is Placement.Replace -> {
+                    val old = relayFeedList[place.index]
+                    feedSortTime.put(event.id, effectiveSortTime(old))
+                    relayFeedIds.remove(old.id)
+                    relayFeedIds.add(event.id)
+                    relayFeedList[place.index] = event
+                }
+                Placement.Add -> {
+                    relayFeedIds.add(event.id)
+                    var low = 0
+                    var high = relayFeedList.size
+                    while (low < high) {
+                        val mid = (low + high) / 2
+                        if (effectiveSortTime(relayFeedList[mid]) > sortTime) low = mid + 1 else high = mid
+                    }
+                    relayFeedList.add(low, event)
+                }
             }
-            relayFeedList.add(low, event)
         }
         trackIncoming(event)
         relayFeedInserted.trySend(Unit)
