@@ -848,4 +848,21 @@
     <plurals name="emoji_count">
         <item quantity="other">이모지 %d개</item>
     </plurals>
+    <string name="rich_loading_post">게시물 불러오는 중…</string>
+    <string name="rich_loading_article">글 불러오는 중…</string>
+    <string name="rich_loading_stream">방송 불러오는 중…</string>
+    <string name="rich_stream_ended">종료됨</string>
+    <string name="rich_loading_emoji_pack">이모지 팩 불러오는 중…</string>
+    <string name="rich_emoji_pack">이모지 팩</string>
+    <string name="rich_more">외 %1$d개</string>
+    <string name="rich_added">추가됨 ✓</string>
+    <string name="media_play_audio">오디오 재생</string>
+    <string name="media_tap_to_play_audio">탭하여 오디오 재생</string>
+    <string name="media_load_image">이미지 불러오기</string>
+    <string name="media_copy_url">URL 복사</string>
+    <string name="media_download">다운로드</string>
+    <string name="media_load_video">동영상 불러오기</string>
+    <string name="media_play_video">동영상 재생</string>
+    <string name="media_fullscreen">전체 화면</string>
+    <string name="media_mini_player">미니 플레이어</string>
 </resources>

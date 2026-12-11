@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.ui.res.pluralStringResource
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.core.net.toUri
 import android.net.Uri
@@ -1351,7 +1352,7 @@ fun QuotedNote(
                 modifier = Modifier.padding(vertical = 8.dp)
             ) {
                 Text(
-                    text = "Loading post…",
+                    text = stringResource(R.string.rich_loading_post),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1397,7 +1398,7 @@ private fun QuotedAddressableNote(
                 modifier = Modifier.padding(vertical = 8.dp)
             ) {
                 Text(
-                    text = "Loading post…",
+                    text = stringResource(R.string.rich_loading_post),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1473,7 +1474,7 @@ private fun ArticleCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Loading article…",
+                    text = stringResource(R.string.rich_loading_article),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1613,7 +1614,7 @@ private fun LiveStreamCardContent(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Loading stream…",
+                    text = stringResource(R.string.rich_loading_stream),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1653,7 +1654,7 @@ private fun LiveStreamCardContent(
                                 modifier = Modifier.padding(end = 8.dp)
                             ) {
                                 Text(
-                                    text = "ENDED",
+                                    text = stringResource(R.string.rich_stream_ended),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -1750,7 +1751,7 @@ private fun EmojiPackCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Loading emoji pack…",
+                    text = stringResource(R.string.rich_loading_emoji_pack),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1765,7 +1766,7 @@ private fun EmojiPackCard(
                         modifier = Modifier.padding(end = 8.dp)
                     ) {
                         Text(
-                            text = "EMOJI PACK",
+                            text = stringResource(R.string.rich_emoji_pack),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -1806,7 +1807,7 @@ private fun EmojiPackCard(
                         }
                         if (remaining > 0) {
                             Text(
-                                text = "+$remaining more",
+                                text = stringResource(R.string.rich_more, remaining),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1834,7 +1835,7 @@ private fun EmojiPackCard(
                         } else Modifier
                     )
                     Text(
-                        text = " \u00b7 ${emojiSet.emojis.size} emojis",
+                        text = " \u00b7 " + pluralStringResource(R.plurals.emoji_count, emojiSet.emojis.size, emojiSet.emojis.size),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1858,7 +1859,7 @@ private fun EmojiPackCard(
                                 enabled = true
                             ) {
                                 Text(
-                                    text = "Added \u2713",
+                                    text = stringResource(R.string.rich_added),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -1870,7 +1871,7 @@ private fun EmojiPackCard(
                                 }
                             ) {
                                 Text(
-                                    text = "Add",
+                                    text = stringResource(R.string.btn_add),
                                     color = SatoriThemeColors.linkColor
                                 )
                             }
@@ -2032,12 +2033,12 @@ private fun InlineAudioPlayer(
             ) {
                 Icon(
                     imageVector = Icons.Filled.PlayArrow,
-                    contentDescription = "Play audio",
+                    contentDescription = stringResource(R.string.media_play_audio),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Tap to play audio",
+                    text = stringResource(R.string.media_tap_to_play_audio),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2142,7 +2143,7 @@ private fun ImageWithContextMenu(meta: MediaMeta, onFullScreen: () -> Unit) {
             ) {
                 Icon(
                     imageVector = Icons.Filled.Image,
-                    contentDescription = "Load image",
+                    contentDescription = stringResource(R.string.media_load_image),
                     modifier = Modifier.size(40.dp),
                     tint = if (blurPainter != null) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2188,14 +2189,14 @@ private fun ImageWithContextMenu(meta: MediaMeta, onFullScreen: () -> Unit) {
             onDismissRequest = { showMenu = false }
         ) {
             DropdownMenuItem(
-                text = { Text("Copy URL") },
+                text = { Text(stringResource(R.string.media_copy_url)) },
                 onClick = {
                     clipboardManager.setText(AnnotatedString(url))
                     showMenu = false
                 }
             )
             DropdownMenuItem(
-                text = { Text("Download") },
+                text = { Text(stringResource(R.string.media_download)) },
                 onClick = {
                     showMenu = false
                     scope.launch { MediaDownloader.downloadMedia(context, url) }
@@ -2237,7 +2238,7 @@ internal fun InlineVideoPlayerWithFullscreen(meta: MediaMeta, onFullScreen: (pos
             ) {
                 Icon(
                     imageVector = Icons.Filled.PlayArrow,
-                    contentDescription = "Load video",
+                    contentDescription = stringResource(R.string.media_load_video),
                     modifier = Modifier.size(48.dp),
                     tint = if (blurPainter != null) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2446,7 +2447,7 @@ internal fun InlineVideoPlayerWithFullscreen(meta: MediaMeta, onFullScreen: (pos
                 }
                 Icon(
                     imageVector = Icons.Filled.PlayArrow,
-                    contentDescription = "Play video",
+                    contentDescription = stringResource(R.string.media_play_video),
                     modifier = Modifier
                         .size(64.dp)
                         .background(
@@ -2517,7 +2518,7 @@ internal fun InlineVideoPlayerWithFullscreen(meta: MediaMeta, onFullScreen: (pos
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_download),
-                        contentDescription = "Download"
+                        contentDescription = stringResource(R.string.media_download)
                     )
                 }
                 Spacer(Modifier.width(4.dp))
@@ -2532,7 +2533,7 @@ internal fun InlineVideoPlayerWithFullscreen(meta: MediaMeta, onFullScreen: (pos
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_fullscreen),
-                        contentDescription = "Fullscreen"
+                        contentDescription = stringResource(R.string.media_fullscreen)
                     )
                 }
                 Spacer(Modifier.width(4.dp))
@@ -2545,7 +2546,7 @@ internal fun InlineVideoPlayerWithFullscreen(meta: MediaMeta, onFullScreen: (pos
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_pip),
-                        contentDescription = "Mini player"
+                        contentDescription = stringResource(R.string.media_mini_player)
                     )
                 }
             }
@@ -2567,7 +2568,7 @@ internal fun InlineVideoPlayerWithFullscreen(meta: MediaMeta, onFullScreen: (pos
             ) {
                 Icon(
                     imageVector = Icons.Filled.PlayArrow,
-                    contentDescription = "Play video",
+                    contentDescription = stringResource(R.string.media_play_video),
                     modifier = Modifier
                         .size(64.dp)
                         .background(
@@ -2606,7 +2607,7 @@ private fun InlineVideoPlayer(url: String, modifier: Modifier = Modifier) {
             ) {
                 Icon(
                     imageVector = Icons.Filled.PlayArrow,
-                    contentDescription = "Load video",
+                    contentDescription = stringResource(R.string.media_load_video),
                     modifier = Modifier.size(48.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2776,7 +2777,7 @@ private fun InlineVideoPlayer(url: String, modifier: Modifier = Modifier) {
             ) {
                 Icon(
                     imageVector = Icons.Filled.PlayArrow,
-                    contentDescription = "Play video",
+                    contentDescription = stringResource(R.string.media_play_video),
                     modifier = Modifier
                         .size(64.dp)
                         .background(
@@ -2853,7 +2854,7 @@ private fun InlineVideoPlayer(url: String, modifier: Modifier = Modifier) {
             ) {
                 Icon(
                     imageVector = Icons.Filled.PlayArrow,
-                    contentDescription = "Play video",
+                    contentDescription = stringResource(R.string.media_play_video),
                     modifier = Modifier
                         .size(64.dp)
                         .background(

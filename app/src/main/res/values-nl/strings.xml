@@ -857,4 +857,21 @@
         <item quantity="one">%d emoji</item>
         <item quantity="other">%d emoji\'s</item>
     </plurals>
+    <string name="rich_loading_post">Bericht laden…</string>
+    <string name="rich_loading_article">Artikel laden…</string>
+    <string name="rich_loading_stream">Stream laden…</string>
+    <string name="rich_stream_ended">AFGELOPEN</string>
+    <string name="rich_loading_emoji_pack">Emojipakket laden…</string>
+    <string name="rich_emoji_pack">EMOJIPAKKET</string>
+    <string name="rich_more">+%1$d meer</string>
+    <string name="rich_added">Toegevoegd ✓</string>
+    <string name="media_play_audio">Audio afspelen</string>
+    <string name="media_tap_to_play_audio">Tik om audio af te spelen</string>
+    <string name="media_load_image">Afbeelding laden</string>
+    <string name="media_copy_url">URL kopiëren</string>
+    <string name="media_download">Downloaden</string>
+    <string name="media_load_video">Video laden</string>
+    <string name="media_play_video">Video afspelen</string>
+    <string name="media_fullscreen">Volledig scherm</string>
+    <string name="media_mini_player">Minispeler</string>
 </resources>

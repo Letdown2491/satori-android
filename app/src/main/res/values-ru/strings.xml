@@ -842,4 +842,21 @@
         <item quantity="many">%d эмодзи</item>
         <item quantity="other">%d эмодзи</item>
     </plurals>
+    <string name="rich_loading_post">Загрузка поста…</string>
+    <string name="rich_loading_article">Загрузка статьи…</string>
+    <string name="rich_loading_stream">Загрузка трансляции…</string>
+    <string name="rich_stream_ended">ЗАВЕРШЕНА</string>
+    <string name="rich_loading_emoji_pack">Загрузка набора эмодзи…</string>
+    <string name="rich_emoji_pack">НАБОР ЭМОДЗИ</string>
+    <string name="rich_more">ещё %1$d</string>
+    <string name="rich_added">Добавлено ✓</string>
+    <string name="media_play_audio">Воспроизвести аудио</string>
+    <string name="media_tap_to_play_audio">Нажмите, чтобы воспроизвести аудио</string>
+    <string name="media_load_image">Загрузить изображение</string>
+    <string name="media_copy_url">Копировать URL</string>
+    <string name="media_download">Скачать</string>
+    <string name="media_load_video">Загрузить видео</string>
+    <string name="media_play_video">Воспроизвести видео</string>
+    <string name="media_fullscreen">Во весь экран</string>
+    <string name="media_mini_player">Мини-плеер</string>
 </resources>

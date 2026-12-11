@@ -846,4 +846,21 @@
     <plurals name="emoji_count">
         <item quantity="other">%d 个表情</item>
     </plurals>
+    <string name="rich_loading_post">正在加载帖子…</string>
+    <string name="rich_loading_article">正在加载文章…</string>
+    <string name="rich_loading_stream">正在加载直播…</string>
+    <string name="rich_stream_ended">已结束</string>
+    <string name="rich_loading_emoji_pack">正在加载表情包…</string>
+    <string name="rich_emoji_pack">表情包</string>
+    <string name="rich_more">还有 %1$d 个</string>
+    <string name="rich_added">已添加 ✓</string>
+    <string name="media_play_audio">播放音频</string>
+    <string name="media_tap_to_play_audio">点按播放音频</string>
+    <string name="media_load_image">加载图片</string>
+    <string name="media_copy_url">复制网址</string>
+    <string name="media_download">下载</string>
+    <string name="media_load_video">加载视频</string>
+    <string name="media_play_video">播放视频</string>
+    <string name="media_fullscreen">全屏</string>
+    <string name="media_mini_player">迷你播放器</string>
 </resources>
