@@ -1,9 +1,11 @@
 package io.github.letdown2491.satori.repo
 
+import androidx.annotation.StringRes
 import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.Bolt11
 import io.github.letdown2491.satori.nostr.Keys
 import io.github.letdown2491.satori.nostr.Nip57
@@ -216,6 +218,15 @@ internal suspend fun payCheckedInvoice(
 }
 
 /** The Lightning server returned an invoice that Satori won't pay. */
+/** What to tell the user about an invoice the lightning provider got wrong (#67). */
+@StringRes
+fun Bolt11.Problem.messageRes(): Int = when (this) {
+    Bolt11.Problem.INVALID -> R.string.invoice_problem_invalid
+    Bolt11.Problem.EXPIRED -> R.string.invoice_problem_expired
+    Bolt11.Problem.NO_AMOUNT -> R.string.invoice_problem_no_amount
+    Bolt11.Problem.WRONG_AMOUNT -> R.string.invoice_problem_wrong_amount
+}
+
 class InvoiceRejectedException(val problem: Bolt11.Problem) : Exception(
     when (problem) {
         Bolt11.Problem.INVALID -> "The lightning provider returned an invalid invoice"

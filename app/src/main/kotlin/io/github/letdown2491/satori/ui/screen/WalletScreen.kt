@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.ui.util.windowHeightDp
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
@@ -288,7 +289,7 @@ fun WalletScreen(
                             is WalletPage.NwcSetup -> WalletConnectionContent(
                                 walletState = walletState,
                                 connectionString = viewModel.connectionString.collectAsState().value,
-                                statusLines = viewModel.statusLines.collectAsState().value,
+                                statusLines = viewModel.statusLines.collectAsState().value.map { it.asString() },
                                 nwcRestoreState = viewModel.nwcRestoreState.collectAsState().value,
                                 onConnectionStringChange = { viewModel.updateConnectionString(it) },
                                 onConnect = { viewModel.connectNwcWallet() },
@@ -475,7 +476,7 @@ fun WalletScreen(
                     ) {
                         TransactionHistoryContent(
                             transactions = viewModel.transactions.collectAsState().value,
-                            error = viewModel.transactionsError.collectAsState().value,
+                            error = viewModel.transactionsError.collectAsState().value?.asString(),
                             isLoading = viewModel.isLoading.collectAsState().value,
                             isLoadingMore = viewModel.isLoadingMore.collectAsState().value,
                             hasMore = viewModel.hasMoreTransactions.collectAsState().value,
@@ -504,7 +505,7 @@ fun WalletScreen(
                         when (val page = currentPage) {
                             is WalletPage.SendInput -> SendInputContent(
                                 input = viewModel.sendInput.collectAsState().value,
-                                error = viewModel.sendError.collectAsState().value,
+                                error = viewModel.sendError.collectAsState().value?.asString(),
                                 onInputChange = { viewModel.updateSendInput(it) },
                                 onNext = { viewModel.processInput() },
                                 onScanQR = { viewModel.navigateTo(WalletPage.ScanQR) }
@@ -513,7 +514,7 @@ fun WalletScreen(
                                 SendAmountContent(
                                     address = page.address,
                                     amount = viewModel.sendAmount.collectAsState().value,
-                                    error = viewModel.sendError.collectAsState().value,
+                                    error = viewModel.sendError.collectAsState().value?.asString(),
                                     isLoading = viewModel.isLoading.collectAsState().value,
                                     onDigit = { viewModel.updateSendAmount(it) },
                                     onBackspace = { viewModel.sendAmountBackspace() },
@@ -541,7 +542,7 @@ fun WalletScreen(
                             is WalletPage.Sending -> SendingContent()
                             is WalletPage.SendResult -> SendResultContent(
                                 success = page.success,
-                                message = page.message,
+                                message = page.message.asString(),
                                 onDone = { viewModel.navigateHome() }
                             )
                             else -> {}
@@ -920,7 +921,7 @@ private fun WalletConnectionContent(
     if (walletState is WalletState.Error) {
         Spacer(Modifier.height(8.dp))
         Text(
-            walletState.message,
+            walletState.message.asString(),
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodySmall
         )
@@ -2831,19 +2832,19 @@ private fun TransactionDetailPanel(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         TxDetailRow(
-            "Status",
+            stringResource(R.string.tab_status),
             when (tx.status) {
-                TransactionStatus.PENDING -> "Pending"
-                TransactionStatus.COMPLETED -> "Completed"
-                TransactionStatus.FAILED -> "Failed. Not sent."
+                TransactionStatus.PENDING -> stringResource(R.string.wallet_tx_pending)
+                TransactionStatus.COMPLETED -> stringResource(R.string.wallet_tx_completed)
+                TransactionStatus.FAILED -> stringResource(R.string.wallet_tx_failed_not_sent)
             }
         )
-        TxDetailRow("Type", "Lightning")
-        TxDetailRow("Amount", "%,d sats".format(sats))
-        if (tx.feeMsats > 0) TxDetailRow("Network fee", "%,d sats".format(feeSats))
-        TxDetailRow("Date", fullDate)
-        if (note != null) TxDetailRow("Note", note)
-        TxDetailRow("Payment hash", tx.paymentHash, mono = true, onCopy = { onCopy(tx.paymentHash) })
+        TxDetailRow(stringResource(R.string.wallet_tx_type), "Lightning")
+        TxDetailRow(stringResource(R.string.wallet_tx_amount), stringResource(R.string.sats_amount, "%,d".format(sats)))
+        if (tx.feeMsats > 0) TxDetailRow(stringResource(R.string.wallet_tx_fee), stringResource(R.string.sats_amount, "%,d".format(feeSats)))
+        TxDetailRow(stringResource(R.string.wallet_tx_date), fullDate)
+        if (note != null) TxDetailRow(stringResource(R.string.wallet_tx_note), note)
+        TxDetailRow(stringResource(R.string.wallet_tx_hash), tx.paymentHash, mono = true, onCopy = { onCopy(tx.paymentHash) })
     }
 }
 
@@ -3034,7 +3035,7 @@ private fun WalletSettingsContent(
         Spacer(Modifier.height(16.dp))
 
         Text(
-            "Settings",
+            stringResource(R.string.drawer_settings),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -3042,7 +3043,7 @@ private fun WalletSettingsContent(
         // ── Wallet Info expandable ─────────────────
         Spacer(Modifier.height(24.dp))
         Text(
-            "Wallet Connection",
+            stringResource(R.string.wallet_connection),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -3061,7 +3062,7 @@ private fun WalletSettingsContent(
         Spacer(Modifier.height(24.dp))
 
         Text(
-            "Display",
+            stringResource(R.string.wallet_display),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -3069,7 +3070,7 @@ private fun WalletSettingsContent(
         Spacer(Modifier.height(12.dp))
 
         Text(
-            "Balance Unit",
+            stringResource(R.string.wallet_balance_unit),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -3252,7 +3253,7 @@ private fun DeleteRelayBackupControl(
                 onResetStatus()
             }
             is DeleteBackupStatus.Error -> {
-                Toast.makeText(context, deleteBackupStatus.message, Toast.LENGTH_LONG).show()
+                Toast.makeText(context, deleteBackupStatus.message.asString(context), Toast.LENGTH_LONG).show()
                 onResetStatus()
             }
             else -> {}
@@ -3324,7 +3325,7 @@ private fun DeleteWalletConfirmContent(
         Spacer(Modifier.height(24.dp))
 
         Text(
-            "Disconnect NWC",
+            stringResource(R.string.wallet_disconnect_nwc),
             style = MaterialTheme.typography.headlineMedium,
             color = confirmAccent
         )
@@ -3332,7 +3333,7 @@ private fun DeleteWalletConfirmContent(
         Spacer(Modifier.height(16.dp))
 
         Text(
-            "This will remove the NWC connection string from this device. You can reconnect anytime with a new connection string.",
+            stringResource(R.string.wallet_disconnect_nwc_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -3415,7 +3416,7 @@ private fun WalletInfoCard(
                 }
                 Icon(
                     if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    contentDescription = stringResource(if (expanded) R.string.cd_collapse else R.string.cd_expand),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
@@ -3424,22 +3425,22 @@ private fun WalletInfoCard(
             AnimatedVisibility(visible = expanded) {
                 Column(modifier = Modifier.padding(top = 16.dp)) {
                     nwcConnectionInfo?.let { info ->
-                        WalletInfoRow("Service pubkey", truncateMiddle(info.servicePubkeyHex),
+                        WalletInfoRow(stringResource(R.string.wallet_service_pubkey), truncateMiddle(info.servicePubkeyHex),
                             onCopy = { onCopy(info.servicePubkeyHex) })
-                        WalletInfoRow("Client pubkey", truncateMiddle(info.clientPubkeyHex),
+                        WalletInfoRow(stringResource(R.string.wallet_client_pubkey), truncateMiddle(info.clientPubkeyHex),
                             onCopy = { onCopy(info.clientPubkeyHex) })
-                        WalletInfoRow("Relay", info.relayUrl,
+                        WalletInfoRow(stringResource(R.string.tab_relay), info.relayUrl,
                             onCopy = { onCopy(info.relayUrl) })
-                        WalletInfoRow("Encryption", info.encryption)
+                        WalletInfoRow(stringResource(R.string.wallet_encryption), info.encryption)
                     }
                     if (!lightningAddress.isNullOrBlank()) {
-                        WalletInfoRow("Lightning address", lightningAddress,
+                        WalletInfoRow(stringResource(R.string.placeholder_lightning_address), lightningAddress,
                             onCopy = { onCopy(lightningAddress) })
                     }
                     if (nwcSupportedMethods.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "Supported methods",
+                            stringResource(R.string.wallet_supported_methods),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

@@ -5,6 +5,7 @@ import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.screen.TorSetupScreen
 import io.github.letdown2491.satori.relay.TorManager
 import io.github.letdown2491.satori.repo.TorPreferences
+import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.TorSetup
 import androidx.activity.compose.LocalActivity
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
@@ -3015,7 +3016,7 @@ fun SatoriNavHost(
             PaymentTargetsScreen(
                 targets = walletViewModel.paymentTargets.collectAsState().value,
                 isLoading = walletViewModel.paymentTargetsLoading.collectAsState().value,
-                error = walletViewModel.paymentTargetsError.collectAsState().value,
+                error = walletViewModel.paymentTargetsError.collectAsState().value?.asString(),
                 isDirty = walletViewModel.paymentTargetsDirty.collectAsState().value,
                 onLoad = { walletViewModel.loadPaymentTargets() },
                 onAdd = { type, authority -> walletViewModel.addPaymentTarget(type, authority) },

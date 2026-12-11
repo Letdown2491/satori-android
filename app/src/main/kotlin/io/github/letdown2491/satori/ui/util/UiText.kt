@@ -1,0 +1,34 @@
+package io.github.letdown2491.satori.ui.util
+
+import android.content.Context
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+
+/**
+ * Text a view model gives a screen to show (#67). View models have no Context, so they can't
+ * look up translated strings themselves: they pass a string resource and its arguments, and the
+ * screen turns it into text. Text that comes from elsewhere, such as a relay's or a wallet's own
+ * error message, passes through as it is.
+ */
+sealed interface UiText {
+    data class Res(@StringRes val id: Int, val args: List<Any> = emptyList()) : UiText
+    data class Raw(val text: String) : UiText
+}
+
+fun uiText(@StringRes id: Int, vararg args: Any): UiText = UiText.Res(id, args.toList())
+
+/** [text] when there is some, such as an exception's message, otherwise the string [fallback]. */
+fun uiTextOr(text: String?, @StringRes fallback: Int): UiText =
+    if (text.isNullOrBlank()) UiText.Res(fallback) else UiText.Raw(text)
+
+@Composable
+fun UiText.asString(): String = when (this) {
+    is UiText.Res -> stringResource(id, *args.toTypedArray())
+    is UiText.Raw -> text
+}
+
+fun UiText.asString(context: Context): String = when (this) {
+    is UiText.Res -> context.getString(id, *args.toTypedArray())
+    is UiText.Raw -> text
+}

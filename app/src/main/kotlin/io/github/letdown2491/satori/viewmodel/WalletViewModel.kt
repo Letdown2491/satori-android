@@ -2,6 +2,7 @@ package io.github.letdown2491.satori.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.Bolt11
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Filter
@@ -16,7 +17,6 @@ import io.github.letdown2491.satori.nostr.toHex
 import android.content.ContentResolver
 import io.github.letdown2491.satori.relay.RelayConfig
 import io.github.letdown2491.satori.relay.RelayEvent
-import io.github.letdown2491.satori.repo.InvoiceRejectedException
 import io.github.letdown2491.satori.repo.AlreadyExistsException
 import io.github.letdown2491.satori.repo.EditResult
 import io.github.letdown2491.satori.repo.ReplaceableEventEditor
@@ -34,6 +34,10 @@ import android.util.Log
 import io.github.letdown2491.satori.repo.WalletTransaction
 import io.github.letdown2491.satori.repo.ZapSender
 import io.github.letdown2491.satori.relay.RelayPool
+import io.github.letdown2491.satori.repo.messageRes
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.ui.util.uiTextOr
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,14 +54,14 @@ sealed class WalletState {
     object NotConnected : WalletState()
     object Connecting : WalletState()
     data class Connected(val balanceMsats: Long) : WalletState()
-    data class Error(val message: String) : WalletState()
+    data class Error(val message: UiText) : WalletState()
 }
 
 sealed class DeleteBackupStatus {
     object Idle : DeleteBackupStatus()
     object InProgress : DeleteBackupStatus()
     object Success : DeleteBackupStatus()
-    data class Error(val message: String) : DeleteBackupStatus()
+    data class Error(val message: UiText) : DeleteBackupStatus()
 }
 
 sealed class NwcRestoreState {
@@ -88,7 +92,7 @@ sealed class WalletPage {
         val description: String?
     ) : WalletPage()
     data class Sending(val invoice: String) : WalletPage()
-    data class SendResult(val success: Boolean, val message: String) : WalletPage()
+    data class SendResult(val success: Boolean, val message: UiText) : WalletPage()
     object ReceiveAmount : WalletPage()
     data class ReceiveInvoice(val invoice: String, val amountSats: Long) : WalletPage()
     data class ReceiveSuccess(val amountSats: Long) : WalletPage()
@@ -134,8 +138,8 @@ class WalletViewModel(
     val connectionString: StateFlow<String> = _connectionString
 
     /** Live status lines emitted during connection */
-    private val _statusLines = MutableStateFlow<List<String>>(emptyList())
-    val statusLines: StateFlow<List<String>> = _statusLines
+    private val _statusLines = MutableStateFlow<List<UiText>>(emptyList())
+    val statusLines: StateFlow<List<UiText>> = _statusLines
 
     // Page navigation
     private val pageStack = mutableListOf<WalletPage>(WalletPage.Home)
@@ -149,8 +153,8 @@ class WalletViewModel(
     private val _sendAmount = MutableStateFlow("")
     val sendAmount: StateFlow<String> = _sendAmount
 
-    private val _sendError = MutableStateFlow<String?>(null)
-    val sendError: StateFlow<String?> = _sendError
+    private val _sendError = MutableStateFlow<UiText?>(null)
+    val sendError: StateFlow<UiText?> = _sendError
 
     // Receive flow
     private val _receiveAmount = MutableStateFlow("")
@@ -160,8 +164,8 @@ class WalletViewModel(
     private val _transactions = MutableStateFlow<List<WalletTransaction>>(emptyList())
     val transactions: StateFlow<List<WalletTransaction>> = _transactions
 
-    private val _transactionsError = MutableStateFlow<String?>(null)
-    val transactionsError: StateFlow<String?> = _transactionsError
+    private val _transactionsError = MutableStateFlow<UiText?>(null)
+    val transactionsError: StateFlow<UiText?> = _transactionsError
 
     /** Incremented when new profiles arrive for transaction counterparties, to trigger UI refresh. */
     private val _profileRefreshKey = MutableStateFlow(0)
@@ -255,8 +259,8 @@ class WalletViewModel(
     private val _paymentTargetsLoading = MutableStateFlow(false)
     val paymentTargetsLoading: StateFlow<Boolean> = _paymentTargetsLoading
 
-    private val _paymentTargetsError = MutableStateFlow<String?>(null)
-    val paymentTargetsError: StateFlow<String?> = _paymentTargetsError
+    private val _paymentTargetsError = MutableStateFlow<UiText?>(null)
+    val paymentTargetsError: StateFlow<UiText?> = _paymentTargetsError
 
     private val _paymentTargetsDirty = MutableStateFlow(false)
     val paymentTargetsDirty: StateFlow<Boolean> = _paymentTargetsDirty
@@ -312,22 +316,22 @@ class WalletViewModel(
     fun addPaymentTarget(typeRaw: String, authority: String): Boolean {
         val type = NipA3.normalizeType(typeRaw)
         if (type == null) {
-            _paymentTargetsError.value = "Type may only contain a-z, 0-9 and hyphens"
+            _paymentTargetsError.value = uiText(R.string.pt_err_type)
             return false
         }
         val trimmedAuthority = authority.trim()
         if (!NipA3.isValidAuthority(trimmedAuthority)) {
-            _paymentTargetsError.value = "Enter a valid address"
+            _paymentTargetsError.value = uiText(R.string.pt_err_address)
             return false
         }
         if (type == "lightning" && !NipA3.isReusableLightningTarget(trimmedAuthority)) {
             _paymentTargetsError.value =
-                "Enter a Lightning address like you@example.com. Invoices and LNURLs expire or can't be reused."
+                uiText(R.string.pt_err_lightning)
             return false
         }
         if ((type == "bitcoin" || type == "bip352") && NipA3.isBitcoinTestnetAddress(trimmedAuthority)) {
             _paymentTargetsError.value =
-                "That's a Bitcoin testnet address, which can't receive real BTC. Use a mainnet address."
+                uiText(R.string.pt_err_btc_testnet)
             return false
         }
         if (type == "scruple") {
@@ -335,12 +339,12 @@ class WalletViewModel(
                 NipA3.ScrupleNetwork.MAINNET -> Unit
                 NipA3.ScrupleNetwork.TESTNET, NipA3.ScrupleNetwork.DEVNET -> {
                     _paymentTargetsError.value =
-                        "That's a testnet or devnet address, which can't receive real XSL. Use a mainnet address starting with xsl1."
+                        uiText(R.string.pt_err_xsl_testnet)
                     return false
                 }
                 null -> {
                     _paymentTargetsError.value =
-                        "Enter a Scruple address starting with xsl1. Check it for typos."
+                        uiText(R.string.pt_err_xsl_invalid)
                     return false
                 }
             }
@@ -349,7 +353,7 @@ class WalletViewModel(
         // entry first, so a stale address can never linger alongside its successor.
         if (_paymentTargets.value.any { it.type == type }) {
             _paymentTargetsError.value =
-                "You already have a ${NipA3.displayName(type)} address. Remove it before adding another."
+                uiText(R.string.pt_err_duplicate, NipA3.displayName(type))
             return false
         }
         val target = NipA3.PaymentTarget(type, trimmedAuthority)
@@ -392,8 +396,8 @@ class WalletViewModel(
             is EditResult.Unchanged -> result.event
             else -> {
                 _paymentTargetsError.value = if (result == EditResult.AlreadyExists) {
-                    "An address of this type was added somewhere else. Reopen this screen to see it."
-                } else "Could not save. Nothing was changed in the app. Try again."
+                    uiText(R.string.pt_err_added_elsewhere)
+                } else uiText(R.string.pt_err_save)
                 return false
             }
         }
@@ -560,7 +564,7 @@ class WalletViewModel(
 
         val parsed = io.github.letdown2491.satori.nostr.Nip47.parseConnectionString(trimmed)
         if (parsed == null) {
-            _walletState.value = WalletState.Error("Invalid connection string")
+            _walletState.value = WalletState.Error(uiText(R.string.wallet_err_invalid_connection))
             return
         }
 
@@ -587,7 +591,7 @@ class WalletViewModel(
         statusCollectJob?.cancel()
         statusCollectJob = accountScope.launch {
             provider.statusLog.collect { line ->
-                _statusLines.value = _statusLines.value + line
+                _statusLines.value = _statusLines.value + UiText.Raw(line)
             }
         }
     }
@@ -600,8 +604,8 @@ class WalletViewModel(
                 provider.isConnected.first { it }
             }
             if (connected == null && _walletState.value !is WalletState.Connected) {
-                _statusLines.value = _statusLines.value + "Connection timed out"
-                _walletState.value = WalletState.Error("Connection timed out")
+                _statusLines.value = _statusLines.value + uiText(R.string.wallet_err_timeout)
+                _walletState.value = WalletState.Error(uiText(R.string.wallet_err_timeout))
             }
         }
 
@@ -615,7 +619,7 @@ class WalletViewModel(
                             _walletState.value = WalletState.Connected(balanceMsats)
                         },
                         onFailure = { e ->
-                            _walletState.value = WalletState.Error(e.message ?: "Failed to fetch balance")
+                            _walletState.value = WalletState.Error(uiTextOr(e.message, R.string.wallet_err_balance))
                         }
                     )
                     // Fetch NWC node info (alias / methods) so the dashboard top
@@ -655,7 +659,7 @@ class WalletViewModel(
                     _walletState.value = WalletState.Connected(balanceMsats)
                 },
                 onFailure = { e ->
-                    _walletState.value = WalletState.Error(e.message ?: "Failed to fetch balance")
+                    _walletState.value = WalletState.Error(uiTextOr(e.message, R.string.wallet_err_balance))
                 }
             )
         }
@@ -796,11 +800,11 @@ class WalletViewModel(
             trimmed.lowercase().startsWith("lnbc") -> {
                 val decoded = Bolt11.decode(trimmed)
                 if (decoded == null) {
-                    _sendError.value = "Invalid BOLT11 invoice"
+                    _sendError.value = uiText(R.string.wallet_err_bolt11)
                     return
                 }
                 if (decoded.isExpired()) {
-                    _sendError.value = "Invoice has expired"
+                    _sendError.value = uiText(R.string.wallet_err_invoice_expired)
                     return
                 }
                 navigateTo(WalletPage.SendConfirm(
@@ -815,7 +819,7 @@ class WalletViewModel(
                 navigateTo(WalletPage.SendAmount(trimmed))
             }
             else -> {
-                _sendError.value = "Enter a lightning address (user@domain) or BOLT11 invoice"
+                _sendError.value = uiText(R.string.wallet_err_send_input)
             }
         }
     }
@@ -826,28 +830,28 @@ class WalletViewModel(
             try {
                 val payInfo = Nip57.resolveLud16(address, httpClient)
                 if (payInfo == null) {
-                    _sendError.value = "Could not resolve lightning address"
+                    _sendError.value = uiText(R.string.wallet_err_resolve)
                     _isLoading.value = false
                     return@launch
                 }
 
                 val amountMsats = amountSats * 1000
                 if (amountMsats < payInfo.minSendable || amountMsats > payInfo.maxSendable) {
-                    _sendError.value = "Amount out of range: ${payInfo.minSendable / 1000}-${payInfo.maxSendable / 1000} sats"
+                    _sendError.value = uiText(R.string.wallet_err_amount_range, payInfo.minSendable / 1000, payInfo.maxSendable / 1000)
                     _isLoading.value = false
                     return@launch
                 }
 
                 val invoice = Nip57.fetchSimpleInvoice(payInfo.callback, amountMsats, httpClient)
                 if (invoice == null) {
-                    _sendError.value = "Failed to fetch invoice"
+                    _sendError.value = uiText(R.string.wallet_err_fetch_invoice)
                     _isLoading.value = false
                     return@launch
                 }
 
                 // The server chooses the invoice, so make sure it asks for what the user entered.
                 Bolt11.checkPayable(invoice, amountMsats)?.let {
-                    _sendError.value = InvoiceRejectedException(it).message
+                    _sendError.value = uiText(it.messageRes())
                     return@launch
                 }
                 val decoded = Bolt11.decode(invoice) ?: return@launch
@@ -858,7 +862,7 @@ class WalletViewModel(
                     description = decoded.description ?: address
                 ))
             } catch (e: Exception) {
-                _sendError.value = e.message ?: "Failed to resolve address"
+                _sendError.value = uiTextOr(e.message, R.string.wallet_err_resolve_address)
             } finally {
                 _isLoading.value = false
             }
@@ -884,14 +888,14 @@ class WalletViewModel(
             result.fold(
                 onSuccess = {
                     pageStack.removeAt(pageStack.lastIndex)
-                    val resultPage = WalletPage.SendResult(true, "Payment sent!")
+                    val resultPage = WalletPage.SendResult(true, uiText(R.string.wallet_payment_sent))
                     pageStack.add(resultPage)
                     _currentPage.value = resultPage
                     refreshBalance()
                 },
                 onFailure = { e ->
                     pageStack.removeAt(pageStack.lastIndex)
-                    val resultPage = WalletPage.SendResult(false, e.message ?: "Payment failed")
+                    val resultPage = WalletPage.SendResult(false, uiTextOr(e.message, R.string.wallet_payment_failed))
                     pageStack.add(resultPage)
                     _currentPage.value = resultPage
                 }
@@ -932,7 +936,7 @@ class WalletViewModel(
                     navigateTo(WalletPage.ReceiveInvoice(invoice, amountSats))
                 },
                 onFailure = { e ->
-                    _sendError.value = e.message ?: "Failed to create invoice"
+                    _sendError.value = uiTextOr(e.message, R.string.wallet_err_create_invoice)
                 }
             )
             _isLoading.value = false
@@ -961,7 +965,7 @@ class WalletViewModel(
                     _hasMoreTransactions.value = txs.size >= 50
                     requestMissingProfiles(txs)
                 },
-                onFailure = { e -> _transactionsError.value = e.message ?: "Failed to load transactions" }
+                onFailure = { e -> _transactionsError.value = uiTextOr(e.message, R.string.wallet_err_transactions) }
             )
             _isLoading.value = false
 
@@ -1186,7 +1190,7 @@ class WalletViewModel(
      */
     private fun tombstoneRelayBackup(dTag: String) {
         val signer = buildSigner() ?: run {
-            _deleteBackupStatus.value = DeleteBackupStatus.Error("No signing key available")
+            _deleteBackupStatus.value = DeleteBackupStatus.Error(uiText(R.string.wallet_err_no_key))
             return
         }
         _deleteBackupStatus.value = DeleteBackupStatus.InProgress
@@ -1201,10 +1205,10 @@ class WalletViewModel(
                 _deleteBackupStatus.value = if (totalSent > 0) {
                     DeleteBackupStatus.Success
                 } else {
-                    DeleteBackupStatus.Error("No relays accepted the delete")
+                    DeleteBackupStatus.Error(uiText(R.string.wallet_err_delete_rejected))
                 }
             } catch (e: Exception) {
-                _deleteBackupStatus.value = DeleteBackupStatus.Error(e.message ?: "Delete failed")
+                _deleteBackupStatus.value = DeleteBackupStatus.Error(uiTextOr(e.message, R.string.wallet_err_delete))
             }
         }
     }
