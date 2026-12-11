@@ -479,7 +479,7 @@ fun ZapDialog(
                 CustomPlusPill(
                     label = if (isCustom && effectiveAmount > 0)
                         AmountFormatter.formatShort(effectiveAmount)
-                    else "Custom",
+                    else stringResource(R.string.zap_custom),
                     selected = isCustom,
                     accent = accent,
                     showPlus = canSavePreset,
@@ -528,9 +528,9 @@ fun ZapDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             val (icon, label, helper) = when {
-                                isPrivate -> Triple(Icons.Filled.Lock, "Private", "Only the recipient can see it. Sent through DM relays.")
-                                isAnonymous -> Triple(Icons.Outlined.VisibilityOff, "Anonymous", "Recipient won't see your identity.")
-                                else -> Triple(Icons.Outlined.Visibility, "Public", null)
+                                isPrivate -> Triple(Icons.Filled.Lock, stringResource(R.string.btn_private), stringResource(R.string.zap_private_helper))
+                                isAnonymous -> Triple(Icons.Outlined.VisibilityOff, stringResource(R.string.zap_anonymous), stringResource(R.string.zap_anonymous_helper))
+                                else -> Triple(Icons.Outlined.Visibility, stringResource(R.string.group_flag_public_label), null)
                             }
                             Icon(
                                 icon,
@@ -616,7 +616,7 @@ fun ZapDialog(
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            "Instant zaps",
+                            stringResource(R.string.zap_instant),
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.weight(1f),
                             color = MaterialTheme.colorScheme.onSurface
@@ -1028,42 +1028,6 @@ private fun CustomPlusPill(
 }
 
 /**
- * Translate raw Lightning/SDK error strings into plain user-facing
- * copy. Mirrors iOS `ZapAnimationStore.friendlyMessage(for:)`.
- * Fallback: extract the substring between the first `("` and `")`
- * (Swift enum description wrapper) if present; otherwise pass through
- * the raw error.
- */
-internal fun friendlyZapErrorMessage(raw: String?): String {
-    val msg = raw?.trim().orEmpty()
-    if (msg.isEmpty()) return "Zap failed."
-    val lower = msg.lowercase()
-    return when {
-        "insufficient funds" in lower || "insufficient balance" in lower ->
-            "Not enough sats in your wallet."
-        "no route" in lower || "route not found" in lower || "unreachable" in lower ->
-            "Couldn't find a payment route to the recipient. Try again later."
-        "expired" in lower || "invoice has expired" in lower ->
-            "The lightning invoice expired before it could be paid. Try again."
-        "timeout" in lower || "timed out" in lower ->
-            "The payment timed out. Check your connection and try again."
-        "no lud16" in lower || "no lightning address" in lower ->
-            "This account doesn't have a lightning address."
-        "lnurl" in lower && "400" in lower ->
-            "The recipient's lightning provider rejected this zap. Try a different amount."
-        "amount too small" in lower || "below minimum" in lower ->
-            "Amount is below the recipient's minimum. Try a larger zap."
-        "amount too large" in lower || "above maximum" in lower ->
-            "Amount is above the recipient's maximum. Try a smaller zap."
-        else -> {
-            val start = msg.indexOf("(\"")
-            val end = msg.indexOf("\")", startIndex = (start + 2).coerceAtLeast(0))
-            if (start >= 0 && end > start + 2) msg.substring(start + 2, end) else msg
-        }
-    }
-}
-
-/**
  * iOS-equivalent "Edit Presets" sheet — full list editor reachable from
  * the composer's "Presets" pill. Mirrors the iOS layout: each row has
  * inline editable amount + message text fields, a leading minus icon to
@@ -1147,7 +1111,7 @@ private fun EditPresetsSheet(
             ) {
                 Spacer(Modifier.width(60.dp))
                 Text(
-                    "Edit Presets",
+                    stringResource(R.string.zap_edit_presets),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -1184,7 +1148,7 @@ private fun EditPresetsSheet(
                     Spacer(Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Instant zaps",
+                            stringResource(R.string.zap_instant),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -1283,7 +1247,7 @@ private fun EditPresetsSheet(
                                         Box {
                                             if (row.amount.isEmpty()) {
                                                 Text(
-                                                    "Sats",
+                                                    stringResource(R.string.zap_sats_placeholder),
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         .copy(alpha = 0.7f),
                                                     fontSize = 16.sp
@@ -1313,7 +1277,7 @@ private fun EditPresetsSheet(
                                         Box {
                                             if (row.message.isEmpty()) {
                                                 Text(
-                                                    "Message (optional)",
+                                                    stringResource(R.string.zap_message_optional),
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         .copy(alpha = 0.7f),
                                                     fontSize = 16.sp
@@ -1367,7 +1331,7 @@ private fun EditPresetsSheet(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "Add preset",
+                            stringResource(R.string.zap_add_preset),
                             color = if (hasBlankRow) MaterialTheme.colorScheme.onSurfaceVariant else SatoriThemeColors.zapTextColor,
                             fontWeight = FontWeight.SemiBold
                         )

@@ -138,7 +138,7 @@ fun RelayDetailScreen(
             // -- Stats Section --
             if (stats != null) {
                 item {
-                    SectionHeader("Statistics")
+                    SectionHeader(stringResource(R.string.relay_statistics))
                 }
                 item {
                     StatsGrid(stats)
@@ -148,7 +148,7 @@ fun RelayDetailScreen(
             // -- NIP-11 Details --
             if (relayInfo != null && hasDetails(relayInfo!!)) {
                 item {
-                    SectionHeader("Relay Information")
+                    SectionHeader(stringResource(R.string.relay_information))
                 }
                 item {
                     RelayInfoDetails(relayInfo!!)
@@ -158,7 +158,7 @@ fun RelayDetailScreen(
             // -- Supported NIPs --
             if (relayInfo != null && relayInfo!!.supportedNips.isNotEmpty()) {
                 item {
-                    SectionHeader("Supported NIPs")
+                    SectionHeader(stringResource(R.string.relay_supported_nips))
                 }
                 item {
                     NipChips(relayInfo!!.supportedNips)
@@ -168,7 +168,7 @@ fun RelayDetailScreen(
             // -- Limitations --
             if (relayInfo != null && hasLimitations(relayInfo!!)) {
                 item {
-                    SectionHeader("Limitations")
+                    SectionHeader(stringResource(R.string.relay_limitations))
                 }
                 item {
                     LimitationsSection(relayInfo!!)
@@ -256,7 +256,7 @@ private fun RelayHeader(
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Text(
-                        "Bad relay. Tap to clear.",
+                        stringResource(R.string.relay_bad_tap_clear),
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error
@@ -264,16 +264,16 @@ private fun RelayHeader(
                 }
             }
             if (info?.paymentRequired == true) {
-                StatusBadge("Paid", SatoriThemeColors.paidColor)
+                StatusBadge(stringResource(R.string.relay_paid), SatoriThemeColors.paidColor)
             }
             if (info?.authRequired == true) {
-                StatusBadge("Auth Required", MaterialTheme.colorScheme.onSurfaceVariant)
+                StatusBadge(stringResource(R.string.relay_auth_required), MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (info?.restrictedWrites == true) {
-                StatusBadge("Restricted Writes", MaterialTheme.colorScheme.onSurfaceVariant)
+                StatusBadge(stringResource(R.string.relay_restricted_writes), MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (info != null && info.isOpenPublicRelay()) {
-                StatusBadge("Open", SatoriThemeColors.repostColor)
+                StatusBadge(stringResource(R.string.relay_open), SatoriThemeColors.repostColor)
             }
         }
 
@@ -303,7 +303,7 @@ private fun RelayHeader(
                             )
                             Spacer(Modifier.width(4.dp))
                             Text(
-                                if (isFavorite) "Favorited" else "Favorite",
+                                stringResource(if (isFavorite) R.string.relay_favorited else R.string.relay_favorite),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (isFavorite) MaterialTheme.colorScheme.onSurface
                                        else MaterialTheme.colorScheme.onSurfaceVariant
@@ -321,7 +321,7 @@ private fun RelayHeader(
                         color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Text(
-                            "Add to Set",
+                            stringResource(R.string.relay_add_to_set),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
@@ -446,7 +446,7 @@ private fun OperatorRow(
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "Operator",
+                    stringResource(R.string.relay_operator),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -454,7 +454,7 @@ private fun OperatorRow(
                     operatorProfile?.displayString
                         ?: info?.contact
                         ?: info?.pubkey?.take(16)?.plus("...")
-                        ?: "Unknown",
+                        ?: stringResource(R.string.unknown),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
@@ -496,24 +496,24 @@ private fun StatsGrid(stats: RelayHealthTracker.RelayStats) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            StatCard("Events Received", formatNumber(stats.totalEventsReceived), Modifier.weight(1f))
-            StatCard("Events Sent", formatNumber(stats.totalEventsSent), Modifier.weight(1f))
+            StatCard(stringResource(R.string.relay_events_received), formatNumber(stats.totalEventsReceived), Modifier.weight(1f))
+            StatCard(stringResource(R.string.relay_events_sent), formatNumber(stats.totalEventsSent), Modifier.weight(1f))
         }
         Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            StatCard("Data Received", formatBytes(stats.bytesReceived), Modifier.weight(1f))
-            StatCard("Data Sent", formatBytes(stats.bytesSent), Modifier.weight(1f))
+            StatCard(stringResource(R.string.relay_data_received), formatBytes(stats.bytesReceived), Modifier.weight(1f))
+            StatCard(stringResource(R.string.relay_data_sent), formatBytes(stats.bytesSent), Modifier.weight(1f))
         }
         Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            StatCard("Connections", stats.totalConnections.toString(), Modifier.weight(1f))
-            StatCard("Uptime", formatDuration(stats.totalConnectedMs), Modifier.weight(1f))
+            StatCard(stringResource(R.string.relay_connections), stats.totalConnections.toString(), Modifier.weight(1f))
+            StatCard(stringResource(R.string.relay_uptime), formatDuration(stats.totalConnectedMs), Modifier.weight(1f))
         }
         Spacer(Modifier.height(8.dp))
         Row(
@@ -521,11 +521,11 @@ private fun StatsGrid(stats: RelayHealthTracker.RelayStats) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             StatCard(
-                "Failures", stats.totalFailures.toString(), Modifier.weight(1f),
+                stringResource(R.string.relay_failures_label), stats.totalFailures.toString(), Modifier.weight(1f),
                 valueColor = if (stats.totalFailures > 0) MaterialTheme.colorScheme.error else null
             )
             StatCard(
-                "Rate Limits", stats.totalRateLimits.toString(), Modifier.weight(1f),
+                stringResource(R.string.relay_rate_limits_label), stats.totalRateLimits.toString(), Modifier.weight(1f),
                 valueColor = if (stats.totalRateLimits > 0) SatoriThemeColors.paidColor else null
             )
         }
@@ -539,9 +539,9 @@ private fun StatsGrid(stats: RelayHealthTracker.RelayStats) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                StatCard("First Seen", dateFormat.format(Date(stats.firstSeenAt)), Modifier.weight(1f))
+                StatCard(stringResource(R.string.relay_first_seen), dateFormat.format(Date(stats.firstSeenAt)), Modifier.weight(1f))
                 StatCard(
-                    "Last Connected",
+                    stringResource(R.string.relay_last_connected),
                     if (stats.lastConnectedAt > 0) dateFormat.format(Date(stats.lastConnectedAt)) else "-",
                     Modifier.weight(1f)
                 )
@@ -602,10 +602,10 @@ private fun RelayInfoDetails(info: RelayInfo) {
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 if (info.software != null) {
-                    DetailRow("Software", info.software.removePrefix("git+"))
+                    DetailRow(stringResource(R.string.relay_software), info.software.removePrefix("git+"))
                 }
                 if (info.version != null) {
-                    DetailRow("Version", info.version)
+                    DetailRow(stringResource(R.string.relay_version), info.version)
                 }
             }
         }
@@ -680,13 +680,13 @@ private fun LimitationsSection(info: RelayInfo) {
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             if (info.maxMessageLength != null) {
-                DetailRow("Max Message", formatBytes(info.maxMessageLength.toLong()))
+                DetailRow(stringResource(R.string.relay_max_message), formatBytes(info.maxMessageLength.toLong()))
             }
             if (info.maxContentLength != null) {
-                DetailRow("Max Content", formatBytes(info.maxContentLength.toLong()))
+                DetailRow(stringResource(R.string.relay_max_content), formatBytes(info.maxContentLength.toLong()))
             }
             if (info.maxSubscriptions != null) {
-                DetailRow("Max Subscriptions", info.maxSubscriptions.toString())
+                DetailRow(stringResource(R.string.relay_max_subscriptions), info.maxSubscriptions.toString())
             }
         }
     }
