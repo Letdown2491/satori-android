@@ -3,6 +3,8 @@ package io.github.letdown2491.satori.ui.screen
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.ui.res.pluralStringResource
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
@@ -673,7 +675,7 @@ fun GroupRoomScreen(
 
                         sendError?.let {
                             Text(
-                                text = it,
+                                text = it.asString(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.padding(horizontal = 16.dp)

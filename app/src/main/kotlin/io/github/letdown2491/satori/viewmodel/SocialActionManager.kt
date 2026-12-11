@@ -35,6 +35,9 @@ import io.github.letdown2491.satori.repo.DeletedEventsRepository
 import io.github.letdown2491.satori.repo.InterfacePreferences
 import io.github.letdown2491.satori.repo.PowPreferences
 import io.github.letdown2491.satori.repo.ZapSender
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.ui.util.uiTextOr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -70,7 +73,7 @@ class SocialActionManager(
     private val getSigner: () -> NostrSigner?,
     private val getUserPubkey: () -> String?,
     /** Why zaps are off, or null if they can be sent. */
-    private val zapsOffMessage: () -> String?
+    private val zapsOffMessage: () -> UiText?
 ) {
     private val _zapInProgress = MutableStateFlow<Set<String>>(emptySet())
     val zapInProgress: StateFlow<Set<String>> = _zapInProgress
@@ -78,8 +81,8 @@ class SocialActionManager(
     private val _zapSuccess = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val zapSuccess: SharedFlow<String> = _zapSuccess
 
-    private val _zapError = MutableSharedFlow<String>(extraBufferCapacity = 8)
-    val zapError: SharedFlow<String> = _zapError
+    private val _zapError = MutableSharedFlow<UiText>(extraBufferCapacity = 8)
+    val zapError: SharedFlow<UiText> = _zapError
 
     // Prevent rapid repeated taps from publishing multiple kind-6 events for one note.
     private val repostActionsInProgress = ConcurrentHashMap.newKeySet<String>()
@@ -376,7 +379,7 @@ class SocialActionManager(
         val profileData = eventRepo.getProfileData(recipientPubkey)
         val lud16 = profileData?.lud16
         if (lud16.isNullOrBlank()) {
-            _zapError.tryEmit("This user has no lightning address")
+            _zapError.tryEmit(uiText(R.string.zap_err_no_lud16))
             return
         }
         // Reconnect wallet if credentials exist but not connected
@@ -459,7 +462,7 @@ class SocialActionManager(
                         eventRepo.addOptimisticZap(event.id, myPubkey, amountMsats / 1000, message, isPrivate)
                         _zapSuccess.tryEmit(event.id)
                     } else {
-                        _zapError.tryEmit(e.message ?: "Zap failed")
+                        _zapError.tryEmit(uiTextOr(e.message, R.string.zap_failed))
                         // Close receipt subscription on failure
                         relayPool.closeOnAllRelays(receiptSubId)
                         if (isPrivate) relayPool.closeOnAllRelays("zap-rcpt-dm-${event.id.take(12)}")
@@ -482,7 +485,7 @@ class SocialActionManager(
         }
         val lud16 = eventRepo.getProfileData(pubkey)?.lud16
         if (lud16.isNullOrBlank()) {
-            _zapError.tryEmit("This user has no lightning address")
+            _zapError.tryEmit(uiText(R.string.zap_err_no_lud16))
             return
         }
         val wallet = getWalletProvider()
@@ -505,7 +508,7 @@ class SocialActionManager(
                     if (isPaymentInFlight(e)) {
                         _zapSuccess.tryEmit(pubkey)
                     } else {
-                        _zapError.tryEmit(e.message ?: "Zap failed")
+                        _zapError.tryEmit(uiTextOr(e.message, R.string.zap_failed))
                     }
                 }
             )
@@ -564,7 +567,7 @@ class SocialActionManager(
         val profileData = eventRepo.getProfileData(pollEvent.pubkey)
         val lud16 = profileData?.lud16
         if (lud16.isNullOrBlank()) {
-            _zapError.tryEmit("This user has no lightning address")
+            _zapError.tryEmit(uiText(R.string.zap_err_no_lud16))
             return
         }
         val wallet = getWalletProvider()
@@ -593,7 +596,7 @@ class SocialActionManager(
                     if (isPaymentInFlight(e)) {
                         _zapSuccess.tryEmit(pollEvent.id)
                     } else {
-                        _zapError.tryEmit(e.message ?: "Zap poll vote failed")
+                        _zapError.tryEmit(uiTextOr(e.message, R.string.zap_poll_vote_failed))
                         relayPool.closeOnAllRelays(receiptSubId)
                     }
                 }

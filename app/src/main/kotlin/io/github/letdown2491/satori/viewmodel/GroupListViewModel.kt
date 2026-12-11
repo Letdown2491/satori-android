@@ -4,6 +4,7 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Filter
 import io.github.letdown2491.satori.nostr.Nip29
@@ -22,6 +23,9 @@ import io.github.letdown2491.satori.repo.Replacement
 import io.github.letdown2491.satori.repo.ReplaceableEventSaver
 import io.github.letdown2491.satori.repo.GroupRoom
 import io.github.letdown2491.satori.repo.NotificationRepository
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.ui.util.uiTextOr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -67,13 +71,13 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
     private var discoverGen = 0
 
     /** One-shot join-rejection signal — the UI listens and surfaces a dialog. */
-    data class JoinError(val relayUrl: String, val groupId: String, val message: String)
+    data class JoinError(val relayUrl: String, val groupId: String, val message: UiText)
     private val _joinErrors = MutableSharedFlow<JoinError>(extraBufferCapacity = 8)
     val joinErrors: SharedFlow<JoinError> = _joinErrors
 
     /** One-shot admin-action error signal — UI can toast. Covers silent failures of 9007/9009/9002
      *  etc. that previously got lost because the publish was fire-and-forget. */
-    data class AdminError(val relayUrl: String, val action: String, val message: String)
+    data class AdminError(val relayUrl: String, val action: String, val message: UiText)
     private val _adminErrors = MutableSharedFlow<AdminError>(extraBufferCapacity = 8)
     val adminErrors: SharedFlow<AdminError> = _adminErrors
 
@@ -381,7 +385,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
             s.signEvent(kind = Nip29.KIND_JOIN_REQUEST, content = "", tags = tags)
         } catch (e: Exception) {
             _joinErrors.tryEmit(JoinError(normalizedUrl, groupId,
-                "Couldn't sign join request: ${e.message ?: "unknown error"}"))
+                e.message?.let { uiText(R.string.group_err_sign_join, it) } ?: uiText(R.string.group_err_sign_join, "")))
             return
         }
 
@@ -435,7 +439,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
                 if (authed) {
                     attemptJoin(repo, pool, normalizedUrl, groupId, s, inviteCode, attempt = attempt + 1)
                 } else {
-                    _joinErrors.tryEmit(JoinError(normalizedUrl, groupId, result.message))
+                    _joinErrors.tryEmit(JoinError(normalizedUrl, groupId, UiText.Raw(result.message)))
                     if (groupRepo?.getJoinedGroupKeys()?.none { it.first == normalizedUrl } == true) {
                         pool.removeGroupRelay(normalizedUrl)
                     }
@@ -444,7 +448,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
             else -> {
                 // Rejection. Don't add the room locally — surface the relay's reason to the UI.
                 collectAuthJob.cancel()
-                _joinErrors.tryEmit(JoinError(normalizedUrl, groupId, result.message))
+                _joinErrors.tryEmit(JoinError(normalizedUrl, groupId, UiText.Raw(result.message)))
                 // Tear the relay connection back down if we're not using it for any other
                 // group — no reason to hold an open socket after a rejected join.
                 if (groupRepo?.getJoinedGroupKeys()?.none { it.first == normalizedUrl } == true) {
@@ -493,7 +497,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
             signer.signEvent(kind = kind, content = content, tags = tags)
         } catch (e: Exception) {
             _adminErrors.tryEmit(AdminError(relayUrl, label,
-                "Couldn't sign: ${e.message ?: "unknown error"}"))
+                e.message?.let { uiText(R.string.group_err_sign, it) } ?: uiText(R.string.group_err_sign, "")))
             return null
         }
 
@@ -509,8 +513,8 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
         val result = withTimeoutOrNull(okTimeoutMs) { resultDeferred.await() }
         collectJob.cancel()
         when {
-            result == null -> _adminErrors.tryEmit(AdminError(relayUrl, label, "Relay did not confirm (timeout)"))
-            !result.accepted -> _adminErrors.tryEmit(AdminError(relayUrl, label, result.message))
+            result == null -> _adminErrors.tryEmit(AdminError(relayUrl, label, uiText(R.string.group_err_timeout)))
+            !result.accepted -> _adminErrors.tryEmit(AdminError(relayUrl, label, UiText.Raw(result.message)))
         }
         return result
     }

@@ -3,6 +3,7 @@ package io.github.letdown2491.satori.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Nip19
 import io.github.letdown2491.satori.nostr.Nip29
@@ -12,6 +13,9 @@ import io.github.letdown2491.satori.relay.RelayPool
 import io.github.letdown2491.satori.repo.GroupMessage
 import io.github.letdown2491.satori.repo.GroupRepository
 import io.github.letdown2491.satori.repo.GroupRoom
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.ui.util.uiTextOr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,8 +45,8 @@ class GroupRoomViewModel(app: Application) : AndroidViewModel(app) {
     private val _sending = MutableStateFlow(false)
     val sending: StateFlow<Boolean> = _sending
 
-    private val _sendError = MutableStateFlow<String?>(null)
-    val sendError: StateFlow<String?> = _sendError
+    private val _sendError = MutableStateFlow<UiText?>(null)
+    val sendError: StateFlow<UiText?> = _sendError
 
     private val _replyTarget = MutableStateFlow<GroupMessage?>(null)
     val replyTarget: StateFlow<GroupMessage?> = _replyTarget
@@ -190,10 +194,10 @@ class GroupRoomViewModel(app: Application) : AndroidViewModel(app) {
                     _messageText.value = ""
                     _replyTarget.value = null
                 } else {
-                    _sendError.value = "Could not connect to relay"
+                    _sendError.value = uiText(R.string.group_err_connect)
                 }
             } catch (e: Exception) {
-                _sendError.value = e.message ?: "Send failed"
+                _sendError.value = uiTextOr(e.message, R.string.group_err_send)
             } finally {
                 _sending.value = false
             }

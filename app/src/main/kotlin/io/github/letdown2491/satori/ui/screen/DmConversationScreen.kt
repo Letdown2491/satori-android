@@ -92,6 +92,8 @@ import io.github.letdown2491.satori.ui.component.ZapDialog
 import io.github.letdown2491.satori.ui.component.detectEmojiAutocomplete
 import io.github.letdown2491.satori.ui.component.insertEmojiShortcode
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.DeliveryRelaySource
 import io.github.letdown2491.satori.viewmodel.DmConversationViewModel
 import io.github.letdown2491.satori.viewmodel.PowStatus
@@ -444,7 +446,7 @@ fun DmConversationScreen(
             ) {
                 AnimatedVisibility(visible = uploadProgress != null) {
                     Text(
-                        text = uploadProgress ?: "",
+                        text = uploadProgress?.asString().orEmpty(),
                         color = SatoriThemeColors.linkColor,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
@@ -452,7 +454,7 @@ fun DmConversationScreen(
                 }
                 AnimatedVisibility(visible = sendError != null) {
                     Text(
-                        text = sendError ?: "",
+                        text = sendError?.asString().orEmpty(),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)

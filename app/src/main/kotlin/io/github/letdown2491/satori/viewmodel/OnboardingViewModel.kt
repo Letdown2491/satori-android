@@ -1,5 +1,9 @@
 package io.github.letdown2491.satori.viewmodel
 
+import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.ui.util.uiTextOr
 import kotlinx.coroutines.CancellationException
 import io.github.letdown2491.satori.util.PickedFile
 import android.app.Application
@@ -76,8 +80,8 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
     private val _publishing = MutableStateFlow(false)
     val publishing: StateFlow<Boolean> = _publishing
 
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error
+    private val _error = MutableStateFlow<UiText?>(null)
+    val error: StateFlow<UiText?> = _error
 
     // Suggestion sections
     private val _activeNow = MutableStateFlow(SuggestionSection())
@@ -116,7 +120,7 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
                 _uploading.value = null
                 throw e
             } catch (e: Exception) {
-                _error.value = "Upload failed: ${e.message}"
+                _error.value = uiText(R.string.upload_failed_reason, e.message.orEmpty())
                 _uploading.value = null
             }
         }

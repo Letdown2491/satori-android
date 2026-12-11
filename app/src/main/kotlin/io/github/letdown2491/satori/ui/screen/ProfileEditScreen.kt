@@ -60,6 +60,8 @@ import io.github.letdown2491.satori.ui.component.BackButton
 import io.github.letdown2491.satori.ui.component.NsecPasteGuard
 import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import io.github.letdown2491.satori.ui.component.TopAppBar
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.ProfileViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -318,7 +320,7 @@ fun ProfileEditScreen(
             Spacer(Modifier.height(16.dp))
 
             error?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Text(it.asString(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(8.dp))
             }
 

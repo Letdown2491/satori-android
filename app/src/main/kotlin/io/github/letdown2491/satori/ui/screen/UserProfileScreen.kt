@@ -119,6 +119,8 @@ import io.github.letdown2491.satori.ui.component.ProfileQrSheet
 import io.github.letdown2491.satori.ui.component.ProfilePicture
 import io.github.letdown2491.satori.ui.component.RichContent
 import io.github.letdown2491.satori.ui.component.ZapDialog
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.UserProfileViewModel
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -132,7 +134,7 @@ private sealed class ProfileZapStatus {
     object Idle : ProfileZapStatus()
     data class InProgress(val msats: Long) : ProfileZapStatus()
     data class Success(val sats: Long) : ProfileZapStatus()
-    data class Failure(val message: String) : ProfileZapStatus()
+    data class Failure(val message: UiText) : ProfileZapStatus()
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -163,7 +165,7 @@ fun UserProfileScreen(
     isWalletConnected: Boolean = false,
     onWallet: () -> Unit = {},
     zapSuccess: SharedFlow<String>? = null,
-    zapError: SharedFlow<String>? = null,
+    zapError: SharedFlow<UiText>? = null,
     zapInProgressIds: Set<String> = emptySet(),
     canPrivateZap: Boolean = false,
     fetchDmRelays: (suspend (String) -> Boolean)? = null,
@@ -238,7 +240,7 @@ fun UserProfileScreen(
 
     var zapTargetEvent by remember { mutableStateOf<NostrEvent?>(null) }
     var zapAnimatingIds by remember { mutableStateOf(emptySet<String>()) }
-    var zapErrorMessage by remember { mutableStateOf<String?>(null) }
+    var zapErrorMessage by remember { mutableStateOf<UiText?>(null) }
 
     val paymentTargets by viewModel.paymentTargets.collectAsState()
     var paymentTargetSheetTarget by remember { mutableStateOf<NipA3.PaymentTarget?>(null) }
@@ -345,7 +347,7 @@ fun UserProfileScreen(
             AlertDialog(
                 onDismissRequest = { profileZapStatus = ProfileZapStatus.Idle },
                 title = { Text(stringResource(R.string.zap_failed)) },
-                text = { Text(s.message) },
+                text = { Text(s.message.asString()) },
                 confirmButton = {
                     TextButton(onClick = { profileZapStatus = ProfileZapStatus.Idle }) { Text(stringResource(R.string.btn_ok)) }
                 }
@@ -357,7 +359,7 @@ fun UserProfileScreen(
         AlertDialog(
             onDismissRequest = { zapErrorMessage = null },
             title = { Text(stringResource(R.string.zap_failed)) },
-            text = { Text(zapErrorMessage ?: "") },
+            text = { Text(zapErrorMessage?.asString().orEmpty()) },
             confirmButton = {
                 TextButton(onClick = { zapErrorMessage = null }) { Text(stringResource(R.string.btn_ok)) }
             }

@@ -11,6 +11,9 @@ import io.github.letdown2491.satori.nostr.Keys
 import io.github.letdown2491.satori.nostr.LocalSigner
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrSigner
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.ui.util.uiTextOr
 import io.github.letdown2491.satori.util.AnonNameGenerator
 import io.github.letdown2491.satori.relay.HttpClientFactory
 import io.github.letdown2491.satori.relay.OutgoingGuard
@@ -106,9 +109,9 @@ sealed interface RelayFeedStatus {
     data object NoEvents : RelayFeedStatus
     data object TimedOut : RelayFeedStatus
     data object RateLimited : RelayFeedStatus
-    data class BadRelay(val reason: String) : RelayFeedStatus
+    data class BadRelay(val reason: UiText) : RelayFeedStatus
     data class Cooldown(val remainingSeconds: Int) : RelayFeedStatus
-    data class ConnectionFailed(val message: String) : RelayFeedStatus
+    data class ConnectionFailed(val message: UiText) : RelayFeedStatus
     data object Disconnected : RelayFeedStatus
 }
 
@@ -425,7 +428,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         getSigner = { signer },
         getUserPubkey = { getUserPubkey() },
         zapsOffMessage = {
-            if (keyRepo.identity.isAnonymous) app.getString(R.string.zap_off_anonymous) else null
+            if (keyRepo.identity.isAnonymous) uiText(R.string.zap_off_anonymous) else null
         }
     )
 
@@ -499,7 +502,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     val selectedList: StateFlow<io.github.letdown2491.satori.nostr.FollowSet?> = listRepo.selectedList
     val zapInProgress: StateFlow<Set<String>> = socialActions.zapInProgress
     val zapSuccess: SharedFlow<String> = socialActions.zapSuccess
-    val zapError: SharedFlow<String> = socialActions.zapError
+    val zapError: SharedFlow<UiText> = socialActions.zapError
     val reactionSent: SharedFlow<Unit> = socialActions.reactionSent
 
     suspend fun payInvoice(bolt11: String): Boolean =

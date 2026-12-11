@@ -1193,4 +1193,34 @@
     <string name="invoice_problem_expired">The lightning provider returned an expired invoice</string>
     <string name="invoice_problem_no_amount">The lightning provider returned an invoice with no amount</string>
     <string name="invoice_problem_wrong_amount">The lightning provider returned an invoice for a different amount</string>
+    <string name="blossom_err_https">Only HTTPS servers are supported</string>
+    <string name="blossom_err_duplicate">Server already added</string>
+    <string name="pow_no_relays">No relays connected</string>
+    <string name="pow_failed">Mining failed</string>
+    <string name="group_err_sign_join">Couldn\'t sign join request: %1$s</string>
+    <string name="group_err_sign">Couldn\'t sign: %1$s</string>
+    <string name="error_unknown">unknown error</string>
+    <string name="group_err_timeout">Relay did not confirm (timeout)</string>
+    <string name="group_err_connect">Could not connect to relay</string>
+    <string name="group_err_send">Send failed</string>
+    <string name="relayfeed_err_set">Failed to connect to any relay in set</string>
+    <string name="relayfeed_err_relay">Failed to connect to relay</string>
+    <string name="relayfeed_bad">Marked unreliable by health tracker</string>
+    <string name="zap_err_no_lud16">This user has no lightning address</string>
+    <string name="zap_poll_vote_failed">Zap poll vote failed</string>
+    <string name="dm_uploading">Encrypting &amp; uploading…</string>
+    <string name="dm_uploading_n">Encrypting &amp; uploading %1$d/%2$d…</string>
+    <string name="dm_err_no_relay">Failed to deliver. No relays accepted the message.</string>
+    <string name="dm_err_sign_cancelled">Signing cancelled</string>
+    <string name="dm_err_send">Failed to send message</string>
+    <string name="compose_err_one_video">Video gallery posts can only contain one video</string>
+    <string name="compose_err_mix">Cannot mix images and videos in a gallery post</string>
+    <string name="compose_err_need_media">Gallery post requires at least one uploaded image or video</string>
+    <string name="compose_uploading_n">Uploading %1$d/%2$d…</string>
+    <plurals name="compose_err_gallery_max">
+        <item quantity="one">Gallery posts can contain up to %d image</item>
+        <item quantity="other">Gallery posts can contain up to %d images</item>
+    </plurals>
+    <string name="poll_min_vote">Minimum vote is %1$d sats</string>
+    <string name="poll_max_vote">Maximum vote is %1$d sats</string>
 </resources>

@@ -47,6 +47,8 @@ import io.github.letdown2491.satori.relay.OnboardingPhase
 import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import io.github.letdown2491.satori.ui.component.TextButton
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.OnboardingViewModel
 
 @Composable
@@ -155,7 +157,7 @@ fun OnboardingScreen(
         Spacer(Modifier.height(24.dp))
 
         error?.let {
-            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            Text(it.asString(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(8.dp))
         }
 

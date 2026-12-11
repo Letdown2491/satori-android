@@ -1175,4 +1175,36 @@
     <string name="invoice_problem_expired">Провайдер Lightning вернул просроченный счёт</string>
     <string name="invoice_problem_no_amount">Провайдер Lightning вернул счёт без суммы</string>
     <string name="invoice_problem_wrong_amount">Провайдер Lightning вернул счёт на другую сумму</string>
+    <string name="blossom_err_https">Поддерживаются только серверы HTTPS</string>
+    <string name="blossom_err_duplicate">Сервер уже добавлен</string>
+    <string name="pow_no_relays">Нет подключённых релеев</string>
+    <string name="pow_failed">Майнинг не удался</string>
+    <string name="group_err_sign_join">Не удалось подписать запрос на вступление: %1$s</string>
+    <string name="group_err_sign">Не удалось подписать: %1$s</string>
+    <string name="error_unknown">неизвестная ошибка</string>
+    <string name="group_err_timeout">Релей не подтвердил (время истекло)</string>
+    <string name="group_err_connect">Не удалось подключиться к релею</string>
+    <string name="group_err_send">Не удалось отправить</string>
+    <string name="relayfeed_err_set">Не удалось подключиться ни к одному релею из набора</string>
+    <string name="relayfeed_err_relay">Не удалось подключиться к релею</string>
+    <string name="relayfeed_bad">Отмечен как ненадёжный мониторингом</string>
+    <string name="zap_err_no_lud16">У этого пользователя нет адреса Lightning</string>
+    <string name="zap_poll_vote_failed">Голос запом не прошёл</string>
+    <string name="dm_uploading">Шифрование и загрузка…</string>
+    <string name="dm_uploading_n">Шифрование и загрузка %1$d/%2$d…</string>
+    <string name="dm_err_no_relay">Не удалось доставить. Ни один релей не принял сообщение.</string>
+    <string name="dm_err_sign_cancelled">Подписание отменено</string>
+    <string name="dm_err_send">Не удалось отправить сообщение</string>
+    <string name="compose_err_one_video">В видеогалерее может быть только одно видео</string>
+    <string name="compose_err_mix">В галерее нельзя смешивать изображения и видео</string>
+    <string name="compose_err_need_media">Для галереи нужно хотя бы одно загруженное изображение или видео</string>
+    <string name="compose_uploading_n">Загрузка %1$d/%2$d…</string>
+    <plurals name="compose_err_gallery_max">
+        <item quantity="one">В галерее может быть до %d изображения</item>
+        <item quantity="few">В галерее может быть до %d изображений</item>
+        <item quantity="many">В галерее может быть до %d изображений</item>
+        <item quantity="other">В галерее может быть до %d изображений</item>
+    </plurals>
+    <string name="poll_min_vote">Минимальный голос: %1$d сат.</string>
+    <string name="poll_max_vote">Максимальный голос: %1$d сат.</string>
 </resources>

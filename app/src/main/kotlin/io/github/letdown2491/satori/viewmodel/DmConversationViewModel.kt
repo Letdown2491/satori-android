@@ -1,5 +1,9 @@
 package io.github.letdown2491.satori.viewmodel
 
+import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.ui.util.uiTextOr
 import io.github.letdown2491.satori.util.PickedFile
 import android.content.ContentResolver
 import android.net.Uri
@@ -65,11 +69,11 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
     private val _sending = MutableStateFlow(false)
     val sending: StateFlow<Boolean> = _sending
 
-    private val _sendError = MutableStateFlow<String?>(null)
-    val sendError: StateFlow<String?> = _sendError
+    private val _sendError = MutableStateFlow<UiText?>(null)
+    val sendError: StateFlow<UiText?> = _sendError
 
-    private val _uploadProgress = MutableStateFlow<String?>(null)
-    val uploadProgress: StateFlow<String?> = _uploadProgress
+    private val _uploadProgress = MutableStateFlow<UiText?>(null)
+    val uploadProgress: StateFlow<UiText?> = _uploadProgress
 
     private val _peerDeliveryRelays = MutableStateFlow(PeerDeliveryRelays())
     val peerDeliveryRelays: StateFlow<PeerDeliveryRelays> = _peerDeliveryRelays
@@ -324,7 +328,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
             val total = uris.size
             for ((index, uri) in uris.withIndex()) {
                 try {
-                    _uploadProgress.value = if (total > 1) "Encrypting & uploading ${index + 1}/$total..." else "Encrypting & uploading..."
+                    _uploadProgress.value = if (total > 1) uiText(R.string.dm_uploading_n, index + 1, total) else uiText(R.string.dm_uploading)
                     val picked = PickedFile.read(contentResolver, uri)
                     val rawBytes = picked.bytes
                     val srcMime = picked.mime
@@ -343,7 +347,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                     _uploadProgress.value = null
                     throw e
                 } catch (e: Exception) {
-                    _sendError.value = "Upload failed: ${e.message}"
+                    _sendError.value = uiText(R.string.upload_failed_reason, e.message.orEmpty())
                     break
                 }
             }
@@ -710,7 +714,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
 
                     if (firstSentRelayUrls.isEmpty() && participants.size == 1) {
                         _messageText.value = text
-                        _sendError.value = "Failed to deliver. No relays accepted the message."
+                        _sendError.value = uiText(R.string.dm_err_no_relay)
                     }
 
                     val selfWrap = Nip17.createGiftWrapRemote(
@@ -748,10 +752,10 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                     clearReply()
                 } catch (e: SignerCancelledException) {
                     _messageText.value = text
-                    _sendError.value = "Signing cancelled"
+                    _sendError.value = uiText(R.string.dm_err_sign_cancelled)
                 } catch (e: Exception) {
                     _messageText.value = text
-                    _sendError.value = "Failed to send message"
+                    _sendError.value = uiText(R.string.dm_err_send)
                     Log.w("DmConversation", "Send failed (remote signer)", e)
                 } finally {
                     _sending.value = false
@@ -825,7 +829,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
 
                 if (firstSentRelayUrls.isEmpty() && participants.size == 1) {
                     _messageText.value = text
-                    _sendError.value = "Failed to deliver. No relays accepted the message."
+                    _sendError.value = uiText(R.string.dm_err_no_relay)
                 }
 
                 val selfWrap = Nip17.createGiftWrap(
@@ -864,7 +868,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                 clearReply()
             } catch (e: Exception) {
                 _messageText.value = text
-                _sendError.value = "Failed to send message"
+                _sendError.value = uiText(R.string.dm_err_send)
                 Log.w("DmConversation", "Send failed (local signer)", e)
             } finally {
                 _sending.value = false

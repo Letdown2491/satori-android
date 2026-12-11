@@ -1176,4 +1176,34 @@
     <string name="invoice_problem_expired">El proveedor Lightning devolvió una factura caducada</string>
     <string name="invoice_problem_no_amount">El proveedor Lightning devolvió una factura sin importe</string>
     <string name="invoice_problem_wrong_amount">El proveedor Lightning devolvió una factura por otro importe</string>
+    <string name="blossom_err_https">Solo se admiten servidores HTTPS</string>
+    <string name="blossom_err_duplicate">El servidor ya está añadido</string>
+    <string name="pow_no_relays">No hay relés conectados</string>
+    <string name="pow_failed">La minería falló</string>
+    <string name="group_err_sign_join">No se pudo firmar la solicitud para unirse: %1$s</string>
+    <string name="group_err_sign">No se pudo firmar: %1$s</string>
+    <string name="error_unknown">error desconocido</string>
+    <string name="group_err_timeout">El relé no confirmó (tiempo agotado)</string>
+    <string name="group_err_connect">No se pudo conectar al relé</string>
+    <string name="group_err_send">No se pudo enviar</string>
+    <string name="relayfeed_err_set">No se pudo conectar a ningún relé del conjunto</string>
+    <string name="relayfeed_err_relay">No se pudo conectar al relé</string>
+    <string name="relayfeed_bad">Marcado como poco fiable por el control de estado</string>
+    <string name="zap_err_no_lud16">Este usuario no tiene dirección Lightning</string>
+    <string name="zap_poll_vote_failed">Falló el voto con zap</string>
+    <string name="dm_uploading">Cifrando y subiendo…</string>
+    <string name="dm_uploading_n">Cifrando y subiendo %1$d/%2$d…</string>
+    <string name="dm_err_no_relay">No se pudo entregar. Ningún relé aceptó el mensaje.</string>
+    <string name="dm_err_sign_cancelled">Firma cancelada</string>
+    <string name="dm_err_send">No se pudo enviar el mensaje</string>
+    <string name="compose_err_one_video">Las publicaciones de galería de vídeo solo pueden tener un vídeo</string>
+    <string name="compose_err_mix">No se pueden mezclar imágenes y vídeos en una publicación de galería</string>
+    <string name="compose_err_need_media">Una publicación de galería necesita al menos una imagen o un vídeo subidos</string>
+    <string name="compose_uploading_n">Subiendo %1$d/%2$d…</string>
+    <plurals name="compose_err_gallery_max">
+        <item quantity="one">Las publicaciones de galería pueden tener hasta %d imagen</item>
+        <item quantity="other">Las publicaciones de galería pueden tener hasta %d imágenes</item>
+    </plurals>
+    <string name="poll_min_vote">El voto mínimo es de %1$d sats</string>
+    <string name="poll_max_vote">El voto máximo es de %1$d sats</string>
 </resources>

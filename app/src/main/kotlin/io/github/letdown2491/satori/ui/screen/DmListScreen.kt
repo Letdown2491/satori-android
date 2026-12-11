@@ -66,6 +66,8 @@ import io.github.letdown2491.satori.ui.component.TabRow
 import io.github.letdown2491.satori.ui.component.TextButton
 import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.theme.satoriSwitchColors
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.DmListViewModel
 import io.github.letdown2491.satori.viewmodel.GroupListViewModel
 import java.text.SimpleDateFormat
@@ -237,10 +239,10 @@ fun DmListScreen(
                         stringResource(R.string.msg_join_rejected_body),
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    if (err.message.isNotBlank()) {
+                    if (err.message.asString().isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            text = stringResource(R.string.dm_relay_said, err.message),
+                            text = stringResource(R.string.dm_relay_said, err.message.asString()),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -271,10 +273,10 @@ fun DmListScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    if (err.message.isNotBlank()) {
+                    if (err.message.asString().isNotBlank()) {
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = stringResource(R.string.dm_relay_said, err.message),
+                            text = stringResource(R.string.dm_relay_said, err.message.asString()),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

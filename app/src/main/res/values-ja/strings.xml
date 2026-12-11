@@ -1139,4 +1139,33 @@
     <string name="invoice_problem_expired">Lightningのプロバイダーが期限切れのインボイスを返しました</string>
     <string name="invoice_problem_no_amount">Lightningのプロバイダーが金額のないインボイスを返しました</string>
     <string name="invoice_problem_wrong_amount">Lightningのプロバイダーが別の金額のインボイスを返しました</string>
+    <string name="blossom_err_https">HTTPSのサーバーのみ使えます</string>
+    <string name="blossom_err_duplicate">サーバーは追加済みです</string>
+    <string name="pow_no_relays">接続中のリレーがありません</string>
+    <string name="pow_failed">マイニングに失敗しました</string>
+    <string name="group_err_sign_join">参加リクエストに署名できませんでした: %1$s</string>
+    <string name="group_err_sign">署名できませんでした: %1$s</string>
+    <string name="error_unknown">不明なエラー</string>
+    <string name="group_err_timeout">リレーが確認しませんでした（タイムアウト）</string>
+    <string name="group_err_connect">リレーに接続できませんでした</string>
+    <string name="group_err_send">送信に失敗しました</string>
+    <string name="relayfeed_err_set">セット内のどのリレーにも接続できませんでした</string>
+    <string name="relayfeed_err_relay">リレーに接続できませんでした</string>
+    <string name="relayfeed_bad">状態監視で不安定と判定されました</string>
+    <string name="zap_err_no_lud16">このユーザーにはLightningアドレスがありません</string>
+    <string name="zap_poll_vote_failed">Zap投票に失敗しました</string>
+    <string name="dm_uploading">暗号化してアップロード中…</string>
+    <string name="dm_uploading_n">暗号化してアップロード中 %1$d/%2$d…</string>
+    <string name="dm_err_no_relay">配信できませんでした。メッセージを受け入れたリレーはありません。</string>
+    <string name="dm_err_sign_cancelled">署名をキャンセルしました</string>
+    <string name="dm_err_send">メッセージを送信できませんでした</string>
+    <string name="compose_err_one_video">動画ギャラリーの投稿には動画を1本だけ入れられます</string>
+    <string name="compose_err_mix">ギャラリーの投稿に画像と動画を混在させることはできません</string>
+    <string name="compose_err_need_media">ギャラリーの投稿には、アップロードした画像か動画が1つ以上必要です</string>
+    <string name="compose_uploading_n">アップロード中 %1$d/%2$d…</string>
+    <plurals name="compose_err_gallery_max">
+        <item quantity="other">ギャラリーの投稿には画像を %d 枚まで入れられます</item>
+    </plurals>
+    <string name="poll_min_vote">最低投票額は %1$d sats です</string>
+    <string name="poll_max_vote">最高投票額は %1$d sats です</string>
 </resources>

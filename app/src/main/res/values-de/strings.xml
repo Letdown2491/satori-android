@@ -1165,4 +1165,34 @@
     <string name="invoice_problem_expired">Der Lightning-Anbieter hat eine abgelaufene Rechnung geliefert</string>
     <string name="invoice_problem_no_amount">Der Lightning-Anbieter hat eine Rechnung ohne Betrag geliefert</string>
     <string name="invoice_problem_wrong_amount">Der Lightning-Anbieter hat eine Rechnung über einen anderen Betrag geliefert</string>
+    <string name="blossom_err_https">Nur HTTPS-Server werden unterstützt</string>
+    <string name="blossom_err_duplicate">Server bereits hinzugefügt</string>
+    <string name="pow_no_relays">Keine Relays verbunden</string>
+    <string name="pow_failed">Berechnung fehlgeschlagen</string>
+    <string name="group_err_sign_join">Beitrittsanfrage konnte nicht signiert werden: %1$s</string>
+    <string name="group_err_sign">Signieren nicht möglich: %1$s</string>
+    <string name="error_unknown">unbekannter Fehler</string>
+    <string name="group_err_timeout">Relay hat nicht bestätigt (Zeitüberschreitung)</string>
+    <string name="group_err_connect">Keine Verbindung zum Relay</string>
+    <string name="group_err_send">Senden fehlgeschlagen</string>
+    <string name="relayfeed_err_set">Keine Verbindung zu einem Relay im Set</string>
+    <string name="relayfeed_err_relay">Keine Verbindung zum Relay</string>
+    <string name="relayfeed_bad">Von der Zustandsprüfung als unzuverlässig markiert</string>
+    <string name="zap_err_no_lud16">Dieser Nutzer hat keine Lightning-Adresse</string>
+    <string name="zap_poll_vote_failed">Zap-Umfragestimme fehlgeschlagen</string>
+    <string name="dm_uploading">Verschlüsseln und hochladen…</string>
+    <string name="dm_uploading_n">Verschlüsseln und hochladen %1$d/%2$d…</string>
+    <string name="dm_err_no_relay">Zustellung fehlgeschlagen. Kein Relay hat die Nachricht angenommen.</string>
+    <string name="dm_err_sign_cancelled">Signieren abgebrochen</string>
+    <string name="dm_err_send">Nachricht konnte nicht gesendet werden</string>
+    <string name="compose_err_one_video">Video-Galeriebeiträge können nur ein Video enthalten</string>
+    <string name="compose_err_mix">Bilder und Videos können in einem Galeriebeitrag nicht gemischt werden</string>
+    <string name="compose_err_need_media">Ein Galeriebeitrag braucht mindestens ein hochgeladenes Bild oder Video</string>
+    <string name="compose_uploading_n">Wird hochgeladen %1$d/%2$d…</string>
+    <plurals name="compose_err_gallery_max">
+        <item quantity="one">Galeriebeiträge können bis zu %d Bild enthalten</item>
+        <item quantity="other">Galeriebeiträge können bis zu %d Bilder enthalten</item>
+    </plurals>
+    <string name="poll_min_vote">Mindeststimme ist %1$d Sats</string>
+    <string name="poll_max_vote">Höchststimme ist %1$d Sats</string>
 </resources>

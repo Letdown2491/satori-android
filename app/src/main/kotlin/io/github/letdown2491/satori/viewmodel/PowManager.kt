@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.viewmodel
 
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Nip13
 import io.github.letdown2491.satori.nostr.NostrEvent
@@ -8,6 +9,9 @@ import io.github.letdown2491.satori.relay.OutboxRouter
 import io.github.letdown2491.satori.relay.RelayPool
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.PowPreferences
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.ui.util.uiTextOr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -21,8 +25,8 @@ import kotlinx.coroutines.withContext
 sealed class PowStatus {
     data object Idle : PowStatus()
     data class Mining(val kind: Int, val attempts: Long, val difficulty: Int) : PowStatus()
-    data class Done(val message: String) : PowStatus()
-    data class Failed(val message: String) : PowStatus()
+    data class Done(val relays: Int) : PowStatus()
+    data class Failed(val message: UiText) : PowStatus()
 }
 
 class PowManager(
@@ -96,7 +100,7 @@ class PowManager(
                 }
 
                 if (sentCount == 0) {
-                    showBriefly(PowStatus.Failed("No relays connected"))
+                    showBriefly(PowStatus.Failed(uiText(R.string.pow_no_relays)))
                     return@add
                 }
 
@@ -104,12 +108,12 @@ class PowManager(
                 eventRepo.addEvent(event)
                 onPublished?.invoke(event)
 
-                showBriefly(PowStatus.Done("Published to $sentCount relay${if (sentCount != 1) "s" else ""}"))
+                showBriefly(PowStatus.Done(sentCount))
             } catch (e: kotlinx.coroutines.CancellationException) {
                 _status.value = PowStatus.Idle
                 throw e
             } catch (e: Exception) {
-                showBriefly(PowStatus.Failed(e.message ?: "Mining failed"))
+                showBriefly(PowStatus.Failed(uiTextOr(e.message, R.string.pow_failed)))
             }
         }
     }

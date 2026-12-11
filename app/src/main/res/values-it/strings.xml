@@ -1176,4 +1176,34 @@
     <string name="invoice_problem_expired">Il provider Lightning ha restituito una fattura scaduta</string>
     <string name="invoice_problem_no_amount">Il provider Lightning ha restituito una fattura senza importo</string>
     <string name="invoice_problem_wrong_amount">Il provider Lightning ha restituito una fattura di un importo diverso</string>
+    <string name="blossom_err_https">Sono supportati solo server HTTPS</string>
+    <string name="blossom_err_duplicate">Server già aggiunto</string>
+    <string name="pow_no_relays">Nessun relay connesso</string>
+    <string name="pow_failed">Mining non riuscito</string>
+    <string name="group_err_sign_join">Impossibile firmare la richiesta di adesione: %1$s</string>
+    <string name="group_err_sign">Impossibile firmare: %1$s</string>
+    <string name="error_unknown">errore sconosciuto</string>
+    <string name="group_err_timeout">Il relay non ha confermato (timeout)</string>
+    <string name="group_err_connect">Impossibile connettersi al relay</string>
+    <string name="group_err_send">Invio non riuscito</string>
+    <string name="relayfeed_err_set">Impossibile connettersi a un relay del set</string>
+    <string name="relayfeed_err_relay">Impossibile connettersi al relay</string>
+    <string name="relayfeed_bad">Segnato come inaffidabile dal monitoraggio</string>
+    <string name="zap_err_no_lud16">Questo utente non ha un indirizzo Lightning</string>
+    <string name="zap_poll_vote_failed">Voto con zap non riuscito</string>
+    <string name="dm_uploading">Crittografia e caricamento…</string>
+    <string name="dm_uploading_n">Crittografia e caricamento %1$d/%2$d…</string>
+    <string name="dm_err_no_relay">Consegna non riuscita. Nessun relay ha accettato il messaggio.</string>
+    <string name="dm_err_sign_cancelled">Firma annullata</string>
+    <string name="dm_err_send">Impossibile inviare il messaggio</string>
+    <string name="compose_err_one_video">I post galleria video possono contenere un solo video</string>
+    <string name="compose_err_mix">Non si possono mescolare immagini e video in un post galleria</string>
+    <string name="compose_err_need_media">Un post galleria richiede almeno un\'immagine o un video caricati</string>
+    <string name="compose_uploading_n">Caricamento %1$d/%2$d…</string>
+    <plurals name="compose_err_gallery_max">
+        <item quantity="one">I post galleria possono contenere fino a %d immagine</item>
+        <item quantity="other">I post galleria possono contenere fino a %d immagini</item>
+    </plurals>
+    <string name="poll_min_vote">Il voto minimo è di %1$d sats</string>
+    <string name="poll_max_vote">Il voto massimo è di %1$d sats</string>
 </resources>

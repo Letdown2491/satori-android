@@ -138,6 +138,9 @@ import io.github.letdown2491.satori.ui.component.pendingEmojiReactCallback
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.theme.articleTitle
 import io.github.letdown2491.satori.ui.theme.authorName
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.asString
+import io.github.letdown2491.satori.ui.util.uiText
 import io.github.letdown2491.satori.viewmodel.FeedContentFilter
 import io.github.letdown2491.satori.viewmodel.FeedType
 import io.github.letdown2491.satori.viewmodel.FeedViewModel
@@ -299,7 +302,7 @@ fun FeedScreen(
     var zapTargetEvent by remember { mutableStateOf<NostrEvent?>(null) }
     var zapPollTarget by remember { mutableStateOf<Pair<NostrEvent, Int>?>(null) }
     var zapAnimatingIds by remember { mutableStateOf(emptySet<String>()) }
-    var zapErrorMessage by remember { mutableStateOf<String?>(null) }
+    var zapErrorMessage by remember { mutableStateOf<UiText?>(null) }
     var showEmojiLibrary by remember { mutableStateOf(false) }
 
     val isWalletConnected = viewModel.activeWalletProvider.hasConnection()
@@ -511,11 +514,11 @@ fun FeedScreen(
             onZap = { amountMsats, message, isAnonymous, _ ->
                 val sats = amountMsats / 1000
                 if (minSats != null && sats < minSats) {
-                    zapErrorMessage = "Minimum vote is $minSats sats"
+                    zapErrorMessage = uiText(R.string.poll_min_vote, minSats)
                     return@ZapDialog
                 }
                 if (maxSats != null && sats > maxSats) {
-                    zapErrorMessage = "Maximum vote is $maxSats sats"
+                    zapErrorMessage = uiText(R.string.poll_max_vote, maxSats)
                     return@ZapDialog
                 }
                 zapPollTarget = null
@@ -533,7 +536,7 @@ fun FeedScreen(
             onDismissRequest = { zapErrorMessage = null },
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text(stringResource(R.string.zap_failed)) },
-            text = { Text(zapErrorMessage ?: "") },
+            text = { Text(zapErrorMessage?.asString().orEmpty()) },
             confirmButton = {
                 TextButton(onClick = { zapErrorMessage = null }) { Text(stringResource(R.string.btn_ok)) }
             }
@@ -2756,7 +2759,7 @@ private fun RelayFeedEmptyState(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    status.reason,
+                    status.reason.asString(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -2784,7 +2787,7 @@ private fun RelayFeedEmptyState(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    status.message,
+                    status.message.asString(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -2863,14 +2866,14 @@ fun BroadcastStatusBar(
                     }
                     is PowStatus.Done -> {
                         Text(
-                            text = powStatus.message,
+                            text = pluralStringResource(R.plurals.broadcast_published, powStatus.relays, powStatus.relays),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     is PowStatus.Failed -> {
                         Text(
-                            text = powStatus.message,
+                            text = powStatus.message.asString(),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.error
                         )

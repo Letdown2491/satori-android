@@ -1,5 +1,9 @@
 package io.github.letdown2491.satori.viewmodel
 
+import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.ui.util.uiTextOr
 import kotlinx.coroutines.CancellationException
 import io.github.letdown2491.satori.util.PickedFile
 import android.app.Application
@@ -55,8 +59,8 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     private val _publishing = MutableStateFlow(false)
     val publishing: StateFlow<Boolean> = _publishing
 
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error
+    private val _error = MutableStateFlow<UiText?>(null)
+    val error: StateFlow<UiText?> = _error
 
     fun updateName(value: String) { _name.value = value }
     fun updateAbout(value: String) { _about.value = value }
@@ -95,7 +99,7 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
                 _uploading.value = null
                 throw e
             } catch (e: Exception) {
-                _error.value = "Upload failed: ${e.message}"
+                _error.value = uiText(R.string.upload_failed_reason, e.message.orEmpty())
                 _uploading.value = null
             }
         }
@@ -133,7 +137,7 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     /** Publishes only the fields the user changed. [onSaved] runs once a relay accepts it. */
     fun publishProfile(saver: ReplaceableEventSaver, editor: ReplaceableEventEditor, signer: NostrSigner?, onSaved: () -> Unit) {
         if (signer == null) {
-            _error.value = getApplication<android.app.Application>().getString(io.github.letdown2491.satori.R.string.read_only_account)
+            _error.value = uiText(R.string.read_only_account)
             return
         }
         val changed = fields.filter { (key, field) -> field.value != shown[key].orEmpty() }

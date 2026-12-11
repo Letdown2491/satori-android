@@ -3,6 +3,7 @@ package io.github.letdown2491.satori.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.Blossom
 import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.repo.BlossomRepository
@@ -13,6 +14,9 @@ import io.github.letdown2491.satori.repo.ListDrafts
 import io.github.letdown2491.satori.repo.Replacement
 import io.github.letdown2491.satori.repo.ReplaceableEventEditor
 import io.github.letdown2491.satori.repo.ReplaceableEventSaver
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.ui.util.uiTextOr
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -26,8 +30,8 @@ class BlossomServersViewModel(app: Application) : AndroidViewModel(app) {
     private val _newServerUrl = MutableStateFlow("")
     val newServerUrl: StateFlow<String> = _newServerUrl
 
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error
+    private val _error = MutableStateFlow<UiText?>(null)
+    val error: StateFlow<UiText?> = _error
 
     private val _published = MutableStateFlow(false)
     val published: StateFlow<Boolean> = _published
@@ -49,13 +53,13 @@ class BlossomServersViewModel(app: Application) : AndroidViewModel(app) {
         val raw = _newServerUrl.value.trim().trimEnd('/')
         if (raw.isBlank()) return
         if (raw.startsWith("http://")) {
-            _error.value = "Only HTTPS servers are supported"
+            _error.value = uiText(R.string.blossom_err_https)
             return
         }
         val url = if (raw.startsWith("https://")) raw else "https://$raw"
         val current = servers.value.toMutableList()
         if (current.contains(url)) {
-            _error.value = "Server already added"
+            _error.value = uiText(R.string.blossom_err_duplicate)
             return
         }
         current.add(url)

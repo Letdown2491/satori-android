@@ -5,6 +5,7 @@ import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.screen.TorSetupScreen
 import io.github.letdown2491.satori.relay.TorManager
 import io.github.letdown2491.satori.repo.TorPreferences
+import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.TorSetup
 import androidx.activity.compose.LocalActivity
@@ -2834,7 +2835,7 @@ fun SatoriNavHost(
             var liveZapTarget by remember { mutableStateOf<NostrEvent?>(null) }
             var liveZapRecipientOverride by remember { mutableStateOf<String?>(null) }
             var liveZapATag by remember { mutableStateOf<String?>(null) }
-            var liveZapError by remember { mutableStateOf<String?>(null) }
+            var liveZapError by remember { mutableStateOf<UiText?>(null) }
             val isNwcConnected = feedViewModel.activeWalletProvider.hasConnection()
             LaunchedEffect(Unit) {
                 feedViewModel.zapSuccess.collect { eventId ->
@@ -2852,7 +2853,7 @@ fun SatoriNavHost(
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = { liveZapError = null },
                     title = { androidx.compose.material3.Text(stringResource(R.string.zap_failed)) },
-                    text = { androidx.compose.material3.Text(liveZapError ?: "") },
+                    text = { androidx.compose.material3.Text(liveZapError?.asString().orEmpty()) },
                     confirmButton = {
                         io.github.letdown2491.satori.ui.component.TextButton(onClick = { liveZapError = null }) {
                             androidx.compose.material3.Text(stringResource(R.string.btn_ok))

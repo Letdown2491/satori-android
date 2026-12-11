@@ -1164,4 +1164,34 @@
     <string name="invoice_problem_expired">De Lightning-provider gaf een verlopen factuur terug</string>
     <string name="invoice_problem_no_amount">De Lightning-provider gaf een factuur zonder bedrag terug</string>
     <string name="invoice_problem_wrong_amount">De Lightning-provider gaf een factuur voor een ander bedrag terug</string>
+    <string name="blossom_err_https">Alleen HTTPS-servers worden ondersteund</string>
+    <string name="blossom_err_duplicate">Server al toegevoegd</string>
+    <string name="pow_no_relays">Geen relays verbonden</string>
+    <string name="pow_failed">Minen mislukt</string>
+    <string name="group_err_sign_join">Kon het verzoek om lid te worden niet ondertekenen: %1$s</string>
+    <string name="group_err_sign">Kon niet ondertekenen: %1$s</string>
+    <string name="error_unknown">onbekende fout</string>
+    <string name="group_err_timeout">Relay heeft niet bevestigd (time-out)</string>
+    <string name="group_err_connect">Kon geen verbinding maken met de relay</string>
+    <string name="group_err_send">Versturen mislukt</string>
+    <string name="relayfeed_err_set">Kon met geen enkele relay in de set verbinden</string>
+    <string name="relayfeed_err_relay">Kon geen verbinding maken met de relay</string>
+    <string name="relayfeed_bad">Als onbetrouwbaar gemarkeerd door de statuscontrole</string>
+    <string name="zap_err_no_lud16">Deze gebruiker heeft geen Lightning-adres</string>
+    <string name="zap_poll_vote_failed">Stemmen met zap mislukt</string>
+    <string name="dm_uploading">Versleutelen en uploaden…</string>
+    <string name="dm_uploading_n">Versleutelen en uploaden %1$d/%2$d…</string>
+    <string name="dm_err_no_relay">Bezorgen mislukt. Geen relay heeft het bericht geaccepteerd.</string>
+    <string name="dm_err_sign_cancelled">Ondertekenen geannuleerd</string>
+    <string name="dm_err_send">Bericht versturen mislukt</string>
+    <string name="compose_err_one_video">Videogalerijberichten kunnen maar één video bevatten</string>
+    <string name="compose_err_mix">Afbeeldingen en video\'s kunnen niet samen in een galerijbericht</string>
+    <string name="compose_err_need_media">Een galerijbericht heeft minstens één geüploade afbeelding of video nodig</string>
+    <string name="compose_uploading_n">Uploaden %1$d/%2$d…</string>
+    <plurals name="compose_err_gallery_max">
+        <item quantity="one">Galerijberichten kunnen maximaal %d afbeelding bevatten</item>
+        <item quantity="other">Galerijberichten kunnen maximaal %d afbeeldingen bevatten</item>
+    </plurals>
+    <string name="poll_min_vote">Minimale stem is %1$d sats</string>
+    <string name="poll_max_vote">Maximale stem is %1$d sats</string>
 </resources>

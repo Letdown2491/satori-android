@@ -130,6 +130,8 @@ import io.github.letdown2491.satori.ui.component.detectEmojiAutocomplete
 import io.github.letdown2491.satori.ui.component.insertEmojiShortcode
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.theme.quotedPost
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.ComposeViewModel
 import io.github.letdown2491.satori.viewmodel.PowManager
 import io.github.letdown2491.satori.viewmodel.PowStatus
@@ -300,7 +302,7 @@ fun ComposeScreen(
                     // Upload area
                     GalleryComposeSection(
                         uploadedUrls = uploadedUrls,
-                        uploadProgress = uploadProgress,
+                        uploadProgress = uploadProgress?.asString(),
                         countdownSeconds = countdownSeconds,
                         savedAltUrls = altTexts.keys,
                         isImageUpload = { viewModel.isImageUpload(it) },

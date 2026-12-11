@@ -133,6 +133,8 @@ import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.theme.authorName
 import io.github.letdown2491.satori.ui.theme.quotedPost
 import io.github.letdown2491.satori.ui.theme.satoriSwitchColors
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.NotificationFilter
 import io.github.letdown2491.satori.viewmodel.NotificationsViewModel
 import java.text.SimpleDateFormat
@@ -171,7 +173,7 @@ fun NotificationsScreen(
     resolvedEmojis: Map<String, String> = emptyMap(),
     unicodeEmojis: List<String> = emptyList(),
     onOpenEmojiLibrary: (() -> Unit)? = null,
-    zapError: SharedFlow<String>? = null,
+    zapError: SharedFlow<UiText>? = null,
     onPollVote: (String, List<String>) -> Unit = { _, _ -> },
     onZapPollVote: (String, Int) -> Unit = { _, _ -> },
     onUploadMedia: (List<Uri>, onUrl: (String) -> Unit) -> Unit = { _, _ -> },
@@ -279,7 +281,7 @@ fun NotificationsScreen(
         )
     }
 
-    var zapErrorMessage by remember { mutableStateOf<String?>(null) }
+    var zapErrorMessage by remember { mutableStateOf<UiText?>(null) }
     LaunchedEffect(Unit) {
         zapError?.collect { error -> zapErrorMessage = error }
     }
@@ -287,7 +289,7 @@ fun NotificationsScreen(
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { zapErrorMessage = null },
             title = { Text(stringResource(R.string.zap_failed)) },
-            text = { Text(zapErrorMessage ?: "") },
+            text = { Text(zapErrorMessage?.asString().orEmpty()) },
             confirmButton = {
                 TextButton(onClick = { zapErrorMessage = null }) { Text(stringResource(R.string.btn_ok)) }
             }

@@ -1,6 +1,9 @@
 package io.github.letdown2491.satori.viewmodel
 
 import androidx.core.graphics.scale
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.ui.util.uiTextOr
 import io.github.letdown2491.satori.util.PickedFile
 import android.app.Application
 import android.content.ContentResolver
@@ -102,8 +105,8 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         _published.value = false
     }
 
-    private val _uploadProgress = MutableStateFlow<String?>(null)
-    val uploadProgress: StateFlow<String?> = _uploadProgress
+    private val _uploadProgress = MutableStateFlow<UiText?>(null)
+    val uploadProgress: StateFlow<UiText?> = _uploadProgress
 
     private val _uploadedUrls = MutableStateFlow<List<String>>(emptyList())
     val uploadedUrls: StateFlow<List<String>> = _uploadedUrls
@@ -317,24 +320,24 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                     val isVideo = mime.startsWith("video/") || mime == "image/gif"
                     val currentUrls = _uploadedUrls.value
                     if (isVideo && currentUrls.isNotEmpty()) {
-                        publisher.showError("Video gallery posts can only contain one video")
+                        publisher.showError(getApplication<Application>().getString(R.string.compose_err_one_video))
                         break
                     }
                     if (isVideo && total > 1) {
-                        publisher.showError("Video gallery posts can only contain one video")
+                        publisher.showError(getApplication<Application>().getString(R.string.compose_err_one_video))
                         break
                     }
                     if (!isVideo && _galleryHasVideo.value) {
-                        publisher.showError("Cannot mix images and videos in a gallery post")
+                        publisher.showError(getApplication<Application>().getString(R.string.compose_err_mix))
                         break
                     }
                     if (!isVideo && currentUrls.size >= MAX_GALLERY_IMAGES) {
-                        publisher.showError("Gallery posts can contain up to $MAX_GALLERY_IMAGES images")
+                        publisher.showError(getApplication<Application>().resources.getQuantityString(R.plurals.compose_err_gallery_max, MAX_GALLERY_IMAGES, MAX_GALLERY_IMAGES))
                         break
                     }
                 }
                 try {
-                    _uploadProgress.value = if (total > 1) "Uploading ${index + 1}/$total..." else "Uploading..."
+                    _uploadProgress.value = if (total > 1) uiText(R.string.compose_uploading_n, index + 1, total) else uiText(R.string.compose_uploading)
                     val (rawBytes, rawMime, rawExt) = readFileFromUri(contentResolver, uri)
                     val (bytes, mime, ext) = when {
                         rawMime == "image/gif" -> GifToMp4Converter.convert(rawBytes, getApplication())
@@ -368,7 +371,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                     throw e
                 } catch (e: Exception) {
                     if (post !== publisher.current) return@launch
-                    publisher.showError("Upload failed: ${e.message}")
+                    publisher.showError(getApplication<Application>().getString(R.string.upload_failed_reason, e.message.orEmpty()))
                     break
                 }
             }
@@ -559,7 +562,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
             return
         }
         if (_galleryMode.value && _uploadedUrls.value.isEmpty()) {
-            publisher.showError("Gallery post requires at least one uploaded image or video")
+            publisher.showError(getApplication<Application>().getString(R.string.compose_err_need_media))
             return
         }
 

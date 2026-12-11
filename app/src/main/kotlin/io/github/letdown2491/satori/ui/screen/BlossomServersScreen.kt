@@ -46,6 +46,8 @@ import io.github.letdown2491.satori.ui.component.NsecPasteGuard
 import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.BlossomServersViewModel
 import kotlin.math.roundToInt
 
@@ -104,7 +106,7 @@ fun BlossomServersScreen(
             error?.let {
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = it,
+                    text = it.asString(),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )

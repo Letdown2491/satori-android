@@ -1175,4 +1175,34 @@
     <string name="invoice_problem_expired">Le fournisseur Lightning a renvoyé une facture expirée</string>
     <string name="invoice_problem_no_amount">Le fournisseur Lightning a renvoyé une facture sans montant</string>
     <string name="invoice_problem_wrong_amount">Le fournisseur Lightning a renvoyé une facture d\'un autre montant</string>
+    <string name="blossom_err_https">Seuls les serveurs HTTPS sont pris en charge</string>
+    <string name="blossom_err_duplicate">Serveur déjà ajouté</string>
+    <string name="pow_no_relays">Aucun relais connecté</string>
+    <string name="pow_failed">Échec du minage</string>
+    <string name="group_err_sign_join">Impossible de signer la demande d\'adhésion : %1$s</string>
+    <string name="group_err_sign">Impossible de signer : %1$s</string>
+    <string name="error_unknown">erreur inconnue</string>
+    <string name="group_err_timeout">Le relais n\'a pas confirmé (délai dépassé)</string>
+    <string name="group_err_connect">Impossible de se connecter au relais</string>
+    <string name="group_err_send">Échec de l\'envoi</string>
+    <string name="relayfeed_err_set">Impossible de se connecter à un relais de l\'ensemble</string>
+    <string name="relayfeed_err_relay">Impossible de se connecter au relais</string>
+    <string name="relayfeed_bad">Marqué comme peu fiable par le suivi d\'état</string>
+    <string name="zap_err_no_lud16">Cet utilisateur n\'a pas d\'adresse Lightning</string>
+    <string name="zap_poll_vote_failed">Le vote par zap a échoué</string>
+    <string name="dm_uploading">Chiffrement et envoi…</string>
+    <string name="dm_uploading_n">Chiffrement et envoi %1$d/%2$d…</string>
+    <string name="dm_err_no_relay">Échec de la livraison. Aucun relais n\'a accepté le message.</string>
+    <string name="dm_err_sign_cancelled">Signature annulée</string>
+    <string name="dm_err_send">Impossible d\'envoyer le message</string>
+    <string name="compose_err_one_video">Les publications de galerie vidéo ne peuvent contenir qu\'une vidéo</string>
+    <string name="compose_err_mix">Impossible de mélanger images et vidéos dans une publication de galerie</string>
+    <string name="compose_err_need_media">Une publication de galerie nécessite au moins une image ou une vidéo</string>
+    <string name="compose_uploading_n">Envoi %1$d/%2$d…</string>
+    <plurals name="compose_err_gallery_max">
+        <item quantity="one">Les publications de galerie peuvent contenir jusqu\'à %d image</item>
+        <item quantity="other">Les publications de galerie peuvent contenir jusqu\'à %d images</item>
+    </plurals>
+    <string name="poll_min_vote">Le vote minimum est de %1$d sats</string>
+    <string name="poll_max_vote">Le vote maximum est de %1$d sats</string>
 </resources>

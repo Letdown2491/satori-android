@@ -3,6 +3,7 @@ package io.github.letdown2491.satori.viewmodel
 import androidx.core.content.edit
 import android.content.SharedPreferences
 import android.util.Log
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Filter
 import io.github.letdown2491.satori.nostr.NostrEvent
@@ -27,6 +28,9 @@ import io.github.letdown2491.satori.nostr.Nip71
 import io.github.letdown2491.satori.nostr.Nip69
 import io.github.letdown2491.satori.nostr.Nip88
 import io.github.letdown2491.satori.nostr.RelaySet
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.ui.util.uiTextOr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -645,7 +649,7 @@ class FeedSubscriptionManager(
                 if (sent) sentUrls.add(setUrl)
             }
             if (sentUrls.isEmpty()) {
-                _relayFeedStatus.value = RelayFeedStatus.ConnectionFailed("Failed to connect to any relay in set")
+                _relayFeedStatus.value = RelayFeedStatus.ConnectionFailed(uiText(R.string.relayfeed_err_set))
                 return
             }
             relayFeedEoseJob = scope.launch {
@@ -668,7 +672,7 @@ class FeedSubscriptionManager(
             val msg = ClientMessage.req(relayFeedSubId, filter)
             val sent = relayPool.sendToRelayOrEphemeral(url, msg, skipBadCheck = true)
             if (!sent) {
-                _relayFeedStatus.value = RelayFeedStatus.ConnectionFailed("Failed to connect to relay")
+                _relayFeedStatus.value = RelayFeedStatus.ConnectionFailed(uiText(R.string.relayfeed_err_relay))
                 return
             }
             relayFeedEoseJob = scope.launch {
@@ -714,7 +718,7 @@ class FeedSubscriptionManager(
         }
 
         if (healthTracker.isBad(url)) {
-            _relayFeedStatus.value = RelayFeedStatus.BadRelay("Marked unreliable by health tracker")
+            _relayFeedStatus.value = RelayFeedStatus.BadRelay(uiText(R.string.relayfeed_bad))
             return
         }
 
@@ -743,7 +747,7 @@ class FeedSubscriptionManager(
                         when (latest.type) {
                             ConsoleLogType.CONN_FAILURE -> {
                                 _relayFeedStatus.value = RelayFeedStatus.ConnectionFailed(
-                                    latest.message
+                                    UiText.Raw(latest.message)
                                 )
                             }
                             ConsoleLogType.NOTICE -> {
@@ -778,7 +782,7 @@ class FeedSubscriptionManager(
                 if (_relayFeedStatus.value is RelayFeedStatus.Connecting) {
                     val isPersistent = relayPool.getRelayUrls().contains(url)
                     Log.d("RLC", "[FeedSub] relay feed CONNECTION TIMEOUT for $url (persistent=$isPersistent) — closing sub")
-                    _relayFeedStatus.value = RelayFeedStatus.ConnectionFailed("Connection timed out")
+                    _relayFeedStatus.value = RelayFeedStatus.ConnectionFailed(uiText(R.string.wallet_err_timeout))
                     relayPool.closeOnAllRelays(relayFeedSubId)
                     if (!isPersistent) relayPool.disconnectRelay(url)
                     return@launch
