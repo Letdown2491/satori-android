@@ -4,6 +4,9 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 
 ## [Unreleased]
 
+### Added
+- Articles and profiles now show the "Back to top" button that threads have, while you scroll up. Tap it to jump to the top. Its label is translated, and now reads "Back to top".
+
 ### Fixed
 - An edited article no longer shows twice in your feeds, relay feeds or on a profile. Satori shows the newest version in the place the first one held, so an edit never moves what you're reading.
 

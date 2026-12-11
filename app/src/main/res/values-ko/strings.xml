@@ -625,6 +625,7 @@
     <string name="safety_wot_inactive">그래프를 계산할 때까지 필터가 작동하지 않습니다</string>
     <string name="thread_tap_to_show">표시</string>
     <string name="thread_tap_to_hide">숨기기</string>
+    <string name="back_to_top">맨 위로</string>
     <string name="thread_not_spam">스팸 아님</string>
     <plurals name="thread_continue">
         <item quantity="other">답글 %1$d개 더 보기</item>

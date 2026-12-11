@@ -588,6 +588,7 @@
     <string name="safety_wot_inactive">Фильтр не работает, пока граф не рассчитан</string>
     <string name="thread_tap_to_show">Показать</string>
     <string name="thread_tap_to_hide">Скрыть</string>
+    <string name="back_to_top">Наверх</string>
     <string name="thread_not_spam">Не спам</string>
     <plurals name="thread_continue">
         <item quantity="one">Показать ещё %1$d ответ</item>

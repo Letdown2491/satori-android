@@ -626,6 +626,7 @@
     <string name="safety_wot_inactive">O filtro fica inativo até o grafo ser calculado</string>
     <string name="thread_tap_to_show">Mostrar</string>
     <string name="thread_tap_to_hide">Ocultar</string>
+    <string name="back_to_top">Voltar ao topo</string>
     <string name="thread_not_spam">Não é spam</string>
     <plurals name="thread_continue">
         <item quantity="one">Mostrar mais %1$d resposta</item>

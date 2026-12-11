@@ -624,6 +624,7 @@
     <string name="safety_wot_inactive">グラフを計算するまでフィルターは機能しません</string>
     <string name="thread_tap_to_show">表示</string>
     <string name="thread_tap_to_hide">非表示</string>
+    <string name="back_to_top">トップへ戻る</string>
     <string name="thread_not_spam">スパムではない</string>
     <plurals name="thread_continue">
         <item quantity="other">さらに%1$d件の返信を表示</item>

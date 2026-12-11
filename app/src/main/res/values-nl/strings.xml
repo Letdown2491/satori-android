@@ -625,6 +625,7 @@
     <string name="safety_wot_inactive">Het filter is inactief totdat de graaf is berekend</string>
     <string name="thread_tap_to_show">Tonen</string>
     <string name="thread_tap_to_hide">Verbergen</string>
+    <string name="back_to_top">Naar boven</string>
     <string name="thread_not_spam">Geen spam</string>
     <plurals name="thread_continue">
         <item quantity="one">Nog %1$d reactie tonen</item>

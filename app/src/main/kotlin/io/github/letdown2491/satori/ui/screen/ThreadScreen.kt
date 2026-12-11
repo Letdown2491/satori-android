@@ -4,9 +4,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.graphics.Color
 import io.github.letdown2491.satori.ui.component.BackButton
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import io.github.letdown2491.satori.ui.component.BackToTopPill
 import io.github.letdown2491.satori.ui.component.TextButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -48,9 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -74,7 +70,6 @@ import io.github.letdown2491.satori.ui.component.threadIndentDp
 import io.github.letdown2491.satori.ui.theme.mainPost
 import io.github.letdown2491.satori.viewmodel.ThreadViewModel
 import io.github.letdown2491.satori.viewmodel.thread.ThreadItem
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -126,32 +121,11 @@ fun ThreadScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     val scrollToIndex by viewModel.scrollToIndex.collectAsState()
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
 
-    var showRootButton by remember { mutableStateOf(false) }
-    var previousIndex by remember { mutableIntStateOf(0) }
-    var previousOffset by remember { mutableIntStateOf(0) }
     // When expanding a folded branch, hold the viewport steady on the note above the button:
     // capture the top visible item + its scroll offset, then snap back to it once the subtree is
     // inserted so the screen keeps its exact position.
     var restoreAnchor by remember { mutableStateOf<Pair<Any, Int>?>(null) }
-
-    LaunchedEffect(listState.isScrollInProgress) {
-        if (listState.isScrollInProgress) {
-            // Capture position when scroll starts
-            previousIndex = listState.firstVisibleItemIndex
-            previousOffset = listState.firstVisibleItemScrollOffset
-            snapshotFlow {
-                listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
-            }.collect { (index, offset) ->
-                val scrolledUp = index < previousIndex || (index == previousIndex && offset < previousOffset)
-                val notAtTop = index > 0 || offset > 0
-                showRootButton = scrolledUp && notAtTop
-                previousIndex = index
-                previousOffset = offset
-            }
-        }
-    }
 
     LaunchedEffect(scrollToIndex) {
         if (scrollToIndex >= 0) {
@@ -521,42 +495,7 @@ fun ThreadScreen(
                         }
                     }
                 }
-                AnimatedVisibility(
-                    visible = showRootButton,
-                    enter = slideInVertically { -it },
-                    exit = slideOutVertically { -it },
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 8.dp)
-                ) {
-                    Surface(
-                        onClick = {
-                            scope.launch {
-                                listState.scrollToItem(0)
-                                showRootButton = false
-                            }
-                        },
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                Icons.Default.KeyboardArrowUp,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                "Back to Top",
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                        }
-                    }
-                }
+                BackToTopPill(listState)
             }
         }
     }

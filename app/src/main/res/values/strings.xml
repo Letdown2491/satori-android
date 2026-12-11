@@ -459,6 +459,7 @@
     <string name="safety_wot_inactive">Filter is inactive until graph is computed</string>
     <string name="thread_tap_to_show">Show</string>
     <string name="thread_tap_to_hide">Hide</string>
+    <string name="back_to_top">Back to top</string>
     <string name="thread_not_spam">Not spam</string>
     <plurals name="thread_continue">
         <item quantity="one">Show %1$d more reply</item>

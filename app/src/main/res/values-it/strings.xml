@@ -627,6 +627,7 @@
     <string name="safety_wot_inactive">Il filtro non è attivo finché il grafo non viene calcolato</string>
     <string name="thread_tap_to_show">Mostra</string>
     <string name="thread_tap_to_hide">Nascondi</string>
+    <string name="back_to_top">Torna su</string>
     <string name="thread_not_spam">Non è spam</string>
     <plurals name="thread_continue">
         <item quantity="one">Mostra %1$d altra risposta</item>

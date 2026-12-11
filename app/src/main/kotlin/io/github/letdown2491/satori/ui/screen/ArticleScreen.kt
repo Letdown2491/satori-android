@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
@@ -56,6 +57,7 @@ import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.ui.component.ActionBar
 import io.github.letdown2491.satori.ui.component.BackButton
+import io.github.letdown2491.satori.ui.component.BackToTopPill
 import io.github.letdown2491.satori.ui.component.CollapsedRepliesRow
 import io.github.letdown2491.satori.ui.component.NoteActions
 import io.github.letdown2491.satori.ui.component.PostCard
@@ -98,6 +100,7 @@ fun ArticleScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     val title by viewModel.title.collectAsState()
     val coverImage by viewModel.coverImage.collectAsState()
+    val listState = rememberLazyListState()
     val publishedAt by viewModel.publishedAt.collectAsState()
     val hashtags by viewModel.hashtags.collectAsState()
     val definedKinds by viewModel.definedKinds.collectAsState()
@@ -161,11 +164,10 @@ fun ArticleScreen(
                     )
                 }
             }
-            else -> {
+            else -> Box(modifier = Modifier.fillMaxSize().padding(padding)) {
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
+                    state = listState,
+                    modifier = Modifier.fillMaxSize()
                 ) {
                     // Header
                     item(key = "header") {
@@ -407,6 +409,7 @@ fun ArticleScreen(
 
                     item(key = "footer") { Spacer(Modifier.height(32.dp)) }
                 }
+                BackToTopPill(listState)
             }
         }
     }

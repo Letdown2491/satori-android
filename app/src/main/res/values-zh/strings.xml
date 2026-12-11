@@ -625,6 +625,7 @@
     <string name="safety_wot_inactive">计算图谱后筛选才会生效</string>
     <string name="thread_tap_to_show">显示</string>
     <string name="thread_tap_to_hide">隐藏</string>
+    <string name="back_to_top">回到顶部</string>
     <string name="thread_not_spam">不是垃圾内容</string>
     <plurals name="thread_continue">
         <item quantity="other">再显示 %1$d 条回复</item>
