@@ -1,5 +1,8 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.ui.res.pluralStringResource
+import io.github.letdown2491.satori.ui.util.appLocale
+import io.github.letdown2491.satori.ui.util.compactAge
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
@@ -99,15 +102,10 @@ import io.github.letdown2491.satori.repo.ZapDetail
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.theme.authorName
 import io.github.letdown2491.satori.util.MediaDownloader
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.launch
 
 private val GALLERY_KINDS = setOf(20, 21, 22)
 
-private val galleryDateTimeFormat = SimpleDateFormat("MMM d, HH:mm", Locale.US)
-private val galleryDateTimeYearFormat = SimpleDateFormat("MMM d, yyyy", Locale.US)
 
 @Composable
 fun GalleryCard(
@@ -230,7 +228,8 @@ fun GalleryCard(
         profile?.displayString
             ?: event.pubkey.take(8) + "..." + event.pubkey.takeLast(4)
     }
-    val timestamp = remember(event.created_at) { formatGalleryTimestamp(event.created_at) }
+    val locale = appLocale()
+    val timestamp = remember(event.created_at, locale) { compactAge(event.created_at, locale) }
 
     val displayIcons = remember(relayIcons) {
         if (relayIcons.size <= 5) relayIcons else relayIcons.take(5)
@@ -254,7 +253,7 @@ fun GalleryCard(
             val maxAvatars = 10
             val displayPubkeys = repostPubkeys.take(maxAvatars)
             val overflow = repostPubkeys.size - maxAvatars
-            val formattedRepostTime = repostTime?.let { formatGalleryTimestamp(it) }
+            val formattedRepostTime = repostTime?.let { compactAge(it, locale) }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -286,12 +285,12 @@ fun GalleryCard(
                 // Label text
                 val labelText = if (repostPubkeys.size == 1) {
                     val name = rememberProfile(eventRepo, repostPubkeys.first())?.displayString
-                        ?: (repostPubkeys.first().take(8) + "...")
-                    "$name reposted"
+                        ?: (repostPubkeys.first().take(8) + "…")
+                    stringResource(R.string.repost_by, name)
                 } else if (overflow > 0) {
-                    "and $overflow others reposted"
+                    pluralStringResource(R.plurals.repost_others, overflow, overflow)
                 } else {
-                    "reposted"
+                    stringResource(R.string.repost_plain)
                 }
                 Text(
                     text = labelText,
@@ -977,35 +976,5 @@ private fun parseAspectRatio(dim: String?): Float? {
     return w / h
 }
 
-private fun formatGalleryTimestamp(epoch: Long): String {
-    val now = System.currentTimeMillis()
-    val millis = epoch * 1000
-    val diff = now - millis
-
-    if (diff < 0) return galleryDateTimeFormat.format(Date(millis))
-
-    val seconds = diff / 1000
-    val minutes = seconds / 60
-    val hours = minutes / 60
-
-    if (seconds < 60) return "${seconds}s"
-    if (minutes < 60) return "${minutes}m"
-    if (hours < 24) return "${hours}h"
-
-    val days = diff / (24 * 60 * 60 * 1000L)
-    if (days < 7) return "${days}d"
-
-    val date = Date(millis)
-    val cal = java.util.Calendar.getInstance()
-    val currentYear = cal.get(java.util.Calendar.YEAR)
-    cal.time = date
-    val dateYear = cal.get(java.util.Calendar.YEAR)
-
-    return if (dateYear != currentYear) {
-        galleryDateTimeYearFormat.format(date)
-    } else {
-        galleryDateTimeFormat.format(date)
-    }
-}
 
 fun isGalleryEvent(event: NostrEvent): Boolean = event.kind in GALLERY_KINDS

@@ -1,7 +1,10 @@
 package io.github.letdown2491.satori.ui.screen
 
 import androidx.compose.ui.platform.LocalResources
+import io.github.letdown2491.satori.ui.util.appLocale
 import io.github.letdown2491.satori.ui.util.asString
+import io.github.letdown2491.satori.ui.util.fullDate
+import io.github.letdown2491.satori.ui.util.relativeAge
 import io.github.letdown2491.satori.ui.util.windowHeightDp
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
@@ -2734,7 +2737,7 @@ private fun TransactionRow(
                     )
                 }
                 Text(
-                    formatRelativeTime(tx.settledAt ?: tx.createdAt),
+                    relativeAge(tx.settledAt ?: tx.createdAt, appLocale()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2813,10 +2816,9 @@ private fun TransactionDetailPanel(
 ) {
     val sats = tx.amountMsats / 1000
     val feeSats = tx.feeMsats / 1000
-    val fullDate = remember(tx.settledAt, tx.createdAt) {
-        val secs = tx.settledAt ?: tx.createdAt
-        java.text.SimpleDateFormat("MMM d, yyyy · h:mm a", java.util.Locale.getDefault())
-            .format(java.util.Date(secs * 1000))
+    val locale = appLocale()
+    val fullDate = remember(tx.settledAt, tx.createdAt, locale) {
+        fullDate(tx.settledAt ?: tx.createdAt, locale, withTime = true)
     }
     val note = tx.description?.takeIf {
         it.isNotBlank() && it != "null" && !it.trimStart().startsWith("{")
@@ -3268,7 +3270,7 @@ private fun DeleteRelayBackupControl(
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(
-            if (deleteBackupStatus is DeleteBackupStatus.InProgress) "Deleting…"
+            if (deleteBackupStatus is DeleteBackupStatus.InProgress) stringResource(R.string.wallet_deleting)
             else label
         )
     }
@@ -3540,17 +3542,3 @@ private fun truncateMiddle(value: String, head: Int = 8, tail: Int = 8): String 
     return "${value.take(head)}…${value.takeLast(tail)}"
 }
 
-private fun formatRelativeTime(timestamp: Long): String {
-    val now = System.currentTimeMillis() / 1000
-    val diff = now - timestamp
-    return when {
-        diff < 60 -> "just now"
-        diff < 3600 -> "${diff / 60}m ago"
-        diff < 86400 -> "${diff / 3600}h ago"
-        diff < 604800 -> "${diff / 86400}d ago"
-        else -> {
-            val date = java.text.SimpleDateFormat("MMM d", java.util.Locale.getDefault())
-            date.format(java.util.Date(timestamp * 1000))
-        }
-    }
-}

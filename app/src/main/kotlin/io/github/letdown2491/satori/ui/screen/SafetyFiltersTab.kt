@@ -123,9 +123,9 @@ fun SafetyFiltersTab(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     val ageHours = (System.currentTimeMillis() / 1000 - cache.computedAtEpoch) / 3600
-                    val ageText = if (ageHours < 1) "less than an hour"
-                    else if (ageHours < 24) "$ageHours hours"
-                    else "${ageHours / 24} days"
+                    val ageText = if (ageHours < 1) stringResource(R.string.wot_age_under_hour)
+                    else if (ageHours < 24) pluralStringResource(R.plurals.wot_age_hours, ageHours.toInt(), ageHours.toInt())
+                    else pluralStringResource(R.plurals.wot_age_days, (ageHours / 24).toInt(), (ageHours / 24).toInt())
                     Text(
                         text = stringResource(R.string.safety_wot_last_computed, ageText),
                         style = MaterialTheme.typography.bodySmall,

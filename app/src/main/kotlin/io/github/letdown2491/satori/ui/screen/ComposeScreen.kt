@@ -3,6 +3,7 @@ package io.github.letdown2491.satori.ui.screen
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -131,7 +132,6 @@ import io.github.letdown2491.satori.ui.component.detectEmojiAutocomplete
 import io.github.letdown2491.satori.ui.component.insertEmojiShortcode
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.theme.quotedPost
-import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.ComposeViewModel
 import io.github.letdown2491.satori.viewmodel.PowManager
@@ -462,7 +462,7 @@ fun ComposeScreen(
                     error?.let {
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = it,
+                            text = it.asString(),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -1103,7 +1103,7 @@ fun ComposeScreen(
                     error?.let {
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = it,
+                            text = it.asString(),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -1379,7 +1379,7 @@ private fun GalleryComposeSection(
                     )
                 } else {
                     Text(
-                        "${uploadedUrls.size} ${if (uploadedUrls.size == 1) "item" else "items"}",
+                        pluralStringResource(R.plurals.compose_items, uploadedUrls.size, uploadedUrls.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

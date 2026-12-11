@@ -66,13 +66,11 @@ import io.github.letdown2491.satori.ui.component.TabRow
 import io.github.letdown2491.satori.ui.component.TextButton
 import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.theme.satoriSwitchColors
-import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.appLocale
 import io.github.letdown2491.satori.ui.util.asString
+import io.github.letdown2491.satori.ui.util.shortDate
 import io.github.letdown2491.satori.viewmodel.DmListViewModel
 import io.github.letdown2491.satori.viewmodel.GroupListViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -437,7 +435,7 @@ private fun GroupRoomRow(
         }
         if (room.lastMessageAt > 0L) {
             Text(
-                text = formatTimestamp(room.lastMessageAt),
+                text = if (room.lastMessageAt == 0L) "" else shortDate(room.lastMessageAt, appLocale()),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -658,7 +656,7 @@ private fun ConversationRow(
         }
 
         Text(
-            text = formatTimestamp(convo.lastMessageAt),
+            text = if (convo.lastMessageAt == 0L) "" else shortDate(convo.lastMessageAt, appLocale()),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -690,21 +688,7 @@ private fun GroupAvatarCluster(participants: List<String>, eventRepo: EventRepos
     }
 }
 
-private val timeFormat = SimpleDateFormat("MMM d", Locale.US)
-private val timeYearFormat = SimpleDateFormat("MMM d, yyyy", Locale.US)
 
-private fun formatTimestamp(epoch: Long): String {
-    if (epoch == 0L) return ""
-    val date = Date(epoch * 1000)
-    val cal = java.util.Calendar.getInstance()
-    val currentYear = cal.get(java.util.Calendar.YEAR)
-    cal.time = date
-    return if (cal.get(java.util.Calendar.YEAR) != currentYear) {
-        timeYearFormat.format(date)
-    } else {
-        timeFormat.format(date)
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

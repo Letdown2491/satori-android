@@ -1347,4 +1347,70 @@
     <string name="wallet_disclaimer">IMPORTANTE: Satori nunca guarda fondos. Tú gestionas tu propia billetera y eres responsable de protegerla bien.</string>
     <string name="notif_last_24h"> · 24 h</string>
     <string name="relayfeed_waiting">Conectado. Esperando eventos…</string>
+    <string name="repost_by">%1$s compartió</string>
+    <string name="repost_plain">compartido</string>
+    <string name="notif_action_reaction">reaccionó</string>
+    <string name="notif_action_zap">envió un zap</string>
+    <string name="notif_action_repost">compartió</string>
+    <string name="notif_action_reply">respondió</string>
+    <string name="notif_action_quote">citó</string>
+    <string name="notif_action_mention">te mencionó</string>
+    <string name="notif_action_vote">votó</string>
+    <string name="notif_action_dm">te escribió</string>
+    <string name="notif_action_dm_reaction">reaccionó a tu mensaje</string>
+    <string name="notif_action_dm_zap">envió un zap a tu mensaje</string>
+    <string name="notif_action_profile_zap">envió un zap a tu perfil</string>
+    <string name="poll_min_label">Mín.: %1$s sats</string>
+    <string name="poll_max_label">Máx.: %1$s sats</string>
+    <string name="wot_age_under_hour">menos de una hora</string>
+    <string name="dm_source_inbox">bandeja de entrada</string>
+    <string name="dm_source_write">escritura</string>
+    <string name="dm_source_own">tus relés</string>
+    <string name="wallet_deleting">Eliminando…</string>
+    <string name="sugg_select_at_least">Selecciona al menos %1$d (%2$d/%1$d)</string>
+    <plurals name="repost_others">
+        <item quantity="one">y %d persona más compartió</item>
+        <item quantity="many">y %d personas más compartieron</item>
+        <item quantity="other">y %d personas más compartieron</item>
+    </plurals>
+    <plurals name="group_members_more">
+        <item quantity="one">y %d más en esta sala</item>
+        <item quantity="many">y %d más en esta sala</item>
+        <item quantity="other">y %d más en esta sala</item>
+    </plurals>
+    <plurals name="group_members_count">
+        <item quantity="one">%d en esta sala</item>
+        <item quantity="many">%d en esta sala</item>
+        <item quantity="other">%d en esta sala</item>
+    </plurals>
+    <plurals name="wot_age_hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="many">%d horas</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <plurals name="wot_age_days">
+        <item quantity="one">%d día</item>
+        <item quantity="many">%d días</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+    <plurals name="social_unique_users">
+        <item quantity="one">%d usuario único</item>
+        <item quantity="many">%d usuarios únicos</item>
+        <item quantity="other">%d usuarios únicos</item>
+    </plurals>
+    <plurals name="compose_items">
+        <item quantity="one">%d elemento</item>
+        <item quantity="many">%d elementos</item>
+        <item quantity="other">%d elementos</item>
+    </plurals>
+    <plurals name="sugg_follow_n">
+        <item quantity="one">Seguir %d cuenta</item>
+        <item quantity="many">Seguir %d cuentas</item>
+        <item quantity="other">Seguir %d cuentas</item>
+    </plurals>
+    <plurals name="social_qualified">
+        <item quantity="one">%d califica</item>
+        <item quantity="many">%d califican</item>
+        <item quantity="other">%d califican</item>
+    </plurals>
 </resources>

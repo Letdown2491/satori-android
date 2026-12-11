@@ -44,10 +44,9 @@ import io.github.letdown2491.satori.ui.component.RichContent
 import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.component.parseImetaTags
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.util.appLocale
+import io.github.letdown2491.satori.ui.util.shortDate
 import io.github.letdown2491.satori.viewmodel.DraftsViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -161,7 +160,7 @@ private fun DraftItem(
                 Spacer(Modifier.width(4.dp))
             }
             Text(
-                text = formatDraftTimestamp(draft.createdAt),
+                text = if (draft.createdAt == 0L) "" else shortDate(draft.createdAt, appLocale(), withTime = true),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -213,9 +212,4 @@ private fun EmptyState(
     }
 }
 
-private val draftTimestampFormat = SimpleDateFormat("MMM d, h:mm a", Locale.US)
 
-private fun formatDraftTimestamp(epoch: Long): String {
-    if (epoch == 0L) return ""
-    return draftTimestampFormat.format(Date(epoch * 1000))
-}

@@ -134,12 +134,11 @@ import io.github.letdown2491.satori.ui.theme.authorName
 import io.github.letdown2491.satori.ui.theme.quotedPost
 import io.github.letdown2491.satori.ui.theme.satoriSwitchColors
 import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.appLocale
 import io.github.letdown2491.satori.ui.util.asString
+import io.github.letdown2491.satori.ui.util.compactAge
 import io.github.letdown2491.satori.viewmodel.NotificationFilter
 import io.github.letdown2491.satori.viewmodel.NotificationsViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 
@@ -745,7 +744,7 @@ private fun ZenNotificationRow(
             }
             Spacer(Modifier.width(8.dp))
             Text(
-                text = formatNotifTimestamp(item.timestamp),
+                text = if (item.timestamp == 0L) "" else compactAge(item.timestamp, appLocale()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -2040,19 +2039,22 @@ private fun TypeIcon(
     Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp), tint = tint)
 }
 
-private fun actionText(item: FlatNotificationItem): String = when (item.type) {
-    NotificationType.REACTION -> "reacted"
-    NotificationType.ZAP -> "zapped"
-    NotificationType.REPOST -> "reposted"
-    NotificationType.REPLY -> "replied"
-    NotificationType.QUOTE -> "quoted"
-    NotificationType.MENTION -> "mentioned you"
-    NotificationType.VOTE -> "voted"
-    NotificationType.DM -> "messaged you"
-    NotificationType.DM_REACTION -> "reacted to your message"
-    NotificationType.DM_ZAP -> "zapped your message"
-    NotificationType.PROFILE_ZAP -> "zapped your profile"
-}
+@Composable
+private fun actionText(item: FlatNotificationItem): String = stringResource(
+    when (item.type) {
+        NotificationType.REACTION -> R.string.notif_action_reaction
+        NotificationType.ZAP -> R.string.notif_action_zap
+        NotificationType.REPOST -> R.string.notif_action_repost
+        NotificationType.REPLY -> R.string.notif_action_reply
+        NotificationType.QUOTE -> R.string.notif_action_quote
+        NotificationType.MENTION -> R.string.notif_action_mention
+        NotificationType.VOTE -> R.string.notif_action_vote
+        NotificationType.DM -> R.string.notif_action_dm
+        NotificationType.DM_REACTION -> R.string.notif_action_dm_reaction
+        NotificationType.DM_ZAP -> R.string.notif_action_dm_zap
+        NotificationType.PROFILE_ZAP -> R.string.notif_action_profile_zap
+    }
+)
 
 // ── Daily Summary Bar ──────────────────────────────────────────────────
 
@@ -2136,37 +2138,4 @@ private fun formatSatsCompact(sats: Long): String = when {
     else -> sats.toString()
 }
 
-private val notifDateTimeFormat = SimpleDateFormat("MMM d, HH:mm", Locale.US)
-private val notifDateTimeYearFormat = SimpleDateFormat("MMM d, yyyy", Locale.US)
 
-private fun formatNotifTimestamp(epoch: Long): String {
-    if (epoch == 0L) return ""
-    val now = System.currentTimeMillis()
-    val millis = epoch * 1000
-    val diff = now - millis
-
-    if (diff < 0) return notifDateTimeFormat.format(Date(millis))
-
-    val seconds = diff / 1000
-    val minutes = seconds / 60
-    val hours = minutes / 60
-
-    if (seconds < 60) return "${seconds}s"
-    if (minutes < 60) return "${minutes}m"
-    if (hours < 24) return "${hours}h"
-
-    val days = diff / (24 * 60 * 60 * 1000L)
-    if (days < 7) return "${days}d"
-
-    val date = Date(millis)
-    val cal = java.util.Calendar.getInstance()
-    val currentYear = cal.get(java.util.Calendar.YEAR)
-    cal.time = date
-    val dateYear = cal.get(java.util.Calendar.YEAR)
-
-    return if (dateYear != currentYear) {
-        notifDateTimeYearFormat.format(date)
-    } else {
-        notifDateTimeFormat.format(date)
-    }
-}

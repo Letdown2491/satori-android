@@ -217,7 +217,6 @@ internal suspend fun payCheckedInvoice(
     return pay(bolt11).map { }
 }
 
-/** The Lightning server returned an invoice that Satori won't pay. */
 /** What to tell the user about an invoice the lightning provider got wrong (#67). */
 @StringRes
 fun Bolt11.Problem.messageRes(): Int = when (this) {
@@ -227,11 +226,8 @@ fun Bolt11.Problem.messageRes(): Int = when (this) {
     Bolt11.Problem.WRONG_AMOUNT -> R.string.invoice_problem_wrong_amount
 }
 
-class InvoiceRejectedException(val problem: Bolt11.Problem) : Exception(
-    when (problem) {
-        Bolt11.Problem.INVALID -> "The lightning provider returned an invalid invoice"
-        Bolt11.Problem.EXPIRED -> "The lightning provider returned an expired invoice"
-        Bolt11.Problem.NO_AMOUNT -> "The lightning provider returned an invoice with no amount"
-        Bolt11.Problem.WRONG_AMOUNT -> "The lightning provider returned an invoice for a different amount"
-    }
-)
+/**
+ * The Lightning server returned an invoice that Satori won't pay. The message is for logs;
+ * show the user [Bolt11.Problem.messageRes] instead.
+ */
+class InvoiceRejectedException(val problem: Bolt11.Problem) : Exception("Invoice rejected: $problem")

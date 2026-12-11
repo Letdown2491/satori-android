@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.viewmodel
 
+import androidx.annotation.StringRes
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.CustomEmoji
 import io.github.letdown2491.satori.nostr.Filter
@@ -10,6 +11,7 @@ import io.github.letdown2491.satori.nostr.Nip51
 import io.github.letdown2491.satori.nostr.TagEdits
 import io.github.letdown2491.satori.nostr.TagEdits.eventTag
 import io.github.letdown2491.satori.repo.CurrentRevision
+import io.github.letdown2491.satori.repo.InvoiceRejectedException
 import io.github.letdown2491.satori.repo.Replacement
 import io.github.letdown2491.satori.repo.ReplaceableEventSaver
 import io.github.letdown2491.satori.nostr.NostrEvent
@@ -35,6 +37,7 @@ import io.github.letdown2491.satori.repo.DeletedEventsRepository
 import io.github.letdown2491.satori.repo.InterfacePreferences
 import io.github.letdown2491.satori.repo.PowPreferences
 import io.github.letdown2491.satori.repo.ZapSender
+import io.github.letdown2491.satori.repo.messageRes
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiText
 import io.github.letdown2491.satori.ui.util.uiTextOr
@@ -462,7 +465,7 @@ class SocialActionManager(
                         eventRepo.addOptimisticZap(event.id, myPubkey, amountMsats / 1000, message, isPrivate)
                         _zapSuccess.tryEmit(event.id)
                     } else {
-                        _zapError.tryEmit(uiTextOr(e.message, R.string.zap_failed))
+                        _zapError.tryEmit(zapFailure(e, R.string.zap_failed))
                         // Close receipt subscription on failure
                         relayPool.closeOnAllRelays(receiptSubId)
                         if (isPrivate) relayPool.closeOnAllRelays("zap-rcpt-dm-${event.id.take(12)}")
@@ -508,7 +511,7 @@ class SocialActionManager(
                     if (isPaymentInFlight(e)) {
                         _zapSuccess.tryEmit(pubkey)
                     } else {
-                        _zapError.tryEmit(uiTextOr(e.message, R.string.zap_failed))
+                        _zapError.tryEmit(zapFailure(e, R.string.zap_failed))
                     }
                 }
             )
@@ -596,11 +599,15 @@ class SocialActionManager(
                     if (isPaymentInFlight(e)) {
                         _zapSuccess.tryEmit(pollEvent.id)
                     } else {
-                        _zapError.tryEmit(uiTextOr(e.message, R.string.zap_poll_vote_failed))
+                        _zapError.tryEmit(zapFailure(e, R.string.zap_poll_vote_failed))
                         relayPool.closeOnAllRelays(receiptSubId)
                     }
                 }
             )
         }
     }
+
+    /** What to tell the user when a zap fails: a translated reason for a bad invoice, else the error. */
+    private fun zapFailure(e: Throwable, @StringRes fallback: Int): UiText =
+        if (e is InvoiceRejectedException) uiText(e.problem.messageRes()) else uiTextOr(e.message, fallback)
 }

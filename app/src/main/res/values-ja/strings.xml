@@ -1289,4 +1289,52 @@
     <string name="wallet_disclaimer">重要: Satori が資金を預かることはありません。ウォレットはご自身で管理し、適切に保護する責任があります。</string>
     <string name="notif_last_24h"> · 24時間</string>
     <string name="relayfeed_waiting">接続しました。イベントを待っています…</string>
+    <string name="repost_by">%1$s がリポスト</string>
+    <string name="repost_plain">リポスト</string>
+    <string name="notif_action_reaction">がリアクション</string>
+    <string name="notif_action_zap">がZap</string>
+    <string name="notif_action_repost">がリポスト</string>
+    <string name="notif_action_reply">が返信</string>
+    <string name="notif_action_quote">が引用</string>
+    <string name="notif_action_mention">があなたをメンション</string>
+    <string name="notif_action_vote">が投票</string>
+    <string name="notif_action_dm">からメッセージ</string>
+    <string name="notif_action_dm_reaction">があなたのメッセージにリアクション</string>
+    <string name="notif_action_dm_zap">があなたのメッセージにZap</string>
+    <string name="notif_action_profile_zap">があなたのプロフィールにZap</string>
+    <string name="poll_min_label">最小: %1$sサッツ</string>
+    <string name="poll_max_label">最大: %1$sサッツ</string>
+    <string name="wot_age_under_hour">1時間以内</string>
+    <string name="dm_source_inbox">受信</string>
+    <string name="dm_source_write">書き込み</string>
+    <string name="dm_source_own">あなたのリレー</string>
+    <string name="wallet_deleting">削除中…</string>
+    <string name="sugg_select_at_least">%1$d 件以上選んでください（%2$d/%1$d）</string>
+    <plurals name="repost_others">
+        <item quantity="other">ほか %d 人がリポスト</item>
+    </plurals>
+    <plurals name="group_members_more">
+        <item quantity="other">ほか %d 人がこのチャットルームにいます</item>
+    </plurals>
+    <plurals name="group_members_count">
+        <item quantity="other">このチャットルームに %d 人</item>
+    </plurals>
+    <plurals name="wot_age_hours">
+        <item quantity="other">%d 時間</item>
+    </plurals>
+    <plurals name="wot_age_days">
+        <item quantity="other">%d 日</item>
+    </plurals>
+    <plurals name="social_unique_users">
+        <item quantity="other">ユニークユーザー %d 人</item>
+    </plurals>
+    <plurals name="compose_items">
+        <item quantity="other">%d 件</item>
+    </plurals>
+    <plurals name="sugg_follow_n">
+        <item quantity="other">%d 件のアカウントをフォロー</item>
+    </plurals>
+    <plurals name="social_qualified">
+        <item quantity="other">条件を満たす人 %d 人</item>
+    </plurals>
 </resources>

@@ -16,7 +16,6 @@ import io.github.letdown2491.satori.repo.ReplaceableEventEditor
 import io.github.letdown2491.satori.repo.ReplaceableEventSaver
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiText
-import io.github.letdown2491.satori.ui.util.uiTextOr
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

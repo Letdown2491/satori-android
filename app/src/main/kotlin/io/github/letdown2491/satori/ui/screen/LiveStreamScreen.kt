@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.ui.util.appLocale
+import io.github.letdown2491.satori.ui.util.chatTime
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -746,7 +748,7 @@ private fun LiveChatBubble(
                     }
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = formatLiveChatTimestamp(message.createdAt),
+                        text = if (message.createdAt == 0L) "" else chatTime(message.createdAt, appLocale()),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.sp
@@ -974,16 +976,7 @@ private fun liveChatMemberColor(pubkey: String): Color {
     return liveChatMemberColors[(hash % liveChatMemberColors.size).toInt().let { if (it < 0) it + liveChatMemberColors.size else it }]
 }
 
-private val liveChatTimeFormat = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US)
-private val liveChatDateTimeFormat = java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.US)
 
-private fun formatLiveChatTimestamp(epoch: Long): String {
-    if (epoch == 0L) return ""
-    val date = java.util.Date(epoch * 1000)
-    val now = System.currentTimeMillis()
-    return if (now - epoch * 1000 < 86400_000) liveChatTimeFormat.format(date)
-           else liveChatDateTimeFormat.format(date)
-}
 
 private fun formatZapSats(sats: Long): String = when {
     sats >= 1_000_000 -> "${"%.1f".format(sats / 1_000_000.0)}M"

@@ -3,7 +3,6 @@ package io.github.letdown2491.satori.viewmodel
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiText
-import io.github.letdown2491.satori.ui.util.uiTextOr
 import kotlinx.coroutines.CancellationException
 import io.github.letdown2491.satori.util.PickedFile
 import android.app.Application
@@ -69,18 +68,16 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     fun updateBanner(value: String) { _banner.value = value }
     fun updateLud16(value: String) { _lud16.value = value }
 
-    private val _uploading = MutableStateFlow<String?>(null)
-    val uploading: StateFlow<String?> = _uploading
+    /** The image being uploaded, if any. */
+    private val _uploading = MutableStateFlow<ImageTarget?>(null)
+    val uploading: StateFlow<ImageTarget?> = _uploading
 
     private var refreshJob: Job? = null
 
     fun uploadImage(contentResolver: ContentResolver, uri: Uri, target: ImageTarget, signer: NostrSigner? = null) {
         viewModelScope.launch {
             try {
-                _uploading.value = when (target) {
-                    ImageTarget.PICTURE -> "Uploading avatar..."
-                    ImageTarget.BANNER -> "Uploading banner..."
-                }
+                _uploading.value = target
                 val picked = PickedFile.read(contentResolver, uri)
                 val raw = picked.bytes
                 val srcMime = picked.mime

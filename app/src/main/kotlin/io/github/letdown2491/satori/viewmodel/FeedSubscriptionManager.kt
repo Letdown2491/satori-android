@@ -30,7 +30,6 @@ import io.github.letdown2491.satori.nostr.Nip88
 import io.github.letdown2491.satori.nostr.RelaySet
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiText
-import io.github.letdown2491.satori.ui.util.uiTextOr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

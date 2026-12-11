@@ -1290,4 +1290,52 @@
     <string name="wallet_disclaimer">重要：Satori 从不保管资金。钱包由你自己管理，你需要负责妥善保护它。</string>
     <string name="notif_last_24h"> · 24 小时</string>
     <string name="relayfeed_waiting">已连接，正在等待事件…</string>
+    <string name="repost_by">%1$s 转发了</string>
+    <string name="repost_plain">已转发</string>
+    <string name="notif_action_reaction">回应了</string>
+    <string name="notif_action_zap">打赏了</string>
+    <string name="notif_action_repost">转发了</string>
+    <string name="notif_action_reply">回复了</string>
+    <string name="notif_action_quote">引用了</string>
+    <string name="notif_action_mention">提到了你</string>
+    <string name="notif_action_vote">投票了</string>
+    <string name="notif_action_dm">给你发了消息</string>
+    <string name="notif_action_dm_reaction">回应了你的消息</string>
+    <string name="notif_action_dm_zap">打赏了你的消息</string>
+    <string name="notif_action_profile_zap">打赏了你的个人资料</string>
+    <string name="poll_min_label">最少：%1$s 聪</string>
+    <string name="poll_max_label">最多：%1$s 聪</string>
+    <string name="wot_age_under_hour">不到一小时</string>
+    <string name="dm_source_inbox">收件</string>
+    <string name="dm_source_write">写入</string>
+    <string name="dm_source_own">你的中继</string>
+    <string name="wallet_deleting">正在删除…</string>
+    <string name="sugg_select_at_least">至少选择 %1$d 个（%2$d/%1$d）</string>
+    <plurals name="repost_others">
+        <item quantity="other">以及另外 %d 人转发了</item>
+    </plurals>
+    <plurals name="group_members_more">
+        <item quantity="other">以及另外 %d 人在此聊天室</item>
+    </plurals>
+    <plurals name="group_members_count">
+        <item quantity="other">此聊天室有 %d 人</item>
+    </plurals>
+    <plurals name="wot_age_hours">
+        <item quantity="other">%d 小时</item>
+    </plurals>
+    <plurals name="wot_age_days">
+        <item quantity="other">%d 天</item>
+    </plurals>
+    <plurals name="social_unique_users">
+        <item quantity="other">%d 位独立用户</item>
+    </plurals>
+    <plurals name="compose_items">
+        <item quantity="other">%d 项</item>
+    </plurals>
+    <plurals name="sugg_follow_n">
+        <item quantity="other">关注 %d 个账号</item>
+    </plurals>
+    <plurals name="social_qualified">
+        <item quantity="other">%d 人符合条件</item>
+    </plurals>
 </resources>

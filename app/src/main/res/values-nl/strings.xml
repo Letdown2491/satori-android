@@ -1317,4 +1317,61 @@
     <string name="wallet_disclaimer">BELANGRIJK: Satori bewaart nooit tegoed. Je beheert je eigen wallet en bent zelf verantwoordelijk voor de beveiliging.</string>
     <string name="notif_last_24h"> · 24 u</string>
     <string name="relayfeed_waiting">Verbonden. Wachten op events…</string>
+    <string name="repost_by">%1$s heeft gerepost</string>
+    <string name="repost_plain">gerepost</string>
+    <string name="notif_action_reaction">reageerde</string>
+    <string name="notif_action_zap">zapte</string>
+    <string name="notif_action_repost">heeft gerepost</string>
+    <string name="notif_action_reply">reageerde met een antwoord</string>
+    <string name="notif_action_quote">citeerde</string>
+    <string name="notif_action_mention">noemde je</string>
+    <string name="notif_action_vote">stemde</string>
+    <string name="notif_action_dm">stuurde je een bericht</string>
+    <string name="notif_action_dm_reaction">reageerde op je bericht</string>
+    <string name="notif_action_dm_zap">zapte je bericht</string>
+    <string name="notif_action_profile_zap">zapte je profiel</string>
+    <string name="poll_min_label">Min: %1$s sats</string>
+    <string name="poll_max_label">Max: %1$s sats</string>
+    <string name="wot_age_under_hour">minder dan een uur</string>
+    <string name="dm_source_inbox">inbox</string>
+    <string name="dm_source_write">schrijven</string>
+    <string name="dm_source_own">je relays</string>
+    <string name="wallet_deleting">Verwijderen…</string>
+    <string name="sugg_select_at_least">Kies er minstens %1$d (%2$d/%1$d)</string>
+    <plurals name="repost_others">
+        <item quantity="one">en %d ander heeft gerepost</item>
+        <item quantity="other">en %d anderen hebben gerepost</item>
+    </plurals>
+    <plurals name="group_members_more">
+        <item quantity="one">en nog %d in deze chatroom</item>
+        <item quantity="other">en nog %d in deze chatroom</item>
+    </plurals>
+    <plurals name="group_members_count">
+        <item quantity="one">%d in deze chatroom</item>
+        <item quantity="other">%d in deze chatroom</item>
+    </plurals>
+    <plurals name="wot_age_hours">
+        <item quantity="one">%d uur</item>
+        <item quantity="other">%d uur</item>
+    </plurals>
+    <plurals name="wot_age_days">
+        <item quantity="one">%d dag</item>
+        <item quantity="other">%d dagen</item>
+    </plurals>
+    <plurals name="social_unique_users">
+        <item quantity="one">%d unieke gebruiker</item>
+        <item quantity="other">%d unieke gebruikers</item>
+    </plurals>
+    <plurals name="compose_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="sugg_follow_n">
+        <item quantity="one">%d account volgen</item>
+        <item quantity="other">%d accounts volgen</item>
+    </plurals>
+    <plurals name="social_qualified">
+        <item quantity="one">%d gekwalificeerd</item>
+        <item quantity="other">%d gekwalificeerd</item>
+    </plurals>
 </resources>

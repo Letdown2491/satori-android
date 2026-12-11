@@ -70,6 +70,8 @@ import io.github.letdown2491.satori.ui.component.threadConnector
 import io.github.letdown2491.satori.ui.component.threadIndentDp
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.theme.articleTitle
+import io.github.letdown2491.satori.ui.util.appLocale
+import io.github.letdown2491.satori.ui.util.fullDate
 import io.github.letdown2491.satori.viewmodel.ArticleViewModel
 import io.github.letdown2491.satori.viewmodel.thread.ThreadItem
 
@@ -212,7 +214,7 @@ fun ArticleScreen(
                                         )
                                         if (publishedAt != null) {
                                             Text(
-                                                text = formatArticleDate(publishedAt!!),
+                                                text = fullDate(publishedAt!!, appLocale()),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -857,7 +859,3 @@ private fun parseMarkdownBlocks(content: String): List<MdBlock> {
     return blocks
 }
 
-private fun formatArticleDate(epoch: Long): String {
-    return java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.US)
-        .format(java.util.Date(epoch * 1000))
-}

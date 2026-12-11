@@ -1347,4 +1347,70 @@
     <string name="wallet_disclaimer">IMPORTANTE: Satori non custodisce mai fondi. Gestisci il tuo wallet e sei responsabile di proteggerlo bene.</string>
     <string name="notif_last_24h"> · 24 h</string>
     <string name="relayfeed_waiting">Connesso. In attesa di eventi…</string>
+    <string name="repost_by">%1$s ha ricondiviso</string>
+    <string name="repost_plain">ricondiviso</string>
+    <string name="notif_action_reaction">ha reagito</string>
+    <string name="notif_action_zap">ha inviato uno zap</string>
+    <string name="notif_action_repost">ha ricondiviso</string>
+    <string name="notif_action_reply">ha risposto</string>
+    <string name="notif_action_quote">ha citato</string>
+    <string name="notif_action_mention">ti ha menzionato</string>
+    <string name="notif_action_vote">ha votato</string>
+    <string name="notif_action_dm">ti ha scritto</string>
+    <string name="notif_action_dm_reaction">ha reagito al tuo messaggio</string>
+    <string name="notif_action_dm_zap">ha inviato uno zap al tuo messaggio</string>
+    <string name="notif_action_profile_zap">ha inviato uno zap al tuo profilo</string>
+    <string name="poll_min_label">Min: %1$s sats</string>
+    <string name="poll_max_label">Max: %1$s sats</string>
+    <string name="wot_age_under_hour">meno di un\'ora</string>
+    <string name="dm_source_inbox">posta in arrivo</string>
+    <string name="dm_source_write">scrittura</string>
+    <string name="dm_source_own">i tuoi relay</string>
+    <string name="wallet_deleting">Eliminazione…</string>
+    <string name="sugg_select_at_least">Selezionane almeno %1$d (%2$d/%1$d)</string>
+    <plurals name="repost_others">
+        <item quantity="one">e %d altra persona ha ricondiviso</item>
+        <item quantity="many">e altre %d persone hanno ricondiviso</item>
+        <item quantity="other">e altre %d persone hanno ricondiviso</item>
+    </plurals>
+    <plurals name="group_members_more">
+        <item quantity="one">e altri %d in questa chat room</item>
+        <item quantity="many">e altri %d in questa chat room</item>
+        <item quantity="other">e altri %d in questa chat room</item>
+    </plurals>
+    <plurals name="group_members_count">
+        <item quantity="one">%d in questa chat room</item>
+        <item quantity="many">%d in questa chat room</item>
+        <item quantity="other">%d in questa chat room</item>
+    </plurals>
+    <plurals name="wot_age_hours">
+        <item quantity="one">%d ora</item>
+        <item quantity="many">%d ore</item>
+        <item quantity="other">%d ore</item>
+    </plurals>
+    <plurals name="wot_age_days">
+        <item quantity="one">%d giorno</item>
+        <item quantity="many">%d giorni</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
+    <plurals name="social_unique_users">
+        <item quantity="one">%d utente unico</item>
+        <item quantity="many">%d utenti unici</item>
+        <item quantity="other">%d utenti unici</item>
+    </plurals>
+    <plurals name="compose_items">
+        <item quantity="one">%d elemento</item>
+        <item quantity="many">%d elementi</item>
+        <item quantity="other">%d elementi</item>
+    </plurals>
+    <plurals name="sugg_follow_n">
+        <item quantity="one">Segui %d account</item>
+        <item quantity="many">Segui %d account</item>
+        <item quantity="other">Segui %d account</item>
+    </plurals>
+    <plurals name="social_qualified">
+        <item quantity="one">%d idoneo</item>
+        <item quantity="many">%d idonei</item>
+        <item quantity="other">%d idonei</item>
+    </plurals>
 </resources>

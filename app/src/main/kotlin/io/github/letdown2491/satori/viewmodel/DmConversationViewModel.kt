@@ -3,7 +3,6 @@ package io.github.letdown2491.satori.viewmodel
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiText
-import io.github.letdown2491.satori.ui.util.uiTextOr
 import io.github.letdown2491.satori.util.PickedFile
 import android.content.ContentResolver
 import android.net.Uri

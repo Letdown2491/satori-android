@@ -1334,4 +1334,79 @@
     <string name="wallet_disclaimer">ВАЖНО: Satori никогда не хранит средства. Вы сами управляете кошельком и отвечаете за его защиту.</string>
     <string name="notif_last_24h"> · 24 ч</string>
     <string name="relayfeed_waiting">Подключено. Ожидание событий…</string>
+    <string name="repost_by">%1$s сделал(а) репост</string>
+    <string name="repost_plain">репост</string>
+    <string name="notif_action_reaction">отреагировал(а)</string>
+    <string name="notif_action_zap">отправил(а) зап</string>
+    <string name="notif_action_repost">сделал(а) репост</string>
+    <string name="notif_action_reply">ответил(а)</string>
+    <string name="notif_action_quote">процитировал(а)</string>
+    <string name="notif_action_mention">упомянул(а) вас</string>
+    <string name="notif_action_vote">проголосовал(а)</string>
+    <string name="notif_action_dm">написал(а) вам</string>
+    <string name="notif_action_dm_reaction">отреагировал(а) на ваше сообщение</string>
+    <string name="notif_action_dm_zap">отправил(а) зап на ваше сообщение</string>
+    <string name="notif_action_profile_zap">отправил(а) зап на ваш профиль</string>
+    <string name="poll_min_label">Мин.: %1$s сатоши</string>
+    <string name="poll_max_label">Макс.: %1$s сатоши</string>
+    <string name="wot_age_under_hour">меньше часа</string>
+    <string name="dm_source_inbox">входящие</string>
+    <string name="dm_source_write">запись</string>
+    <string name="dm_source_own">ваши релеи</string>
+    <string name="wallet_deleting">Удаление…</string>
+    <string name="sugg_select_at_least">Выберите хотя бы %1$d (%2$d/%1$d)</string>
+    <plurals name="repost_others">
+        <item quantity="one">и ещё %d человек сделал репост</item>
+        <item quantity="few">и ещё %d человека сделали репост</item>
+        <item quantity="many">и ещё %d человек сделали репост</item>
+        <item quantity="other">и ещё %d человек сделали репост</item>
+    </plurals>
+    <plurals name="group_members_more">
+        <item quantity="one">и ещё %d в этом чате</item>
+        <item quantity="few">и ещё %d в этом чате</item>
+        <item quantity="many">и ещё %d в этом чате</item>
+        <item quantity="other">и ещё %d в этом чате</item>
+    </plurals>
+    <plurals name="group_members_count">
+        <item quantity="one">%d в этом чате</item>
+        <item quantity="few">%d в этом чате</item>
+        <item quantity="many">%d в этом чате</item>
+        <item quantity="other">%d в этом чате</item>
+    </plurals>
+    <plurals name="wot_age_hours">
+        <item quantity="one">%d час</item>
+        <item quantity="few">%d часа</item>
+        <item quantity="many">%d часов</item>
+        <item quantity="other">%d часов</item>
+    </plurals>
+    <plurals name="wot_age_days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дней</item>
+    </plurals>
+    <plurals name="social_unique_users">
+        <item quantity="one">%d уникальный пользователь</item>
+        <item quantity="few">%d уникальных пользователя</item>
+        <item quantity="many">%d уникальных пользователей</item>
+        <item quantity="other">%d уникальных пользователей</item>
+    </plurals>
+    <plurals name="compose_items">
+        <item quantity="one">%d элемент</item>
+        <item quantity="few">%d элемента</item>
+        <item quantity="many">%d элементов</item>
+        <item quantity="other">%d элементов</item>
+    </plurals>
+    <plurals name="sugg_follow_n">
+        <item quantity="one">Подписаться на %d аккаунт</item>
+        <item quantity="few">Подписаться на %d аккаунта</item>
+        <item quantity="many">Подписаться на %d аккаунтов</item>
+        <item quantity="other">Подписаться на %d аккаунтов</item>
+    </plurals>
+    <plurals name="social_qualified">
+        <item quantity="one">%d подходит</item>
+        <item quantity="few">%d подходят</item>
+        <item quantity="many">%d подходят</item>
+        <item quantity="other">%d подходят</item>
+    </plurals>
 </resources>

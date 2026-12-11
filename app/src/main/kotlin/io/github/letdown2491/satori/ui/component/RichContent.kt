@@ -1,6 +1,8 @@
 package io.github.letdown2491.satori.ui.component
 
 import androidx.compose.ui.res.pluralStringResource
+import io.github.letdown2491.satori.ui.util.appLocale
+import io.github.letdown2491.satori.ui.util.compactAge
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.core.net.toUri
 import android.net.Uri
@@ -1323,7 +1325,7 @@ fun QuotedNote(
                         }
                     }
                     Text(
-                        text = formatQuotedTimestamp(event.created_at),
+                        text = compactAge(event.created_at, appLocale(), withTime = false),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1535,7 +1537,7 @@ private fun ArticleCard(
                         )
                         if (publishedAt != null) {
                             Text(
-                                text = " \u00b7 ${formatQuotedTimestamp(publishedAt)}",
+                                text = " \u00b7 ${compactAge(publishedAt, appLocale(), withTime = false)}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1883,21 +1885,6 @@ private fun EmojiPackCard(
     }
 }
 
-private fun formatQuotedTimestamp(epoch: Long): String {
-    val diff = System.currentTimeMillis() - epoch * 1000
-    if (diff < 0) return ""
-    val seconds = diff / 1000
-    val minutes = seconds / 60
-    val hours = minutes / 60
-    val days = hours / 24
-    return when {
-        seconds < 60 -> "${seconds}s"
-        minutes < 60 -> "${minutes}m"
-        hours < 24 -> "${hours}h"
-        days < 7 -> "${days}d"
-        else -> java.text.SimpleDateFormat("MMM d", java.util.Locale.US).format(java.util.Date(epoch * 1000))
-    }
-}
 
 
 // Cache for HEAD-request content type lookups (shared across all instances)

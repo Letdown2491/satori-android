@@ -139,7 +139,9 @@ import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.theme.articleTitle
 import io.github.letdown2491.satori.ui.theme.authorName
 import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.appLocale
 import io.github.letdown2491.satori.ui.util.asString
+import io.github.letdown2491.satori.ui.util.compactAge
 import io.github.letdown2491.satori.ui.util.uiText
 import io.github.letdown2491.satori.viewmodel.FeedContentFilter
 import io.github.letdown2491.satori.viewmodel.FeedType
@@ -1489,7 +1491,7 @@ private fun FeedArticleItem(
                     )
                     val timestamp = publishedAt ?: event.created_at
                     Text(
-                        text = formatFeedArticleTimestamp(timestamp),
+                        text = compactAge(timestamp, appLocale(), withTime = false),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -2906,18 +2908,6 @@ fun BroadcastStatusBar(
     }
 }
 
-private fun formatFeedArticleTimestamp(epoch: Long): String {
-    val now = System.currentTimeMillis() / 1000
-    val diff = now - epoch
-    return when {
-        diff < 60 -> "now"
-        diff < 3600 -> "${diff / 60}m"
-        diff < 86400 -> "${diff / 3600}h"
-        diff < 604800 -> "${diff / 86400}d"
-        else -> java.text.SimpleDateFormat("MMM d", java.util.Locale.US)
-            .format(java.util.Date(epoch * 1000))
-    }
-}
 
 private val FeedContentFilter.labelRes: Int
     get() = when (this) {

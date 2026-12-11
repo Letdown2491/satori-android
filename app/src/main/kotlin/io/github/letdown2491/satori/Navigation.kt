@@ -2,7 +2,6 @@ package io.github.letdown2491.satori
 
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.screen.TorSetupScreen
 import io.github.letdown2491.satori.relay.TorManager
 import io.github.letdown2491.satori.repo.TorPreferences
@@ -447,7 +446,7 @@ fun SatoriNavHost(
             val route = navController.currentDestination?.route
             if (!failure.isCurrent || route != Routes.COMPOSE && route != Routes.ONBOARDING_FIRST_POST) {
                 android.widget.Toast.makeText(
-                    context, failure.message, android.widget.Toast.LENGTH_LONG
+                    context, failure.message.asString(context), android.widget.Toast.LENGTH_LONG
                 ).show()
             }
         }

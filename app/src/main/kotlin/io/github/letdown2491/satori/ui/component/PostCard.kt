@@ -1,6 +1,8 @@
 package io.github.letdown2491.satori.ui.component
 
 import androidx.compose.ui.res.pluralStringResource
+import io.github.letdown2491.satori.ui.util.appLocale
+import io.github.letdown2491.satori.ui.util.compactAge
 import io.github.letdown2491.satori.ui.util.windowWidthDp
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -97,9 +99,6 @@ import io.github.letdown2491.satori.repo.ZapDetail
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.theme.authorName
 import io.github.letdown2491.satori.ui.theme.quotedPost
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun PostCard(
@@ -173,8 +172,9 @@ fun PostCard(
             ?: event.pubkey.take(8) + "..." + event.pubkey.takeLast(4)
     }
 
-    val timestamp = remember(event.created_at) {
-        formatTimestamp(event.created_at)
+    val locale = appLocale()
+    val timestamp = remember(event.created_at, locale) {
+        compactAge(event.created_at, locale)
     }
 
     // Avoid allocating a new list on every recomposition when we already have <= 5 icons
@@ -213,7 +213,7 @@ fun PostCard(
             val maxAvatars = 10
             val displayPubkeys = remember(repostPubkeys) { repostPubkeys.take(maxAvatars) }
             val overflow = repostPubkeys.size - maxAvatars
-            val formattedRepostTime = remember(repostTime) { repostTime?.let { formatTimestamp(it) } }
+            val formattedRepostTime = remember(repostTime, locale) { repostTime?.let { compactAge(it, locale) } }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -244,16 +244,13 @@ fun PostCard(
 
                 // Label text
                 val singleReposter = if (repostPubkeys.size == 1) rememberProfile(eventRepo, repostPubkeys.first()) else null
-                val labelText = remember(repostPubkeys, singleReposter) {
-                    if (repostPubkeys.size == 1) {
-                        val name = singleReposter?.displayString
-                            ?: (repostPubkeys.first().take(8) + "...")
-                        "$name reposted"
-                    } else if (overflow > 0) {
-                        "and $overflow others reposted"
-                    } else {
-                        "reposted"
-                    }
+                val labelText = if (repostPubkeys.size == 1) {
+                    val name = singleReposter?.displayString ?: (repostPubkeys.first().take(8) + "…")
+                    stringResource(R.string.repost_by, name)
+                } else if (overflow > 0) {
+                    pluralStringResource(R.plurals.repost_others, overflow, overflow)
+                } else {
+                    stringResource(R.string.repost_plain)
                 }
                 Text(
                     text = labelText,
@@ -1012,11 +1009,10 @@ private fun ZapPollSection(
             val minSats = remember(event.id) { Nip69.parseValueMinimum(event) }
             val maxSats = remember(event.id) { Nip69.parseValueMaximum(event) }
             if (minSats != null || maxSats != null) {
-                val constraint = buildString {
-                    if (minSats != null) append("Min: $minSats sats")
-                    if (minSats != null && maxSats != null) append(" \u00b7 ")
-                    if (maxSats != null) append("Max: $maxSats sats")
-                }
+                val constraint = listOfNotNull(
+                    minSats?.let { stringResource(R.string.poll_min_label, "%,d".format(it)) },
+                    maxSats?.let { stringResource(R.string.poll_max_label, "%,d".format(it)) },
+                ).joinToString(" \u00b7 ")
                 Text(
                     text = constraint,
                     style = MaterialTheme.typography.labelSmall,
@@ -1175,43 +1171,7 @@ internal fun TopZapperBanner(
     }
 }
 
-private val dateTimeFormat = SimpleDateFormat("MMM d, HH:mm", Locale.US)
-private val dateTimeYearFormat = SimpleDateFormat("MMM d, yyyy", Locale.US)
 
-/**
- * Format an epoch timestamp into a relative or absolute time string.
- * Avoids Calendar allocations for the s/m/h/d tiers — simple arithmetic.
- */
-private fun formatTimestamp(epoch: Long): String {
-    val now = System.currentTimeMillis()
-    val millis = epoch * 1000
-    val diff = now - millis
-
-    if (diff < 0) return dateTimeFormat.format(Date(millis))
-
-    val seconds = diff / 1000
-    val minutes = seconds / 60
-    val hours = minutes / 60
-
-    if (seconds < 60) return "${seconds}s"
-    if (minutes < 60) return "${minutes}m"
-    if (hours < 24) return "${hours}h"
-
-    val days = diff / (24 * 60 * 60 * 1000L)
-    if (days < 7) return "${days}d"
-
-    val date = Date(millis)
-    val cal = java.util.Calendar.getInstance()
-    val currentYear = cal.get(java.util.Calendar.YEAR)
-    cal.time = date
-    val dateYear = cal.get(java.util.Calendar.YEAR)
-
-    return if (dateYear != currentYear) {
-        dateTimeYearFormat.format(date)
-    } else {
-        dateTimeFormat.format(date)
-    }
-}
 
 /**
  * Self-contained NIP-05 badge that observes verification state.

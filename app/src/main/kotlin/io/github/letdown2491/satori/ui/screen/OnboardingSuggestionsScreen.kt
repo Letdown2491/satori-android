@@ -149,7 +149,8 @@ fun OnboardingSuggestionsScreen(
                 }
                 Text(
                     if (saving) stringResource(R.string.onboarding_publishing)
-                    else if (enabled) "Follow $totalSelected account${if (totalSelected == 1) "" else "s"}" else "Select at least $requiredCount ($totalSelected/$requiredCount)",
+                    else if (enabled) pluralStringResource(R.plurals.sugg_follow_n, totalSelected, totalSelected)
+                    else stringResource(R.string.sugg_select_at_least, requiredCount, totalSelected),
                     style = MaterialTheme.typography.labelLarge
                 )
             }

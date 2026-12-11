@@ -3,7 +3,6 @@ package io.github.letdown2491.satori.viewmodel
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiText
-import io.github.letdown2491.satori.ui.util.uiTextOr
 import kotlinx.coroutines.CancellationException
 import io.github.letdown2491.satori.util.PickedFile
 import android.app.Application
@@ -74,8 +73,9 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
     private val _picture = MutableStateFlow("")
     val picture: StateFlow<String> = _picture
 
-    private val _uploading = MutableStateFlow<String?>(null)
-    val uploading: StateFlow<String?> = _uploading
+    /** True while the profile picture uploads. */
+    private val _uploading = MutableStateFlow(false)
+    val uploading: StateFlow<Boolean> = _uploading
 
     private val _publishing = MutableStateFlow(false)
     val publishing: StateFlow<Boolean> = _publishing
@@ -111,17 +111,17 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
     fun uploadImage(contentResolver: ContentResolver, uri: Uri, signer: NostrSigner? = null) {
         viewModelScope.launch {
             try {
-                _uploading.value = "Uploading..."
+                _uploading.value = true
                 val file = PickedFile.read(contentResolver, uri)
                 val url = blossomRepo.uploadMedia(file.bytes, file.mime, file.ext, signer)
                 _picture.value = url
-                _uploading.value = null
+                _uploading.value = false
             } catch (e: CancellationException) {
-                _uploading.value = null
+                _uploading.value = false
                 throw e
             } catch (e: Exception) {
                 _error.value = uiText(R.string.upload_failed_reason, e.message.orEmpty())
-                _uploading.value = null
+                _uploading.value = false
             }
         }
     }

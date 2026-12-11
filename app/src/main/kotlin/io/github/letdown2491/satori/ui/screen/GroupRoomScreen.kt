@@ -3,8 +3,9 @@ package io.github.letdown2491.satori.ui.screen
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.ui.res.pluralStringResource
-import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.appLocale
 import io.github.letdown2491.satori.ui.util.asString
+import io.github.letdown2491.satori.ui.util.chatTime
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
@@ -156,9 +157,6 @@ import io.github.letdown2491.satori.ui.component.pendingEmojiReactCallback
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.viewmodel.GroupRoomViewModel
 import java.math.BigInteger
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -307,7 +305,8 @@ fun GroupRoomScreen(
     }
 
     val isJoined = effectiveRoom != null
-    val title = effectiveRoom?.metadata?.name ?: viewModel.groupId.ifEmpty { "Chat room" }
+    val chatRoomLabel = stringResource(R.string.chat_room)
+    val title = effectiveRoom?.metadata?.name ?: viewModel.groupId.ifEmpty { chatRoomLabel }
 
     val onlinePubkeys by eventRepo.onlinePubkeys.collectAsState()
     val groupMembersSet = remember(effectiveRoom?.members) {
@@ -1388,7 +1387,7 @@ private fun GroupMessageBubble(
                                     )
                                 }
                                 Text(
-                                    text = formatGroupTimestamp(message.createdAt),
+                                    text = if (message.createdAt == 0L) "" else chatTime(message.createdAt, appLocale()),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 10.sp
@@ -1901,16 +1900,7 @@ private fun hexToProfileRgb(hex: String): Rgb {
 
 private val HEX_REGEX = Regex("^[0-9a-fA-F]+$")
 
-private val groupTimeFormat = SimpleDateFormat("HH:mm", Locale.US)
-private val groupDateTimeFormat = SimpleDateFormat("MMM d, HH:mm", Locale.US)
 
-private fun formatGroupTimestamp(epoch: Long): String {
-    if (epoch == 0L) return ""
-    val date = Date(epoch * 1000)
-    val now = System.currentTimeMillis()
-    return if (now - epoch * 1000 < 86400_000) groupTimeFormat.format(date)
-           else groupDateTimeFormat.format(date)
-}
 
 private fun formatZapSats(sats: Long): String = when {
     sats >= 1_000_000 -> "${"%.1f".format(sats / 1_000_000.0)}M"

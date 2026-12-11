@@ -47,7 +47,6 @@ import io.github.letdown2491.satori.relay.OnboardingPhase
 import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import io.github.letdown2491.satori.ui.component.TextButton
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
-import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.OnboardingViewModel
 
@@ -76,7 +75,7 @@ fun OnboardingScreen(
     }
 
     val relaysReady = discoveredRelays != null
-    val continueEnabled = relaysReady && !publishing && uploading == null && name.isNotBlank()
+    val continueEnabled = relaysReady && !publishing && !uploading && name.isNotBlank()
 
     Column(
         modifier = Modifier
@@ -103,13 +102,13 @@ fun OnboardingScreen(
                 .size(96.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
-                .clickable(enabled = uploading == null) {
+                .clickable(enabled = !uploading) {
                     avatarPickerLauncher.launch(
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                     )
                 }
         ) {
-            if (uploading != null) {
+            if (uploading) {
                 CircularProgressIndicator(modifier = Modifier.size(32.dp), strokeWidth = 2.dp)
             } else if (picture.isNotBlank()) {
                 AsyncImage(

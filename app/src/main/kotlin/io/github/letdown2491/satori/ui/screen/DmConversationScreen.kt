@@ -94,7 +94,6 @@ import io.github.letdown2491.satori.ui.component.ZapDialog
 import io.github.letdown2491.satori.ui.component.detectEmojiAutocomplete
 import io.github.letdown2491.satori.ui.component.insertEmojiShortcode
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
-import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.DeliveryRelaySource
 import io.github.letdown2491.satori.viewmodel.DmConversationViewModel
@@ -103,7 +102,6 @@ import io.github.letdown2491.satori.viewmodel.SocialActionManager
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -309,9 +307,9 @@ fun DmConversationScreen(
                                     )
                                     val sourceLabel = when (delivery.source) {
                                         DeliveryRelaySource.DM_RELAYS -> null
-                                        DeliveryRelaySource.READ_RELAYS -> "inbox"
-                                        DeliveryRelaySource.WRITE_RELAYS -> "write"
-                                        DeliveryRelaySource.OWN_RELAYS -> "your relays"
+                                        DeliveryRelaySource.READ_RELAYS -> stringResource(R.string.dm_source_inbox)
+                                        DeliveryRelaySource.WRITE_RELAYS -> stringResource(R.string.dm_source_write)
+                                        DeliveryRelaySource.OWN_RELAYS -> stringResource(R.string.dm_source_own)
                                     }
                                     if (sourceLabel != null) {
                                         Spacer(Modifier.width(6.dp))

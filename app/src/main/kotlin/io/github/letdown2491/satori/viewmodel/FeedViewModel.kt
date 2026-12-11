@@ -13,7 +13,6 @@ import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiText
-import io.github.letdown2491.satori.ui.util.uiTextOr
 import io.github.letdown2491.satori.util.AnonNameGenerator
 import io.github.letdown2491.satori.relay.HttpClientFactory
 import io.github.letdown2491.satori.relay.OutgoingGuard

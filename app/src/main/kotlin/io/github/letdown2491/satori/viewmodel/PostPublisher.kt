@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.viewmodel
 
+import io.github.letdown2491.satori.ui.util.UiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -43,16 +44,16 @@ internal class PostPublisher(private val secondMs: Long = 1000) {
     private val _countdown = MutableStateFlow<Int?>(null)
     val countdown: StateFlow<Int?> = _countdown
 
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error
+    private val _error = MutableStateFlow<UiText?>(null)
+    val error: StateFlow<UiText?> = _error
 
     /** Every failure, including for a post that's no longer on screen. */
     private val _failures = MutableSharedFlow<Failure>(extraBufferCapacity = 8)
     val failures: SharedFlow<Failure> = _failures
 
-    data class Failure(val message: String, val isCurrent: Boolean)
+    data class Failure(val message: UiText, val isCurrent: Boolean)
 
-    fun showError(message: String?) {
+    fun showError(message: UiText?) {
         _error.value = message
     }
 
@@ -73,8 +74,8 @@ internal class PostPublisher(private val secondMs: Long = 1000) {
         scope: CoroutineScope,
         seconds: Int,
         onPublished: () -> Unit,
-        failureText: (Exception) -> String,
-        send: suspend (Post) -> String?
+        failureText: (Exception) -> UiText,
+        send: suspend (Post) -> UiText?
     ) {
         if (_publishing.value) return
         val mine = Attempt()

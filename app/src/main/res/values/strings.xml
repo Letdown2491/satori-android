@@ -1346,4 +1346,61 @@
     <string name="wallet_disclaimer">IMPORTANT: Satori never holds user funds. You manage your own wallet and are responsible for securing it properly.</string>
     <string name="notif_last_24h"> · 24h</string>
     <string name="relayfeed_waiting">Connected. Waiting for events…</string>
+    <string name="repost_by">%1$s reposted</string>
+    <string name="repost_plain">reposted</string>
+    <string name="notif_action_reaction">reacted</string>
+    <string name="notif_action_zap">zapped</string>
+    <string name="notif_action_repost">reposted</string>
+    <string name="notif_action_reply">replied</string>
+    <string name="notif_action_quote">quoted</string>
+    <string name="notif_action_mention">mentioned you</string>
+    <string name="notif_action_vote">voted</string>
+    <string name="notif_action_dm">messaged you</string>
+    <string name="notif_action_dm_reaction">reacted to your message</string>
+    <string name="notif_action_dm_zap">zapped your message</string>
+    <string name="notif_action_profile_zap">zapped your profile</string>
+    <string name="poll_min_label">Min: %1$s sats</string>
+    <string name="poll_max_label">Max: %1$s sats</string>
+    <string name="wot_age_under_hour">less than an hour</string>
+    <string name="dm_source_inbox">inbox</string>
+    <string name="dm_source_write">write</string>
+    <string name="dm_source_own">your relays</string>
+    <string name="wallet_deleting">Deleting…</string>
+    <string name="sugg_select_at_least">Select at least %1$d (%2$d/%1$d)</string>
+    <plurals name="repost_others">
+        <item quantity="one">and %d other reposted</item>
+        <item quantity="other">and %d others reposted</item>
+    </plurals>
+    <plurals name="group_members_more">
+        <item quantity="one">and %d more in this chat room</item>
+        <item quantity="other">and %d more in this chat room</item>
+    </plurals>
+    <plurals name="group_members_count">
+        <item quantity="one">%d in this chat room</item>
+        <item quantity="other">%d in this chat room</item>
+    </plurals>
+    <plurals name="wot_age_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="wot_age_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="social_unique_users">
+        <item quantity="one">%d unique user</item>
+        <item quantity="other">%d unique users</item>
+    </plurals>
+    <plurals name="compose_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="sugg_follow_n">
+        <item quantity="one">Follow %d account</item>
+        <item quantity="other">Follow %d accounts</item>
+    </plurals>
+    <plurals name="social_qualified">
+        <item quantity="one">%d qualified</item>
+        <item quantity="other">%d qualified</item>
+    </plurals>
 </resources>

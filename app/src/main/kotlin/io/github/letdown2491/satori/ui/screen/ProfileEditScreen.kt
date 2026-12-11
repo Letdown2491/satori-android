@@ -60,7 +60,6 @@ import io.github.letdown2491.satori.ui.component.BackButton
 import io.github.letdown2491.satori.ui.component.NsecPasteGuard
 import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import io.github.letdown2491.satori.ui.component.TopAppBar
-import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.ProfileViewModel
 import kotlinx.coroutines.delay
@@ -146,7 +145,7 @@ fun ProfileEditScreen(
                         modifier = Modifier.fillMaxSize()
                     )
                 }
-                if (uploading != null && uploading!!.contains("banner")) {
+                if (uploading == ProfileViewModel.ImageTarget.BANNER) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(28.dp).align(Alignment.Center),
                         strokeWidth = 2.dp
@@ -186,7 +185,7 @@ fun ProfileEditScreen(
                         modifier = Modifier.matchParentSize().clip(CircleShape)
                     )
                 }
-                if (uploading != null && uploading!!.contains("avatar")) {
+                if (uploading == ProfileViewModel.ImageTarget.PICTURE) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp).align(Alignment.Center),
                         strokeWidth = 2.dp
@@ -281,7 +280,7 @@ fun ProfileEditScreen(
                             },
                             enabled = uploading == null
                         ) {
-                            if (uploading != null && uploading!!.contains("avatar")) {
+                            if (uploading == ProfileViewModel.ImageTarget.PICTURE) {
                                 CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                             } else {
                                 Icon(Icons.Outlined.FileUpload, contentDescription = stringResource(R.string.cd_upload_avatar))
@@ -308,7 +307,7 @@ fun ProfileEditScreen(
                             },
                             enabled = uploading == null
                         ) {
-                            if (uploading != null && uploading!!.contains("banner")) {
+                            if (uploading == ProfileViewModel.ImageTarget.BANNER) {
                                 CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                             } else {
                                 Icon(Icons.Outlined.FileUpload, contentDescription = stringResource(R.string.cd_upload_banner))

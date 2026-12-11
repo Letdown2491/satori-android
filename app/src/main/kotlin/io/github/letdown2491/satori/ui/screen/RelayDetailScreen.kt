@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import android.text.format.Formatter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -54,6 +56,8 @@ import io.github.letdown2491.satori.ui.component.RelayIcon
 import io.github.letdown2491.satori.ui.component.TextButton
 import io.github.letdown2491.satori.ui.component.TopAppBar
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
+import io.github.letdown2491.satori.ui.util.appLocale
+import io.github.letdown2491.satori.ui.util.durationText
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -504,8 +508,8 @@ private fun StatsGrid(stats: RelayHealthTracker.RelayStats) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            StatCard(stringResource(R.string.relay_data_received), formatBytes(stats.bytesReceived), Modifier.weight(1f))
-            StatCard(stringResource(R.string.relay_data_sent), formatBytes(stats.bytesSent), Modifier.weight(1f))
+            StatCard(stringResource(R.string.relay_data_received), Formatter.formatShortFileSize(LocalContext.current, stats.bytesReceived), Modifier.weight(1f))
+            StatCard(stringResource(R.string.relay_data_sent), Formatter.formatShortFileSize(LocalContext.current, stats.bytesSent), Modifier.weight(1f))
         }
         Spacer(Modifier.height(8.dp))
         Row(
@@ -513,7 +517,7 @@ private fun StatsGrid(stats: RelayHealthTracker.RelayStats) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             StatCard(stringResource(R.string.relay_connections), stats.totalConnections.toString(), Modifier.weight(1f))
-            StatCard(stringResource(R.string.relay_uptime), formatDuration(stats.totalConnectedMs), Modifier.weight(1f))
+            StatCard(stringResource(R.string.relay_uptime), durationText(stats.totalConnectedMs, appLocale()), Modifier.weight(1f))
         }
         Spacer(Modifier.height(8.dp))
         Row(
@@ -680,10 +684,10 @@ private fun LimitationsSection(info: RelayInfo) {
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             if (info.maxMessageLength != null) {
-                DetailRow(stringResource(R.string.relay_max_message), formatBytes(info.maxMessageLength.toLong()))
+                DetailRow(stringResource(R.string.relay_max_message), Formatter.formatShortFileSize(LocalContext.current, info.maxMessageLength.toLong()))
             }
             if (info.maxContentLength != null) {
-                DetailRow(stringResource(R.string.relay_max_content), formatBytes(info.maxContentLength.toLong()))
+                DetailRow(stringResource(R.string.relay_max_content), Formatter.formatShortFileSize(LocalContext.current, info.maxContentLength.toLong()))
             }
             if (info.maxSubscriptions != null) {
                 DetailRow(stringResource(R.string.relay_max_subscriptions), info.maxSubscriptions.toString())
@@ -744,21 +748,4 @@ internal fun formatNumber(n: Long): String = when {
     else -> n.toString()
 }
 
-internal fun formatBytes(bytes: Long): String = when {
-    bytes >= 1_073_741_824 -> String.format(java.util.Locale.getDefault(), "%.1f GB", bytes / 1_073_741_824.0)
-    bytes >= 1_048_576 -> String.format(java.util.Locale.getDefault(), "%.1f MB", bytes / 1_048_576.0)
-    bytes >= 1024 -> String.format(java.util.Locale.getDefault(), "%.1f KB", bytes / 1024.0)
-    else -> "$bytes B"
-}
 
-internal fun formatDuration(ms: Long): String {
-    val totalSeconds = ms / 1000
-    val hours = totalSeconds / 3600
-    val minutes = (totalSeconds % 3600) / 60
-    return when {
-        hours > 24 -> "${hours / 24}d ${hours % 24}h"
-        hours > 0 -> "${hours}h ${minutes}m"
-        minutes > 0 -> "${minutes}m"
-        else -> "${totalSeconds}s"
-    }
-}

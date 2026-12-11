@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.res.pluralStringResource
 import io.github.letdown2491.satori.ui.util.windowHeightDp
 import androidx.compose.material3.rememberBottomSheetState
 import android.content.res.Configuration
@@ -199,7 +200,7 @@ fun SocialGraphScreen(
                 ProgressColumn(padding) {
                     ProgressContent(
                         label = stringResource(R.string.social_computing_network),
-                        detail = "${state.uniqueUsers} unique users"
+                        detail = pluralStringResource(R.plurals.social_unique_users, state.uniqueUsers, state.uniqueUsers)
                     )
                     ComputingWarning()
                 }
@@ -208,7 +209,7 @@ fun SocialGraphScreen(
                 ProgressColumn(padding) {
                     ProgressContent(
                         label = stringResource(R.string.social_filtering),
-                        detail = "${state.qualified} qualified"
+                        detail = pluralStringResource(R.plurals.social_qualified, state.qualified, state.qualified)
                     )
                     ComputingWarning()
                 }

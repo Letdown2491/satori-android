@@ -1,7 +1,10 @@
 package io.github.letdown2491.satori.ui.component
 
+import android.text.format.Formatter
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
+import io.github.letdown2491.satori.ui.util.appLocale
+import io.github.letdown2491.satori.ui.util.clockTime
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -90,9 +93,6 @@ import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.ui.component.FullScreenEncryptedImageViewer
 import io.github.letdown2491.satori.ui.screen.GroupChatHorizontalChipStrip
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -248,7 +248,7 @@ fun DmBubble(
                                     modifier = Modifier.weight(1f)
                                 )
                                 Text(
-                                    text = formatTime(message.createdAt),
+                                    text = clockTime(message.createdAt, appLocale()),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 10.sp
@@ -290,7 +290,7 @@ fun DmBubble(
                                 horizontalArrangement = Arrangement.End
                             ) {
                                 Text(
-                                    text = formatTime(message.createdAt),
+                                    text = clockTime(message.createdAt, appLocale()),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -760,11 +760,7 @@ private fun DmActionPanelButton(
     }
 }
 
-private val timeFormat = SimpleDateFormat("HH:mm", Locale.US)
 
-private fun formatTime(epoch: Long): String {
-    return timeFormat.format(Date(epoch * 1000))
-}
 
 private const val MAX_DM_MEDIA_BYTES = 25L * 1024 * 1024
 private const val MAX_DM_IMAGE_SIDE = 2048
@@ -904,13 +900,8 @@ private fun EncryptedMediaContent(
         }
     } else {
         // Non-image file: show type and size
-        val sizeText = metadata.size?.let { bytes ->
-            when {
-                bytes >= 1_048_576 -> "%.1f MB".format(bytes / 1_048_576.0)
-                bytes >= 1024 -> "%.0f KB".format(bytes / 1024.0)
-                else -> "$bytes B"
-            }
-        } ?: ""
+        val context = LocalContext.current
+        val sizeText = metadata.size?.let { Formatter.formatShortFileSize(context, it) } ?: ""
         Text(
             text = "${metadata.mimeType} $sizeText",
             style = MaterialTheme.typography.bodySmall,

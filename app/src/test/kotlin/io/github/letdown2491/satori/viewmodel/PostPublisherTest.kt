@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.viewmodel
 
+import io.github.letdown2491.satori.ui.util.UiText
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -17,7 +18,7 @@ class PostPublisherTest {
     private val closed = mutableListOf<String>()
 
     private fun CoroutineScope.publish(name: String, seconds: Int = 0, send: suspend () -> String?) =
-        publisher.publish(this, seconds, { closed += name }, { it.message.orEmpty() }) { send() }
+        publisher.publish(this, seconds, { closed += name }, { UiText.Raw(it.message.orEmpty()) }) { send()?.let(UiText::Raw) }
 
     private suspend fun settle() = repeat(10) { yield() }
 
@@ -69,11 +70,11 @@ class PostPublisherTest {
         first.complete("no relays")
         settle()
         assertNull(publisher.error.value)
-        assertEquals(listOf(PostPublisher.Failure("no relays", isCurrent = false)), failures)
+        assertEquals(listOf(PostPublisher.Failure(UiText.Raw("no relays"), isCurrent = false)), failures)
 
         publish("second") { error("signer failed") }
         settle()
-        assertEquals("signer failed", publisher.error.value)
+        assertEquals(UiText.Raw("signer failed"), publisher.error.value)
         assertFalse("Can't try again", publisher.publishing.value)
         collector.cancel()
     }

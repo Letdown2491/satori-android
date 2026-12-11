@@ -2,6 +2,7 @@ package io.github.letdown2491.satori.viewmodel
 
 import androidx.core.graphics.scale
 import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiPlural
 import io.github.letdown2491.satori.ui.util.uiText
 import io.github.letdown2491.satori.ui.util.uiTextOr
 import io.github.letdown2491.satori.util.PickedFile
@@ -94,7 +95,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
     private val publisher = PostPublisher()
     val publishing: StateFlow<Boolean> = publisher.publishing
     val countdownSeconds: StateFlow<Int?> = publisher.countdown
-    val error: StateFlow<String?> = publisher.error
+    val error: StateFlow<UiText?> = publisher.error
     internal val failures = publisher.failures
 
     /** True once the post on screen is published. The screen closes, then calls [onPublishedShown]. */
@@ -320,19 +321,19 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                     val isVideo = mime.startsWith("video/") || mime == "image/gif"
                     val currentUrls = _uploadedUrls.value
                     if (isVideo && currentUrls.isNotEmpty()) {
-                        publisher.showError(getApplication<Application>().getString(R.string.compose_err_one_video))
+                        publisher.showError(uiText(R.string.compose_err_one_video))
                         break
                     }
                     if (isVideo && total > 1) {
-                        publisher.showError(getApplication<Application>().getString(R.string.compose_err_one_video))
+                        publisher.showError(uiText(R.string.compose_err_one_video))
                         break
                     }
                     if (!isVideo && _galleryHasVideo.value) {
-                        publisher.showError(getApplication<Application>().getString(R.string.compose_err_mix))
+                        publisher.showError(uiText(R.string.compose_err_mix))
                         break
                     }
                     if (!isVideo && currentUrls.size >= MAX_GALLERY_IMAGES) {
-                        publisher.showError(getApplication<Application>().resources.getQuantityString(R.plurals.compose_err_gallery_max, MAX_GALLERY_IMAGES, MAX_GALLERY_IMAGES))
+                        publisher.showError(uiPlural(R.plurals.compose_err_gallery_max, MAX_GALLERY_IMAGES, MAX_GALLERY_IMAGES))
                         break
                     }
                 }
@@ -371,7 +372,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                     throw e
                 } catch (e: Exception) {
                     if (post !== publisher.current) return@launch
-                    publisher.showError(getApplication<Application>().getString(R.string.upload_failed_reason, e.message.orEmpty()))
+                    publisher.showError(uiText(R.string.upload_failed_reason, e.message.orEmpty()))
                     break
                 }
             }
@@ -558,22 +559,22 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
 
         // Gallery posts can have an empty caption — the media is the content
         if (text.isBlank() && !_galleryMode.value) {
-            publisher.showError(getApplication<Application>().getString(R.string.error_post_empty))
+            publisher.showError(uiText(R.string.error_post_empty))
             return
         }
         if (_galleryMode.value && _uploadedUrls.value.isEmpty()) {
-            publisher.showError(getApplication<Application>().getString(R.string.compose_err_need_media))
+            publisher.showError(uiText(R.string.compose_err_need_media))
             return
         }
 
         val s = signer
         if (s == null) {
-            publisher.showError(getApplication<Application>().getString(R.string.error_not_logged_in))
+            publisher.showError(uiText(R.string.error_not_logged_in))
             return
         }
         val pollOptions = _pollOptions.value.filter { it.isNotBlank() }
         if (_pollEnabled.value && !_galleryMode.value && pollOptions.size < 2) {
-            publisher.showError(getApplication<Application>().getString(R.string.error_poll_options))
+            publisher.showError(uiText(R.string.error_poll_options))
             return
         }
 
@@ -609,7 +610,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                 _published.value = true
             },
             failureText = { e ->
-                getApplication<Application>().getString(R.string.error_publish_failed, e.message ?: "Unknown error")
+                uiText(R.string.error_publish_failed, uiTextOr(e.message, R.string.error_unknown))
             }
         ) { post ->
             val error = publishNote(content, s, relayPool, outboxRouter, powManager, powPrefs)
@@ -657,7 +658,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         outboxRouter: OutboxRouter?,
         powManager: PowManager?,
         powPrefs: io.github.letdown2491.satori.repo.PowPreferences?
-    ): String? {
+    ): UiText? {
         val content = post.text
         val replyTo = post.replyTo
         val quoteTo = post.quoteTo
@@ -833,7 +834,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
             }
         }
         if (outcome.sentCount == 0) {
-            return getApplication<Application>().getString(R.string.error_no_relays_connected)
+            return uiText(R.string.error_no_relays_connected)
         }
         if (!outcome.confirmed) {
             // Sent but nothing acknowledged: recycle the write sockets and
@@ -845,7 +846,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         }
         if (!outcome.confirmed) {
             // The text is kept so the user can try again
-            return getApplication<Application>().getString(R.string.error_publish_unconfirmed)
+            return uiText(R.string.error_publish_unconfirmed)
         }
         // Insert into feed so the note appears immediately without waiting for relay echo
         eventRepo?.addEvent(event)
@@ -861,10 +862,10 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         signer: NostrSigner,
         relayPool: RelayPool,
         powPrefs: io.github.letdown2491.satori.repo.PowPreferences?
-    ): String? {
+    ): UiText? {
         val dmRepoLocal = dmRepo
         if (dmRepoLocal == null) {
-            return getApplication<Application>().getString(R.string.error_publish_failed, "DM repo unavailable")
+            return uiText(R.string.error_publish_failed, uiText(R.string.error_unknown))
         }
 
         val difficulty = powPrefs?.getNoteDifficulty() ?: 0
@@ -884,11 +885,11 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            return getApplication<Application>().getString(R.string.error_publish_failed, e.message ?: "wrap failed")
+            return uiText(R.string.error_publish_failed, uiTextOr(e.message, R.string.error_unknown))
         }
 
         if (result.sentCount == 0) {
-            return getApplication<Application>().getString(R.string.error_no_relays_connected)
+            return uiText(R.string.error_no_relays_connected)
         }
 
         return null

@@ -41,6 +41,7 @@ import io.github.letdown2491.satori.relay.RelayPool
 import io.github.letdown2491.satori.ui.component.OutlinedButton
 import io.github.letdown2491.satori.ui.component.OutlinedTextField
 import io.github.letdown2491.satori.ui.component.TextButton
+import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.ComposeViewModel
 
 private const val INTRO_PREFIX = "#introductions\n\n"
@@ -125,7 +126,7 @@ fun OnboardingFirstPostScreen(
             if (error != null) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = error ?: "",
+                    text = error?.asString().orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error
                 )
