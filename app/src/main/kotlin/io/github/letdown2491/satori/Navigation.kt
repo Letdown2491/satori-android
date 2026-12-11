@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori
 
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.screen.TorSetupScreen
@@ -1907,6 +1908,7 @@ fun SatoriNavHost(
                 }
             }
             val groupRoomContext = LocalContext.current
+            val resources = LocalResources.current
             val groupRoomUploadScope = rememberCoroutineScope()
             var groupRoomUploadProgress by remember { mutableStateOf<String?>(null) }
             var groupRoomZapTarget by remember { mutableStateOf<io.github.letdown2491.satori.nostr.NostrEvent?>(null) }
@@ -1950,7 +1952,7 @@ fun SatoriNavHost(
                     groupRoomUploadScope.launch {
                         val total = uris.size
                         for ((index, uri) in uris.withIndex()) {
-                            groupRoomUploadProgress = if (total > 1) groupRoomContext.getString(R.string.compose_uploading_n, index + 1, total) else groupRoomContext.getString(R.string.compose_uploading)
+                            groupRoomUploadProgress = if (total > 1) resources.getString(R.string.compose_uploading_n, index + 1, total) else resources.getString(R.string.compose_uploading)
                             val url = uploadPicked(groupRoomContext, feedViewModel, uri, activeSigner) ?: continue
                             groupRoomViewModel.appendToText(url)
                         }
@@ -1983,7 +1985,7 @@ fun SatoriNavHost(
                     groupRoomUploadScope.launch {
                         val total = uris.size
                         for ((index, uri) in uris.withIndex()) {
-                            groupRoomUploadProgress = if (total > 1) groupRoomContext.getString(R.string.compose_uploading_n, index + 1, total) else groupRoomContext.getString(R.string.compose_uploading)
+                            groupRoomUploadProgress = if (total > 1) resources.getString(R.string.compose_uploading_n, index + 1, total) else resources.getString(R.string.compose_uploading)
                             val url = uploadPicked(groupRoomContext, feedViewModel, uri, activeSigner) ?: continue
                             onUrl(url)
                         }

@@ -515,11 +515,11 @@ fun FeedScreen(
             onZap = { amountMsats, message, isAnonymous, _ ->
                 val sats = amountMsats / 1000
                 if (minSats != null && sats < minSats) {
-                    zapErrorMessage = uiText(R.string.poll_min_vote, minSats)
+                    zapErrorMessage = uiText(R.string.poll_min_vote, "%,d".format(minSats))
                     return@ZapDialog
                 }
                 if (maxSats != null && sats > maxSats) {
-                    zapErrorMessage = uiText(R.string.poll_max_vote, maxSats)
+                    zapErrorMessage = uiText(R.string.poll_max_vote, "%,d".format(maxSats))
                     return@ZapDialog
                 }
                 zapPollTarget = null

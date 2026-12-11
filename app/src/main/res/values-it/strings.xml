@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_search">Cerca</string>
@@ -863,10 +863,12 @@
     <string name="emoji_url">URL</string>
     <plurals name="emoji_save_removed">
         <item quantity="one">Salva (%d rimossa)</item>
+        <item quantity="many">Salva (%d rimosse)</item>
         <item quantity="other">Salva (%d rimosse)</item>
     </plurals>
     <plurals name="emoji_count">
         <item quantity="one">%d emoji</item>
+        <item quantity="many">%d emoji</item>
         <item quantity="other">%d emoji</item>
     </plurals>
     <string name="rich_loading_post">Caricamento del post…</string>
@@ -875,7 +877,11 @@
     <string name="rich_stream_ended">TERMINATA</string>
     <string name="rich_loading_emoji_pack">Caricamento del pacchetto di emoji…</string>
     <string name="rich_emoji_pack">PACCHETTO DI EMOJI</string>
-    <string name="rich_more">+%1$d altre</string>
+    <plurals name="rich_more">
+        <item quantity="one">+%d altra</item>
+        <item quantity="many">+%d altre</item>
+        <item quantity="other">+%d altre</item>
+    </plurals>
     <string name="rich_added">Aggiunto ✓</string>
     <string name="media_play_audio">Riproduci audio</string>
     <string name="media_tap_to_play_audio">Tocca per riprodurre l\'audio</string>
@@ -925,10 +931,12 @@
     <string name="btn_reconnect">Riconnetti</string>
     <plurals name="zap_sats_sent">
         <item quantity="one">%d sat inviato</item>
+        <item quantity="many">%d sats inviati</item>
         <item quantity="other">%d sats inviati</item>
     </plurals>
     <plurals name="profile_others_in_network">
         <item quantity="one">+%d altro nella tua rete</item>
+        <item quantity="many">+%d altri nella tua rete</item>
         <item quantity="other">+%d altri nella tua rete</item>
     </plurals>
     <string name="wallet_disconnected">Wallet disconnesso</string>
@@ -967,18 +975,22 @@
     <string name="sats_unit">sats</string>
     <plurals name="poll_votes">
         <item quantity="one">%d voto</item>
+        <item quantity="many">%d voti</item>
         <item quantity="other">%d voti</item>
     </plurals>
     <plurals name="group_online">
         <item quantity="one">%d online</item>
+        <item quantity="many">%d online</item>
         <item quantity="other">%d online</item>
     </plurals>
     <plurals name="group_members">
         <item quantity="one">%d membro</item>
+        <item quantity="many">%d membri</item>
         <item quantity="other">%d membri</item>
     </plurals>
     <plurals name="notif_zaps_total">
         <item quantity="one">%1$d zap · %2$s sats in totale</item>
+        <item quantity="many">%1$d zap · %2$s sats in totale</item>
         <item quantity="other">%1$d zap · %2$s sats in totale</item>
     </plurals>
     <string name="zap_presets">Preimpostati</string>
@@ -1020,10 +1032,12 @@
     <string name="sugg_no_active">Nessun utente attivo trovato</string>
     <plurals name="sugg_follow_at_least">
         <item quantity="one">Segui almeno %d account per creare il tuo feed</item>
+        <item quantity="many">Segui almeno %d account per creare il tuo feed</item>
         <item quantity="other">Segui almeno %d account per creare il tuo feed</item>
     </plurals>
     <plurals name="sugg_posting_now">
         <item quantity="one">%d persona sta pubblicando ora</item>
+        <item quantity="many">%d persone stanno pubblicando ora</item>
         <item quantity="other">%d persone stanno pubblicando ora</item>
     </plurals>
     <string name="btn_following">Segui già</string>
@@ -1063,7 +1077,7 @@
     <string name="first_post_hint">Pubblica una breve presentazione con l\'hashtag #introductions. Bastano poche parole su di te e su come hai trovato Satori.</string>
     <string name="first_post_placeholder">Scrivi la tua presentazione…</string>
     <string name="relay_events">%1$s eventi</string>
-    <string name="relay_sessions_ok">%1$d/%2$d sessioni OK</string>
+    <string name="relay_sessions_ok">Sessioni OK: %1$d/%2$d</string>
     <string name="relay_kind">Kind %1$d</string>
     <string name="search_clear_author">Rimuovi autore</string>
     <string name="search_for_author">Cerca autore</string>
@@ -1075,22 +1089,27 @@
     <string name="toast_save_failed">Salvataggio non riuscito: %1$s</string>
     <plurals name="live_chatting">
         <item quantity="one">%d in chat</item>
+        <item quantity="many">%d in chat</item>
         <item quantity="other">%d in chat</item>
     </plurals>
     <plurals name="list_follow_all_confirm">
         <item quantity="one">Seguire %d persona di questa lista?</item>
+        <item quantity="many">Seguire %d persone di questa lista?</item>
         <item quantity="other">Seguire %d persone di questa lista?</item>
     </plurals>
     <plurals name="relay_failures">
         <item quantity="one">%d errore</item>
+        <item quantity="many">%d errori</item>
         <item quantity="other">%d errori</item>
     </plurals>
     <plurals name="relay_rate_limits">
         <item quantity="one">%d limite di frequenza</item>
+        <item quantity="many">%d limiti di frequenza</item>
         <item quantity="other">%d limiti di frequenza</item>
     </plurals>
     <plurals name="contact_start_group_dm">
         <item quantity="one">Avvia DM di gruppo (%d selezionato)</item>
+        <item quantity="many">Avvia DM di gruppo (%d selezionati)</item>
         <item quantity="other">Avvia DM di gruppo (%d selezionati)</item>
     </plurals>
     <string name="relay_statistics">Statistiche</string>
@@ -1146,7 +1165,7 @@
     <string name="wallet_client_pubkey">Chiave pubblica del client</string>
     <string name="wallet_encryption">Crittografia</string>
     <string name="wallet_supported_methods">Metodi supportati</string>
-    <string name="pt_err_type">Il tipo può contenere solo a-z, 0-9 e trattini</string>
+    <string name="pt_err_type">Il tipo può contenere solo lettere minuscole, cifre e trattini</string>
     <string name="pt_err_address">Inserisci un indirizzo valido</string>
     <string name="pt_err_lightning">Inserisci un indirizzo Lightning come tu@example.com. Fatture e LNURL scadono o non sono riutilizzabili.</string>
     <string name="pt_err_btc_testnet">È un indirizzo Bitcoin testnet, che non può ricevere BTC reali. Usa un indirizzo mainnet.</string>
@@ -1160,9 +1179,9 @@
     <string name="wallet_err_balance">Impossibile recuperare il saldo</string>
     <string name="wallet_err_bolt11">Fattura BOLT11 non valida</string>
     <string name="wallet_err_invoice_expired">La fattura è scaduta</string>
-    <string name="wallet_err_send_input">Inserisci un indirizzo Lightning (utente@dominio) o una fattura BOLT11</string>
+    <string name="wallet_err_send_input" tools:ignore="Typos">Inserisci un indirizzo Lightning (utente@dominio) o una fattura BOLT11</string>
     <string name="wallet_err_resolve">Impossibile risolvere l\'indirizzo Lightning</string>
-    <string name="wallet_err_amount_range">Importo fuori intervallo: %1$d-%2$d sats</string>
+    <string name="wallet_err_amount_range">L\'importo deve essere tra %1$s e %2$s sats</string>
     <string name="wallet_err_fetch_invoice">Impossibile recuperare la fattura</string>
     <string name="wallet_err_resolve_address">Impossibile risolvere l\'indirizzo</string>
     <string name="wallet_payment_sent">Pagamento inviato!</string>
@@ -1202,10 +1221,11 @@
     <string name="compose_uploading_n">Caricamento %1$d/%2$d…</string>
     <plurals name="compose_err_gallery_max">
         <item quantity="one">I post galleria possono contenere fino a %d immagine</item>
+        <item quantity="many">I post galleria possono contenere fino a %d immagini</item>
         <item quantity="other">I post galleria possono contenere fino a %d immagini</item>
     </plurals>
-    <string name="poll_min_vote">Il voto minimo è di %1$d sats</string>
-    <string name="poll_max_vote">Il voto massimo è di %1$d sats</string>
+    <string name="poll_min_vote">Il voto minimo è di %1$s sats</string>
+    <string name="poll_max_vote">Il voto massimo è di %1$s sats</string>
     <string name="cd_full_screen_image">Immagine a schermo intero</string>
     <string name="pt_no_wallet_app">Nessuna app wallet trovata per %1$s</string>
     <string name="cd_pause">Pausa</string>
@@ -1291,6 +1311,7 @@
     <string name="btn_unfollow_all">Smetti di seguire tutti</string>
     <plurals name="topics_follow_n">
         <item quantity="one">Segui %d argomento</item>
+        <item quantity="many">Segui %d argomenti</item>
         <item quantity="other">Segui %d argomenti</item>
     </plurals>
     <string name="emoji_cat_custom">Personalizzate</string>
@@ -1304,7 +1325,6 @@
     <string name="emoji_cat_symbols">Simboli</string>
     <string name="zapinfo_title">Dettagli della ricevuta zap</string>
     <string name="zapinfo_amount">Importo</string>
-    <string name="zapinfo_amount_value">%1$d sats</string>
     <string name="zapinfo_sender">Mittente</string>
     <string name="zapinfo_message">Messaggio</string>
     <string name="zapinfo_private">Privato</string>

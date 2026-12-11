@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.component.BackButton
@@ -456,6 +457,7 @@ fun UserProfileScreen(
                 },
                 actions = {
                     val context = LocalContext.current
+                    val resources = LocalResources.current
                     if (onSearchAuthor != null) {
                         IconButton(onClick = onSearchAuthor) {
                             Icon(Icons.Default.Search, stringResource(R.string.profile_search_notes))
@@ -494,7 +496,7 @@ fun UserProfileScreen(
                                     val npub = profilePubkey.toNpub()
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                     clipboard.setPrimaryClip(ClipData.newPlainText("npub", npub))
-                                    Toast.makeText(context, context.getString(R.string.profile_npub_copied), Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, resources.getString(R.string.profile_npub_copied), Toast.LENGTH_SHORT).show()
                                 } catch (_: Exception) {}
                             }
                         )

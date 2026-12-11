@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Navigation -->
     <string name="nav_home">Startseite</string>
     <string name="nav_search">Suchen</string>
@@ -864,7 +864,10 @@
     <string name="rich_stream_ended">BEENDET</string>
     <string name="rich_loading_emoji_pack">Emoji-Paket wird geladen…</string>
     <string name="rich_emoji_pack">EMOJI-PAKET</string>
-    <string name="rich_more">+%1$d weitere</string>
+    <plurals name="rich_more">
+        <item quantity="one">+%d weitere</item>
+        <item quantity="other">+%d weitere</item>
+    </plurals>
     <string name="rich_added">Hinzugefügt ✓</string>
     <string name="media_play_audio">Audio abspielen</string>
     <string name="media_tap_to_play_audio">Tippen, um Audio abzuspielen</string>
@@ -1052,7 +1055,7 @@
     <string name="first_post_hint">Poste eine kurze Vorstellung mit dem Hashtag #introductions. Ein paar Worte über dich und wie du Satori gefunden hast, reichen.</string>
     <string name="first_post_placeholder">Schreib deine Vorstellung…</string>
     <string name="relay_events">%1$s Events</string>
-    <string name="relay_sessions_ok">%1$d/%2$d Sitzungen OK</string>
+    <string name="relay_sessions_ok">Sitzungen OK: %1$d/%2$d</string>
     <string name="relay_kind">Kind %1$d</string>
     <string name="search_clear_author">Autor entfernen</string>
     <string name="search_for_author">Nach Autor suchen</string>
@@ -1135,7 +1138,7 @@
     <string name="wallet_client_pubkey">Client-Pubkey</string>
     <string name="wallet_encryption">Verschlüsselung</string>
     <string name="wallet_supported_methods">Unterstützte Methoden</string>
-    <string name="pt_err_type">Der Typ darf nur a-z, 0-9 und Bindestriche enthalten</string>
+    <string name="pt_err_type">Der Typ darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten</string>
     <string name="pt_err_address">Gib eine gültige Adresse ein</string>
     <string name="pt_err_lightning">Gib eine Lightning-Adresse wie du@example.com ein. Rechnungen und LNURLs laufen ab oder sind nicht wiederverwendbar.</string>
     <string name="pt_err_btc_testnet">Das ist eine Bitcoin-Testnet-Adresse, die keine echten BTC empfangen kann. Nutze eine Mainnet-Adresse.</string>
@@ -1149,9 +1152,9 @@
     <string name="wallet_err_balance">Guthaben konnte nicht abgerufen werden</string>
     <string name="wallet_err_bolt11">Ungültige BOLT11-Rechnung</string>
     <string name="wallet_err_invoice_expired">Die Rechnung ist abgelaufen</string>
-    <string name="wallet_err_send_input">Gib eine Lightning-Adresse (nutzer@domain) oder eine BOLT11-Rechnung ein</string>
+    <string name="wallet_err_send_input" tools:ignore="Typos">Gib eine Lightning-Adresse (nutzer@domain) oder eine BOLT11-Rechnung ein</string>
     <string name="wallet_err_resolve">Lightning-Adresse konnte nicht aufgelöst werden</string>
-    <string name="wallet_err_amount_range">Betrag außerhalb des Bereichs: %1$d-%2$d Sats</string>
+    <string name="wallet_err_amount_range">Der Betrag muss zwischen %1$s und %2$s Sats liegen</string>
     <string name="wallet_err_fetch_invoice">Rechnung konnte nicht abgerufen werden</string>
     <string name="wallet_err_resolve_address">Adresse konnte nicht aufgelöst werden</string>
     <string name="wallet_payment_sent">Zahlung gesendet!</string>
@@ -1193,8 +1196,8 @@
         <item quantity="one">Galeriebeiträge können bis zu %d Bild enthalten</item>
         <item quantity="other">Galeriebeiträge können bis zu %d Bilder enthalten</item>
     </plurals>
-    <string name="poll_min_vote">Mindeststimme ist %1$d Sats</string>
-    <string name="poll_max_vote">Höchststimme ist %1$d Sats</string>
+    <string name="poll_min_vote">Mindeststimme ist %1$s Sats</string>
+    <string name="poll_max_vote">Höchststimme ist %1$s Sats</string>
     <string name="cd_full_screen_image">Bild im Vollbild</string>
     <string name="pt_no_wallet_app">Keine Wallet-App für %1$s gefunden</string>
     <string name="cd_pause">Pause</string>
@@ -1293,7 +1296,6 @@
     <string name="emoji_cat_symbols">Symbole</string>
     <string name="zapinfo_title">Zap-Beleg im Detail</string>
     <string name="zapinfo_amount">Betrag</string>
-    <string name="zapinfo_amount_value">%1$d Sats</string>
     <string name="zapinfo_sender">Absender</string>
     <string name="zapinfo_message">Nachricht</string>
     <string name="zapinfo_private">Privat</string>

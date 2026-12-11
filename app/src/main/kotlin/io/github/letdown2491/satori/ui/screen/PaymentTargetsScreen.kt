@@ -1,6 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.platform.LocalResources
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.component.BackButton
 import android.widget.Toast
@@ -89,6 +90,7 @@ fun PaymentTargetsScreen(
     var publishing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val resources = LocalResources.current
     // Declared here (not beside the dropdown) because the QR handler sets it too.
     var customType by remember { mutableStateOf(false) }
 
@@ -385,7 +387,7 @@ fun PaymentTargetsScreen(
                         publishing = false
                         Toast.makeText(
                             context,
-                            context.getString(if (ok) R.string.pt_published else R.string.pt_not_published),
+                            resources.getString(if (ok) R.string.pt_published else R.string.pt_not_published),
                             Toast.LENGTH_SHORT
                         ).show()
                     }

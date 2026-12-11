@@ -848,7 +848,12 @@
     <string name="rich_stream_ended">ЗАВЕРШЕНА</string>
     <string name="rich_loading_emoji_pack">Загрузка набора эмодзи…</string>
     <string name="rich_emoji_pack">НАБОР ЭМОДЗИ</string>
-    <string name="rich_more">ещё %1$d</string>
+    <plurals name="rich_more">
+        <item quantity="one">ещё %d</item>
+        <item quantity="few">ещё %d</item>
+        <item quantity="many">ещё %d</item>
+        <item quantity="other">ещё %d</item>
+    </plurals>
     <string name="rich_added">Добавлено ✓</string>
     <string name="media_play_audio">Воспроизвести аудио</string>
     <string name="media_tap_to_play_audio">Нажмите, чтобы воспроизвести аудио</string>
@@ -1145,7 +1150,7 @@
     <string name="wallet_client_pubkey">Ключ клиента</string>
     <string name="wallet_encryption">Шифрование</string>
     <string name="wallet_supported_methods">Поддерживаемые методы</string>
-    <string name="pt_err_type">Тип может содержать только a-z, 0-9 и дефисы</string>
+    <string name="pt_err_type">Тип может содержать только строчные буквы, цифры и дефисы</string>
     <string name="pt_err_address">Введите правильный адрес</string>
     <string name="pt_err_lightning">Введите адрес Lightning вида you@example.com. Счета и LNURL истекают или не подходят для повторного использования.</string>
     <string name="pt_err_btc_testnet">Это адрес тестовой сети Bitcoin, на него нельзя получить настоящие BTC. Используйте адрес основной сети.</string>
@@ -1161,7 +1166,7 @@
     <string name="wallet_err_invoice_expired">Срок действия счёта истёк</string>
     <string name="wallet_err_send_input">Введите адрес Lightning (user@domain) или счёт BOLT11</string>
     <string name="wallet_err_resolve">Не удалось найти адрес Lightning</string>
-    <string name="wallet_err_amount_range">Сумма вне диапазона: %1$d–%2$d сат.</string>
+    <string name="wallet_err_amount_range">Сумма должна быть от %1$s до %2$s сатоши</string>
     <string name="wallet_err_fetch_invoice">Не удалось получить счёт</string>
     <string name="wallet_err_resolve_address">Не удалось найти адрес</string>
     <string name="wallet_payment_sent">Платёж отправлен!</string>
@@ -1205,8 +1210,8 @@
         <item quantity="many">В галерее может быть до %d изображений</item>
         <item quantity="other">В галерее может быть до %d изображений</item>
     </plurals>
-    <string name="poll_min_vote">Минимальный голос: %1$d сатоши</string>
-    <string name="poll_max_vote">Максимальный голос: %1$d сатоши</string>
+    <string name="poll_min_vote">Минимальный голос: %1$s сатоши</string>
+    <string name="poll_max_vote">Максимальный голос: %1$s сатоши</string>
     <string name="cd_full_screen_image">Изображение во весь экран</string>
     <string name="pt_no_wallet_app">Не найден кошелёк для %1$s</string>
     <string name="cd_pause">Пауза</string>
@@ -1307,7 +1312,6 @@
     <string name="emoji_cat_symbols">Символы</string>
     <string name="zapinfo_title">Сведения о квитанции запа</string>
     <string name="zapinfo_amount">Сумма</string>
-    <string name="zapinfo_amount_value">%1$d сатоши</string>
     <string name="zapinfo_sender">Отправитель</string>
     <string name="zapinfo_message">Сообщение</string>
     <string name="zapinfo_private">Приватный</string>

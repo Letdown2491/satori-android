@@ -315,7 +315,7 @@ fun NotificationsScreen(
                             maxLines = 1
                         )
                         Text(
-                            text = " · 24h",
+                            text = stringResource(R.string.notif_last_24h),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             softWrap = false
@@ -678,7 +678,7 @@ private fun ZenNotificationRow(
                         Spacer(Modifier.width(4.dp))
                         val extra = item.mergedZaps.size
                         Text(
-                            text = stringResource(R.string.rich_more, extra),
+                            text = pluralStringResource(R.plurals.rich_more, extra, extra),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1

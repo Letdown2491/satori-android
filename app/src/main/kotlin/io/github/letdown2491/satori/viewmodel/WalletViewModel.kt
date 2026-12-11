@@ -837,7 +837,7 @@ class WalletViewModel(
 
                 val amountMsats = amountSats * 1000
                 if (amountMsats < payInfo.minSendable || amountMsats > payInfo.maxSendable) {
-                    _sendError.value = uiText(R.string.wallet_err_amount_range, payInfo.minSendable / 1000, payInfo.maxSendable / 1000)
+                    _sendError.value = uiText(R.string.wallet_err_amount_range, "%,d".format(payInfo.minSendable / 1000), "%,d".format(payInfo.maxSendable / 1000))
                     _isLoading.value = false
                     return@launch
                 }

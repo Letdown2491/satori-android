@@ -2,6 +2,7 @@ package io.github.letdown2491.satori.ui.component
 
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
@@ -58,6 +59,7 @@ fun PaymentTargetSheet(target: NipA3.PaymentTarget, onDismiss: () -> Unit) {
     )
     val clipboardManager = rememberTextClipboard()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val qrBitmap = remember(target) { generateQrBitmap(target.authority) }
 
     ModalBottomSheet(
@@ -125,7 +127,7 @@ fun PaymentTargetSheet(target: NipA3.PaymentTarget, onDismiss: () -> Unit) {
                 )
                 IconButton(onClick = {
                     clipboardManager.setText(AnnotatedString(target.authority))
-                    Toast.makeText(context, context.getString(R.string.toast_address_copied), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, resources.getString(R.string.toast_address_copied), Toast.LENGTH_SHORT).show()
                 }) {
                     Icon(
                         Icons.Default.ContentCopy,
@@ -146,7 +148,7 @@ fun PaymentTargetSheet(target: NipA3.PaymentTarget, onDismiss: () -> Unit) {
                     } catch (_: ActivityNotFoundException) {
                         Toast.makeText(
                             context,
-                            context.getString(R.string.pt_no_wallet_app, NipA3.displayName(target.type)),
+                            resources.getString(R.string.pt_no_wallet_app, NipA3.displayName(target.type)),
                             Toast.LENGTH_SHORT
                         ).show()
                     }

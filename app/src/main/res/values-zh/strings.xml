@@ -852,7 +852,9 @@
     <string name="rich_stream_ended">已结束</string>
     <string name="rich_loading_emoji_pack">正在加载表情包…</string>
     <string name="rich_emoji_pack">表情包</string>
-    <string name="rich_more">还有 %1$d 个</string>
+    <plurals name="rich_more">
+        <item quantity="other">还有 %d 个</item>
+    </plurals>
     <string name="rich_added">已添加 ✓</string>
     <string name="media_play_audio">播放音频</string>
     <string name="media_tap_to_play_audio">点按播放音频</string>
@@ -1032,7 +1034,7 @@
     <string name="first_post_hint">用 #introductions 话题标签发一段简短的自我介绍。写几句关于你自己以及你如何发现 Satori 就够了。</string>
     <string name="first_post_placeholder">写下你的自我介绍…</string>
     <string name="relay_events">%1$s 个事件</string>
-    <string name="relay_sessions_ok">%1$d/%2$d 个会话正常</string>
+    <string name="relay_sessions_ok">正常会话：%1$d/%2$d</string>
     <string name="relay_kind">Kind %1$d</string>
     <string name="search_clear_author">清除作者</string>
     <string name="search_for_author">搜索作者</string>
@@ -1110,7 +1112,7 @@
     <string name="wallet_client_pubkey">客户端公钥</string>
     <string name="wallet_encryption">加密</string>
     <string name="wallet_supported_methods">支持的方法</string>
-    <string name="pt_err_type">类型只能包含 a-z、0-9 和连字符</string>
+    <string name="pt_err_type">类型只能包含小写字母、数字和连字符</string>
     <string name="pt_err_address">请输入有效的地址</string>
     <string name="pt_err_lightning">请输入类似 you@example.com 的闪电地址。发票和 LNURL 会过期或无法重复使用。</string>
     <string name="pt_err_btc_testnet">这是比特币测试网地址，无法接收真实的 BTC。请使用主网地址。</string>
@@ -1126,7 +1128,7 @@
     <string name="wallet_err_invoice_expired">发票已过期</string>
     <string name="wallet_err_send_input">请输入闪电地址（user@domain）或 BOLT11 发票</string>
     <string name="wallet_err_resolve">无法解析闪电地址</string>
-    <string name="wallet_err_amount_range">金额超出范围：%1$d-%2$d sats</string>
+    <string name="wallet_err_amount_range">金额必须在 %1$s 到 %2$s 聪之间</string>
     <string name="wallet_err_fetch_invoice">无法获取发票</string>
     <string name="wallet_err_resolve_address">无法解析地址</string>
     <string name="wallet_payment_sent">付款已发送！</string>
@@ -1167,8 +1169,8 @@
     <plurals name="compose_err_gallery_max">
         <item quantity="other">图库帖子最多可包含 %d 张图片</item>
     </plurals>
-    <string name="poll_min_vote">最低投票金额为 %1$d 聪</string>
-    <string name="poll_max_vote">最高投票金额为 %1$d 聪</string>
+    <string name="poll_min_vote">最低投票金额为 %1$s 聪</string>
+    <string name="poll_max_vote">最高投票金额为 %1$s 聪</string>
     <string name="cd_full_screen_image">全屏图片</string>
     <string name="pt_no_wallet_app">未找到适用于 %1$s 的钱包应用</string>
     <string name="cd_pause">暂停</string>
@@ -1266,7 +1268,6 @@
     <string name="emoji_cat_symbols">符号</string>
     <string name="zapinfo_title">Zap 收据详情</string>
     <string name="zapinfo_amount">金额</string>
-    <string name="zapinfo_amount_value">%1$d 聪</string>
     <string name="zapinfo_sender">发送者</string>
     <string name="zapinfo_message">附言</string>
     <string name="zapinfo_private">私密</string>

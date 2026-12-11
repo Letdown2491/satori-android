@@ -2,6 +2,7 @@ package io.github.letdown2491.satori.ui.screen
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -208,6 +209,7 @@ fun ComposeScreen(
     val powStatus = powManager?.status?.collectAsState()?.value ?: PowStatus.Idle
     val isMiningBusy = powStatus is PowStatus.Mining
     val context = LocalContext.current
+    val resources = LocalResources.current
 
 
     val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
@@ -359,7 +361,7 @@ fun ComposeScreen(
                         IconButton(onClick = {
                             val nextState = !explicit
                             viewModel.toggleExplicit()
-                            android.widget.Toast.makeText(context, context.getString(if (nextState) R.string.compose_explicit_on else R.string.compose_explicit_off), android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, resources.getString(if (nextState) R.string.compose_explicit_on else R.string.compose_explicit_off), android.widget.Toast.LENGTH_SHORT).show()
                         }) {
                             Icon(
                                 Icons.Outlined.Warning,
@@ -374,7 +376,7 @@ fun ComposeScreen(
                             if (prefs != null) {
                                 val nextState = !powEnabled
                                 viewModel.togglePow(prefs)
-                                android.widget.Toast.makeText(context, context.getString(if (nextState) R.string.compose_pow_on else R.string.compose_pow_off), android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, resources.getString(if (nextState) R.string.compose_pow_on else R.string.compose_pow_off), android.widget.Toast.LENGTH_SHORT).show()
                             }
                         }) {
                             Icon(
@@ -687,7 +689,7 @@ fun ComposeScreen(
                         IconButton(onClick = {
                             val nextState = !explicit
                             viewModel.toggleExplicit()
-                            android.widget.Toast.makeText(context, context.getString(if (nextState) R.string.compose_explicit_on else R.string.compose_explicit_off), android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, resources.getString(if (nextState) R.string.compose_explicit_on else R.string.compose_explicit_off), android.widget.Toast.LENGTH_SHORT).show()
                         }) {
                             Icon(
                                 Icons.Outlined.Warning,
@@ -702,7 +704,7 @@ fun ComposeScreen(
                             if (prefs != null) {
                                 val nextState = !powEnabled
                                 viewModel.togglePow(prefs)
-                                android.widget.Toast.makeText(context, context.getString(if (nextState) R.string.compose_pow_on else R.string.compose_pow_off), android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, resources.getString(if (nextState) R.string.compose_pow_on else R.string.compose_pow_off), android.widget.Toast.LENGTH_SHORT).show()
                             }
                         }) {
                             Icon(
@@ -729,7 +731,7 @@ fun ComposeScreen(
                                 // Locked toggles short-circuit in the VM, so the state stays ON.
                                 val nextState = if (privateReplyLocked) true else !privateReply
                                 viewModel.togglePrivateReply()
-                                android.widget.Toast.makeText(context, context.getString(if (nextState) R.string.compose_private_reply_on else R.string.compose_private_reply_off), android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, resources.getString(if (nextState) R.string.compose_private_reply_on else R.string.compose_private_reply_off), android.widget.Toast.LENGTH_SHORT).show()
                             }) {
                                 Icon(
                                     imageVector = Icons.Outlined.VisibilityOff,

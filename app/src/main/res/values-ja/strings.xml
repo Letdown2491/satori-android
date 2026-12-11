@@ -851,7 +851,9 @@
     <string name="rich_stream_ended">終了</string>
     <string name="rich_loading_emoji_pack">絵文字パックを読み込み中…</string>
     <string name="rich_emoji_pack">絵文字パック</string>
-    <string name="rich_more">他 %1$d 件</string>
+    <plurals name="rich_more">
+        <item quantity="other">他 %d 件</item>
+    </plurals>
     <string name="rich_added">追加済み ✓</string>
     <string name="media_play_audio">音声を再生</string>
     <string name="media_tap_to_play_audio">タップして音声を再生</string>
@@ -1031,7 +1033,7 @@
     <string name="first_post_hint">ハッシュタグ #introductions を付けて短い自己紹介を投稿しましょう。自分のことや Satori を知ったきっかけを少し書くだけで十分です。</string>
     <string name="first_post_placeholder">自己紹介を書く…</string>
     <string name="relay_events">%1$s 件のイベント</string>
-    <string name="relay_sessions_ok">%1$d/%2$d セッション正常</string>
+    <string name="relay_sessions_ok">正常なセッション: %1$d/%2$d</string>
     <string name="relay_kind">Kind %1$d</string>
     <string name="search_clear_author">投稿者をクリア</string>
     <string name="search_for_author">投稿者を検索</string>
@@ -1109,7 +1111,7 @@
     <string name="wallet_client_pubkey">クライアントの公開鍵</string>
     <string name="wallet_encryption">暗号化</string>
     <string name="wallet_supported_methods">対応している方式</string>
-    <string name="pt_err_type">種類に使えるのは a-z、0-9、ハイフンだけです</string>
+    <string name="pt_err_type">種類に使えるのは小文字、数字、ハイフンだけです</string>
     <string name="pt_err_address">有効なアドレスを入力してください</string>
     <string name="pt_err_lightning">you@example.com のようなLightningアドレスを入力してください。インボイスやLNURLは期限切れになるか、再利用できません。</string>
     <string name="pt_err_btc_testnet">これはビットコインのテストネットのアドレスで、本物のBTCを受け取れません。メインネットのアドレスを使ってください。</string>
@@ -1125,7 +1127,7 @@
     <string name="wallet_err_invoice_expired">インボイスの期限が切れています</string>
     <string name="wallet_err_send_input">Lightningアドレス（user@domain）またはBOLT11インボイスを入力してください</string>
     <string name="wallet_err_resolve">Lightningアドレスを解決できませんでした</string>
-    <string name="wallet_err_amount_range">金額が範囲外です: %1$d～%2$d sats</string>
+    <string name="wallet_err_amount_range">金額は %1$s から %2$sサッツの間にしてください</string>
     <string name="wallet_err_fetch_invoice">インボイスを取得できませんでした</string>
     <string name="wallet_err_resolve_address">アドレスを解決できませんでした</string>
     <string name="wallet_payment_sent">支払いを送信しました！</string>
@@ -1166,8 +1168,8 @@
     <plurals name="compose_err_gallery_max">
         <item quantity="other">ギャラリーの投稿には画像を %d 枚まで入れられます</item>
     </plurals>
-    <string name="poll_min_vote">最低投票額は %1$dサッツです</string>
-    <string name="poll_max_vote">最高投票額は %1$dサッツです</string>
+    <string name="poll_min_vote">最低投票額は %1$sサッツです</string>
+    <string name="poll_max_vote">最高投票額は %1$sサッツです</string>
     <string name="cd_full_screen_image">全画面の画像</string>
     <string name="pt_no_wallet_app">%1$s に対応するウォレットアプリが見つかりません</string>
     <string name="cd_pause">一時停止</string>
@@ -1265,7 +1267,6 @@
     <string name="emoji_cat_symbols">記号</string>
     <string name="zapinfo_title">Zapレシートの詳細</string>
     <string name="zapinfo_amount">金額</string>
-    <string name="zapinfo_amount_value">%1$dサッツ</string>
     <string name="zapinfo_sender">送信者</string>
     <string name="zapinfo_message">メッセージ</string>
     <string name="zapinfo_private">非公開</string>

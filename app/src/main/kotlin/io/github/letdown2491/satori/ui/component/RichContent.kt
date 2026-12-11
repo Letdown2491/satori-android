@@ -1807,7 +1807,7 @@ private fun EmojiPackCard(
                         }
                         if (remaining > 0) {
                             Text(
-                                text = stringResource(R.string.rich_more, remaining),
+                                text = pluralStringResource(R.plurals.rich_more, remaining, remaining),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

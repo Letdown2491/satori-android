@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.platform.LocalResources
 import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.ui.util.windowHeightDp
 import androidx.compose.material3.SheetValue
@@ -428,10 +429,11 @@ fun WalletScreen(
                     )
                     is WalletPage.DeleteWalletConfirm -> {
                         val context = LocalContext.current
+                        val resources = LocalResources.current
                         DeleteWalletConfirmContent(
                             onDelete = {
                                 viewModel.deleteWallet()
-                                Toast.makeText(context, context.getString(R.string.wallet_disconnected), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, resources.getString(R.string.wallet_disconnected), Toast.LENGTH_SHORT).show()
                             },
                             onCancel = { viewModel.navigateBack() },
                             modifier = Modifier.padding(padding)
@@ -3244,12 +3246,13 @@ private fun DeleteRelayBackupControl(
 ) {
     var showConfirm by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val resources = LocalResources.current
     // Toast the outcome prominently, then clear status so re-entering the
     // screen doesn't re-fire a stale toast.
     LaunchedEffect(deleteBackupStatus) {
         when (deleteBackupStatus) {
             is DeleteBackupStatus.Success -> {
-                Toast.makeText(context, context.getString(R.string.wallet_backup_deleted), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, resources.getString(R.string.wallet_backup_deleted), Toast.LENGTH_SHORT).show()
                 onResetStatus()
             }
             is DeleteBackupStatus.Error -> {

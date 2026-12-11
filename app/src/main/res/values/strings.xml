@@ -892,7 +892,10 @@
     <string name="rich_stream_ended">ENDED</string>
     <string name="rich_loading_emoji_pack">Loading emoji pack…</string>
     <string name="rich_emoji_pack">EMOJI PACK</string>
-    <string name="rich_more">+%1$d more</string>
+    <plurals name="rich_more">
+        <item quantity="one">+%d more</item>
+        <item quantity="other">+%d more</item>
+    </plurals>
     <string name="rich_added">Added ✓</string>
     <string name="media_play_audio">Play audio</string>
     <string name="media_tap_to_play_audio">Tap to play audio</string>
@@ -1080,7 +1083,7 @@
     <string name="first_post_hint">Post a short introduction with the #introductions hashtag. A few words about you and how you found Satori is plenty.</string>
     <string name="first_post_placeholder">Write your introduction…</string>
     <string name="relay_events">%1$s events</string>
-    <string name="relay_sessions_ok">%1$d/%2$d sessions OK</string>
+    <string name="relay_sessions_ok">Sessions OK: %1$d/%2$d</string>
     <string name="relay_kind">Kind %1$d</string>
     <string name="search_clear_author">Clear author</string>
     <string name="search_for_author">Search for author</string>
@@ -1163,7 +1166,7 @@
     <string name="wallet_client_pubkey">Client pubkey</string>
     <string name="wallet_encryption">Encryption</string>
     <string name="wallet_supported_methods">Supported methods</string>
-    <string name="pt_err_type">Type may only contain a-z, 0-9 and hyphens</string>
+    <string name="pt_err_type">Type may only contain lowercase letters, digits and hyphens</string>
     <string name="pt_err_address">Enter a valid address</string>
     <string name="pt_err_lightning">Enter a Lightning address like you@example.com. Invoices and LNURLs expire or can\'t be reused.</string>
     <string name="pt_err_btc_testnet">That\'s a Bitcoin testnet address, which can\'t receive real BTC. Use a mainnet address.</string>
@@ -1179,7 +1182,7 @@
     <string name="wallet_err_invoice_expired">Invoice has expired</string>
     <string name="wallet_err_send_input">Enter a lightning address (user@domain) or BOLT11 invoice</string>
     <string name="wallet_err_resolve">Could not resolve lightning address</string>
-    <string name="wallet_err_amount_range">Amount out of range: %1$d-%2$d sats</string>
+    <string name="wallet_err_amount_range">Amount must be between %1$s and %2$s sats</string>
     <string name="wallet_err_fetch_invoice">Failed to fetch invoice</string>
     <string name="wallet_err_resolve_address">Failed to resolve address</string>
     <string name="wallet_payment_sent">Payment sent!</string>
@@ -1221,8 +1224,8 @@
         <item quantity="one">Gallery posts can contain up to %d image</item>
         <item quantity="other">Gallery posts can contain up to %d images</item>
     </plurals>
-    <string name="poll_min_vote">Minimum vote is %1$d sats</string>
-    <string name="poll_max_vote">Maximum vote is %1$d sats</string>
+    <string name="poll_min_vote">Minimum vote is %1$s sats</string>
+    <string name="poll_max_vote">Maximum vote is %1$s sats</string>
     <string name="cd_full_screen_image">Full screen image</string>
     <string name="pt_no_wallet_app">No wallet app found for %1$s</string>
     <string name="cd_pause">Pause</string>
@@ -1321,7 +1324,6 @@
     <string name="emoji_cat_symbols">Symbols</string>
     <string name="zapinfo_title">Zap receipt details</string>
     <string name="zapinfo_amount">Amount</string>
-    <string name="zapinfo_amount_value">%1$d sats</string>
     <string name="zapinfo_sender">Sender</string>
     <string name="zapinfo_message">Message</string>
     <string name="zapinfo_private">Private</string>

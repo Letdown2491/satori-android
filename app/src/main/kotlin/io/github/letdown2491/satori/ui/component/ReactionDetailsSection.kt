@@ -458,7 +458,7 @@ fun ZapInspectorDialog(
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
-                InfoLabel(stringResource(R.string.zapinfo_amount), stringResource(R.string.zapinfo_amount_value, zapDetail.sats))
+                InfoLabel(stringResource(R.string.zapinfo_amount), stringResource(R.string.amount_sats_format, "%,d".format(zapDetail.sats)))
                 InfoLabel(stringResource(R.string.zapinfo_sender), zapDetail.pubkey)
 
                 if (zapDetail.message.isNotBlank()) {

@@ -854,7 +854,9 @@
     <string name="rich_stream_ended">종료됨</string>
     <string name="rich_loading_emoji_pack">이모지 팩 불러오는 중…</string>
     <string name="rich_emoji_pack">이모지 팩</string>
-    <string name="rich_more">외 %1$d개</string>
+    <plurals name="rich_more">
+        <item quantity="other">외 %d개</item>
+    </plurals>
     <string name="rich_added">추가됨 ✓</string>
     <string name="media_play_audio">오디오 재생</string>
     <string name="media_tap_to_play_audio">탭하여 오디오 재생</string>
@@ -1034,7 +1036,7 @@
     <string name="first_post_hint">#introductions 해시태그로 짧은 자기소개를 올려 보세요. 자신에 대해, 그리고 Satori를 어떻게 알게 되었는지 몇 마디면 충분합니다.</string>
     <string name="first_post_placeholder">자기소개 쓰기…</string>
     <string name="relay_events">이벤트 %1$s개</string>
-    <string name="relay_sessions_ok">%1$d/%2$d 세션 정상</string>
+    <string name="relay_sessions_ok">정상 세션: %1$d/%2$d</string>
     <string name="relay_kind">Kind %1$d</string>
     <string name="search_clear_author">작성자 지우기</string>
     <string name="search_for_author">작성자 검색</string>
@@ -1112,7 +1114,7 @@
     <string name="wallet_client_pubkey">클라이언트 공개 키</string>
     <string name="wallet_encryption">암호화</string>
     <string name="wallet_supported_methods">지원하는 메서드</string>
-    <string name="pt_err_type">유형에는 a-z, 0-9, 하이픈만 쓸 수 있습니다</string>
+    <string name="pt_err_type">유형에는 소문자, 숫자, 하이픈만 쓸 수 있습니다</string>
     <string name="pt_err_address">올바른 주소를 입력하세요</string>
     <string name="pt_err_lightning">you@example.com 같은 라이트닝 주소를 입력하세요. 인보이스와 LNURL은 만료되거나 다시 쓸 수 없습니다.</string>
     <string name="pt_err_btc_testnet">비트코인 테스트넷 주소라서 실제 BTC를 받을 수 없습니다. 메인넷 주소를 쓰세요.</string>
@@ -1128,7 +1130,7 @@
     <string name="wallet_err_invoice_expired">인보이스가 만료되었습니다</string>
     <string name="wallet_err_send_input">라이트닝 주소(user@domain) 또는 BOLT11 인보이스를 입력하세요</string>
     <string name="wallet_err_resolve">라이트닝 주소를 확인하지 못했습니다</string>
-    <string name="wallet_err_amount_range">금액이 범위를 벗어났습니다: %1$d-%2$d sats</string>
+    <string name="wallet_err_amount_range">금액은 %1$s에서 %2$s 사츠 사이여야 합니다</string>
     <string name="wallet_err_fetch_invoice">인보이스를 가져오지 못했습니다</string>
     <string name="wallet_err_resolve_address">주소를 확인하지 못했습니다</string>
     <string name="wallet_payment_sent">결제를 보냈습니다!</string>
@@ -1169,8 +1171,8 @@
     <plurals name="compose_err_gallery_max">
         <item quantity="other">갤러리 게시물에는 이미지를 최대 %d개까지 넣을 수 있습니다</item>
     </plurals>
-    <string name="poll_min_vote">최소 투표 금액은 %1$d 사츠입니다</string>
-    <string name="poll_max_vote">최대 투표 금액은 %1$d 사츠입니다</string>
+    <string name="poll_min_vote">최소 투표 금액은 %1$s 사츠입니다</string>
+    <string name="poll_max_vote">최대 투표 금액은 %1$s 사츠입니다</string>
     <string name="cd_full_screen_image">전체 화면 이미지</string>
     <string name="pt_no_wallet_app">%1$s용 지갑 앱을 찾을 수 없습니다</string>
     <string name="cd_pause">일시정지</string>
@@ -1268,7 +1270,6 @@
     <string name="emoji_cat_symbols">기호</string>
     <string name="zapinfo_title">잽 영수증 세부 정보</string>
     <string name="zapinfo_amount">금액</string>
-    <string name="zapinfo_amount_value">%1$d 사츠</string>
     <string name="zapinfo_sender">보낸 사람</string>
     <string name="zapinfo_message">메시지</string>
     <string name="zapinfo_private">비공개</string>
