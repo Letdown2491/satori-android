@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
@@ -121,7 +123,9 @@ import io.github.letdown2491.satori.ui.component.ProfilePicture
 import io.github.letdown2491.satori.ui.component.RichContent
 import io.github.letdown2491.satori.ui.component.ZapDialog
 import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.appLocale
 import io.github.letdown2491.satori.ui.util.asString
+import io.github.letdown2491.satori.ui.util.fullDate
 import io.github.letdown2491.satori.viewmodel.UserProfileViewModel
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -637,7 +641,7 @@ fun UserProfileScreen(
                     )
                 }
 
-                stickyHeader {
+                stickyHeader(key = PROFILE_TABS_KEY) {
                     // Tab strip uses `background` (true near-black) instead of
                     // `surface` so the chrome reads as part of the body and
                     // doesn't stack two distinct grey tiers — matches iOS.
@@ -1098,10 +1102,22 @@ fun UserProfileScreen(
                     }
                 }
             }
-            BackToTopPill(listState)
+            // The pill goes under the tab row while the tabs are pinned or about to be,
+            // so it never covers them (#70).
+            val density = LocalDensity.current
+            val tabsBottom by remember(listState, density) {
+                derivedStateOf {
+                    val tabs = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == PROFILE_TABS_KEY }
+                    val nearTop = with(density) { 56.dp.roundToPx() }
+                    if (tabs != null && tabs.offset < nearTop) (tabs.offset + tabs.size).coerceAtLeast(0) else 0
+                }
+            }
+            BackToTopPill(listState, topInset = with(density) { tabsBottom.toDp() })
         }
     }
 }
+
+private const val PROFILE_TABS_KEY = "profile-tabs"
 
 @Composable
 private fun ProfileHeader(
@@ -2016,8 +2032,7 @@ private fun ProfileArticleCard(
                 }
                 if (publishedAt != null) {
                     Text(
-                        text = java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.US)
-                            .format(java.util.Date(publishedAt * 1000)),
+                        text = fullDate(publishedAt, appLocale()),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp)

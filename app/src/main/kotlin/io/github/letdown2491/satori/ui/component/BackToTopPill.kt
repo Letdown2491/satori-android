@@ -29,6 +29,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.letdown2491.satori.R
 import kotlinx.coroutines.launch
@@ -37,9 +38,10 @@ import kotlinx.coroutines.launch
  * "Back to top" (#70, the shared design's D152): a pill at the top center that shows while the
  * reader scrolls up and isn't at the top. Tapping it jumps to the top and hides it. Threads,
  * articles and profiles use it; feeds go back to the top when Home is tapped again.
+ * [topInset] moves it down, below anything pinned to the top of the list, such as a tab row.
  */
 @Composable
-fun BoxScope.BackToTopPill(listState: LazyListState) {
+fun BoxScope.BackToTopPill(listState: LazyListState, topInset: Dp = 0.dp) {
     val scope = rememberCoroutineScope()
     var shown by remember { mutableStateOf(false) }
     var previousIndex by remember { mutableIntStateOf(0) }
@@ -67,7 +69,7 @@ fun BoxScope.BackToTopPill(listState: LazyListState) {
         exit = slideOutVertically { -it },
         modifier = Modifier
             .align(Alignment.TopCenter)
-            .padding(top = 8.dp)
+            .padding(top = topInset + 8.dp)
     ) {
         Surface(
             onClick = {
