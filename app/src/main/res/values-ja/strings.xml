@@ -862,4 +862,47 @@
     <string name="media_play_video">動画を再生</string>
     <string name="media_fullscreen">全画面</string>
     <string name="media_mini_player">ミニプレーヤー</string>
+    <string name="zap_sending">Zapを送信中…</string>
+    <string name="zap_sent">⚡ Zapを送信しました！</string>
+    <string name="profile_share">プロフィールを共有</string>
+    <string name="profile_npub_copied">npubをコピーしました</string>
+    <string name="cd_video">動画</string>
+    <string name="cd_banner">バナー</string>
+    <string name="profile_followers_in_network">あなたのネットワーク内のフォロワー</string>
+    <string name="relay_read_short">読</string>
+    <string name="relay_write_short">書</string>
+    <string name="relay_hint">ヒント</string>
+    <string name="list_select">リストを選択</string>
+    <string name="profile_blocked">このユーザーはブロックされています</string>
+    <string name="tap_to_reveal">タップして内容を表示</string>
+    <string name="label_article_caps">記事</string>
+    <string name="compose_explicit_on">露骨な内容: オン</string>
+    <string name="compose_explicit_off">露骨な内容: オフ</string>
+    <string name="compose_mark_explicit">露骨な内容として指定</string>
+    <string name="compose_pow_on">プルーフ・オブ・ワーク: オン</string>
+    <string name="compose_pow_off">プルーフ・オブ・ワーク: オフ</string>
+    <string name="compose_add_poll">投票を追加</string>
+    <string name="compose_private_reply_on">非公開の返信: オン</string>
+    <string name="compose_private_reply_off">非公開の返信: オフ</string>
+    <string name="compose_private_reply">非公開の返信</string>
+    <string name="compose_remove_option">選択肢を削除</string>
+    <string name="compose_min_sats">最小 sats</string>
+    <string name="compose_max_sats">最大 sats</string>
+    <string name="compose_uploaded_media">アップロード済みメディア %1$d</string>
+    <string name="compose_add_more">さらに追加</string>
+    <string name="anon_tor_title">Torを使いますか？</string>
+    <string name="anon_tor_body">匿名モードはTorと併用するのが最適です。匿名の投稿をTor経由で送信しますか？</string>
+    <string name="btn_not_now">今はしない</string>
+    <string name="feed_change">フィードを切り替え</string>
+    <string name="anon_mode">匿名モード</string>
+    <string name="anon_posting_as">%1$s として投稿中。タップして終了。</string>
+    <string name="btn_exit">終了</string>
+    <string name="btn_try_anyway">それでも試す</string>
+    <string name="btn_reconnect">再接続</string>
+    <plurals name="zap_sats_sent">
+        <item quantity="other">%d sats を送信しました</item>
+    </plurals>
+    <plurals name="profile_others_in_network">
+        <item quantity="other">ネットワーク内の他 %d 人</item>
+    </plurals>
 </resources>

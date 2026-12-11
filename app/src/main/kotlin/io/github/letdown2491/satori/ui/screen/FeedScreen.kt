@@ -571,9 +571,9 @@ fun FeedScreen(
         val torState by TorManager.state.collectAsState()
         AlertDialog(
             onDismissRequest = { showAnonTorDialog = false },
-            title = { Text("Use Tor?") },
+            title = { Text(stringResource(R.string.anon_tor_title)) },
             text = {
-                Text("Anon mode works best with Tor. Send your anonymous posts through Tor?")
+                Text(stringResource(R.string.anon_tor_body))
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -584,7 +584,7 @@ fun FeedScreen(
                     scope.launch { drawerState.close() }
                     onEnterAnonMode()
                 }) {
-                    Text("Use Tor")
+                    Text(stringResource(R.string.tor_setup_use))
                 }
             },
             dismissButton = {
@@ -593,7 +593,7 @@ fun FeedScreen(
                     scope.launch { drawerState.close() }
                     onEnterAnonMode()
                 }) {
-                    Text("Not now")
+                    Text(stringResource(R.string.btn_not_now))
                 }
             }
         )
@@ -755,7 +755,7 @@ fun FeedScreen(
                                             Spacer(Modifier.width(4.dp))
                                             Icon(
                                                 painterResource(R.drawable.ic_satori_chevron_down),
-                                                contentDescription = "Change feed",
+                                                contentDescription = stringResource(R.string.feed_change),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(14.dp)
                                             )
@@ -1020,13 +1020,13 @@ fun FeedScreen(
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = "Anon mode",
+                                                text = stringResource(R.string.anon_mode),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.onSurface
                                             )
                                             val anonName = anonMode?.name ?: ""
                                             Text(
-                                                text = "Posting as $anonName. Tap to exit.",
+                                                text = stringResource(R.string.anon_posting_as, anonName),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -1034,7 +1034,7 @@ fun FeedScreen(
                                         TextButton(onClick = {
                                             onExitAnonMode()
                                         }) {
-                                            Text("Exit", color = MaterialTheme.colorScheme.onSurface)
+                                            Text(stringResource(R.string.btn_exit), color = MaterialTheme.colorScheme.onSurface)
                                         }
                                     }
                                 }
@@ -1902,7 +1902,7 @@ private fun RelayPickerDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) }
         }
     )
 }
@@ -1920,7 +1920,7 @@ private fun ListPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("Select list") },
+        title = { Text(stringResource(R.string.list_select)) },
         text = {
             Column {
                 if (lists.isEmpty()) {
@@ -1965,7 +1965,7 @@ private fun ListPickerDialog(
                     io.github.letdown2491.satori.ui.component.OutlinedTextField(
                         value = newListName,
                         onValueChange = { newListName = it },
-                        placeholder = { Text("New list name") },
+                        placeholder = { Text(stringResource(R.string.placeholder_new_list_name)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -1979,14 +1979,14 @@ private fun ListPickerDialog(
                         },
                         enabled = newListName.isNotBlank()
                     ) {
-                        Text("Create")
+                        Text(stringResource(R.string.btn_create))
                     }
                 }
             }
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) }
         }
     )
 }
@@ -2673,7 +2673,7 @@ private fun RelaySetFeedBar(
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${relaySet.relays.size} relays",
+                        text = pluralStringResource(R.plurals.relay_count_format, relaySet.relays.size, relaySet.relays.size),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -2737,7 +2737,7 @@ private fun RelayFeedEmptyState(
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(8.dp))
-                TextButton(onClick = onRetry) { Text("Retry") }
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.social_retry)) }
             }
             is RelayFeedStatus.RateLimited -> {
                 Text(
@@ -2746,7 +2746,7 @@ private fun RelayFeedEmptyState(
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(8.dp))
-                TextButton(onClick = onRetry) { Text("Retry") }
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.social_retry)) }
             }
             is RelayFeedStatus.BadRelay -> {
                 Text(
@@ -2761,7 +2761,7 @@ private fun RelayFeedEmptyState(
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(Modifier.height(8.dp))
-                TextButton(onClick = onRetry) { Text("Try anyway") }
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.btn_try_anyway)) }
             }
             is RelayFeedStatus.Cooldown -> {
                 Text(
@@ -2789,7 +2789,7 @@ private fun RelayFeedEmptyState(
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(Modifier.height(8.dp))
-                TextButton(onClick = onRetry) { Text("Retry") }
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.social_retry)) }
             }
             is RelayFeedStatus.Disconnected -> {
                 Text(
@@ -2798,7 +2798,7 @@ private fun RelayFeedEmptyState(
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(8.dp))
-                TextButton(onClick = onRetry) { Text("Reconnect") }
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.btn_reconnect)) }
             }
             is RelayFeedStatus.Streaming, is RelayFeedStatus.Idle -> {
                 // Streaming with empty feed shouldn't normally happen, show spinner

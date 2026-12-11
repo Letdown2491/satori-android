@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.res.pluralStringResource
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.component.BackButton
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -325,7 +326,7 @@ fun UserProfileScreen(
         is ProfileZapStatus.InProgress -> {
             AlertDialog(
                 onDismissRequest = {},
-                title = { Text("Sending zap…") },
+                title = { Text(stringResource(R.string.zap_sending)) },
                 text = { CircularProgressIndicator() },
                 confirmButton = {}
             )
@@ -333,8 +334,8 @@ fun UserProfileScreen(
         is ProfileZapStatus.Success -> {
             AlertDialog(
                 onDismissRequest = { profileZapStatus = ProfileZapStatus.Idle },
-                title = { Text("\u26A1 Zap sent!") },
-                text = { Text("${s.sats} sats sent") },
+                title = { Text(stringResource(R.string.zap_sent)) },
+                text = { Text(pluralStringResource(R.plurals.zap_sats_sent, s.sats.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), s.sats)) },
                 confirmButton = {
                     TextButton(onClick = { profileZapStatus = ProfileZapStatus.Idle }) { Text(stringResource(R.string.btn_ok)) }
                 }
@@ -470,7 +471,7 @@ fun UserProfileScreen(
                         onDismissRequest = { menuExpanded = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Share profile") },
+                            text = { Text(stringResource(R.string.profile_share)) },
                             onClick = {
                                 menuExpanded = false
                                 try {
@@ -484,14 +485,14 @@ fun UserProfileScreen(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Copy npub") },
+                            text = { Text(stringResource(R.string.cd_copy_npub)) },
                             onClick = {
                                 menuExpanded = false
                                 try {
                                     val npub = profilePubkey.toNpub()
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                     clipboard.setPrimaryClip(ClipData.newPlainText("npub", npub))
-                                    Toast.makeText(context, "npub copied", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(R.string.profile_npub_copied), Toast.LENGTH_SHORT).show()
                                 } catch (_: Exception) {}
                             }
                         )
@@ -877,7 +878,7 @@ fun UserProfileScreen(
                                                 ) {
                                                     Icon(
                                                         Icons.Default.PlayArrow,
-                                                        contentDescription = "Video",
+                                                        contentDescription = stringResource(R.string.cd_video),
                                                         tint = Color.White,
                                                         modifier = Modifier.size(20.dp)
                                                     )
@@ -1141,7 +1142,7 @@ private fun ProfileHeader(
         profile?.banner?.let { bannerUrl ->
             AsyncImage(
                 model = bannerUrl,
-                contentDescription = "Banner",
+                contentDescription = stringResource(R.string.cd_banner),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
@@ -1482,7 +1483,7 @@ private fun ProfileHeader(
                     )
                     Spacer(Modifier.width(3.dp))
                     Text(
-                        text = "Following",
+                        text = stringResource(R.string.profile_tab_following),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1498,7 +1499,7 @@ private fun ProfileHeader(
                     )
                     Spacer(Modifier.width(3.dp))
                     Text(
-                        text = "Followers in your network",
+                        text = stringResource(R.string.profile_followers_in_network),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1529,7 +1530,7 @@ private fun ProfileHeader(
                 Spacer(Modifier.width(8.dp))
                 if (othersCount > 0) {
                     Text(
-                        text = "+$othersCount others in your network",
+                        text = pluralStringResource(R.plurals.profile_others_in_network, othersCount, othersCount),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1616,7 +1617,7 @@ private fun RelayRow(relay: RelayConfig) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (relay.read) {
                 Text(
-                    text = "R",
+                    text = stringResource(R.string.relay_read_short),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier
@@ -1629,7 +1630,7 @@ private fun RelayRow(relay: RelayConfig) {
             }
             if (relay.write) {
                 Text(
-                    text = "W",
+                    text = stringResource(R.string.relay_write_short),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                     modifier = Modifier
@@ -1676,7 +1677,7 @@ private fun HintRelayRow(url: String) {
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            text = "hint",
+            text = stringResource(R.string.relay_hint),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
@@ -1703,7 +1704,7 @@ private fun AddToListDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add to list") },
+        title = { Text(stringResource(R.string.btn_add_to_list)) },
         text = {
             Column {
                 if (ownLists.isEmpty()) {
@@ -1741,7 +1742,7 @@ private fun AddToListDialog(
                             if (list.isPrivate) {
                                 androidx.compose.material3.Icon(
                                     Icons.Outlined.Lock,
-                                    contentDescription = "Private",
+                                    contentDescription = stringResource(R.string.btn_private),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(14.dp)
                                 )
@@ -1763,7 +1764,7 @@ private fun AddToListDialog(
                     io.github.letdown2491.satori.ui.component.OutlinedTextField(
                         value = newListName,
                         onValueChange = { newListName = it },
-                        placeholder = { Text("New list name") },
+                        placeholder = { Text(stringResource(R.string.placeholder_new_list_name)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -1778,7 +1779,7 @@ private fun AddToListDialog(
                         },
                         enabled = newListName.isNotBlank()
                     ) {
-                        Text("Create")
+                        Text(stringResource(R.string.btn_create))
                     }
                 }
                 Row(
@@ -1807,7 +1808,7 @@ private fun AddToListDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Done") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_done)) }
         },
         dismissButton = {}
     )
@@ -1822,7 +1823,7 @@ private fun LoadMoreButton(onClick: () -> Unit) {
             .padding(vertical = 16.dp)
     ) {
         OutlinedButton(onClick = onClick) {
-            Text("Load more")
+            Text(stringResource(R.string.btn_load_more))
         }
     }
 }
@@ -1886,7 +1887,7 @@ private fun MediaGridRow(
                     ) {
                         Icon(
                             imageVector = Icons.Default.PlayArrow,
-                            contentDescription = "Play video",
+                            contentDescription = stringResource(R.string.media_play_video),
                             tint = Color.White,
                             modifier = Modifier.size(36.dp)
                         )
@@ -1924,13 +1925,13 @@ private fun BlockedContentOverlay(onReveal: () -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "This user is blocked",
+                text = stringResource(R.string.profile_blocked),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onErrorContainer
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Tap to reveal content",
+                text = stringResource(R.string.tap_to_reveal),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
             )
@@ -1984,7 +1985,7 @@ private fun ProfileArticleCard(
                         modifier = Modifier.padding(end = 8.dp)
                     ) {
                         Text(
-                            text = "ARTICLE",
+                            text = stringResource(R.string.label_article_caps),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)

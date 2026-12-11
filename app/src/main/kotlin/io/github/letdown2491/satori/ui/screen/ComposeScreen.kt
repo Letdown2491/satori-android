@@ -357,11 +357,11 @@ fun ComposeScreen(
                         IconButton(onClick = {
                             val nextState = !explicit
                             viewModel.toggleExplicit()
-                            android.widget.Toast.makeText(context, "Explicit ${if (nextState) "on" else "off"}", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, context.getString(if (nextState) R.string.compose_explicit_on else R.string.compose_explicit_off), android.widget.Toast.LENGTH_SHORT).show()
                         }) {
                             Icon(
                                 Icons.Outlined.Warning,
-                                contentDescription = "Mark as explicit",
+                                contentDescription = stringResource(R.string.compose_mark_explicit),
                                 tint = if (explicit) MaterialTheme.colorScheme.error
                                        else MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -372,12 +372,12 @@ fun ComposeScreen(
                             if (prefs != null) {
                                 val nextState = !powEnabled
                                 viewModel.togglePow(prefs)
-                                android.widget.Toast.makeText(context, "Proof of work ${if (nextState) "on" else "off"}", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, context.getString(if (nextState) R.string.compose_pow_on else R.string.compose_pow_off), android.widget.Toast.LENGTH_SHORT).show()
                             }
                         }) {
                             Icon(
                                 Icons.Outlined.Shield,
-                                contentDescription = "Proof of work",
+                                contentDescription = stringResource(R.string.drawer_proof_of_work),
                                 tint = if (powEnabled) SatoriThemeColors.zapColor
                                        else MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -676,7 +676,7 @@ fun ComposeScreen(
                         ) {
                             Icon(
                                 Icons.Outlined.Image,
-                                contentDescription = "Attach media",
+                                contentDescription = stringResource(R.string.cd_attach_media),
                                 tint = if (uploadProgress == null && countdownSeconds == null) MaterialTheme.colorScheme.onSurfaceVariant
                                        else LocalContentColor.current
                             )
@@ -685,11 +685,11 @@ fun ComposeScreen(
                         IconButton(onClick = {
                             val nextState = !explicit
                             viewModel.toggleExplicit()
-                            android.widget.Toast.makeText(context, "Explicit ${if (nextState) "on" else "off"}", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, context.getString(if (nextState) R.string.compose_explicit_on else R.string.compose_explicit_off), android.widget.Toast.LENGTH_SHORT).show()
                         }) {
                             Icon(
                                 Icons.Outlined.Warning,
-                                contentDescription = "Mark as explicit",
+                                contentDescription = stringResource(R.string.compose_mark_explicit),
                                 tint = if (explicit) MaterialTheme.colorScheme.error
                                        else MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -700,12 +700,12 @@ fun ComposeScreen(
                             if (prefs != null) {
                                 val nextState = !powEnabled
                                 viewModel.togglePow(prefs)
-                                android.widget.Toast.makeText(context, "Proof of work ${if (nextState) "on" else "off"}", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, context.getString(if (nextState) R.string.compose_pow_on else R.string.compose_pow_off), android.widget.Toast.LENGTH_SHORT).show()
                             }
                         }) {
                             Icon(
                                 Icons.Outlined.Shield,
-                                contentDescription = "Proof of work",
+                                contentDescription = stringResource(R.string.drawer_proof_of_work),
                                 tint = if (powEnabled) SatoriThemeColors.zapColor
                                        else MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -714,7 +714,7 @@ fun ComposeScreen(
                         IconButton(onClick = { viewModel.togglePoll() }) {
                             Icon(
                                 Icons.Outlined.BarChart,
-                                contentDescription = "Add poll",
+                                contentDescription = stringResource(R.string.compose_add_poll),
                                 tint = if (pollEnabled) MaterialTheme.colorScheme.primary
                                        else MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -727,11 +727,11 @@ fun ComposeScreen(
                                 // Locked toggles short-circuit in the VM, so the state stays ON.
                                 val nextState = if (privateReplyLocked) true else !privateReply
                                 viewModel.togglePrivateReply()
-                                android.widget.Toast.makeText(context, "Private reply ${if (nextState) "on" else "off"}", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, context.getString(if (nextState) R.string.compose_private_reply_on else R.string.compose_private_reply_off), android.widget.Toast.LENGTH_SHORT).show()
                             }) {
                                 Icon(
                                     imageVector = Icons.Outlined.VisibilityOff,
-                                    contentDescription = "Private reply",
+                                    contentDescription = stringResource(R.string.compose_private_reply),
                                     tint = if (privateReply) SatoriThemeColors.paidColor
                                            else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -927,7 +927,7 @@ fun ComposeScreen(
                                         ) {
                                             Icon(
                                                 Icons.Filled.Close,
-                                                contentDescription = "Remove option",
+                                                contentDescription = stringResource(R.string.compose_remove_option),
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
@@ -967,7 +967,7 @@ fun ComposeScreen(
                                     OutlinedTextField(
                                         value = zapPollMinSats?.toString() ?: "",
                                         onValueChange = { viewModel.setZapPollMinSats(it.toLongOrNull()) },
-                                        label = { Text("Min sats") },
+                                        label = { Text(stringResource(R.string.compose_min_sats)) },
                                         singleLine = true,
                                         modifier = Modifier.weight(1f),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -975,7 +975,7 @@ fun ComposeScreen(
                                     OutlinedTextField(
                                         value = zapPollMaxSats?.toString() ?: "",
                                         onValueChange = { viewModel.setZapPollMaxSats(it.toLongOrNull()) },
-                                        label = { Text("Max sats") },
+                                        label = { Text(stringResource(R.string.compose_max_sats)) },
                                         singleLine = true,
                                         modifier = Modifier.weight(1f),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -1040,7 +1040,7 @@ fun ComposeScreen(
                                             maxLines = 1
                                         )
                                         Text(
-                                            text = "Preview",
+                                            text = stringResource(R.string.emoji_preview),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1208,7 +1208,7 @@ private fun MentionCandidateRow(
         }
         if (candidate.isContact) {
             Text(
-                text = "Following",
+                text = stringResource(R.string.profile_tab_following),
                 style = MaterialTheme.typography.labelSmall,
                 color = SatoriThemeColors.linkColor
             )
@@ -1289,7 +1289,7 @@ private fun GalleryComposeSection(
                     Box(modifier = Modifier.fillMaxSize()) {
                         AsyncImage(
                             model = pageUrl,
-                            contentDescription = "Uploaded media ${page + 1}",
+                            contentDescription = stringResource(R.string.compose_uploaded_media, page + 1),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -1315,7 +1315,7 @@ private fun GalleryComposeSection(
                         ) {
                             Icon(
                                 Icons.Filled.Close,
-                                contentDescription = "Remove",
+                                contentDescription = stringResource(R.string.btn_remove),
                                 tint = Color.White,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -1360,7 +1360,7 @@ private fun GalleryComposeSection(
                 ) {
                     Icon(Icons.Outlined.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Add more", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.compose_add_more), style = MaterialTheme.typography.labelMedium)
                 }
                 if (uploadProgress != null) {
                     CircularProgressIndicator(
