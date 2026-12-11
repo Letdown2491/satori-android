@@ -1799,11 +1799,22 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
             }
         }
         if (removed.isNotEmpty()) feedInserted.trySend(Unit)
+        // The relay feed too (#80).
+        val removedFromRelayFeed = synchronized(relayFeedList) {
+            val muted = relayFeedList.filter { repo.isEventMuted(it) }.mapTo(HashSet()) { it.id }
+            relayFeedList.removeAll { it.id in muted }
+            relayFeedIds.removeAll(muted)
+            muted.isNotEmpty()
+        }
+        if (removedFromRelayFeed) relayFeedInserted.trySend(Unit)
     }
 
     fun addRelayFeedEvent(event: NostrEvent) {
         if (event.created_at > System.currentTimeMillis() / 1000 + 30) return
         if (muteRepo?.isBlocked(event.pubkey) == true) return
+        // Muted words hide posts here as in the main feed (#80). A repost's own content is the
+        // reposted note's JSON, so reposts are checked below on the note itself.
+        if (event.kind != 6 && muteRepo?.isEventMuted(event) == true) return
         if (deletedEventsRepo?.isDeleted(event.id) == true) return
 
         when (event.kind) {
