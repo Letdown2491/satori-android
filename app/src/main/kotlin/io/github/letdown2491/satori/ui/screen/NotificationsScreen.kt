@@ -89,6 +89,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
@@ -675,7 +676,7 @@ private fun ZenNotificationRow(
                         Spacer(Modifier.width(4.dp))
                         val extra = item.mergedZaps.size
                         Text(
-                            text = "+$extra more",
+                            text = stringResource(R.string.rich_more, extra),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1
@@ -685,7 +686,7 @@ private fun ZenNotificationRow(
                         Spacer(Modifier.width(4.dp))
                         Icon(
                             imageVector = Icons.Outlined.VisibilityOff,
-                            contentDescription = "Private",
+                            contentDescription = stringResource(R.string.btn_private),
                             modifier = Modifier.size(14.dp),
                             tint = SatoriThemeColors.paidColor
                         )
@@ -730,7 +731,7 @@ private fun ZenNotificationRow(
                     }
                     if (optionLabel != null) {
                         Text(
-                            text = "voted: $optionLabel",
+                            text = stringResource(R.string.notif_voted, optionLabel),
                             style = MaterialTheme.typography.bodySmall,
                             color = SatoriThemeColors.linkColor,
                             maxLines = 1,
@@ -879,14 +880,14 @@ private fun MergedZapsBreakdown(item: FlatNotificationItem) {
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
-            text = "${all.size} zaps · ${io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(item.totalZapSats)} sats total",
+            text = pluralStringResource(R.plurals.notif_zaps_total, all.size, all.size, io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(item.totalZapSats)),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         all.forEach { entry ->
             Row(verticalAlignment = Alignment.Top) {
                 Text(
-                    text = "${io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(entry.zapSats)} sats",
+                    text = stringResource(R.string.sats_amount, io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(entry.zapSats)),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.widthIn(min = 56.dp)
@@ -1008,7 +1009,7 @@ private fun GroupChatExpansion(
                     )
                 } else {
                     Text(
-                        text = "Message not available",
+                        text = stringResource(R.string.notif_message_unavailable),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
@@ -1185,7 +1186,7 @@ private fun DmExpansion(
                 } else {
                     Icon(
                         Icons.Outlined.AddReaction,
-                        contentDescription = "React",
+                        contentDescription = stringResource(R.string.cd_react),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
@@ -1201,7 +1202,7 @@ private fun DmExpansion(
                     } else {
                         Icon(
                             painter = zapIcon(),
-                            contentDescription = "Zap",
+                            contentDescription = stringResource(R.string.cd_zap),
                             tint = if (dmZapSats > 0) SatoriThemeColors.zapColor
                                    else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
@@ -1702,7 +1703,7 @@ private fun SentNoteCard(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = "now",
+                text = stringResource(R.string.time_now),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1837,7 +1838,7 @@ private fun InlineReplyComposer(
             ) {
                 Icon(
                     Icons.Outlined.Image,
-                    contentDescription = "Add media",
+                    contentDescription = stringResource(R.string.cd_add_media),
                     modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -430,7 +430,7 @@ fun WalletScreen(
                         DeleteWalletConfirmContent(
                             onDelete = {
                                 viewModel.deleteWallet()
-                                Toast.makeText(context, "Wallet disconnected", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.getString(R.string.wallet_disconnected), Toast.LENGTH_SHORT).show()
                             },
                             onCancel = { viewModel.navigateBack() },
                             modifier = Modifier.padding(padding)
@@ -1095,7 +1095,7 @@ private fun WalletHomeContent(
                 IconButton(onClick = onSettings) {
                     Icon(
                         Icons.Default.Settings,
-                        contentDescription = "Settings",
+                        contentDescription = stringResource(R.string.drawer_settings),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -3195,7 +3195,7 @@ private fun WalletSettingsContent(
         // nwc-wallet-backup d-tag and nothing else.
         Spacer(Modifier.height(16.dp))
         DeleteRelayBackupControl(
-            label = "Delete Connection Backup from Relays",
+            label = stringResource(R.string.wallet_delete_backup_label),
             deleteBackupStatus = deleteBackupStatus,
             onDelete = onDeleteNwcRelayBackup,
             onResetStatus = onResetDeleteBackupStatus
@@ -3248,7 +3248,7 @@ private fun DeleteRelayBackupControl(
     LaunchedEffect(deleteBackupStatus) {
         when (deleteBackupStatus) {
             is DeleteBackupStatus.Success -> {
-                Toast.makeText(context, "Backup deleted from relays", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.wallet_backup_deleted), Toast.LENGTH_SHORT).show()
                 onResetStatus()
             }
             is DeleteBackupStatus.Error -> {
@@ -3271,18 +3271,18 @@ private fun DeleteRelayBackupControl(
     if (showConfirm) {
         AlertDialog(
             onDismissRequest = { showConfirm = false },
-            title = { Text("Delete backup from relays") },
+            title = { Text(stringResource(R.string.wallet_delete_backup_title)) },
             text = {
-                Text("Remove the saved wallet backup from your relays? You can reconnect or restore from your recovery phrase anytime, but it won't be available from relays on another device.")
+                Text(stringResource(R.string.wallet_delete_backup_body))
             },
             confirmButton = {
                 TextButton(onClick = {
                     showConfirm = false
                     onDelete()
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.btn_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { showConfirm = false }) { Text("Cancel") }
+                TextButton(onClick = { showConfirm = false }) { Text(stringResource(R.string.btn_cancel)) }
             }
         )
     }
@@ -3348,7 +3348,7 @@ private fun DeleteWalletConfirmContent(
                 contentColor = MaterialTheme.colorScheme.onError
             )
         ) {
-            Text("Disconnect")
+            Text(stringResource(R.string.btn_disconnect))
         }
 
         Spacer(Modifier.height(12.dp))
@@ -3357,7 +3357,7 @@ private fun DeleteWalletConfirmContent(
             onClick = onCancel,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Cancel")
+            Text(stringResource(R.string.btn_cancel))
         }
 
         Spacer(Modifier.height(32.dp))
@@ -3497,7 +3497,7 @@ private fun WalletInfoRow(
             ) {
                 Icon(
                     Icons.Default.ContentCopy,
-                    contentDescription = "Copy",
+                    contentDescription = stringResource(R.string.btn_copy),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp)
                 )

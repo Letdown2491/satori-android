@@ -333,7 +333,7 @@ fun PostCard(
             if (isPrivate) {
                 Icon(
                     imageVector = Icons.Outlined.VisibilityOff,
-                    contentDescription = "Private reply",
+                    contentDescription = stringResource(R.string.compose_private_reply),
                     modifier = Modifier.size(14.dp),
                     tint = SatoriThemeColors.paidColor
                 )
@@ -826,7 +826,7 @@ private fun PollSection(
                 )
             }
             Text(
-                text = "$totalVotes vote${if (totalVotes != 1) "s" else ""}${if (isEnded) " · Poll ended" else ""}",
+                text = pluralStringResource(R.plurals.poll_votes, totalVotes, totalVotes) + if (isEnded) " · " + stringResource(R.string.poll_ended) else "",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp)
@@ -1004,7 +1004,7 @@ private fun ZapPollSection(
             }
             val formattedSats = java.text.NumberFormat.getNumberInstance().format(totalSats)
             Text(
-                text = "$formattedSats sats total${if (isClosed) " \u00b7 Poll ended" else ""}",
+                text = stringResource(R.string.zap_poll_total, formattedSats) + if (isClosed) " \u00b7 " + stringResource(R.string.poll_ended) else "",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp)
@@ -1090,7 +1090,7 @@ private fun ZapPollResultRow(
             )
             val formattedSats = java.text.NumberFormat.getNumberInstance().format(sats)
             Text(
-                text = "${(percentage * 100).toInt()}% ($formattedSats sats)",
+                text = stringResource(R.string.poll_percent_sats, (percentage * 100).toInt(), formattedSats),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1262,13 +1262,13 @@ internal fun Nip05Badge(
             when {
                 status == Nip05Status.VERIFIED -> Icon(
                     Icons.Default.Verified,
-                    contentDescription = "Verified",
+                    contentDescription = stringResource(R.string.cd_verified),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(14.dp)
                 )
                 isImpersonator -> Icon(
                     Icons.Default.Cancel,
-                    contentDescription = "Impersonator",
+                    contentDescription = stringResource(R.string.cd_impersonator),
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(14.dp)
                 )
@@ -1287,7 +1287,7 @@ internal fun Nip05Badge(
             Spacer(Modifier.width(4.dp))
             Icon(
                 Icons.Default.Verified,
-                contentDescription = "Verified",
+                contentDescription = stringResource(R.string.cd_verified),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(14.dp)
             )
@@ -1296,7 +1296,7 @@ internal fun Nip05Badge(
             Spacer(Modifier.width(4.dp))
             Icon(
                 Icons.Default.Cancel,
-                contentDescription = "Impersonator",
+                contentDescription = stringResource(R.string.cd_impersonator),
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(14.dp)
             )
@@ -1305,7 +1305,7 @@ internal fun Nip05Badge(
             Spacer(Modifier.width(4.dp))
             Icon(
                 Icons.Default.Refresh,
-                contentDescription = "Retry verification",
+                contentDescription = stringResource(R.string.cd_retry_verification),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(14.dp)
             )

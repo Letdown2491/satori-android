@@ -215,7 +215,7 @@ fun LiveStreamScreen(
         Box(modifier = Modifier.weight(1f)) {
             if (messages.isEmpty()) {
                 Text(
-                    text = "No chat messages yet",
+                    text = stringResource(R.string.live_no_chat),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
@@ -278,7 +278,7 @@ fun LiveStreamScreen(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = "Replying to $replyName",
+                            text = stringResource(R.string.post_replying_to, replyName),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
@@ -289,7 +289,7 @@ fun LiveStreamScreen(
                             onClick = { viewModel.clearReplyTarget() },
                             modifier = Modifier.size(20.dp)
                         ) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Cancel reply", modifier = Modifier.size(16.dp))
+                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.cd_cancel_reply), modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -331,7 +331,7 @@ fun LiveStreamScreen(
                     Box {
                         if (messageText.isEmpty()) {
                             Text(
-                                text = "Chat…",
+                                text = stringResource(R.string.live_chat_placeholder),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -350,7 +350,7 @@ fun LiveStreamScreen(
                 } else {
                     Icon(
                         Icons.AutoMirrored.Filled.Send,
-                        contentDescription = "Send",
+                        contentDescription = stringResource(R.string.cd_send),
                         tint = if (messageText.isNotBlank()) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                     )
@@ -445,7 +445,7 @@ private fun StreamInfoBar(
                         } else {
                             Icon(
                                 Icons.Filled.Bolt,
-                                contentDescription = "Zap this stream",
+                                contentDescription = stringResource(R.string.live_zap_stream),
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.onPrimary
                             )
@@ -525,7 +525,7 @@ private fun ZapAnnouncementBubble(
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     Text(
-                        text = " zapped ",
+                        text = stringResource(R.string.live_zapped),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -536,7 +536,7 @@ private fun ZapAnnouncementBubble(
                         color = io.github.letdown2491.satori.ui.theme.SatoriThemeColors.zapTextColor
                     )
                     Text(
-                        text = " sats",
+                        text = " " + stringResource(R.string.sats_unit),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -673,7 +673,7 @@ private fun LiveChatBubble(
                     // Reply
                     Icon(
                         Icons.Outlined.ChatBubbleOutline,
-                        contentDescription = "Reply",
+                        contentDescription = stringResource(R.string.cd_reply),
                         modifier = Modifier
                             .size(28.dp)
                             .clickable { onReply(message) }
@@ -684,7 +684,7 @@ private fun LiveChatBubble(
                     Box {
                         Icon(
                             Icons.Filled.FavoriteBorder,
-                            contentDescription = "React",
+                            contentDescription = stringResource(R.string.cd_react),
                             modifier = Modifier
                                 .size(28.dp)
                                 .clickable { showEmojiPicker = true }
@@ -711,7 +711,7 @@ private fun LiveChatBubble(
                         ) {
                             Icon(
                                 Icons.Filled.Bolt,
-                                contentDescription = "Zap",
+                                contentDescription = stringResource(R.string.cd_zap),
                                 modifier = Modifier
                                     .size(28.dp)
                                     .clickable(enabled = !isZapInProgress) {

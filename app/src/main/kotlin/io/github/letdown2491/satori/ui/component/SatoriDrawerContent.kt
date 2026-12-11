@@ -191,13 +191,13 @@ fun SatoriDrawerContent(
                     if (userStatus.isNullOrBlank()) {
                         Icon(
                             Icons.Outlined.Edit,
-                            contentDescription = "Set status",
+                            contentDescription = stringResource(R.string.status_set),
                             modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            text = "Set status…",
+                            text = stringResource(R.string.status_set_ellipsis),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
@@ -215,7 +215,7 @@ fun SatoriDrawerContent(
                         Spacer(Modifier.width(4.dp))
                         Icon(
                             Icons.Outlined.Edit,
-                            contentDescription = "Edit status",
+                            contentDescription = stringResource(R.string.status_edit),
                             modifier = Modifier.size(12.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -225,12 +225,12 @@ fun SatoriDrawerContent(
                     var statusText by remember { mutableStateOf(userStatus ?: "") }
                     AlertDialog(
                         onDismissRequest = { showStatusDialog = false },
-                        title = { Text("Update status") },
+                        title = { Text(stringResource(R.string.status_update)) },
                         text = {
                             io.github.letdown2491.satori.ui.component.OutlinedTextField(
                                 value = statusText,
                                 onValueChange = { new -> if (!io.github.letdown2491.satori.ui.component.NsecPasteGuard.blockIfNsec(statusText, new)) statusText = new },
-                                label = { Text("What are you up to?") },
+                                label = { Text(stringResource(R.string.status_prompt)) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -270,7 +270,7 @@ fun SatoriDrawerContent(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Anon mode",
+                            text = stringResource(R.string.anon_mode),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -305,7 +305,7 @@ fun SatoriDrawerContent(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Anon mode",
+                        text = stringResource(R.string.anon_mode),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -346,13 +346,13 @@ fun SatoriDrawerContent(
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Anon mode",
+                        text = stringResource(R.string.anon_mode),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     if (anonName != null) {
                         Text(
-                            text = "Posting as $anonName. Tap to exit.",
+                            text = stringResource(R.string.anon_posting_as, anonName),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -360,7 +360,7 @@ fun SatoriDrawerContent(
                 }
                 Icon(
                     Icons.AutoMirrored.Filled.ExitToApp,
-                    contentDescription = "Exit anon mode",
+                    contentDescription = stringResource(R.string.anon_exit),
                     modifier = Modifier.size(16.dp),
                     tint = SatoriThemeColors.repostColor
                 )

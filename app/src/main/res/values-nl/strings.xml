@@ -919,4 +919,54 @@
         <item quantity="one">+%d ander in je netwerk</item>
         <item quantity="other">+%d anderen in je netwerk</item>
     </plurals>
+    <string name="wallet_disconnected">Wallet ontkoppeld</string>
+    <string name="wallet_delete_backup_label">Verbindingsback-up van relays verwijderen</string>
+    <string name="wallet_backup_deleted">Back-up van relays verwijderd</string>
+    <string name="wallet_delete_backup_title">Back-up van relays verwijderen</string>
+    <string name="wallet_delete_backup_body">De opgeslagen wallet-back-up van je relays verwijderen? Je kunt altijd opnieuw verbinden of herstellen met je herstelzin, maar op een ander apparaat is hij dan niet meer via relays beschikbaar.</string>
+    <string name="btn_disconnect">Ontkoppelen</string>
+    <string name="poll_ended">Peiling afgelopen</string>
+    <string name="zap_poll_total">%1$s sats totaal</string>
+    <string name="poll_percent_sats">%1$d%% (%2$s sats)</string>
+    <string name="cd_verified">Geverifieerd</string>
+    <string name="cd_impersonator">Imitator</string>
+    <string name="cd_retry_verification">Verificatie opnieuw proberen</string>
+    <string name="group_search_messages">Berichten zoeken</string>
+    <string name="search_previous_match">Vorige overeenkomst</string>
+    <string name="search_next_match">Volgende overeenkomst</string>
+    <string name="copy_text">Tekst</string>
+    <string name="status_set">Status instellen</string>
+    <string name="status_set_ellipsis">Status instellen…</string>
+    <string name="status_edit">Status bewerken</string>
+    <string name="status_update">Status bijwerken</string>
+    <string name="status_prompt">Waar ben je mee bezig?</string>
+    <string name="anon_exit">Anonieme modus stoppen</string>
+    <string name="notif_voted">stemde: %1$s</string>
+    <string name="sats_amount">%1$s sats</string>
+    <string name="notif_message_unavailable">Bericht niet beschikbaar</string>
+    <string name="cd_zap">Zap</string>
+    <string name="time_now">nu</string>
+    <string name="cd_add_media">Media toevoegen</string>
+    <string name="live_no_chat">Nog geen chatberichten</string>
+    <string name="cd_cancel_reply">Antwoord annuleren</string>
+    <string name="live_chat_placeholder">Chatten…</string>
+    <string name="live_zap_stream">Deze stream zappen</string>
+    <string name="live_zapped"> zapte </string>
+    <string name="sats_unit">sats</string>
+    <plurals name="poll_votes">
+        <item quantity="one">%d stem</item>
+        <item quantity="other">%d stemmen</item>
+    </plurals>
+    <plurals name="group_online">
+        <item quantity="one">%d online</item>
+        <item quantity="other">%d online</item>
+    </plurals>
+    <plurals name="group_members">
+        <item quantity="one">%d lid</item>
+        <item quantity="other">%d leden</item>
+    </plurals>
+    <plurals name="notif_zaps_total">
+        <item quantity="one">%1$d zap · %2$s sats totaal</item>
+        <item quantity="other">%1$d zaps · %2$s sats totaal</item>
+    </plurals>
 </resources>

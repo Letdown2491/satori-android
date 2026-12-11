@@ -908,4 +908,50 @@
     <plurals name="profile_others_in_network">
         <item quantity="other">내 네트워크의 다른 %d명</item>
     </plurals>
+    <string name="wallet_disconnected">지갑 연결 해제됨</string>
+    <string name="wallet_delete_backup_label">릴레이에서 연결 백업 삭제</string>
+    <string name="wallet_backup_deleted">릴레이에서 백업 삭제됨</string>
+    <string name="wallet_delete_backup_title">릴레이에서 백업 삭제</string>
+    <string name="wallet_delete_backup_body">릴레이에 저장된 지갑 백업을 삭제할까요? 언제든 다시 연결하거나 복구 문구로 복원할 수 있지만, 다른 기기에서 릴레이로 가져올 수는 없게 됩니다.</string>
+    <string name="btn_disconnect">연결 해제</string>
+    <string name="poll_ended">투표 종료</string>
+    <string name="zap_poll_total">총 %1$s sats</string>
+    <string name="poll_percent_sats">%1$d%%(%2$s sats)</string>
+    <string name="cd_verified">인증됨</string>
+    <string name="cd_impersonator">사칭</string>
+    <string name="cd_retry_verification">인증 다시 시도</string>
+    <string name="group_search_messages">메시지 검색</string>
+    <string name="search_previous_match">이전 결과</string>
+    <string name="search_next_match">다음 결과</string>
+    <string name="copy_text">텍스트</string>
+    <string name="status_set">상태 설정</string>
+    <string name="status_set_ellipsis">상태 설정…</string>
+    <string name="status_edit">상태 편집</string>
+    <string name="status_update">상태 업데이트</string>
+    <string name="status_prompt">지금 뭐 하고 있나요?</string>
+    <string name="anon_exit">익명 모드 나가기</string>
+    <string name="notif_voted">투표함: %1$s</string>
+    <string name="sats_amount">%1$s sats</string>
+    <string name="notif_message_unavailable">메시지를 볼 수 없음</string>
+    <string name="cd_zap">잽</string>
+    <string name="time_now">지금</string>
+    <string name="cd_add_media">미디어 추가</string>
+    <string name="live_no_chat">아직 채팅 메시지가 없습니다</string>
+    <string name="cd_cancel_reply">답글 취소</string>
+    <string name="live_chat_placeholder">채팅…</string>
+    <string name="live_zap_stream">이 방송에 잽 보내기</string>
+    <string name="live_zapped"> 님이 잽: </string>
+    <string name="sats_unit">sats</string>
+    <plurals name="poll_votes">
+        <item quantity="other">%d표</item>
+    </plurals>
+    <plurals name="group_online">
+        <item quantity="other">%d명 온라인</item>
+    </plurals>
+    <plurals name="group_members">
+        <item quantity="other">멤버 %d명</item>
+    </plurals>
+    <plurals name="notif_zaps_total">
+        <item quantity="other">잽 %1$d개 · 총 %2$s sats</item>
+    </plurals>
 </resources>

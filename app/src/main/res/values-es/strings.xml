@@ -931,4 +931,54 @@
         <item quantity="one">+%d más en tu red</item>
         <item quantity="other">+%d más en tu red</item>
     </plurals>
+    <string name="wallet_disconnected">Billetera desconectada</string>
+    <string name="wallet_delete_backup_label">Eliminar la copia de la conexión de los relés</string>
+    <string name="wallet_backup_deleted">Copia eliminada de los relés</string>
+    <string name="wallet_delete_backup_title">Eliminar copia de los relés</string>
+    <string name="wallet_delete_backup_body">¿Quitar de tus relés la copia guardada de la billetera? Puedes volver a conectarte o restaurarla con tu frase de recuperación cuando quieras, pero ya no estará disponible desde los relés en otro dispositivo.</string>
+    <string name="btn_disconnect">Desconectar</string>
+    <string name="poll_ended">Encuesta finalizada</string>
+    <string name="zap_poll_total">%1$s sats en total</string>
+    <string name="poll_percent_sats">%1$d %% (%2$s sats)</string>
+    <string name="cd_verified">Verificado</string>
+    <string name="cd_impersonator">Suplantador</string>
+    <string name="cd_retry_verification">Reintentar verificación</string>
+    <string name="group_search_messages">Buscar mensajes</string>
+    <string name="search_previous_match">Coincidencia anterior</string>
+    <string name="search_next_match">Siguiente coincidencia</string>
+    <string name="copy_text">Texto</string>
+    <string name="status_set">Establecer estado</string>
+    <string name="status_set_ellipsis">Establecer estado…</string>
+    <string name="status_edit">Editar estado</string>
+    <string name="status_update">Actualizar estado</string>
+    <string name="status_prompt">¿Qué estás haciendo?</string>
+    <string name="anon_exit">Salir del modo anónimo</string>
+    <string name="notif_voted">votó: %1$s</string>
+    <string name="sats_amount">%1$s sats</string>
+    <string name="notif_message_unavailable">Mensaje no disponible</string>
+    <string name="cd_zap">Zap</string>
+    <string name="time_now">ahora</string>
+    <string name="cd_add_media">Añadir archivo</string>
+    <string name="live_no_chat">Aún no hay mensajes en el chat</string>
+    <string name="cd_cancel_reply">Cancelar respuesta</string>
+    <string name="live_chat_placeholder">Chatear…</string>
+    <string name="live_zap_stream">Hacer zap a esta transmisión</string>
+    <string name="live_zapped"> hizo zap de </string>
+    <string name="sats_unit">sats</string>
+    <plurals name="poll_votes">
+        <item quantity="one">%d voto</item>
+        <item quantity="other">%d votos</item>
+    </plurals>
+    <plurals name="group_online">
+        <item quantity="one">%d en línea</item>
+        <item quantity="other">%d en línea</item>
+    </plurals>
+    <plurals name="group_members">
+        <item quantity="one">%d miembro</item>
+        <item quantity="other">%d miembros</item>
+    </plurals>
+    <plurals name="notif_zaps_total">
+        <item quantity="one">%1$d zap · %2$s sats en total</item>
+        <item quantity="other">%1$d zaps · %2$s sats en total</item>
+    </plurals>
 </resources>

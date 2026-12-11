@@ -2,6 +2,7 @@ package io.github.letdown2491.satori.ui.screen
 
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.ui.res.pluralStringResource
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
@@ -358,7 +359,7 @@ fun GroupRoomScreen(
                                     }
                                     Spacer(Modifier.width(4.dp))
                                     Text(
-                                        text = "${onlineMembersForGroup.size} Online",
+                                        text = pluralStringResource(R.plurals.group_online, onlineMembersForGroup.size, onlineMembersForGroup.size),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -392,7 +393,7 @@ fun GroupRoomScreen(
                     }) {
                         Icon(
                             if (searchActive) Icons.Outlined.Close else Icons.Filled.Search,
-                            contentDescription = "Search messages"
+                            contentDescription = stringResource(R.string.group_search_messages)
                         )
                     }
                 }
@@ -504,7 +505,7 @@ fun GroupRoomScreen(
                                 enabled = searchMatches.size > 1,
                                 modifier = Modifier.size(28.dp)
                             ) {
-                                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Previous match", modifier = Modifier.size(20.dp))
+                                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.search_previous_match), modifier = Modifier.size(20.dp))
                             }
                             IconButton(
                                 onClick = {
@@ -517,7 +518,7 @@ fun GroupRoomScreen(
                                 enabled = searchMatches.size > 1,
                                 modifier = Modifier.size(28.dp)
                             ) {
-                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Next match", modifier = Modifier.size(20.dp))
+                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.search_next_match), modifier = Modifier.size(20.dp))
                             }
                         }
                     }
@@ -924,14 +925,14 @@ private fun JoinRoomPrompt(
             val memberCount = preview?.members?.size ?: 0
             if (memberCount > 0) {
                 Text(
-                    text = "$memberCount member${if (memberCount != 1) "s" else ""}",
+                    text = pluralStringResource(R.plurals.group_members, memberCount, memberCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(Modifier.height(8.dp))
             Button(onClick = onJoin) {
-                Text("Join chat room")
+                Text(stringResource(R.string.title_join_chat_room))
             }
         }
     }
@@ -1769,7 +1770,7 @@ private fun GroupMessageBubble(
                         icon = {
                             Icon(Icons.Outlined.ContentCopy, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                         },
-                        label = "Text"
+                        label = stringResource(R.string.copy_text)
                     )
                     Spacer(Modifier.width(4.dp))
                     }

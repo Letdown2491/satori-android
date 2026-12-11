@@ -905,4 +905,50 @@
     <plurals name="profile_others_in_network">
         <item quantity="other">ネットワーク内の他 %d 人</item>
     </plurals>
+    <string name="wallet_disconnected">ウォレットを切断しました</string>
+    <string name="wallet_delete_backup_label">リレーから接続のバックアップを削除</string>
+    <string name="wallet_backup_deleted">リレーからバックアップを削除しました</string>
+    <string name="wallet_delete_backup_title">リレーからバックアップを削除</string>
+    <string name="wallet_delete_backup_body">保存したウォレットのバックアップをリレーから削除しますか？いつでも再接続やリカバリーフレーズからの復元はできますが、別の端末でリレーから取得できなくなります。</string>
+    <string name="btn_disconnect">切断</string>
+    <string name="poll_ended">投票終了</string>
+    <string name="zap_poll_total">合計 %1$s sats</string>
+    <string name="poll_percent_sats">%1$d%%（%2$s sats）</string>
+    <string name="cd_verified">認証済み</string>
+    <string name="cd_impersonator">なりすまし</string>
+    <string name="cd_retry_verification">認証を再試行</string>
+    <string name="group_search_messages">メッセージを検索</string>
+    <string name="search_previous_match">前の一致</string>
+    <string name="search_next_match">次の一致</string>
+    <string name="copy_text">テキスト</string>
+    <string name="status_set">ステータスを設定</string>
+    <string name="status_set_ellipsis">ステータスを設定…</string>
+    <string name="status_edit">ステータスを編集</string>
+    <string name="status_update">ステータスを更新</string>
+    <string name="status_prompt">今何してる？</string>
+    <string name="anon_exit">匿名モードを終了</string>
+    <string name="notif_voted">投票: %1$s</string>
+    <string name="sats_amount">%1$s sats</string>
+    <string name="notif_message_unavailable">メッセージを表示できません</string>
+    <string name="cd_zap">Zap</string>
+    <string name="time_now">今</string>
+    <string name="cd_add_media">メディアを追加</string>
+    <string name="live_no_chat">チャットメッセージはまだありません</string>
+    <string name="cd_cancel_reply">返信をキャンセル</string>
+    <string name="live_chat_placeholder">チャット…</string>
+    <string name="live_zap_stream">この配信にZap</string>
+    <string name="live_zapped"> がZap: </string>
+    <string name="sats_unit">sats</string>
+    <plurals name="poll_votes">
+        <item quantity="other">%d 票</item>
+    </plurals>
+    <plurals name="group_online">
+        <item quantity="other">%d 人オンライン</item>
+    </plurals>
+    <plurals name="group_members">
+        <item quantity="other">メンバー %d 人</item>
+    </plurals>
+    <plurals name="notif_zaps_total">
+        <item quantity="other">%1$d 件のZap · 合計 %2$s sats</item>
+    </plurals>
 </resources>

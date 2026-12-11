@@ -948,4 +948,54 @@
         <item quantity="one">+%d other in your network</item>
         <item quantity="other">+%d others in your network</item>
     </plurals>
+    <string name="wallet_disconnected">Wallet disconnected</string>
+    <string name="wallet_delete_backup_label">Delete connection backup from relays</string>
+    <string name="wallet_backup_deleted">Backup deleted from relays</string>
+    <string name="wallet_delete_backup_title">Delete backup from relays</string>
+    <string name="wallet_delete_backup_body">Remove the saved wallet backup from your relays? You can reconnect or restore from your recovery phrase anytime, but it won\'t be available from relays on another device.</string>
+    <string name="btn_disconnect">Disconnect</string>
+    <string name="poll_ended">Poll ended</string>
+    <string name="zap_poll_total">%1$s sats total</string>
+    <string name="poll_percent_sats">%1$d%% (%2$s sats)</string>
+    <string name="cd_verified">Verified</string>
+    <string name="cd_impersonator">Impersonator</string>
+    <string name="cd_retry_verification">Retry verification</string>
+    <string name="group_search_messages">Search messages</string>
+    <string name="search_previous_match">Previous match</string>
+    <string name="search_next_match">Next match</string>
+    <string name="copy_text">Text</string>
+    <string name="status_set">Set status</string>
+    <string name="status_set_ellipsis">Set status…</string>
+    <string name="status_edit">Edit status</string>
+    <string name="status_update">Update status</string>
+    <string name="status_prompt">What are you up to?</string>
+    <string name="anon_exit">Exit anon mode</string>
+    <string name="notif_voted">voted: %1$s</string>
+    <string name="sats_amount">%1$s sats</string>
+    <string name="notif_message_unavailable">Message not available</string>
+    <string name="cd_zap">Zap</string>
+    <string name="time_now">now</string>
+    <string name="cd_add_media">Add media</string>
+    <string name="live_no_chat">No chat messages yet</string>
+    <string name="cd_cancel_reply">Cancel reply</string>
+    <string name="live_chat_placeholder">Chat…</string>
+    <string name="live_zap_stream">Zap this stream</string>
+    <string name="live_zapped"> zapped </string>
+    <string name="sats_unit">sats</string>
+    <plurals name="poll_votes">
+        <item quantity="one">%d vote</item>
+        <item quantity="other">%d votes</item>
+    </plurals>
+    <plurals name="group_online">
+        <item quantity="one">%d online</item>
+        <item quantity="other">%d online</item>
+    </plurals>
+    <plurals name="group_members">
+        <item quantity="one">%d member</item>
+        <item quantity="other">%d members</item>
+    </plurals>
+    <plurals name="notif_zaps_total">
+        <item quantity="one">%1$d zap · %2$s sats total</item>
+        <item quantity="other">%1$d zaps · %2$s sats total</item>
+    </plurals>
 </resources>

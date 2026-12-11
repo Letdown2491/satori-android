@@ -908,4 +908,62 @@
         <item quantity="many">+%d человек в вашей сети</item>
         <item quantity="other">+%d человек в вашей сети</item>
     </plurals>
+    <string name="wallet_disconnected">Кошелёк отключён</string>
+    <string name="wallet_delete_backup_label">Удалить резервную копию подключения с релеев</string>
+    <string name="wallet_backup_deleted">Резервная копия удалена с релеев</string>
+    <string name="wallet_delete_backup_title">Удалить резервную копию с релеев</string>
+    <string name="wallet_delete_backup_body">Удалить сохранённую резервную копию кошелька с ваших релеев? Вы всегда можете переподключиться или восстановить кошелёк по фразе восстановления, но на другом устройстве копия с релеев будет недоступна.</string>
+    <string name="btn_disconnect">Отключить</string>
+    <string name="poll_ended">Опрос завершён</string>
+    <string name="zap_poll_total">Всего %1$s сат.</string>
+    <string name="poll_percent_sats">%1$d%% (%2$s сат.)</string>
+    <string name="cd_verified">Подтверждён</string>
+    <string name="cd_impersonator">Самозванец</string>
+    <string name="cd_retry_verification">Повторить проверку</string>
+    <string name="group_search_messages">Искать сообщения</string>
+    <string name="search_previous_match">Предыдущее совпадение</string>
+    <string name="search_next_match">Следующее совпадение</string>
+    <string name="copy_text">Текст</string>
+    <string name="status_set">Задать статус</string>
+    <string name="status_set_ellipsis">Задать статус…</string>
+    <string name="status_edit">Изменить статус</string>
+    <string name="status_update">Обновить статус</string>
+    <string name="status_prompt">Чем занимаетесь?</string>
+    <string name="anon_exit">Выйти из анонимного режима</string>
+    <string name="notif_voted">проголосовал(а): %1$s</string>
+    <string name="sats_amount">%1$s сат.</string>
+    <string name="notif_message_unavailable">Сообщение недоступно</string>
+    <string name="cd_zap">Зап</string>
+    <string name="time_now">сейчас</string>
+    <string name="cd_add_media">Добавить медиа</string>
+    <string name="live_no_chat">Сообщений в чате пока нет</string>
+    <string name="cd_cancel_reply">Отменить ответ</string>
+    <string name="live_chat_placeholder">Чат…</string>
+    <string name="live_zap_stream">Отправить зап трансляции</string>
+    <string name="live_zapped"> отправил(а) </string>
+    <string name="sats_unit">сат.</string>
+    <plurals name="poll_votes">
+        <item quantity="one">%d голос</item>
+        <item quantity="few">%d голоса</item>
+        <item quantity="many">%d голосов</item>
+        <item quantity="other">%d голосов</item>
+    </plurals>
+    <plurals name="group_online">
+        <item quantity="one">%d в сети</item>
+        <item quantity="few">%d в сети</item>
+        <item quantity="many">%d в сети</item>
+        <item quantity="other">%d в сети</item>
+    </plurals>
+    <plurals name="group_members">
+        <item quantity="one">%d участник</item>
+        <item quantity="few">%d участника</item>
+        <item quantity="many">%d участников</item>
+        <item quantity="other">%d участников</item>
+    </plurals>
+    <plurals name="notif_zaps_total">
+        <item quantity="one">%1$d зап · всего %2$s сат.</item>
+        <item quantity="few">%1$d запа · всего %2$s сат.</item>
+        <item quantity="many">%1$d запов · всего %2$s сат.</item>
+        <item quantity="other">%1$d запов · всего %2$s сат.</item>
+    </plurals>
 </resources>
