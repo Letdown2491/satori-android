@@ -248,14 +248,14 @@ fun ProfileEditScreen(
                     .padding(vertical = 4.dp)
             ) {
                 Text(
-                    "Advanced",
+                    stringResource(R.string.profile_advanced),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.weight(1f))
                 Icon(
                     if (advancedExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                    contentDescription = if (advancedExpanded) "Collapse" else "Expand",
+                    contentDescription = stringResource(if (advancedExpanded) R.string.cd_collapse else R.string.cd_expand),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

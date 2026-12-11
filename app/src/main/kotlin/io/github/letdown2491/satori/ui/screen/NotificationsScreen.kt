@@ -925,7 +925,7 @@ private fun ZapMessageExpansion(item: FlatNotificationItem) {
     ) {
         val msg = item.zapMessage.trim()
         Text(
-            text = if (msg.isNotEmpty()) "\u201C$msg\u201D" else "This zap doesn\u2019t contain a message.",
+            text = if (msg.isNotEmpty()) "\u201C$msg\u201D" else stringResource(R.string.zap_no_message),
             style = MaterialTheme.typography.bodyMedium,
             color = if (msg.isNotEmpty()) MaterialTheme.colorScheme.onSurface
                     else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -984,7 +984,7 @@ private fun GroupChatExpansion(
                     Box(modifier = Modifier.padding(bottom = 8.dp)) {
                         Column {
                             Text(
-                                text = quotedAuthorName ?: "You",
+                                text = quotedAuthorName ?: stringResource(R.string.dm_you),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = SatoriThemeColors.linkColor,
                                 fontWeight = FontWeight.SemiBold
@@ -1686,7 +1686,7 @@ private fun SentNoteCard(
     onNoteClick: (String) -> Unit = {},
     resolvedEmojis: Map<String, String> = emptyMap()
 ) {
-    val displayName = profile?.displayString ?: "You"
+    val displayName = profile?.displayString ?: stringResource(R.string.dm_you)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -2020,7 +2020,7 @@ private fun NotificationTypeIcon(item: FlatNotificationItem) {
             NotificationType.REPLY ->
                 TypeIcon(painterResource(R.drawable.ic_satori_reply), stringResource(R.string.cd_reply))
             NotificationType.QUOTE ->
-                TypeIcon(painterResource(R.drawable.ic_satori_quote), "Quoted")
+                TypeIcon(painterResource(R.drawable.ic_satori_quote), stringResource(R.string.notif_quoted))
             NotificationType.MENTION ->
                 TypeIcon(rememberVectorPainter(Icons.Outlined.AlternateEmail), stringResource(R.string.cd_mention))
             NotificationType.DM ->

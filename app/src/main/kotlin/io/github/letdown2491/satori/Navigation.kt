@@ -1950,7 +1950,7 @@ fun SatoriNavHost(
                     groupRoomUploadScope.launch {
                         val total = uris.size
                         for ((index, uri) in uris.withIndex()) {
-                            groupRoomUploadProgress = if (total > 1) "Uploading ${index + 1}/$total..." else "Uploading..."
+                            groupRoomUploadProgress = if (total > 1) groupRoomContext.getString(R.string.compose_uploading_n, index + 1, total) else groupRoomContext.getString(R.string.compose_uploading)
                             val url = uploadPicked(groupRoomContext, feedViewModel, uri, activeSigner) ?: continue
                             groupRoomViewModel.appendToText(url)
                         }
@@ -1983,7 +1983,7 @@ fun SatoriNavHost(
                     groupRoomUploadScope.launch {
                         val total = uris.size
                         for ((index, uri) in uris.withIndex()) {
-                            groupRoomUploadProgress = if (total > 1) "Uploading ${index + 1}/$total..." else "Uploading..."
+                            groupRoomUploadProgress = if (total > 1) groupRoomContext.getString(R.string.compose_uploading_n, index + 1, total) else groupRoomContext.getString(R.string.compose_uploading)
                             val url = uploadPicked(groupRoomContext, feedViewModel, uri, activeSigner) ?: continue
                             onUrl(url)
                         }

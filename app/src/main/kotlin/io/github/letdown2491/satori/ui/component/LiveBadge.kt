@@ -12,7 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.letdown2491.satori.R
 
 /** A colored dot next to a label. The label keeps the normal text color, so it's always readable. */
 @Composable
@@ -32,5 +34,5 @@ val LiveColor = Color(0xFF4CAF6A)
 
 @Composable
 fun LiveBadge(modifier: Modifier = Modifier) {
-    DotLabel("LIVE", LiveColor, modifier)
+    DotLabel(stringResource(R.string.live_badge), LiveColor, modifier)
 }

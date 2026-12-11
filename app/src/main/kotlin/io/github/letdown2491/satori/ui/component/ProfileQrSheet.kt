@@ -90,7 +90,7 @@ fun ProfileQrSheet(
     val scanPage = if (hasLightning) 2 else 1
     val pageCount = if (hasLightning) 3 else 2
     val pagerState = rememberPagerState(pageCount = { pageCount })
-    var scanError by remember { mutableStateOf<String?>(null) }
+    var scanError by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -263,7 +263,7 @@ fun ProfileQrSheet(
                                 Spacer(Modifier.height(16.dp))
 
                                 Text(
-                                    "Lightning address",
+                                    stringResource(R.string.placeholder_lightning_address),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -283,16 +283,15 @@ fun ProfileQrSheet(
                                     onResult = { raw ->
                                         val route = Nip19.decodeNostrQr(raw)?.toRoute()
                                         if (route != null) {
-                                            scanError = null
+                                            scanError = false
                                             onNavigate(route)
                                             onDismiss()
                                         } else {
-                                            scanError = "Not a Nostr QR code"
+                                            scanError = true
                                         }
                                     },
                                     modifier = Modifier.fillMaxWidth(),
-                                    promptText = scanError
-                                        ?: "Point at an npub, note, profile, event, or address QR"
+                                    promptText = stringResource(if (scanError) R.string.qr_not_nostr else R.string.qr_scan_prompt)
                                 )
                             }
                         }

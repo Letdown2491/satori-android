@@ -158,7 +158,7 @@ fun ListsHubScreen(
             if (peopleLists.isEmpty()) {
                 item {
                     Text(
-                        "No people lists yet.",
+                        stringResource(R.string.lists_people_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
@@ -222,7 +222,7 @@ fun ListsHubScreen(
             if (notesLists.isEmpty()) {
                 item {
                     Text(
-                        "No notes lists yet.",
+                        stringResource(R.string.lists_notes_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
@@ -269,11 +269,12 @@ private fun FollowSetRow(
     }
 
     if (showJsonDialog) {
-        val jsonText = remember(followSet) {
+        val notCached = stringResource(R.string.event_not_cached)
+        val jsonText = remember(followSet, notCached) {
             val event = eventRepo.findAddressableEvent(
                 io.github.letdown2491.satori.nostr.Nip51.KIND_FOLLOW_SET, followSet.pubkey, followSet.dTag
             )
-            event?.toJson() ?: "Event not found in cache"
+            event?.toJson() ?: notCached
         }
         JsonViewDialog(json = jsonText, onDismiss = { showJsonDialog = false })
     }
@@ -366,11 +367,12 @@ private fun BookmarkSetRow(
     var showJsonDialog by remember { mutableStateOf(false) }
 
     if (showJsonDialog) {
-        val jsonText = remember(bookmarkSet) {
+        val notCached = stringResource(R.string.event_not_cached)
+        val jsonText = remember(bookmarkSet, notCached) {
             val event = eventRepo.findAddressableEvent(
                 io.github.letdown2491.satori.nostr.Nip51.KIND_BOOKMARK_SET, bookmarkSet.pubkey, bookmarkSet.dTag
             )
-            event?.toJson() ?: "Event not found in cache"
+            event?.toJson() ?: notCached
         }
         JsonViewDialog(json = jsonText, onDismiss = { showJsonDialog = false })
     }
@@ -550,7 +552,7 @@ private fun CreateListDialog(
                 }
                 if (isPrivate) {
                     Text(
-                        "Items will be encrypted. The list name is always visible.",
+                        stringResource(R.string.lists_private_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp)

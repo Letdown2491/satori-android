@@ -1418,7 +1418,7 @@ private fun UnsupportedKindBadge(kind: Int?, style: TextStyle) {
             .padding(vertical = 6.dp)
     ) {
         Text(
-            text = if (kind != null) "Unsupported event kind: $kind" else "Unsupported event kind",
+            text = if (kind != null) stringResource(R.string.rich_unsupported_kind, kind) else stringResource(R.string.rich_unsupported),
             style = style,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(14.dp)
@@ -1497,7 +1497,7 @@ private fun ArticleCard(
                 Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = title ?: if (kind == io.github.letdown2491.satori.nostr.CustomNip.KIND) "Untitled NIP" else "Untitled article",
+                            text = title ?: if (kind == io.github.letdown2491.satori.nostr.CustomNip.KIND) stringResource(R.string.untitled_nip) else stringResource(R.string.untitled_article),
                             style = MaterialTheme.typography.articleTitle,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
@@ -1662,7 +1662,7 @@ private fun LiveStreamCardContent(
                             }
                         }
                         Text(
-                            text = title ?: "Live stream",
+                            text = title ?: stringResource(R.string.live_stream),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
@@ -2003,8 +2003,9 @@ private fun InlineAudioPlayer(
 
     val profile = rememberProfile(eventRepo, authorPubkey)
 
+    val audioLabel = stringResource(R.string.audio)
     val title = profile?.displayString
-        ?: url.substringAfterLast('/').substringBeforeLast('.').ifBlank { "Audio" }
+        ?: url.substringAfterLast('/').substringBeforeLast('.').ifBlank { audioLabel }
 
     fun buildTrack() = AudioTrack(
         url = url,
@@ -2070,7 +2071,7 @@ private fun InlineAudioPlayer(
             ) {
                 Icon(
                     imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    contentDescription = if (isPlaying) "Pause" else "Play",
+                    contentDescription = stringResource(if (isPlaying) R.string.cd_pause else R.string.cd_play),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -2149,7 +2150,7 @@ private fun ImageWithContextMenu(meta: MediaMeta, onFullScreen: () -> Unit) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Tap to load",
+                    stringResource(R.string.tap_to_load),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (blurPainter != null) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2164,7 +2165,7 @@ private fun ImageWithContextMenu(meta: MediaMeta, onFullScreen: () -> Unit) {
     Box {
         LoadingAsyncImage(
             model = url,
-            contentDescription = meta.alt ?: "Image",
+            contentDescription = meta.alt ?: stringResource(R.string.cd_image),
             contentScale = ContentScale.FillWidth,
             blurPainter = blurPainter,
             onClick = onFullScreen,
@@ -2244,7 +2245,7 @@ internal fun InlineVideoPlayerWithFullscreen(meta: MediaMeta, onFullScreen: (pos
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Tap to load",
+                    stringResource(R.string.tap_to_load),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (blurPainter != null) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2285,7 +2286,7 @@ internal fun InlineVideoPlayerWithFullscreen(meta: MediaMeta, onFullScreen: (pos
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Playing in mini player",
+                    stringResource(R.string.playing_in_mini_player),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (blurPainter != null) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2505,7 +2506,7 @@ internal fun InlineVideoPlayerWithFullscreen(meta: MediaMeta, onFullScreen: (pos
                     Icon(
                         imageVector = if (isMuted) Icons.AutoMirrored.Filled.VolumeOff
                             else Icons.AutoMirrored.Filled.VolumeUp,
-                        contentDescription = if (isMuted) "Unmute" else "Mute"
+                        contentDescription = stringResource(if (isMuted) R.string.cd_unmute else R.string.cd_mute)
                     )
                 }
                 Spacer(Modifier.width(4.dp))
@@ -2613,7 +2614,7 @@ private fun InlineVideoPlayer(url: String, modifier: Modifier = Modifier) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Tap to load",
+                    stringResource(R.string.tap_to_load),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2645,7 +2646,7 @@ private fun InlineVideoPlayer(url: String, modifier: Modifier = Modifier) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Playing in mini player",
+                    stringResource(R.string.playing_in_mini_player),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2833,7 +2834,7 @@ private fun InlineVideoPlayer(url: String, modifier: Modifier = Modifier) {
                 Icon(
                     imageVector = if (isMuted) Icons.AutoMirrored.Filled.VolumeOff
                         else Icons.AutoMirrored.Filled.VolumeUp,
-                    contentDescription = if (isMuted) "Unmute" else "Mute"
+                    contentDescription = stringResource(if (isMuted) R.string.cd_unmute else R.string.cd_mute)
                 )
             }
         }

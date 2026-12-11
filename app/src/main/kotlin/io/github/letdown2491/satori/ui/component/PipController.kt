@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import android.view.TextureView
@@ -48,6 +49,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import io.github.letdown2491.satori.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.math.roundToInt
@@ -214,7 +216,7 @@ fun FloatingVideoPlayer(
                             .size(28.dp),
                         colors = buttonColors
                     ) {
-                        Icon(Icons.Filled.Close, "Close", Modifier.size(16.dp))
+                        Icon(Icons.Filled.Close, stringResource(R.string.cd_close), Modifier.size(16.dp))
                     }
 
                     IconButton(
@@ -232,7 +234,7 @@ fun FloatingVideoPlayer(
                             .size(28.dp),
                         colors = buttonColors
                     ) {
-                        Icon(Icons.Filled.Fullscreen, "Expand", Modifier.size(16.dp))
+                        Icon(Icons.Filled.Fullscreen, stringResource(R.string.cd_expand), Modifier.size(16.dp))
                     }
 
                     IconButton(
@@ -251,7 +253,7 @@ fun FloatingVideoPlayer(
                     ) {
                         Icon(
                             if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                            contentDescription = if (isPlaying) "Pause" else "Play",
+                            contentDescription = stringResource(if (isPlaying) R.string.cd_pause else R.string.cd_play),
                             Modifier.size(22.dp)
                         )
                     }

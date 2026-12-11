@@ -154,7 +154,7 @@ fun SatoriDrawerContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = profile?.displayString ?: "Anonymous",
+                    text = profile?.displayString ?: stringResource(R.string.zap_anonymous),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f, fill = false)
@@ -240,7 +240,7 @@ fun SatoriDrawerContent(
                                 onUpdateStatus(statusText.trim())
                                 showStatusDialog = false
                             }) {
-                                Text(if (statusText.isBlank()) "Clear" else "Update")
+                                Text(stringResource(if (statusText.isBlank()) R.string.btn_clear else R.string.btn_update))
                             }
                         },
                         dismissButton = {

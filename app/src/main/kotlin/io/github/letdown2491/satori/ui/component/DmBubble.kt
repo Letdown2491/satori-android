@@ -810,7 +810,7 @@ private fun EncryptedMediaContent(
         val autoLoad = LocalMediaSettings.current.autoLoadMedia
         var requested by remember(messageId) { mutableStateOf(bitmap != null || autoLoad) }
         var loading by remember(messageId) { mutableStateOf(bitmap == null && requested) }
-        var error by remember(messageId) { mutableStateOf<String?>(null) }
+        var failed by remember(messageId) { mutableStateOf(false) }
 
         LaunchedEffect(messageId, requested) {
             if (bitmap != null || !requested) return@LaunchedEffect
@@ -828,10 +828,10 @@ private fun EncryptedMediaContent(
                     decryptedBitmapCache.put(messageId, bmp)
                     bitmap = bmp
                 } else {
-                    error = "Could not decode image"
+                    failed = true
                 }
             } catch (e: Exception) {
-                error = e.message ?: "Decryption failed"
+                failed = true
             } finally {
                 loading = false
             }
@@ -848,7 +848,7 @@ private fun EncryptedMediaContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "Tap to load",
+                        stringResource(R.string.tap_to_load),
                         style = MaterialTheme.typography.labelSmall,
                         color = tintColor.copy(alpha = 0.6f)
                     )
@@ -863,15 +863,15 @@ private fun EncryptedMediaContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "Decrypting...",
+                        stringResource(R.string.dm_decrypting),
                         style = MaterialTheme.typography.labelSmall,
                         color = tintColor.copy(alpha = 0.6f)
                     )
                 }
             }
-            error != null -> {
+            failed -> {
                 Text(
-                    "Failed to load media",
+                    stringResource(R.string.media_load_failed),
                     style = MaterialTheme.typography.bodySmall,
                     color = tintColor.copy(alpha = 0.6f)
                 )

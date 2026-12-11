@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -65,6 +66,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -483,8 +485,9 @@ fun DmConversationScreen(
                         // Reply preview inside the composer surface
                         val replyMsg = replyingTo
                         if (replyMsg != null) {
-                            val senderName = remember(replyMsg.senderPubkey) {
-                                if (replyMsg.senderPubkey == userPubkey) "You"
+                            val youLabel = stringResource(R.string.dm_you)
+                            val senderName = remember(replyMsg.senderPubkey, youLabel) {
+                                if (replyMsg.senderPubkey == userPubkey) youLabel
                                 else eventRepo?.getProfileData(replyMsg.senderPubkey)?.displayString
                                     ?: replyMsg.senderPubkey.take(8) + "…"
                             }
@@ -661,16 +664,17 @@ private fun DateHeader(label: String) {
     }
 }
 
-private val dateHeaderFormat = SimpleDateFormat("EEEE, MMMM d", Locale.US)
-private val dateHeaderYearFormat = SimpleDateFormat("EEEE, MMMM d, yyyy", Locale.US)
-
 private fun dayKey(epoch: Long): String {
     val cal = Calendar.getInstance()
     cal.timeInMillis = epoch * 1000
     return "${cal.get(Calendar.YEAR)}-${cal.get(Calendar.DAY_OF_YEAR)}"
 }
 
+@Composable
 private fun formatDateHeader(epoch: Long): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val todayLabel = stringResource(R.string.date_today)
+    val yesterdayLabel = stringResource(R.string.date_yesterday)
     val msgDate = Date(epoch * 1000)
     val now = Calendar.getInstance()
     val msg = Calendar.getInstance().apply { time = msgDate }
@@ -680,10 +684,10 @@ private fun formatDateHeader(epoch: Long): String {
 
     return when {
         msg.get(Calendar.YEAR) == today.get(Calendar.YEAR) &&
-                msg.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR) -> "Today"
+                msg.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR) -> todayLabel
         msg.get(Calendar.YEAR) == yesterday.get(Calendar.YEAR) &&
-                msg.get(Calendar.DAY_OF_YEAR) == yesterday.get(Calendar.DAY_OF_YEAR) -> "Yesterday"
-        msg.get(Calendar.YEAR) != now.get(Calendar.YEAR) -> dateHeaderYearFormat.format(msgDate)
-        else -> dateHeaderFormat.format(msgDate)
+                msg.get(Calendar.DAY_OF_YEAR) == yesterday.get(Calendar.DAY_OF_YEAR) -> yesterdayLabel
+        msg.get(Calendar.YEAR) != now.get(Calendar.YEAR) -> SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEMMMMdyyyy"), locale).format(msgDate)
+        else -> SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEMMMMd"), locale).format(msgDate)
     }
 }

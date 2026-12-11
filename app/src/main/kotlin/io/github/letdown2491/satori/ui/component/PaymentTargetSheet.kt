@@ -146,7 +146,7 @@ fun PaymentTargetSheet(target: NipA3.PaymentTarget, onDismiss: () -> Unit) {
                     } catch (_: ActivityNotFoundException) {
                         Toast.makeText(
                             context,
-                            "No wallet app found for ${NipA3.displayName(target.type)}",
+                            context.getString(R.string.pt_no_wallet_app, NipA3.displayName(target.type)),
                             Toast.LENGTH_SHORT
                         ).show()
                     }

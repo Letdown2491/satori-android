@@ -131,7 +131,7 @@ fun ListScreen(
             TopAppBar(
                 title = {
                     Text(
-                        followSet?.name ?: "List",
+                        followSet?.name ?: stringResource(R.string.tab_list),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

@@ -118,7 +118,7 @@ fun PaymentTargetsScreen(
                     authorityInput = scan.authority
                     scanning = false
                 },
-                promptText = "Scan a payment address QR code",
+                promptText = stringResource(R.string.pt_scan_prompt),
                 modifier = Modifier
                     .padding(padding)
                     .fillMaxSize()
@@ -136,7 +136,7 @@ fun PaymentTargetsScreen(
             Spacer(Modifier.height(8.dp))
 
             Text(
-                "Publish addresses for other cryptocurrencies and payment apps so people can pay you beyond Lightning zaps.",
+                stringResource(R.string.pt_intro),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -155,7 +155,7 @@ fun PaymentTargetsScreen(
 
             if (targets.isEmpty() && !isLoading) {
                 Text(
-                    "No payment targets yet. Add one below.",
+                    stringResource(R.string.pt_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -211,7 +211,7 @@ fun PaymentTargetsScreen(
             Spacer(Modifier.height(24.dp))
 
             Text(
-                "Add target",
+                stringResource(R.string.pt_add_target),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -239,7 +239,7 @@ fun PaymentTargetsScreen(
                         }
                     },
                     readOnly = !customType,
-                    label = { Text(if (customType) "Custom type" else "Network type") },
+                    label = { Text(stringResource(if (customType) R.string.pt_custom_type_label else R.string.pt_network_type)) },
                     placeholder = { Text(if (customType) "iban" else "bitcoin") },
                     singleLine = true,
                     isError = typeAlreadyUsed,
@@ -291,7 +291,7 @@ fun PaymentTargetsScreen(
                                     if (used) {
                                         Spacer(Modifier.width(8.dp))
                                         Text(
-                                            "already added",
+                                            stringResource(R.string.pt_already_added_short),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -317,7 +317,7 @@ fun PaymentTargetsScreen(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "Custom\u2026",
+                                stringResource(R.string.pt_custom_ellipsis),
                                 color = SatoriThemeColors.linkColor
                             )
                         },
@@ -385,7 +385,7 @@ fun PaymentTargetsScreen(
                         publishing = false
                         Toast.makeText(
                             context,
-                            if (ok) "Payment targets published" else "Not published, because no relay confirmed it.",
+                            context.getString(if (ok) R.string.pt_published else R.string.pt_not_published),
                             Toast.LENGTH_SHORT
                         ).show()
                     }

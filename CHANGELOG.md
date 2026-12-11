@@ -8,6 +8,7 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 - Articles and profiles now show the "Back to top" button that threads have, while you scroll up. Tap it to jump to the top. Its label is translated, and now reads "Back to top".
 
 ### Fixed
+- Satori now shows its text in your language across the whole app. Error messages, upload progress, empty screens, button labels, screen reader descriptions, the zap receipt details, emoji categories and dates in direct messages were still in English. The translations are machine-made and haven't been checked by native speakers yet, so corrections are welcome.
 - An edited article no longer shows twice in your feeds, relay feeds or on a profile. Satori shows the newest version in the place the first one held, so an edit never moves what you're reading.
 
 ## [1.6.1] - 2026-12-10

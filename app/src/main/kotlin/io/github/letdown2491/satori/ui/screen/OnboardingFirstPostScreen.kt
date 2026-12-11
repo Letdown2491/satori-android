@@ -180,7 +180,7 @@ fun OnboardingFirstPostScreen(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        if (publishing) "Publishing..." else "Post introduction",
+                        stringResource(if (publishing) R.string.onboarding_publishing else R.string.first_post_publish),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }

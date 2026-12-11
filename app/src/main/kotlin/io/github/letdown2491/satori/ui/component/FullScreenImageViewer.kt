@@ -76,7 +76,7 @@ fun FullScreenImageViewer(
         ) {
             ZoomableAsyncImage(
                 model = imageUrl,
-                contentDescription = alt ?: "Full screen image",
+                contentDescription = alt ?: stringResource(R.string.cd_full_screen_image),
                 onSwipeDownDismiss = onDismiss,
                 onDismissDrag = { dismissDragY = it },
                 onTap = { chromeVisible = !chromeVisible }

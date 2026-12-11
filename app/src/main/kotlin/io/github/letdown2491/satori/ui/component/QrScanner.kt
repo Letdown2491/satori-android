@@ -108,7 +108,7 @@ fun QrScanner(
                     )
                     Spacer(Modifier.height(16.dp))
                     Text(
-                        "Camera permission required",
+                        stringResource(R.string.qr_camera_permission),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

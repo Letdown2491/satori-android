@@ -151,7 +151,7 @@ fun LiveStreamScreen(
         TopAppBar(
             title = {
                 Text(
-                    text = activity?.title ?: "Live stream",
+                    text = activity?.title ?: stringResource(R.string.live_stream),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -453,9 +453,9 @@ private fun StreamInfoBar(
                         Spacer(Modifier.width(4.dp))
                         Text(
                             text = when {
-                                isZapAnimating -> "Sent!"
-                                isZapInProgress -> "Zapping..."
-                                else -> "Zap"
+                                isZapAnimating -> stringResource(R.string.zap_sent_short)
+                                isZapInProgress -> stringResource(R.string.zap_zapping)
+                                else -> stringResource(R.string.cd_zap)
                             },
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,

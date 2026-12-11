@@ -127,25 +127,25 @@ fun FullScreenVideoPlayer(
         }
 
         if (onMinimizeToPip != null) {
-            buttonBar.addView(makeButton(R.drawable.ic_pip, "Mini player") {
+            buttonBar.addView(makeButton(R.drawable.ic_pip, activity.getString(R.string.media_mini_player)) {
                 minimizeToPip()
                 dialog.dismiss()
             })
         }
 
-        buttonBar.addView(makeButton(R.drawable.ic_download, "Download") {
+        buttonBar.addView(makeButton(R.drawable.ic_download, activity.getString(R.string.media_download)) {
             CoroutineScope(Dispatchers.Main).launch {
                 MediaDownloader.downloadMedia(activity, videoUrl)
             }
         })
 
-        buttonBar.addView(makeButton(android.R.drawable.ic_menu_share, "Copy URL") {
+        buttonBar.addView(makeButton(android.R.drawable.ic_menu_share, activity.getString(R.string.media_copy_url)) {
             val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText("URL", videoUrl))
             Toast.makeText(activity, activity.getString(R.string.toast_url_copied), Toast.LENGTH_SHORT).show()
         })
 
-        buttonBar.addView(makeButton(android.R.drawable.ic_menu_close_clear_cancel, "Close") {
+        buttonBar.addView(makeButton(android.R.drawable.ic_menu_close_clear_cancel, activity.getString(R.string.cd_close)) {
             if (onMinimizeToPip != null) {
                 minimizeToPip()
             }

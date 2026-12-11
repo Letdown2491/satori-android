@@ -134,7 +134,7 @@ fun ArticleScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = title ?: if (article?.kind == CustomNip.KIND) "NIP" else "Article",
+                        text = title ?: if (article?.kind == CustomNip.KIND) "NIP" else stringResource(R.string.article),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -188,7 +188,7 @@ fun ArticleScreen(
                             }
 
                             Text(
-                                text = title ?: "Untitled",
+                                text = title ?: stringResource(R.string.untitled),
                                 style = MaterialTheme.typography.articleTitle.copy(fontSize = MaterialTheme.typography.headlineMedium.fontSize),
                                 color = MaterialTheme.colorScheme.onSurface
                             )

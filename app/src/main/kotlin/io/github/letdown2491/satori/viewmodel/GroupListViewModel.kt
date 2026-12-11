@@ -385,7 +385,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
             s.signEvent(kind = Nip29.KIND_JOIN_REQUEST, content = "", tags = tags)
         } catch (e: Exception) {
             _joinErrors.tryEmit(JoinError(normalizedUrl, groupId,
-                e.message?.let { uiText(R.string.group_err_sign_join, it) } ?: uiText(R.string.group_err_sign_join, "")))
+                uiText(R.string.group_err_sign_join, uiTextOr(e.message, R.string.error_unknown))))
             return
         }
 
@@ -497,7 +497,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
             signer.signEvent(kind = kind, content = content, tags = tags)
         } catch (e: Exception) {
             _adminErrors.tryEmit(AdminError(relayUrl, label,
-                e.message?.let { uiText(R.string.group_err_sign, it) } ?: uiText(R.string.group_err_sign, "")))
+                uiText(R.string.group_err_sign, uiTextOr(e.message, R.string.error_unknown))))
             return null
         }
 

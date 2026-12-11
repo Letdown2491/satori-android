@@ -67,7 +67,7 @@ fun LightningQrDialog(lud16: String, onDismiss: () -> Unit) {
                     horizontalArrangement = Arrangement.End
                 ) {
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, "Close")
+                        Icon(Icons.Default.Close, stringResource(R.string.cd_close))
                     }
                 }
 

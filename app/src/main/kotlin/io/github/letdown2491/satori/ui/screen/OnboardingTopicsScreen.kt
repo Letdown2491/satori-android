@@ -38,6 +38,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -197,9 +198,9 @@ fun OnboardingTopicsScreen(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 val label = if (selectedTopics.isEmpty()) {
-                    "Continue without topics"
+                    stringResource(R.string.topics_continue_without)
                 } else {
-                    "Follow ${selectedTopics.size} topic${if (selectedTopics.size == 1) "" else "s"}"
+                    pluralStringResource(R.plurals.topics_follow_n, selectedTopics.size, selectedTopics.size)
                 }
                 Text(label, style = MaterialTheme.typography.labelLarge)
             }

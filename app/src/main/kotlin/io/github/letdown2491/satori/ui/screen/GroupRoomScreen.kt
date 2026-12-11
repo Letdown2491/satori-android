@@ -475,7 +475,7 @@ fun GroupRoomScreen(
                                 Box(contentAlignment = Alignment.CenterStart) {
                                     if (searchQuery.isEmpty()) {
                                         Text(
-                                            "Search messages…",
+                                            stringResource(R.string.group_search_placeholder),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

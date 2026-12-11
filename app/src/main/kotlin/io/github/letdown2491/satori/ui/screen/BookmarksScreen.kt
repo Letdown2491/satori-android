@@ -73,7 +73,7 @@ fun BookmarksScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "No bookmarked notes",
+                    stringResource(R.string.bookmarks_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -83,7 +83,7 @@ fun BookmarksScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "Notes not loaded yet",
+                    stringResource(R.string.notes_not_loaded),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

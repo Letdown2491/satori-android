@@ -99,7 +99,7 @@ fun BlossomServersScreen(
                 )
                 Spacer(Modifier.width(8.dp))
                 IconButton(onClick = { viewModel.addServer() }) {
-                    Icon(Icons.Default.Add, "Add server")
+                    Icon(Icons.Default.Add, stringResource(R.string.blossom_add_server))
                 }
             }
 

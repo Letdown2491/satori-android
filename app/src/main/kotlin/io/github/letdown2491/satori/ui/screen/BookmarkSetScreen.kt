@@ -70,14 +70,14 @@ fun BookmarkSetScreen(
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text(bookmarkSet?.name ?: "List") },
+                title = { Text(bookmarkSet?.name ?: stringResource(R.string.tab_list)) },
                 navigationIcon = {
                     BackButton(onClick = onBack)
                 },
                 actions = {
                     if (isOwnList && onDeleteList != null) {
                         IconButton(onClick = { menuExpanded = true }) {
-                            Icon(Icons.Default.MoreVert, "More options")
+                            Icon(Icons.Default.MoreVert, stringResource(R.string.cd_more_options))
                         }
                         DropdownMenu(
                             expanded = menuExpanded,
@@ -109,9 +109,9 @@ fun BookmarkSetScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    if (bookmarkSet == null) "List not found"
-                    else if (bookmarkSet.eventIds.isEmpty()) "No notes in this list"
-                    else "Notes not loaded yet",
+                    if (bookmarkSet == null) stringResource(R.string.list_not_found)
+                    else if (bookmarkSet.eventIds.isEmpty()) stringResource(R.string.list_no_notes)
+                    else stringResource(R.string.notes_not_loaded),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

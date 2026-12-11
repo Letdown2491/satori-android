@@ -3119,7 +3119,7 @@ private fun WalletSettingsContent(
                         Text("1,000", color = tint, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                     }
                     BalanceUnit.SATS -> Text(
-                        "1,000 sats",
+                        stringResource(R.string.amount_sats_format, "%,d".format(1000)),
                         color = tint,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1
@@ -3139,7 +3139,7 @@ private fun WalletSettingsContent(
             )
         ) {
             Text(
-                "IMPORTANT: Satori never holds user funds. You manage your own wallet and are responsible for securing it properly.",
+                stringResource(R.string.wallet_disclaimer),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp)

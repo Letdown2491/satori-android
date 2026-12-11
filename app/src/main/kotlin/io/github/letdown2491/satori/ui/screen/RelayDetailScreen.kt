@@ -178,7 +178,7 @@ fun RelayDetailScreen(
             // -- Console Log --
             if (relayConsoleEntries.isNotEmpty()) {
                 item {
-                    SectionHeader("Recent Log (${relayConsoleEntries.size})")
+                    SectionHeader(stringResource(R.string.relay_recent_log, relayConsoleEntries.size))
                 }
                 items(relayConsoleEntries) { entry ->
                     ConsoleEntryItem(entry)

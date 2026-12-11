@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.annotation.StringRes
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.mutableIntStateOf
@@ -80,14 +81,14 @@ fun EmojiLibrarySheet(
     val gridItems = remember(utfCategories, customEmojiMap, hasCustom) {
         buildList {
             if (hasCustom) {
-                add(GridEntry.Header(0, "Custom"))
+                add(GridEntry.Header(0, R.string.emoji_cat_custom))
                 customEmojiMap.entries.forEachIndexed { idx, (shortcode, url) ->
                     add(GridEntry.CustomEmoji(idx, shortcode, url))
                 }
             }
             utfCategories.forEachIndexed { catIndex, category ->
                 val adjustedIndex = catIndex + tabOffset
-                add(GridEntry.Header(adjustedIndex, category.name))
+                add(GridEntry.Header(adjustedIndex, category.nameRes))
                 category.emojis.forEachIndexed { emojiIndex, emoji ->
                     add(GridEntry.Emoji(adjustedIndex, emojiIndex, emoji))
                 }
@@ -176,7 +177,7 @@ fun EmojiLibrarySheet(
                     when (item) {
                         is GridEntry.Header -> {
                             Text(
-                                text = item.name,
+                                text = stringResource(item.nameRes),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
@@ -343,7 +344,7 @@ fun EmojiLibrarySheet(
 }
 
 private sealed class GridEntry {
-    data class Header(val categoryIndex: Int, val name: String) : GridEntry()
+    data class Header(val categoryIndex: Int, @StringRes val nameRes: Int) : GridEntry()
     data class Emoji(val catIndex: Int, val emojiIndex: Int, val emoji: String) : GridEntry()
     data class CustomEmoji(val idx: Int, val shortcode: String, val url: String) : GridEntry()
 }

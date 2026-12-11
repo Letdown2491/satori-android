@@ -696,7 +696,7 @@ private fun AuthorFilter(
 
     Column(modifier = Modifier.padding(horizontal = 16.dp)) {
         Text(
-            "Author",
+            stringResource(R.string.search_author),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

@@ -1,11 +1,14 @@
 package io.github.letdown2491.satori.ui.component
 
-data class EmojiCategory(val name: String, val icon: String, val emojis: List<String>)
+import androidx.annotation.StringRes
+import io.github.letdown2491.satori.R
+
+data class EmojiCategory(@StringRes val nameRes: Int, val icon: String, val emojis: List<String>)
 
 object EmojiData {
     val categories: List<EmojiCategory> = listOf(
         EmojiCategory(
-            name = "Smileys",
+            nameRes = R.string.emoji_cat_smileys,
             icon = "\uD83D\uDE00",
             emojis = listOf(
                 "\uD83D\uDE00", "\uD83D\uDE03", "\uD83D\uDE04", "\uD83D\uDE01", "\uD83D\uDE06",
@@ -34,7 +37,7 @@ object EmojiData {
             )
         ),
         EmojiCategory(
-            name = "People",
+            nameRes = R.string.emoji_cat_people,
             icon = "\uD83D\uDC4B",
             emojis = listOf(
                 "\uD83D\uDC4B", "\uD83E\uDD1A", "\uD83D\uDD90\uFE0F", "\u270B", "\uD83D\uDD96",
@@ -63,7 +66,7 @@ object EmojiData {
             )
         ),
         EmojiCategory(
-            name = "Animals",
+            nameRes = R.string.emoji_cat_animals,
             icon = "\uD83D\uDC36",
             emojis = listOf(
                 "\uD83D\uDC36", "\uD83D\uDC31", "\uD83D\uDC2D", "\uD83D\uDC39", "\uD83D\uDC30",
@@ -90,7 +93,7 @@ object EmojiData {
             )
         ),
         EmojiCategory(
-            name = "Food",
+            nameRes = R.string.emoji_cat_food,
             icon = "\uD83C\uDF54",
             emojis = listOf(
                 "\uD83C\uDF4E", "\uD83C\uDF4F", "\uD83C\uDF4A", "\uD83C\uDF4B", "\uD83C\uDF4C",
@@ -118,7 +121,7 @@ object EmojiData {
             )
         ),
         EmojiCategory(
-            name = "Activities",
+            nameRes = R.string.emoji_cat_activities,
             icon = "\u26BD",
             emojis = listOf(
                 "\u26BD", "\uD83C\uDFC0", "\uD83C\uDFC8", "\u26BE", "\uD83E\uDD4E",
@@ -137,7 +140,7 @@ object EmojiData {
             )
         ),
         EmojiCategory(
-            name = "Travel",
+            nameRes = R.string.emoji_cat_travel,
             icon = "\u2708\uFE0F",
             emojis = listOf(
                 "\uD83D\uDE97", "\uD83D\uDE95", "\uD83D\uDE99", "\uD83D\uDE8C", "\uD83D\uDE8E",
@@ -163,7 +166,7 @@ object EmojiData {
             )
         ),
         EmojiCategory(
-            name = "Objects",
+            nameRes = R.string.emoji_cat_objects,
             icon = "\uD83D\uDCA1",
             emojis = listOf(
                 "\u231A", "\uD83D\uDCF1", "\uD83D\uDCF2", "\uD83D\uDCBB", "\u2328\uFE0F",
@@ -194,7 +197,7 @@ object EmojiData {
             )
         ),
         EmojiCategory(
-            name = "Symbols",
+            nameRes = R.string.emoji_cat_symbols,
             icon = "\u2764\uFE0F",
             emojis = listOf(
                 "\u2764\uFE0F", "\uD83E\uDDE1", "\uD83D\uDC9B", "\uD83D\uDC9A", "\uD83D\uDC99",

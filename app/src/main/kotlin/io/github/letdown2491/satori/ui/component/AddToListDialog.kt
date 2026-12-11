@@ -57,7 +57,7 @@ fun AddNoteToListDialog(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "Bookmarks",
+                            stringResource(R.string.drawer_bookmarks),
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.weight(1f)
                         )

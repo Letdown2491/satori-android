@@ -446,7 +446,7 @@ fun UserProfileScreen(
             TopAppBar(
                 title = {
                     Text(
-                        profile?.displayString ?: "Profile",
+                        profile?.displayString ?: stringResource(R.string.drawer_profile),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -1227,7 +1227,7 @@ private fun ProfileHeader(
                     ) {
                         Icon(
                             imageVector = if (isFollowing) Icons.Default.PersonRemove else Icons.Default.PersonAdd,
-                            contentDescription = if (isFollowing) "Unfollow" else "Follow",
+                            contentDescription = stringResource(if (isFollowing) R.string.btn_unfollow else R.string.btn_follow),
                             tint = if (isFollowing) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.padding(13.dp)
                         )
@@ -1242,7 +1242,7 @@ private fun ProfileHeader(
                         ) {
                             Icon(
                                 imageVector = if (isBlocked) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
-                                contentDescription = if (isBlocked) "Unmute" else "Mute",
+                                contentDescription = stringResource(if (isBlocked) R.string.cd_unmute else R.string.cd_mute),
                                 tint = if (isBlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(13.dp)
                             )
@@ -1309,7 +1309,7 @@ private fun ProfileHeader(
                     contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
                 ) {
                     Text(
-                        "Read more",
+                        stringResource(R.string.read_more),
                         style = MaterialTheme.typography.labelMedium,
                         color = SatoriThemeColors.linkColor
                     )
@@ -1331,7 +1331,7 @@ private fun ProfileHeader(
                         contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            "Show less",
+                            stringResource(R.string.translate_show_less),
                             style = MaterialTheme.typography.labelMedium,
                             color = SatoriThemeColors.linkColor
                         )
@@ -1711,7 +1711,7 @@ private fun AddToListDialog(
             Column {
                 if (ownLists.isEmpty()) {
                     Text(
-                        "No lists yet. Create one below.",
+                        stringResource(R.string.lists_empty_create),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
@@ -1796,7 +1796,7 @@ private fun AddToListDialog(
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        "Private",
+                        stringResource(R.string.btn_private),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1994,7 +1994,7 @@ private fun ProfileArticleCard(
                         )
                     }
                     Text(
-                        text = title ?: "Untitled article",
+                        text = title ?: stringResource(R.string.untitled_article),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 2,

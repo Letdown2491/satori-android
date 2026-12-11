@@ -507,7 +507,7 @@ private fun EmojiSetCard(
                 IconButton(onClick = { expanded = !expanded }) {
                     Icon(
                         if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = if (expanded) "Collapse" else "Expand"
+                        contentDescription = stringResource(if (expanded) R.string.cd_collapse else R.string.cd_expand)
                     )
                 }
                 IconButton(onClick = onEdit) {

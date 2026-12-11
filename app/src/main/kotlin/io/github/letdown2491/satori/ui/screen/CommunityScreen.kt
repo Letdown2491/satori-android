@@ -70,7 +70,7 @@ fun CommunityScreen(
                         LiveIndicator()
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            "Posting now",
+                            stringResource(R.string.community_posting_now),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -99,7 +99,7 @@ fun CommunityScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "No active profiles found right now",
+                            stringResource(R.string.community_empty),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

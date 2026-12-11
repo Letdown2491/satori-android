@@ -167,8 +167,8 @@ fun RelayHealthScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            if (state.filter != HealthFilter.ALL) "No relays match this filter"
-                            else "No relay data yet",
+                            if (state.filter != HealthFilter.ALL) stringResource(R.string.health_no_match)
+                            else stringResource(R.string.health_no_data),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -292,7 +292,7 @@ private fun RelayHealthItem(
                             }
                         ) {
                             Text(
-                                text = if (relay.relayType == RelayType.DM) "DM" else "Ephemeral",
+                                text = if (relay.relayType == RelayType.DM) "DM" else stringResource(R.string.health_ephemeral),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -307,7 +307,7 @@ private fun RelayHealthItem(
                         ) {
                             Column(modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) {
                                 Text(
-                                    "Bad relay. Tap to clear.",
+                                    stringResource(R.string.relay_bad_tap_clear),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.error
                                 )
@@ -334,7 +334,7 @@ private fun RelayHealthItem(
                     ) {
                         Column(modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) {
                             Text(
-                                "Cooldown ${relay.cooldownRemaining}s",
+                                stringResource(R.string.health_cooldown, relay.cooldownRemaining),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -434,8 +434,10 @@ private fun RelayHealthItem(
                     ) {
                         ProfilePicture(url = relay.operatorPicture, size = 18)
                         Text(
-                            text = "Op: ${relay.operatorName
-                                ?: relay.operatorPubkey?.take(12)?.plus("...")}",
+                            text = stringResource(
+                                R.string.health_operator,
+                                relay.operatorName ?: relay.operatorPubkey?.take(12)?.plus("…").orEmpty()
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

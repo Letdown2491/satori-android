@@ -117,7 +117,7 @@ fun FullScreenMediaPager(
                 when (item) {
                     is MediaPagerItem.Image -> ZoomableAsyncImage(
                         model = item.url,
-                        contentDescription = item.alt ?: "Image ${page + 1} of ${items.size}",
+                        contentDescription = item.alt ?: stringResource(R.string.cd_image_n_of, page + 1, items.size),
                         onSwipeDownDismiss = onDismiss,
                         onDismissDrag = { y ->
                             if (page == pagerState.currentPage) dismissDragY = y

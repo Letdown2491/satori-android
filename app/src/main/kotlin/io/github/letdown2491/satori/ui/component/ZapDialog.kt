@@ -442,7 +442,7 @@ fun ZapDialog(
                     )
                 }
                 Text(
-                    "sats",
+                    stringResource(R.string.zap_sats),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.titleSmall
                 )
@@ -653,7 +653,7 @@ fun ZapDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    "%,d sats".format(instantSats),
+                                    stringResource(R.string.amount_sats_format, "%,d".format(instantSats)),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = SatoriThemeColors.zapTextColor
@@ -674,7 +674,7 @@ fun ZapDialog(
                                 }
                             }
                             Text(
-                                "configure in Presets",
+                                stringResource(R.string.zap_configure_presets),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -719,7 +719,7 @@ fun ZapDialog(
             ) {
                 if (overHardCap) {
                     Text(
-                        "Max ${"%,d".format(ZAP_HARD_CAP_SATS)} sats per zap",
+                        stringResource(R.string.zap_max_per_zap, "%,d".format(ZAP_HARD_CAP_SATS)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.fillMaxWidth(),
@@ -755,7 +755,7 @@ fun ZapDialog(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "Zap ${"%,d".format(effectiveAmount)} sats",
+                        stringResource(R.string.zap_amount_button, "%,d".format(effectiveAmount)),
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp
                     )
@@ -1153,7 +1153,7 @@ private fun EditPresetsSheet(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            "Long-press the bolt to send the selected preset instantly",
+                            stringResource(R.string.zap_instant_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

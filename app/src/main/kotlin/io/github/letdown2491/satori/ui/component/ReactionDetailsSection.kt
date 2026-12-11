@@ -451,21 +451,21 @@ fun ZapInspectorDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                "Zap Receipt Inspector",
+                stringResource(R.string.zapinfo_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
-                InfoLabel("Amount", "${zapDetail.sats} sats")
-                InfoLabel("Sender", zapDetail.pubkey)
+                InfoLabel(stringResource(R.string.zapinfo_amount), stringResource(R.string.zapinfo_amount_value, zapDetail.sats))
+                InfoLabel(stringResource(R.string.zapinfo_sender), zapDetail.pubkey)
 
                 if (zapDetail.message.isNotBlank()) {
-                    InfoLabel("Message", zapDetail.message)
+                    InfoLabel(stringResource(R.string.zapinfo_message), zapDetail.message)
                 }
 
-                InfoLabel("Private", if (zapDetail.isPrivate) "Yes" else "No")
+                InfoLabel(stringResource(R.string.zapinfo_private), stringResource(if (zapDetail.isPrivate) R.string.yes else R.string.no))
 
                 Spacer(Modifier.height(8.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
@@ -473,18 +473,18 @@ fun ZapInspectorDialog(
 
                 if (receiptEvent != null) {
                     Text(
-                        "Receipt (kind 9735)",
+                        stringResource(R.string.zapinfo_receipt),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(Modifier.height(4.dp))
-                    InfoLabel("Event ID", receiptEvent.id)
-                    InfoLabel("Created", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
+                    InfoLabel(stringResource(R.string.zapinfo_event_id), receiptEvent.id)
+                    InfoLabel(stringResource(R.string.zapinfo_created), java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
                         .format(java.util.Date(receiptEvent.created_at * 1000)))
                 } else {
                     Text(
-                        "Receipt event not cached",
+                        stringResource(R.string.zapinfo_not_cached),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -495,7 +495,7 @@ fun ZapInspectorDialog(
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    "Found on relays (${relayUrls.size})",
+                    stringResource(R.string.zapinfo_found_on, relayUrls.size),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -503,7 +503,7 @@ fun ZapInspectorDialog(
                 Spacer(Modifier.height(4.dp))
                 if (relayUrls.isEmpty()) {
                     Text(
-                        "No relay provenance tracked",
+                        stringResource(R.string.zapinfo_no_provenance),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -518,7 +518,7 @@ fun ZapInspectorDialog(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Zap request relays tag (${zapRequestRelays.size})",
+                        stringResource(R.string.zapinfo_request_relays, zapRequestRelays.size),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface

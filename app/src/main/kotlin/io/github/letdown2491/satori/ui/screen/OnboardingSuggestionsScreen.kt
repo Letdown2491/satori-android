@@ -191,7 +191,7 @@ private fun CreatorCards(
     onTogglePubkey: (String) -> Unit
 ) {
     val creatorDescriptions = mapOf(
-        "3bf0c63fcb93463407af97a5e5ee64fa883d107ef9e558472c4eb9aaaefa459d" to "Creator of Nostr"
+        "3bf0c63fcb93463407af97a5e5ee64fa883d107ef9e558472c4eb9aaaefa459d" to stringResource(R.string.sugg_creator_of_nostr)
     )
 
     Row(
@@ -282,7 +282,7 @@ private fun ActiveNowSection(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
             ) {
                 Text(
-                    if (allSelected) "Unfollow All" else "Follow All",
+                    stringResource(if (allSelected) R.string.btn_unfollow_all else R.string.btn_follow_all_caps),
                     style = MaterialTheme.typography.labelMedium
                 )
             }

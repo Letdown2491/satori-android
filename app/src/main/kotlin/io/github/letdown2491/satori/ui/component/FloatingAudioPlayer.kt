@@ -122,7 +122,7 @@ private fun FloatingAudioPlayerContent(state: AudioPlaybackState) {
                 Spacer(Modifier.width(10.dp))
 
                 Text(
-                    text = state.track.title ?: "Audio",
+                    text = state.track.title ?: stringResource(R.string.audio),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
@@ -148,7 +148,7 @@ private fun FloatingAudioPlayerContent(state: AudioPlaybackState) {
                 ) {
                     Icon(
                         if (state.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        contentDescription = if (state.isPlaying) "Pause" else "Play",
+                        contentDescription = stringResource(if (state.isPlaying) R.string.cd_pause else R.string.cd_play),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(32.dp)
                     )

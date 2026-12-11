@@ -511,7 +511,7 @@ fun ComposeScreen(
                                     Icon(
                                         imageVector = if (replyExpanded) Icons.Filled.KeyboardArrowUp
                                             else Icons.Filled.KeyboardArrowDown,
-                                        contentDescription = if (replyExpanded) "Collapse" else "Expand",
+                                        contentDescription = stringResource(if (replyExpanded) R.string.cd_collapse else R.string.cd_expand),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -889,7 +889,7 @@ fun ComposeScreen(
                                     .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                                 horizontalArrangement = Arrangement.Center
                             ) {
-                                listOf(false to "Standard" , true to "Zap").forEach { (isZap, label) ->
+                                listOf(false to stringResource(R.string.compose_poll_standard), true to stringResource(R.string.cd_zap)).forEach { (isZap, label) ->
                                     val selected = isZapPoll == isZap
                                     Surface(
                                         shape = RoundedCornerShape(50),
@@ -1036,7 +1036,7 @@ fun ComposeScreen(
                                     Spacer(Modifier.width(8.dp))
                                     Column {
                                         Text(
-                                            text = userProfile?.displayString ?: "You",
+                                            text = userProfile?.displayString ?: stringResource(R.string.dm_you),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             maxLines = 1
@@ -1086,8 +1086,8 @@ fun ComposeScreen(
                                             }
                                         }
                                         Text(
-                                            text = if (pollType == Nip88.PollType.SINGLECHOICE) "Single choice poll"
-                                                   else "Multiple choice poll",
+                                            text = if (pollType == Nip88.PollType.SINGLECHOICE) stringResource(R.string.compose_poll_single)
+                                                   else stringResource(R.string.compose_poll_multiple),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(top = 4.dp)

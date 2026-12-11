@@ -505,8 +505,9 @@ fun FeedScreen(
         val (pollEvent, optionIndex) = zapPollTarget!!
         val minSats = remember(pollEvent.id) { Nip69.parseValueMinimum(pollEvent) }
         val maxSats = remember(pollEvent.id) { Nip69.parseValueMaximum(pollEvent) }
-        val optionLabel = remember(pollEvent.id, optionIndex) {
-            Nip69.parseZapPollOptions(pollEvent).firstOrNull { it.index == optionIndex }?.label ?: "Option $optionIndex"
+        val optionFallback = stringResource(R.string.poll_option_n, optionIndex)
+        val optionLabel = remember(pollEvent.id, optionIndex, optionFallback) {
+            Nip69.parseZapPollOptions(pollEvent).firstOrNull { it.index == optionIndex }?.label ?: optionFallback
         }
         ZapDialog(
             isWalletConnected = isWalletConnected,
@@ -871,7 +872,7 @@ fun FeedScreen(
                                     DropdownMenuItem(
                                         text = {
                                             Text(
-                                                "No relays connected",
+                                                stringResource(R.string.pow_no_relays),
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         },
@@ -942,7 +943,7 @@ fun FeedScreen(
                         when {
                             feedType == FeedType.FOLLOWS && viewModel.contactRepo.getFollowList().isEmpty() -> {
                                 Text(
-                                    "Follow some people to see their posts here",
+                                    stringResource(R.string.feed_follow_some),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -951,7 +952,7 @@ fun FeedScreen(
                                 // but handle it as a fallback
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(
-                                        "Compute your social graph to see posts from friends-of-friends",
+                                        stringResource(R.string.feed_compute_graph),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         textAlign = TextAlign.Center
                                     )
@@ -963,13 +964,13 @@ fun FeedScreen(
                             }
                             feedType == FeedType.LIST && selectedList == null -> {
                                 Text(
-                                    "Select a list to see posts",
+                                    stringResource(R.string.feed_select_list),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             feedType == FeedType.LIST && selectedList != null && selectedList!!.members.isEmpty() -> {
                                 Text(
-                                    "This list is empty",
+                                    stringResource(R.string.feed_list_empty),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -993,7 +994,7 @@ fun FeedScreen(
                             }
                             else -> {
                                 Text(
-                                    "No posts yet",
+                                    stringResource(R.string.profile_no_notes),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -1494,7 +1495,7 @@ private fun FeedArticleItem(
                     )
                 }
                 Text(
-                    text = title ?: "Untitled article",
+                    text = title ?: stringResource(R.string.untitled_article),
                     style = MaterialTheme.typography.articleTitle,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 3,
@@ -1928,7 +1929,7 @@ private fun ListPickerDialog(
             Column {
                 if (lists.isEmpty()) {
                     Text(
-                        "No lists yet. Create one below.",
+                        stringResource(R.string.lists_empty_create),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
@@ -2056,7 +2057,7 @@ private fun HashtagPickerDialog(
                         CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.size(12.dp))
                         Text(
-                            "Loading interest sets\u2026",
+                            stringResource(R.string.loading_interest_sets),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -2107,7 +2108,7 @@ private fun HashtagPickerDialog(
                             ) {
                                 Icon(
                                     if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                    contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                    contentDescription = stringResource(if (isExpanded) R.string.cd_collapse else R.string.cd_expand),
                                     modifier = Modifier.size(20.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -2709,7 +2710,7 @@ private fun RelayFeedEmptyState(
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "Connecting to $domain...",
+                    stringResource(R.string.relayfeed_connecting, domain),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -2721,21 +2722,21 @@ private fun RelayFeedEmptyState(
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "Connected. Waiting for events...",
+                    stringResource(R.string.relayfeed_waiting),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
             is RelayFeedStatus.NoEvents -> {
                 Text(
-                    "No events found on this relay",
+                    stringResource(R.string.relayfeed_no_events),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
             is RelayFeedStatus.TimedOut -> {
                 Text(
-                    "Connection timed out",
+                    stringResource(R.string.wallet_err_timeout),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -2744,7 +2745,7 @@ private fun RelayFeedEmptyState(
             }
             is RelayFeedStatus.RateLimited -> {
                 Text(
-                    "This relay is rate limiting you",
+                    stringResource(R.string.relayfeed_rate_limited),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -2753,7 +2754,7 @@ private fun RelayFeedEmptyState(
             }
             is RelayFeedStatus.BadRelay -> {
                 Text(
-                    "This relay has been marked unreliable",
+                    stringResource(R.string.relayfeed_marked_bad),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -2768,7 +2769,7 @@ private fun RelayFeedEmptyState(
             }
             is RelayFeedStatus.Cooldown -> {
                 Text(
-                    "Relay on cooldown",
+                    stringResource(R.string.relayfeed_cooldown),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -2781,7 +2782,7 @@ private fun RelayFeedEmptyState(
             }
             is RelayFeedStatus.ConnectionFailed -> {
                 Text(
-                    "Connection failed",
+                    stringResource(R.string.relayfeed_failed),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -2796,7 +2797,7 @@ private fun RelayFeedEmptyState(
             }
             is RelayFeedStatus.Disconnected -> {
                 Text(
-                    "Relay disconnected",
+                    stringResource(R.string.relayfeed_disconnected),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium
                 )

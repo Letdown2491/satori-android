@@ -264,7 +264,7 @@ fun DmListScreen(
             text = {
                 Column {
                     Text(
-                        "The relay rejected this action.",
+                        stringResource(R.string.dm_relay_rejected),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.height(8.dp))

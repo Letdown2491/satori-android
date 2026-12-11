@@ -666,7 +666,7 @@ fun InterfaceScreen(
             // not here.
             var zapBoltIcon by remember { mutableStateOf(interfacePrefs.isZapBoltIcon()) }
             Text(
-                "Zaps",
+                stringResource(R.string.title_zaps),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )

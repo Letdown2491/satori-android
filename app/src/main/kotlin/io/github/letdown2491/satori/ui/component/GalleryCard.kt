@@ -500,12 +500,12 @@ fun GalleryCard(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        "Sensitive content",
+                        stringResource(R.string.translate_sensitive_content),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "Tap to reveal",
+                        stringResource(R.string.translate_tap_to_reveal),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -792,7 +792,7 @@ fun FullScreenGalleryViewer(
             ) {
                 AsyncImage(
                     model = entry.url,
-                    contentDescription = entry.alt ?: "Image ${currentPage + 1} of ${imageEntries.size}",
+                    contentDescription = entry.alt ?: stringResource(R.string.cd_image_n_of, currentPage + 1, imageEntries.size),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxSize()
