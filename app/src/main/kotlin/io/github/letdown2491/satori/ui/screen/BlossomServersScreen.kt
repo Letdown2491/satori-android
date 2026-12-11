@@ -153,7 +153,7 @@ fun BlossomServersScreen(
                     if (servers.size > 1) {
                         Icon(
                             Icons.Default.DragHandle,
-                            contentDescription = "Drag to reorder",
+                            contentDescription = stringResource(R.string.cd_drag_reorder),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
                                 .padding(end = 8.dp)
@@ -206,7 +206,7 @@ fun BlossomServersScreen(
                         )
                         if (index == 0) {
                             Text(
-                                text = "Primary",
+                                text = stringResource(R.string.blossom_primary),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = SatoriThemeColors.linkColor
                             )
@@ -216,7 +216,7 @@ fun BlossomServersScreen(
                     IconButton(onClick = { viewModel.removeServer(url) }) {
                         Icon(
                             Icons.Default.Delete,
-                            contentDescription = "Remove",
+                            contentDescription = stringResource(R.string.btn_remove),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }

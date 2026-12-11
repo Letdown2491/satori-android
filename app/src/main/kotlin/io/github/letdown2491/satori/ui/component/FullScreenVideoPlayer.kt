@@ -142,7 +142,7 @@ fun FullScreenVideoPlayer(
         buttonBar.addView(makeButton(android.R.drawable.ic_menu_share, "Copy URL") {
             val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText("URL", videoUrl))
-            Toast.makeText(activity, "URL copied", Toast.LENGTH_SHORT).show()
+            Toast.makeText(activity, activity.getString(R.string.toast_url_copied), Toast.LENGTH_SHORT).show()
         })
 
         buttonBar.addView(makeButton(android.R.drawable.ic_menu_close_clear_cancel, "Close") {

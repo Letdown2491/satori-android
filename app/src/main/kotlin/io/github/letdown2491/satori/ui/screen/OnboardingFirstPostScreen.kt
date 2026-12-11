@@ -94,17 +94,17 @@ fun OnboardingFirstPostScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Say hello to Nostr",
+                    text = stringResource(R.string.first_post_title),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 TextButton(onClick = onSkip, enabled = !publishing) {
-                    Text("Skip", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.btn_skip), style = MaterialTheme.typography.labelLarge)
                 }
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Post a short introduction with the #introductions hashtag. A few words about you and how you found Satori is plenty.",
+                text = stringResource(R.string.first_post_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -114,7 +114,7 @@ fun OnboardingFirstPostScreen(
             OutlinedTextField(
                 value = content,
                 onValueChange = { viewModel.updateContent(it) },
-                placeholder = { Text("Write your introduction…") },
+                placeholder = { Text(stringResource(R.string.first_post_placeholder)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(220.dp),

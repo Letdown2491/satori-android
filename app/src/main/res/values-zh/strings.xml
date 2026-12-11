@@ -995,4 +995,66 @@
     <plurals name="sugg_posting_now">
         <item quantity="other">%d 人正在发帖</item>
     </plurals>
+    <string name="btn_following">已关注</string>
+    <string name="relay_auth_title">中继身份验证</string>
+    <string name="relay_auth_body">中继 %1$s 正在请求身份验证。验证会向中继运营者透露你的身份（公钥），一些中继在提供私信或聊天室前需要这样做。如果你允许一次，我们会为此中继记住这个选择。</string>
+    <string name="btn_allow">允许</string>
+    <string name="btn_deny">拒绝</string>
+    <string name="crash_title">Satori 崩溃了</string>
+    <string name="btn_dismiss">关闭</string>
+    <string name="cd_encrypted_image">加密图片</string>
+    <string name="cd_fullscreen_encrypted_image">全屏加密图片</string>
+    <string name="audio_skip_back">后退 15 秒</string>
+    <string name="audio_skip_forward">前进 15 秒</string>
+    <string name="audio_close_player">关闭播放器</string>
+    <string name="toast_url_copied">已复制网址</string>
+    <string name="nsec_paste_blocked">已阻止粘贴。nsec 是你的私钥，切勿分享。</string>
+    <string name="pt_qr_cd">%1$s 地址二维码</string>
+    <string name="toast_address_copied">已复制地址</string>
+    <string name="pt_open_wallet">在钱包中打开</string>
+    <string name="qr_grant_permission">授予权限</string>
+    <string name="cd_relay_icon">中继图标</string>
+    <string name="article_not_found">未找到文章</string>
+    <string name="article_comments">评论</string>
+    <string name="cd_drag_reorder">拖动以重新排序</string>
+    <string name="blossom_primary">主要</string>
+    <string name="community_title">社区</string>
+    <string name="dm_relays">私信中继</string>
+    <string name="pow_mining">挖矿中…</string>
+    <string name="dm_relay_said">中继返回：%1$s</string>
+    <string name="dm_action_failed">操作失败</string>
+    <string name="dm_step">步骤：%1$s</string>
+    <string name="keys_no_private_key">此设备上未存储私钥。</string>
+    <string name="list_delete_confirm">确定要删除“%1$s”吗？</string>
+    <string name="list_delete_confirm_relays">确定要删除“%1$s”吗？删除请求会发送到中继，但无法保证删除。</string>
+    <string name="cd_private_list">私密列表</string>
+    <string name="first_post_title">向 Nostr 问好</string>
+    <string name="first_post_hint">用 #introductions 话题标签发一段简短的自我介绍。写几句关于你自己以及你如何发现 Satori 就够了。</string>
+    <string name="first_post_placeholder">写下你的自我介绍…</string>
+    <string name="relay_events">%1$s 个事件</string>
+    <string name="relay_sessions_ok">%1$d/%2$d 个会话正常</string>
+    <string name="relay_kind">Kind %1$d</string>
+    <string name="search_clear_author">清除作者</string>
+    <string name="search_for_author">搜索作者</string>
+    <string name="search_authors">搜索作者</string>
+    <string name="thread_title">帖子串</string>
+    <string name="toast_saved_downloads">已保存到“下载”</string>
+    <string name="toast_download_failed">下载失败：%1$s</string>
+    <string name="toast_saved_pictures">已保存到“图片”</string>
+    <string name="toast_save_failed">保存失败：%1$s</string>
+    <plurals name="live_chatting">
+        <item quantity="other">%d 人在聊天</item>
+    </plurals>
+    <plurals name="list_follow_all_confirm">
+        <item quantity="other">关注此列表中的 %d 人？</item>
+    </plurals>
+    <plurals name="relay_failures">
+        <item quantity="other">%d 次失败</item>
+    </plurals>
+    <plurals name="relay_rate_limits">
+        <item quantity="other">%d 次限流</item>
+    </plurals>
+    <plurals name="contact_start_group_dm">
+        <item quantity="other">发起群聊（已选 %d 人）</item>
+    </plurals>
 </resources>

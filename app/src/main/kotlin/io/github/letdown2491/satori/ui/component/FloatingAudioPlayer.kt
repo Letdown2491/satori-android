@@ -49,9 +49,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 
 @Composable
@@ -136,7 +138,7 @@ private fun FloatingAudioPlayerContent(state: AudioPlaybackState) {
                 ) {
                     Icon(
                         Icons.Filled.Replay10,
-                        contentDescription = "Skip back 15 seconds",
+                        contentDescription = stringResource(R.string.audio_skip_back),
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -157,7 +159,7 @@ private fun FloatingAudioPlayerContent(state: AudioPlaybackState) {
                 ) {
                     Icon(
                         Icons.Filled.Forward10,
-                        contentDescription = "Skip forward 15 seconds",
+                        contentDescription = stringResource(R.string.audio_skip_forward),
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -268,7 +270,7 @@ private fun ExpandedControls(state: AudioPlaybackState) {
             ) {
                 Icon(
                     Icons.Filled.Close,
-                    contentDescription = "Close player",
+                    contentDescription = stringResource(R.string.audio_close_player),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

@@ -151,7 +151,7 @@ fun KeysScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "No private key is stored on this device.",
+                        text = stringResource(R.string.keys_no_private_key),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

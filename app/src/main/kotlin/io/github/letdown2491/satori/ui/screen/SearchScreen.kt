@@ -723,7 +723,7 @@ private fun AuthorFilter(
                 ) {
                     Icon(
                         Icons.Default.Close,
-                        contentDescription = "Clear author",
+                        contentDescription = stringResource(R.string.search_clear_author),
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -737,7 +737,7 @@ private fun AuthorFilter(
                 OutlinedTextField(
                     value = authorQuery,
                     onValueChange = { new -> if (!NsecPasteGuard.blockIfNsec(authorQuery, new)) authorQuery = new },
-                    placeholder = { Text("Search for author") },
+                    placeholder = { Text(stringResource(R.string.search_for_author)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -746,7 +746,7 @@ private fun AuthorFilter(
                     )
                 )
                 IconButton(onClick = { onSearchAuthors(authorQuery) }) {
-                    Icon(Icons.Default.Search, contentDescription = "Search authors")
+                    Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search_authors))
                 }
             }
 

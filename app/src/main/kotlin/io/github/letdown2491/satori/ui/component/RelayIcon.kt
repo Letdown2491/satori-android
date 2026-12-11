@@ -16,12 +16,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
+import io.github.letdown2491.satori.R
 
 /**
  * Extracts a single letter from a relay URL for the fallback avatar.
@@ -74,7 +76,7 @@ fun RelayIcon(
     } else {
         AsyncImage(
             model = iconUrl,
-            contentDescription = "Relay icon",
+            contentDescription = stringResource(R.string.cd_relay_icon),
             contentScale = ContentScale.Crop,
             onState = { state ->
                 if (state is AsyncImagePainter.State.Error) {

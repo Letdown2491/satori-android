@@ -99,7 +99,7 @@ fun ListsHubScreen(
         AlertDialog(
             onDismissRequest = { deleteConfirmation = null },
             title = { Text(stringResource(R.string.btn_delete_list)) },
-            text = { Text("Are you sure you want to delete \"${target.name}\"? A deletion request will be sent to relays, but it cannot be guaranteed.") },
+            text = { Text(stringResource(R.string.list_delete_confirm_relays, target.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     when (target) {
@@ -207,7 +207,7 @@ fun ListsHubScreen(
                     Spacer(Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Bookmarks",
+                            text = stringResource(R.string.drawer_bookmarks),
                             style = MaterialTheme.typography.bodyLarge
                         )
                         Text(
@@ -305,7 +305,7 @@ private fun FollowSetRow(
                     Spacer(Modifier.width(4.dp))
                     Icon(
                         Icons.Outlined.Lock,
-                        contentDescription = "Private list",
+                        contentDescription = stringResource(R.string.cd_private_list),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
@@ -402,7 +402,7 @@ private fun BookmarkSetRow(
                     Spacer(Modifier.width(4.dp))
                     Icon(
                         Icons.Outlined.Lock,
-                        contentDescription = "Private list",
+                        contentDescription = stringResource(R.string.cd_private_list),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )

@@ -24,6 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.BookmarkSet
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.repo.EventRepository
@@ -82,7 +84,7 @@ fun BookmarkSetScreen(
                             onDismissRequest = { menuExpanded = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Delete list") },
+                                text = { Text(stringResource(R.string.btn_delete_list)) },
                                 onClick = {
                                     menuExpanded = false
                                     onDeleteList()

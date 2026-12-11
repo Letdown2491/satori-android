@@ -26,8 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import io.github.letdown2491.satori.R
 
 /**
  * Inline carousel for posts containing two or more media items. Mirrors the
@@ -157,7 +159,7 @@ private fun CarouselTile(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
-                        contentDescription = "Play video",
+                        contentDescription = stringResource(R.string.media_play_video),
                         tint = Color.White,
                         modifier = Modifier.size(32.dp)
                     )

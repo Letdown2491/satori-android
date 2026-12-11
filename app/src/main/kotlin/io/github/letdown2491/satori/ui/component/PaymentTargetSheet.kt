@@ -2,6 +2,8 @@ package io.github.letdown2491.satori.ui.component
 
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.ui.res.stringResource
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.core.net.toUri
 import android.content.ActivityNotFoundException
@@ -102,7 +104,7 @@ fun PaymentTargetSheet(target: NipA3.PaymentTarget, onDismiss: () -> Unit) {
             ) {
                 Image(
                     bitmap = qrBitmap.asImageBitmap(),
-                    contentDescription = "${NipA3.displayName(target.type)} address QR code",
+                    contentDescription = stringResource(R.string.pt_qr_cd, NipA3.displayName(target.type)),
                     modifier = Modifier.matchParentSize()
                 )
             }
@@ -123,11 +125,11 @@ fun PaymentTargetSheet(target: NipA3.PaymentTarget, onDismiss: () -> Unit) {
                 )
                 IconButton(onClick = {
                     clipboardManager.setText(AnnotatedString(target.authority))
-                    Toast.makeText(context, "Address copied", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.toast_address_copied), Toast.LENGTH_SHORT).show()
                 }) {
                     Icon(
                         Icons.Default.ContentCopy,
-                        contentDescription = "Copy address",
+                        contentDescription = stringResource(R.string.wallet_copy_address),
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -158,7 +160,7 @@ fun PaymentTargetSheet(target: NipA3.PaymentTarget, onDismiss: () -> Unit) {
                         .padding(end = 8.dp)
                         .size(18.dp)
                 )
-                Text("Open in wallet")
+                Text(stringResource(R.string.pt_open_wallet))
             }
         }
     }

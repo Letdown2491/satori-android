@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -79,7 +80,7 @@ fun FullScreenEncryptedImageViewer(
         ) {
             Image(
                 bitmap = bitmap.asImageBitmap(),
-                contentDescription = "Full screen encrypted image",
+                contentDescription = stringResource(R.string.cd_fullscreen_encrypted_image),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
@@ -123,7 +124,7 @@ fun FullScreenEncryptedImageViewer(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_download),
-                        contentDescription = "Download"
+                        contentDescription = stringResource(R.string.media_download)
                     )
                 }
                 Spacer(Modifier.width(8.dp))
@@ -132,7 +133,7 @@ fun FullScreenEncryptedImageViewer(
                     colors = buttonColors,
                     modifier = Modifier.size(40.dp)
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = "Close")
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_close))
                 }
             }
         }

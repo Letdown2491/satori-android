@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.ui.res.stringResource
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -122,7 +123,7 @@ fun FullScreenImageViewer(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_download),
-                        contentDescription = "Download"
+                        contentDescription = stringResource(R.string.media_download)
                     )
                 }
                 Spacer(Modifier.width(8.dp))
@@ -131,7 +132,7 @@ fun FullScreenImageViewer(
                     colors = buttonColors,
                     modifier = Modifier.size(40.dp)
                 ) {
-                    Icon(Icons.Default.ContentCopy, contentDescription = "Copy URL")
+                    Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.media_copy_url))
                 }
                 Spacer(Modifier.width(8.dp))
                 IconButton(
@@ -139,7 +140,7 @@ fun FullScreenImageViewer(
                     colors = buttonColors,
                     modifier = Modifier.size(40.dp)
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = "Close")
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_close))
                 }
             }
         }

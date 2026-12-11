@@ -19,10 +19,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.LiveStream
 
@@ -94,7 +96,7 @@ private fun LiveNowPill(
             if (chatterCount > 0) {
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "$chatterCount chatting",
+                    text = pluralStringResource(R.plurals.live_chatting, chatterCount, chatterCount),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

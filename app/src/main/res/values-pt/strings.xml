@@ -1026,4 +1026,71 @@
         <item quantity="one">%d pessoa publicando agora</item>
         <item quantity="other">%d pessoas publicando agora</item>
     </plurals>
+    <string name="btn_following">Seguindo</string>
+    <string name="relay_auth_title">Autenticação do relay</string>
+    <string name="relay_auth_body">O relay %1$s está pedindo autenticação. Ao se autenticar, o operador do relay verá sua identidade (pubkey), o que alguns relays exigem antes de entregar DMs privadas ou salas de chat. Se você permitir uma vez, lembraremos essa escolha para este relay.</string>
+    <string name="btn_allow">Permitir</string>
+    <string name="btn_deny">Negar</string>
+    <string name="crash_title">O Satori travou</string>
+    <string name="btn_dismiss">Dispensar</string>
+    <string name="cd_encrypted_image">Imagem criptografada</string>
+    <string name="cd_fullscreen_encrypted_image">Imagem criptografada em tela cheia</string>
+    <string name="audio_skip_back">Voltar 15 segundos</string>
+    <string name="audio_skip_forward">Avançar 15 segundos</string>
+    <string name="audio_close_player">Fechar player</string>
+    <string name="toast_url_copied">URL copiada</string>
+    <string name="nsec_paste_blocked">Colagem bloqueada. Seu nsec é sua chave privada, nunca a compartilhe.</string>
+    <string name="pt_qr_cd">Código QR do endereço %1$s</string>
+    <string name="toast_address_copied">Endereço copiado</string>
+    <string name="pt_open_wallet">Abrir na carteira</string>
+    <string name="qr_grant_permission">Conceder permissão</string>
+    <string name="cd_relay_icon">Ícone do relay</string>
+    <string name="article_not_found">Artigo não encontrado</string>
+    <string name="article_comments">Comentários</string>
+    <string name="cd_drag_reorder">Arraste para reordenar</string>
+    <string name="blossom_primary">Principal</string>
+    <string name="community_title">Comunidade</string>
+    <string name="dm_relays">Relays de DM</string>
+    <string name="pow_mining">Minerando…</string>
+    <string name="dm_relay_said">O relay disse: %1$s</string>
+    <string name="dm_action_failed">A ação falhou</string>
+    <string name="dm_step">Etapa: %1$s</string>
+    <string name="keys_no_private_key">Nenhuma chave privada está salva neste aparelho.</string>
+    <string name="list_delete_confirm">Tem certeza de que deseja excluir \"%1$s\"?</string>
+    <string name="list_delete_confirm_relays">Tem certeza de que deseja excluir \"%1$s\"? Um pedido de exclusão será enviado aos relays, mas não há garantia.</string>
+    <string name="cd_private_list">Lista privada</string>
+    <string name="first_post_title">Diga olá ao Nostr</string>
+    <string name="first_post_hint">Publique uma breve apresentação com a hashtag #introductions. Algumas palavras sobre você e como encontrou o Satori bastam.</string>
+    <string name="first_post_placeholder">Escreva sua apresentação…</string>
+    <string name="relay_events">%1$s eventos</string>
+    <string name="relay_sessions_ok">%1$d/%2$d sessões OK</string>
+    <string name="relay_kind">Kind %1$d</string>
+    <string name="search_clear_author">Limpar autor</string>
+    <string name="search_for_author">Pesquisar autor</string>
+    <string name="search_authors">Pesquisar autores</string>
+    <string name="thread_title">Conversa</string>
+    <string name="toast_saved_downloads">Salvo em Downloads</string>
+    <string name="toast_download_failed">Falha no download: %1$s</string>
+    <string name="toast_saved_pictures">Salvo em Imagens</string>
+    <string name="toast_save_failed">Falha ao salvar: %1$s</string>
+    <plurals name="live_chatting">
+        <item quantity="one">%d conversando</item>
+        <item quantity="other">%d conversando</item>
+    </plurals>
+    <plurals name="list_follow_all_confirm">
+        <item quantity="one">Seguir %d pessoa desta lista?</item>
+        <item quantity="other">Seguir %d pessoas desta lista?</item>
+    </plurals>
+    <plurals name="relay_failures">
+        <item quantity="one">%d falha</item>
+        <item quantity="other">%d falhas</item>
+    </plurals>
+    <plurals name="relay_rate_limits">
+        <item quantity="one">%d limite de taxa</item>
+        <item quantity="other">%d limites de taxa</item>
+    </plurals>
+    <plurals name="contact_start_group_dm">
+        <item quantity="one">Iniciar DM em grupo (%d selecionado)</item>
+        <item quantity="other">Iniciar DM em grupo (%d selecionados)</item>
+    </plurals>
 </resources>

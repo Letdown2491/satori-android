@@ -331,7 +331,7 @@ private fun RelayHeader(
                     if (showSetPicker) {
                         androidx.compose.material3.AlertDialog(
                             onDismissRequest = { showSetPicker = false },
-                            title = { Text("Add to relay set") },
+                            title = { Text(stringResource(R.string.menu_add_to_relay_set)) },
                             text = {
                                 Column {
                                     if (relaySets.isNotEmpty()) {

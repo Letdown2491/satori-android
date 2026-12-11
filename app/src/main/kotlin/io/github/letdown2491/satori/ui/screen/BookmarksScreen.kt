@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.res.stringResource
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.component.BackButton
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Box
@@ -58,7 +60,7 @@ fun BookmarksScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Bookmarks") },
+                title = { Text(stringResource(R.string.drawer_bookmarks)) },
                 navigationIcon = {
                     BackButton(onClick = onBack)
                 }

@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.ui.res.stringResource
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -81,7 +82,7 @@ fun LightningQrDialog(lud16: String, onDismiss: () -> Unit) {
                 ) {
                     Image(
                         bitmap = qrBitmap.asImageBitmap(),
-                        contentDescription = "Lightning QR code",
+                        contentDescription = stringResource(R.string.cd_ln_qr),
                         modifier = Modifier.matchParentSize()
                     )
                     // Center overlay: bolt or bitcoin icon
@@ -114,7 +115,7 @@ fun LightningQrDialog(lud16: String, onDismiss: () -> Unit) {
                 Spacer(Modifier.height(20.dp))
 
                 Text(
-                    text = "Lightning address",
+                    text = stringResource(R.string.placeholder_lightning_address),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -135,7 +136,7 @@ fun LightningQrDialog(lud16: String, onDismiss: () -> Unit) {
                     }) {
                         Icon(
                             Icons.Default.ContentCopy,
-                            contentDescription = "Copy lightning address",
+                            contentDescription = stringResource(R.string.cd_copy_ln_address),
                             modifier = Modifier.size(18.dp)
                         )
                     }

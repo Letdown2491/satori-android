@@ -43,9 +43,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.util.QrDecoder
 import java.util.concurrent.Executors
 
@@ -114,7 +116,7 @@ fun QrScanner(
                     Button(onClick = {
                         permissionLauncher.launch(Manifest.permission.CAMERA)
                     }) {
-                        Text("Grant permission")
+                        Text(stringResource(R.string.qr_grant_permission))
                     }
                 }
             }

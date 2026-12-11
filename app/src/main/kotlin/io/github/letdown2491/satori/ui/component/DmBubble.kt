@@ -528,7 +528,7 @@ fun DmBubble(
                                     modifier = Modifier.size(22.dp)
                                 )
                             },
-                            label = "Text"
+                            label = stringResource(R.string.copy_text)
                         )
                         Spacer(Modifier.width(4.dp))
                     }
@@ -887,7 +887,7 @@ private fun EncryptedMediaContent(
                 ) {
                     Image(
                         bitmap = bitmap!!.asImageBitmap(),
-                        contentDescription = "Encrypted image",
+                        contentDescription = stringResource(R.string.cd_encrypted_image),
                         modifier = Modifier.fillMaxWidth(),
                         contentScale = androidx.compose.ui.layout.ContentScale.FillWidth
                     )

@@ -240,7 +240,7 @@ fun DmListScreen(
                     if (err.message.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            text = "Relay said: ${err.message}",
+                            text = stringResource(R.string.dm_relay_said, err.message),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -258,7 +258,7 @@ fun DmListScreen(
     adminError?.let { err ->
         AlertDialog(
             onDismissRequest = { adminError = null },
-            title = { Text("Action failed") },
+            title = { Text(stringResource(R.string.dm_action_failed)) },
             text = {
                 Column {
                     Text(
@@ -267,14 +267,14 @@ fun DmListScreen(
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Step: ${err.action}",
+                        text = stringResource(R.string.dm_step, err.action),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (err.message.isNotBlank()) {
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Relay said: ${err.message}",
+                            text = stringResource(R.string.dm_relay_said, err.message),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

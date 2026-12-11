@@ -214,7 +214,7 @@ fun ThreadScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Thread", style = MaterialTheme.typography.titleSmall) },
+                title = { Text(stringResource(R.string.thread_title), style = MaterialTheme.typography.titleSmall) },
                 navigationIcon = {
                     BackButton(onClick = onBack)
                 }
@@ -571,7 +571,7 @@ private fun ThreadReplyBar(
                     modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp)
                 ) {
                     Text(
-                        text = "Reply…",
+                        text = stringResource(R.string.reply_placeholder),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -19,7 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.BookmarkSet
 
 @Composable
@@ -37,7 +39,7 @@ fun AddNoteToListDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add to list") },
+        title = { Text(stringResource(R.string.btn_add_to_list)) },
         text = {
             Column {
                 // Global Bookmarks row
@@ -102,7 +104,7 @@ fun AddNoteToListDialog(
                     OutlinedTextField(
                         value = newListName,
                         onValueChange = { new -> if (!NsecPasteGuard.blockIfNsec(newListName, new)) newListName = new },
-                        placeholder = { Text("New list name") },
+                        placeholder = { Text(stringResource(R.string.placeholder_new_list_name)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -116,13 +118,13 @@ fun AddNoteToListDialog(
                         },
                         enabled = newListName.isNotBlank()
                     ) {
-                        Text("Create")
+                        Text(stringResource(R.string.btn_create))
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Done") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_done)) }
         }
     )
 }

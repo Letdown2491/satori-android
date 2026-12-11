@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
+import io.github.letdown2491.satori.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
@@ -74,11 +75,11 @@ object MediaDownloader {
             }
 
             withContext(Dispatchers.Main) {
-                Toast.makeText(context, "Saved to Downloads", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_saved_downloads), Toast.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {
             withContext(Dispatchers.Main) {
-                Toast.makeText(context, "Download failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_download_failed, e.message.orEmpty()), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -113,11 +114,11 @@ object MediaDownloader {
             }
 
             withContext(Dispatchers.Main) {
-                Toast.makeText(context, "Saved to Pictures", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_saved_pictures), Toast.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {
             withContext(Dispatchers.Main) {
-                Toast.makeText(context, "Save failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.toast_save_failed, e.message.orEmpty()), Toast.LENGTH_SHORT).show()
             }
         }
     }

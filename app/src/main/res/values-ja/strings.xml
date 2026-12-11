@@ -994,4 +994,66 @@
     <plurals name="sugg_posting_now">
         <item quantity="other">%d 人が今投稿中</item>
     </plurals>
+    <string name="btn_following">フォロー中</string>
+    <string name="relay_auth_title">リレーの認証</string>
+    <string name="relay_auth_body">リレー %1$s が認証を求めています。認証すると、あなたの身元（公開鍵）がリレーの運営者に伝わります。一部のリレーは非公開DMやチャットルームを提供する前にこれを必要とします。一度許可すると、このリレーについてはその選択を記憶します。</string>
+    <string name="btn_allow">許可</string>
+    <string name="btn_deny">拒否</string>
+    <string name="crash_title">Satoriがクラッシュしました</string>
+    <string name="btn_dismiss">閉じる</string>
+    <string name="cd_encrypted_image">暗号化された画像</string>
+    <string name="cd_fullscreen_encrypted_image">全画面の暗号化された画像</string>
+    <string name="audio_skip_back">15秒戻る</string>
+    <string name="audio_skip_forward">15秒進む</string>
+    <string name="audio_close_player">プレーヤーを閉じる</string>
+    <string name="toast_url_copied">URLをコピーしました</string>
+    <string name="nsec_paste_blocked">貼り付けをブロックしました。nsecは秘密鍵なので、絶対に共有しないでください。</string>
+    <string name="pt_qr_cd">%1$s アドレスのQRコード</string>
+    <string name="toast_address_copied">アドレスをコピーしました</string>
+    <string name="pt_open_wallet">ウォレットで開く</string>
+    <string name="qr_grant_permission">権限を許可</string>
+    <string name="cd_relay_icon">リレーのアイコン</string>
+    <string name="article_not_found">記事が見つかりません</string>
+    <string name="article_comments">コメント</string>
+    <string name="cd_drag_reorder">ドラッグで並べ替え</string>
+    <string name="blossom_primary">メイン</string>
+    <string name="community_title">コミュニティ</string>
+    <string name="dm_relays">DMリレー</string>
+    <string name="pow_mining">マイニング中…</string>
+    <string name="dm_relay_said">リレーの応答: %1$s</string>
+    <string name="dm_action_failed">操作に失敗しました</string>
+    <string name="dm_step">手順: %1$s</string>
+    <string name="keys_no_private_key">この端末には秘密鍵が保存されていません。</string>
+    <string name="list_delete_confirm">「%1$s」を削除してもよろしいですか？</string>
+    <string name="list_delete_confirm_relays">「%1$s」を削除してもよろしいですか？リレーに削除リクエストを送りますが、削除は保証されません。</string>
+    <string name="cd_private_list">非公開リスト</string>
+    <string name="first_post_title">Nostrにあいさつ</string>
+    <string name="first_post_hint">ハッシュタグ #introductions を付けて短い自己紹介を投稿しましょう。自分のことや Satori を知ったきっかけを少し書くだけで十分です。</string>
+    <string name="first_post_placeholder">自己紹介を書く…</string>
+    <string name="relay_events">%1$s 件のイベント</string>
+    <string name="relay_sessions_ok">%1$d/%2$d セッション正常</string>
+    <string name="relay_kind">Kind %1$d</string>
+    <string name="search_clear_author">投稿者をクリア</string>
+    <string name="search_for_author">投稿者を検索</string>
+    <string name="search_authors">投稿者を検索</string>
+    <string name="thread_title">スレッド</string>
+    <string name="toast_saved_downloads">ダウンロードに保存しました</string>
+    <string name="toast_download_failed">ダウンロードに失敗しました: %1$s</string>
+    <string name="toast_saved_pictures">ピクチャに保存しました</string>
+    <string name="toast_save_failed">保存に失敗しました: %1$s</string>
+    <plurals name="live_chatting">
+        <item quantity="other">%d 人がチャット中</item>
+    </plurals>
+    <plurals name="list_follow_all_confirm">
+        <item quantity="other">このリストの %d 人をフォローしますか？</item>
+    </plurals>
+    <plurals name="relay_failures">
+        <item quantity="other">%d 件の失敗</item>
+    </plurals>
+    <plurals name="relay_rate_limits">
+        <item quantity="other">%d 件のレート制限</item>
+    </plurals>
+    <plurals name="contact_start_group_dm">
+        <item quantity="other">グループDMを開始（%d 人選択）</item>
+    </plurals>
 </resources>

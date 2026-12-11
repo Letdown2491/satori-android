@@ -56,7 +56,7 @@ fun ConsoleScreen(
                 actions = {
                     if (entries.isNotEmpty()) {
                         IconButton(onClick = { viewModel.clear() }) {
-                            Icon(Icons.Outlined.Delete, contentDescription = "Clear")
+                            Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.btn_clear))
                         }
                     }
                 }

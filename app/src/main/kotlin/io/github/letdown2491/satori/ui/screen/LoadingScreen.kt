@@ -168,7 +168,7 @@ fun LoadingScreen(
                     if (showPic && stickyPicture != null) {
                         AsyncImage(
                             model = stickyPicture,
-                            contentDescription = "Profile picture",
+                            contentDescription = stringResource(R.string.cd_profile_picture),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(80.dp)

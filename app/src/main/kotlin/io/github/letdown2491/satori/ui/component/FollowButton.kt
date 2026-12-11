@@ -6,6 +6,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import io.github.letdown2491.satori.R
 
 @Composable
 fun FollowButton(
@@ -17,7 +19,7 @@ fun FollowButton(
     if (!LocalCanSign.current) return
     if (isFollowing) {
         OutlinedButton(onClick = onClick, modifier = modifier) {
-            Text("Following")
+            Text(stringResource(R.string.btn_following))
         }
     } else {
         Button(
@@ -27,7 +29,7 @@ fun FollowButton(
                 containerColor = MaterialTheme.colorScheme.primary
             )
         ) {
-            Text("Follow")
+            Text(stringResource(R.string.btn_follow))
         }
     }
 }

@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.CustomNip
 import io.github.letdown2491.satori.nostr.Nip30
 import io.github.letdown2491.satori.nostr.NostrEvent
@@ -158,7 +160,7 @@ fun ArticleScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Article not found",
+                        text = stringResource(R.string.article_not_found),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -316,7 +318,7 @@ fun ArticleScreen(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                         ) {
                             Text(
-                                text = "Comments",
+                                text = stringResource(R.string.article_comments),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )

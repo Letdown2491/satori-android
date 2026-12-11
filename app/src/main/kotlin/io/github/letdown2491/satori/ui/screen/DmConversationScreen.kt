@@ -250,7 +250,7 @@ fun DmConversationScreen(
                                 Box {
                                     Icon(
                                         Icons.Outlined.Cloud,
-                                        contentDescription = "DM relays",
+                                        contentDescription = stringResource(R.string.dm_relays),
                                         tint = if (showRelayInfo) MaterialTheme.colorScheme.primary
                                         else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -508,7 +508,7 @@ fun DmConversationScreen(
                                 )
                                 Icon(
                                     Icons.Outlined.Close,
-                                    contentDescription = "Cancel reply",
+                                    contentDescription = stringResource(R.string.cd_cancel_reply),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier
                                         .size(14.dp)
@@ -587,7 +587,7 @@ fun DmConversationScreen(
                                     verticalArrangement = Arrangement.Center
                                 ) {
                                     CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                    Text("Mining…", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 7.sp)
+                                    Text(stringResource(R.string.pow_mining), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 7.sp)
                                 }
                             } else if (sending) {
                                 Box(modifier = Modifier.size(32.dp), contentAlignment = Alignment.Center) {

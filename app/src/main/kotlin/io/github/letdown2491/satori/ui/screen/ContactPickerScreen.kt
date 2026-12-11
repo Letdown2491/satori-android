@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -151,7 +152,7 @@ fun ContactPickerScreen(
                         .wrapContentWidth()
                         .padding(16.dp)
                 ) {
-                    Text("Start group DM (${selected.size} selected)")
+                    Text(pluralStringResource(R.plurals.contact_start_group_dm, selected.size, selected.size))
                 }
             }
         }

@@ -997,4 +997,66 @@
     <plurals name="sugg_posting_now">
         <item quantity="other">%d명이 지금 게시 중</item>
     </plurals>
+    <string name="btn_following">팔로잉</string>
+    <string name="relay_auth_title">릴레이 인증</string>
+    <string name="relay_auth_body">릴레이 %1$s에서 인증을 요청합니다. 인증하면 릴레이 운영자에게 내 신원(공개 키)이 드러납니다. 일부 릴레이는 비공개 DM이나 채팅방을 제공하기 전에 이를 요구합니다. 한 번 허용하면 이 릴레이에 대해 선택을 기억합니다.</string>
+    <string name="btn_allow">허용</string>
+    <string name="btn_deny">거부</string>
+    <string name="crash_title">Satori가 비정상 종료됨</string>
+    <string name="btn_dismiss">닫기</string>
+    <string name="cd_encrypted_image">암호화된 이미지</string>
+    <string name="cd_fullscreen_encrypted_image">전체 화면 암호화 이미지</string>
+    <string name="audio_skip_back">15초 뒤로</string>
+    <string name="audio_skip_forward">15초 앞으로</string>
+    <string name="audio_close_player">플레이어 닫기</string>
+    <string name="toast_url_copied">URL 복사됨</string>
+    <string name="nsec_paste_blocked">붙여넣기가 차단되었습니다. nsec은 개인 키이므로 절대 공유하지 마세요.</string>
+    <string name="pt_qr_cd">%1$s 주소 QR 코드</string>
+    <string name="toast_address_copied">주소 복사됨</string>
+    <string name="pt_open_wallet">지갑에서 열기</string>
+    <string name="qr_grant_permission">권한 허용</string>
+    <string name="cd_relay_icon">릴레이 아이콘</string>
+    <string name="article_not_found">글을 찾을 수 없음</string>
+    <string name="article_comments">댓글</string>
+    <string name="cd_drag_reorder">드래그하여 순서 변경</string>
+    <string name="blossom_primary">기본</string>
+    <string name="community_title">커뮤니티</string>
+    <string name="dm_relays">DM 릴레이</string>
+    <string name="pow_mining">채굴 중…</string>
+    <string name="dm_relay_said">릴레이 응답: %1$s</string>
+    <string name="dm_action_failed">작업 실패</string>
+    <string name="dm_step">단계: %1$s</string>
+    <string name="keys_no_private_key">이 기기에 저장된 개인 키가 없습니다.</string>
+    <string name="list_delete_confirm">\"%1$s\"을(를) 삭제할까요?</string>
+    <string name="list_delete_confirm_relays">\"%1$s\"을(를) 삭제할까요? 릴레이에 삭제 요청을 보내지만 삭제가 보장되지는 않습니다.</string>
+    <string name="cd_private_list">비공개 목록</string>
+    <string name="first_post_title">Nostr에 인사하기</string>
+    <string name="first_post_hint">#introductions 해시태그로 짧은 자기소개를 올려 보세요. 자신에 대해, 그리고 Satori를 어떻게 알게 되었는지 몇 마디면 충분합니다.</string>
+    <string name="first_post_placeholder">자기소개 쓰기…</string>
+    <string name="relay_events">이벤트 %1$s개</string>
+    <string name="relay_sessions_ok">%1$d/%2$d 세션 정상</string>
+    <string name="relay_kind">Kind %1$d</string>
+    <string name="search_clear_author">작성자 지우기</string>
+    <string name="search_for_author">작성자 검색</string>
+    <string name="search_authors">작성자 검색</string>
+    <string name="thread_title">스레드</string>
+    <string name="toast_saved_downloads">다운로드에 저장됨</string>
+    <string name="toast_download_failed">다운로드 실패: %1$s</string>
+    <string name="toast_saved_pictures">사진에 저장됨</string>
+    <string name="toast_save_failed">저장 실패: %1$s</string>
+    <plurals name="live_chatting">
+        <item quantity="other">%d명 채팅 중</item>
+    </plurals>
+    <plurals name="list_follow_all_confirm">
+        <item quantity="other">이 목록의 %d명을 팔로우할까요?</item>
+    </plurals>
+    <plurals name="relay_failures">
+        <item quantity="other">실패 %d건</item>
+    </plurals>
+    <plurals name="relay_rate_limits">
+        <item quantity="other">속도 제한 %d건</item>
+    </plurals>
+    <plurals name="contact_start_group_dm">
+        <item quantity="other">그룹 DM 시작(%d명 선택)</item>
+    </plurals>
 </resources>

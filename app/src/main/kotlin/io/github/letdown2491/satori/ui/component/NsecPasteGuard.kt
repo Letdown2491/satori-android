@@ -29,6 +29,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.res.stringResource
+import io.github.letdown2491.satori.R
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filter
 import androidx.compose.ui.Alignment
@@ -180,7 +182,7 @@ fun NsecPasteWarningOverlay(modifier: Modifier = Modifier) {
                                 modifier = Modifier.padding(end = 8.dp)
                             )
                             Text(
-                                text = "Paste blocked. Your nsec is your private key, so never share it.",
+                                text = stringResource(R.string.nsec_paste_blocked),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,

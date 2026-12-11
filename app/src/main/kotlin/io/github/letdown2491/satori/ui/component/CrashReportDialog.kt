@@ -23,7 +23,7 @@ fun CrashReportDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Satori crashed") },
+        title = { Text(stringResource(R.string.crash_title)) },
         text = {
             Text(
                 text = crashLog,
@@ -45,7 +45,7 @@ fun CrashReportDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Dismiss")
+                Text(stringResource(R.string.btn_dismiss))
             }
         }
     )

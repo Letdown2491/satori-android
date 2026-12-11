@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -359,20 +360,20 @@ private fun RelayHealthItem(
                 ) {
                     if (relay.stats != null) {
                         Text(
-                            text = "${formatNumber(relay.stats.totalEventsReceived)} events",
+                            text = stringResource(R.string.relay_events, formatNumber(relay.stats.totalEventsReceived)),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         if (relay.stats.totalFailures > 0) {
                             Text(
-                                text = "${relay.stats.totalFailures} failures",
+                                text = pluralStringResource(R.plurals.relay_failures, relay.stats.totalFailures, relay.stats.totalFailures),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
                         if (relay.stats.totalRateLimits > 0) {
                             Text(
-                                text = "${relay.stats.totalRateLimits} rate limits",
+                                text = pluralStringResource(R.plurals.relay_rate_limits, relay.stats.totalRateLimits, relay.stats.totalRateLimits),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -390,7 +391,7 @@ private fun RelayHealthItem(
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
                     Text(
-                        text = "$okSessions/$total sessions OK",
+                        text = stringResource(R.string.relay_sessions_ok, okSessions, total),
                         style = MaterialTheme.typography.labelSmall,
                         color = healthColor
                     )

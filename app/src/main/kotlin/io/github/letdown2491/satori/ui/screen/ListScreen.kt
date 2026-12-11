@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.res.pluralStringResource
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import io.github.letdown2491.satori.ui.component.BackButton
 import androidx.compose.foundation.clickable
@@ -94,7 +95,7 @@ fun ListScreen(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(stringResource(R.string.btn_delete_list)) },
-            text = { Text("Are you sure you want to delete \"${followSet?.name}\"?") },
+            text = { Text(stringResource(R.string.list_delete_confirm, followSet?.name.orEmpty())) },
             confirmButton = {
                 TextButton(onClick = {
                     showDeleteConfirm = false
@@ -111,7 +112,7 @@ fun ListScreen(
         AlertDialog(
             onDismissRequest = { showFollowAllConfirm = false },
             title = { Text(stringResource(R.string.btn_follow_all)) },
-            text = { Text("Follow ${followSet.members.size} people from this list?") },
+            text = { Text(pluralStringResource(R.plurals.list_follow_all_confirm, followSet.members.size, followSet.members.size)) },
             confirmButton = {
                 TextButton(onClick = {
                     showFollowAllConfirm = false

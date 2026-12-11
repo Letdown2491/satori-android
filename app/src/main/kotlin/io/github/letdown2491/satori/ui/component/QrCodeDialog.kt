@@ -107,7 +107,7 @@ fun QrCodeDialog(pubkeyHex: String, avatarUrl: String? = null, onDismiss: () -> 
                         if (avatarUrl != null) {
                             AsyncImage(
                                 model = avatarUrl,
-                                contentDescription = "Avatar",
+                                contentDescription = stringResource(R.string.cd_avatar),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .matchParentSize()

@@ -35,9 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.ProfileData
 
 @Composable
@@ -179,7 +181,7 @@ fun FollowToggleButton(
             shape = RoundedCornerShape(12.dp),
             contentPadding = ButtonDefaults.ContentPadding
         ) {
-            Text("Following", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.btn_following), style = MaterialTheme.typography.labelMedium)
         }
     } else {
         FilledTonalButton(
@@ -193,7 +195,7 @@ fun FollowToggleButton(
             ),
             contentPadding = ButtonDefaults.ContentPadding
         ) {
-            Text("Follow", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.btn_follow), style = MaterialTheme.typography.labelMedium)
         }
     }
 }

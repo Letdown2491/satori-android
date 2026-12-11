@@ -1015,4 +1015,81 @@
         <item quantity="many">%d человек публикуют сейчас</item>
         <item quantity="other">%d человек публикуют сейчас</item>
     </plurals>
+    <string name="btn_following">Подписан</string>
+    <string name="relay_auth_title">Аутентификация на релее</string>
+    <string name="relay_auth_body">Релей %1$s запрашивает аутентификацию. При этом оператор релея узнает вашу личность (публичный ключ); некоторым релеям это нужно, чтобы отдавать личные сообщения или чаты. Если разрешить один раз, мы запомним выбор для этого релея.</string>
+    <string name="btn_allow">Разрешить</string>
+    <string name="btn_deny">Отклонить</string>
+    <string name="crash_title">Satori аварийно завершилось</string>
+    <string name="btn_dismiss">Закрыть</string>
+    <string name="cd_encrypted_image">Зашифрованное изображение</string>
+    <string name="cd_fullscreen_encrypted_image">Зашифрованное изображение во весь экран</string>
+    <string name="audio_skip_back">Назад на 15 секунд</string>
+    <string name="audio_skip_forward">Вперёд на 15 секунд</string>
+    <string name="audio_close_player">Закрыть плеер</string>
+    <string name="toast_url_copied">URL скопирован</string>
+    <string name="nsec_paste_blocked">Вставка заблокирована. nsec это ваш закрытый ключ, никому его не передавайте.</string>
+    <string name="pt_qr_cd">QR-код адреса %1$s</string>
+    <string name="toast_address_copied">Адрес скопирован</string>
+    <string name="pt_open_wallet">Открыть в кошельке</string>
+    <string name="qr_grant_permission">Предоставить разрешение</string>
+    <string name="cd_relay_icon">Значок релея</string>
+    <string name="article_not_found">Статья не найдена</string>
+    <string name="article_comments">Комментарии</string>
+    <string name="cd_drag_reorder">Перетащите, чтобы изменить порядок</string>
+    <string name="blossom_primary">Основной</string>
+    <string name="community_title">Сообщество</string>
+    <string name="dm_relays">Релеи сообщений</string>
+    <string name="pow_mining">Майнинг…</string>
+    <string name="dm_relay_said">Ответ релея: %1$s</string>
+    <string name="dm_action_failed">Действие не выполнено</string>
+    <string name="dm_step">Шаг: %1$s</string>
+    <string name="keys_no_private_key">На этом устройстве не сохранён закрытый ключ.</string>
+    <string name="list_delete_confirm">Удалить «%1$s»?</string>
+    <string name="list_delete_confirm_relays">Удалить «%1$s»? Релеям будет отправлен запрос на удаление, но оно не гарантировано.</string>
+    <string name="cd_private_list">Личный список</string>
+    <string name="first_post_title">Поздоровайтесь с Nostr</string>
+    <string name="first_post_hint">Опубликуйте короткое представление с хештегом #introductions. Достаточно пары слов о себе и о том, как вы нашли Satori.</string>
+    <string name="first_post_placeholder">Напишите о себе…</string>
+    <string name="relay_events">Событий: %1$s</string>
+    <string name="relay_sessions_ok">Успешных сессий: %1$d/%2$d</string>
+    <string name="relay_kind">Kind %1$d</string>
+    <string name="search_clear_author">Сбросить автора</string>
+    <string name="search_for_author">Искать автора</string>
+    <string name="search_authors">Искать авторов</string>
+    <string name="thread_title">Ветка</string>
+    <string name="toast_saved_downloads">Сохранено в «Загрузки»</string>
+    <string name="toast_download_failed">Не удалось скачать: %1$s</string>
+    <string name="toast_saved_pictures">Сохранено в «Изображения»</string>
+    <string name="toast_save_failed">Не удалось сохранить: %1$s</string>
+    <plurals name="live_chatting">
+        <item quantity="one">%d в чате</item>
+        <item quantity="few">%d в чате</item>
+        <item quantity="many">%d в чате</item>
+        <item quantity="other">%d в чате</item>
+    </plurals>
+    <plurals name="list_follow_all_confirm">
+        <item quantity="one">Подписаться на %d человека из списка?</item>
+        <item quantity="few">Подписаться на %d человек из списка?</item>
+        <item quantity="many">Подписаться на %d человек из списка?</item>
+        <item quantity="other">Подписаться на %d человек из списка?</item>
+    </plurals>
+    <plurals name="relay_failures">
+        <item quantity="one">%d сбой</item>
+        <item quantity="few">%d сбоя</item>
+        <item quantity="many">%d сбоев</item>
+        <item quantity="other">%d сбоев</item>
+    </plurals>
+    <plurals name="relay_rate_limits">
+        <item quantity="one">%d ограничение</item>
+        <item quantity="few">%d ограничения</item>
+        <item quantity="many">%d ограничений</item>
+        <item quantity="other">%d ограничений</item>
+    </plurals>
+    <plurals name="contact_start_group_dm">
+        <item quantity="one">Начать групповой чат (выбран %d)</item>
+        <item quantity="few">Начать групповой чат (выбрано %d)</item>
+        <item quantity="many">Начать групповой чат (выбрано %d)</item>
+        <item quantity="other">Начать групповой чат (выбрано %d)</item>
+    </plurals>
 </resources>

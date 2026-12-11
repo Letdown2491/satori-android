@@ -36,8 +36,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.ProfileData
 import io.github.letdown2491.satori.repo.ContactRepository
 import io.github.letdown2491.satori.ui.component.FollowButton
@@ -63,7 +65,7 @@ fun CommunityScreen(
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Community")
+                        Text(stringResource(R.string.community_title))
                         Spacer(Modifier.width(8.dp))
                         LiveIndicator()
                         Spacer(Modifier.width(4.dp))

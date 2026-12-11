@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.ui.res.stringResource
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -225,7 +226,7 @@ fun FullScreenMediaPager(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_download),
-                        contentDescription = "Download"
+                        contentDescription = stringResource(R.string.media_download)
                     )
                 }
                 Spacer(Modifier.width(8.dp))
@@ -236,7 +237,7 @@ fun FullScreenMediaPager(
                     colors = buttonColors,
                     modifier = Modifier.size(40.dp)
                 ) {
-                    Icon(Icons.Default.ContentCopy, contentDescription = "Copy URL")
+                    Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.media_copy_url))
                 }
                 Spacer(Modifier.width(8.dp))
                 IconButton(
@@ -244,7 +245,7 @@ fun FullScreenMediaPager(
                     colors = buttonColors,
                     modifier = Modifier.size(40.dp)
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = "Close")
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_close))
                 }
             }
         }
@@ -368,7 +369,7 @@ private fun VideoPagerPage(
             ) {
                 Icon(
                     imageVector = Icons.Filled.PlayArrow,
-                    contentDescription = "Play video",
+                    contentDescription = stringResource(R.string.media_play_video),
                     tint = Color.White,
                     modifier = Modifier.size(40.dp)
                 )

@@ -1014,4 +1014,71 @@
         <item quantity="one">%d persoon post nu</item>
         <item quantity="other">%d mensen posten nu</item>
     </plurals>
+    <string name="btn_following">Volgend</string>
+    <string name="relay_auth_title">Relay-authenticatie</string>
+    <string name="relay_auth_body">De relay %1$s vraagt om authenticatie. Daarmee ziet de beheerder je identiteit (pubkey). Sommige relays hebben dat nodig voordat ze privéberichten of chatrooms leveren. Sta je het één keer toe, dan onthouden we die keuze voor deze relay.</string>
+    <string name="btn_allow">Toestaan</string>
+    <string name="btn_deny">Weigeren</string>
+    <string name="crash_title">Satori is gecrasht</string>
+    <string name="btn_dismiss">Sluiten</string>
+    <string name="cd_encrypted_image">Versleutelde afbeelding</string>
+    <string name="cd_fullscreen_encrypted_image">Versleutelde afbeelding op volledig scherm</string>
+    <string name="audio_skip_back">15 seconden terug</string>
+    <string name="audio_skip_forward">15 seconden vooruit</string>
+    <string name="audio_close_player">Speler sluiten</string>
+    <string name="toast_url_copied">URL gekopieerd</string>
+    <string name="nsec_paste_blocked">Plakken geblokkeerd. Je nsec is je privésleutel, deel hem nooit.</string>
+    <string name="pt_qr_cd">QR-code van het %1$s-adres</string>
+    <string name="toast_address_copied">Adres gekopieerd</string>
+    <string name="pt_open_wallet">Openen in wallet</string>
+    <string name="qr_grant_permission">Toestemming geven</string>
+    <string name="cd_relay_icon">Relay-pictogram</string>
+    <string name="article_not_found">Artikel niet gevonden</string>
+    <string name="article_comments">Reacties</string>
+    <string name="cd_drag_reorder">Sleep om te herschikken</string>
+    <string name="blossom_primary">Primair</string>
+    <string name="community_title">Community</string>
+    <string name="dm_relays">DM-relays</string>
+    <string name="pow_mining">Minen…</string>
+    <string name="dm_relay_said">Relay meldde: %1$s</string>
+    <string name="dm_action_failed">Actie mislukt</string>
+    <string name="dm_step">Stap: %1$s</string>
+    <string name="keys_no_private_key">Er is geen privésleutel op dit apparaat opgeslagen.</string>
+    <string name="list_delete_confirm">Weet je zeker dat je \"%1$s\" wilt verwijderen?</string>
+    <string name="list_delete_confirm_relays">Weet je zeker dat je \"%1$s\" wilt verwijderen? Er wordt een verwijderverzoek naar relays gestuurd, maar dat is niet gegarandeerd.</string>
+    <string name="cd_private_list">Privélijst</string>
+    <string name="first_post_title">Zeg hallo tegen Nostr</string>
+    <string name="first_post_hint">Plaats een korte introductie met de hashtag #introductions. Een paar woorden over jezelf en hoe je Satori vond is genoeg.</string>
+    <string name="first_post_placeholder">Schrijf je introductie…</string>
+    <string name="relay_events">%1$s events</string>
+    <string name="relay_sessions_ok">%1$d/%2$d sessies OK</string>
+    <string name="relay_kind">Kind %1$d</string>
+    <string name="search_clear_author">Auteur wissen</string>
+    <string name="search_for_author">Zoeken naar auteur</string>
+    <string name="search_authors">Auteurs zoeken</string>
+    <string name="thread_title">Draad</string>
+    <string name="toast_saved_downloads">Opgeslagen in Downloads</string>
+    <string name="toast_download_failed">Downloaden mislukt: %1$s</string>
+    <string name="toast_saved_pictures">Opgeslagen in Afbeeldingen</string>
+    <string name="toast_save_failed">Opslaan mislukt: %1$s</string>
+    <plurals name="live_chatting">
+        <item quantity="one">%d chat</item>
+        <item quantity="other">%d chatten</item>
+    </plurals>
+    <plurals name="list_follow_all_confirm">
+        <item quantity="one">%d persoon uit deze lijst volgen?</item>
+        <item quantity="other">%d mensen uit deze lijst volgen?</item>
+    </plurals>
+    <plurals name="relay_failures">
+        <item quantity="one">%d fout</item>
+        <item quantity="other">%d fouten</item>
+    </plurals>
+    <plurals name="relay_rate_limits">
+        <item quantity="one">%d snelheidslimiet</item>
+        <item quantity="other">%d snelheidslimieten</item>
+    </plurals>
+    <plurals name="contact_start_group_dm">
+        <item quantity="one">Groeps-DM starten (%d geselecteerd)</item>
+        <item quantity="other">Groeps-DM starten (%d geselecteerd)</item>
+    </plurals>
 </resources>

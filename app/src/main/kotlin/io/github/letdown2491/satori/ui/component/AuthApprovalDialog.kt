@@ -4,6 +4,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.github.letdown2491.satori.R
 
 @Composable
 fun AuthApprovalDialog(
@@ -13,24 +15,21 @@ fun AuthApprovalDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDeny,
-        title = { Text("Relay authentication") },
+        title = { Text(stringResource(R.string.relay_auth_title)) },
         text = {
             Text(
-                text = "The relay $relayUrl is requesting authentication. " +
-                    "Authenticating will reveal your identity (pubkey) to the relay operator, " +
-                    "which some relays need before serving private DMs or chat rooms. " +
-                    "If you allow once, we'll remember this choice for this relay.",
+                text = stringResource(R.string.relay_auth_body, relayUrl),
                 style = MaterialTheme.typography.bodyMedium
             )
         },
         confirmButton = {
             TextButton(onClick = onAllow) {
-                Text("Allow")
+                Text(stringResource(R.string.btn_allow))
             }
         },
         dismissButton = {
             TextButton(onClick = onDeny) {
-                Text("Deny")
+                Text(stringResource(R.string.btn_deny))
             }
         }
     )
