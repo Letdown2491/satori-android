@@ -1404,4 +1404,7 @@
     <plurals name="attestation_panel_compromised">
         <item quantity="other">%1$d人が鍵の漏えいを報告</item>
     </plurals>
+    <string name="settings_attestr_relay">証明にAttestrのリレーを使う</string>
+    <string name="settings_attestr_relay_description">プロフィールはrelay.attestr.xyzでも証明を探します。このリレーは公開リレーから証明を集めており、あなたの保証もそこに送られます。自分で選んだリレーではないため、プロフィールを開くたびに、誰の証明を見ているかがこのリレーに伝わります。</string>
+    <string name="vouch_not_confirmed">保証を確認したリレーがありません。接続を確認して、もう一度お試しください。</string>
 </resources>

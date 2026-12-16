@@ -233,7 +233,9 @@ class SocialActionManager(
      * Vouch for [subject], withdraw the vouch, or say their key was compromised (#81): a kind 31871
      * attestation about their profile whose `d` is their key, so it replaces the last one
      * ([Attestation.vouchTags], the same as satori-core). Nothing is deleted, so each change
-     * reaches everyone who saw the last. [onSent] gets the signed event once a relay took it.
+     * reaches everyone who saw the last. It goes to your write relays, and Attestr's when that's
+     * on, and counts only once a relay answers OK: a send into a half-open socket isn't delivery.
+     * [onSent] gets the signed event then; otherwise the user is told it didn't go through.
      */
     fun setVouch(subject: String, vouch: Attestation.Vouch, reason: String, onSent: (NostrEvent) -> Unit) {
         if (subject == getUserPubkey()) return
@@ -243,12 +245,24 @@ class SocialActionManager(
                 content = reason.trim(),
                 tags = Attestation.vouchTags(subject, vouch)
             )
-            val sent = relayPool.sendToWriteRelays(ClientMessage.event(event))
-            signed.checkSent(sent)
-            if (sent > 0) {
-                eventRepo.addEvent(event)
-                withContext(Dispatchers.Main) { onSent(event) }
+            val msg = ClientMessage.event(event)
+            val send = {
+                var sent = relayPool.sendToWriteRelays(msg)
+                if (Attestation.useAttestrRelay &&
+                    relayPool.sendToRelayOrEphemeral(Attestation.ATTESTR_RELAY, msg, write = true)
+                ) sent++
+                sent
             }
+            var outcome = relayPool.publishWithConfirmation(event.id, send = send)
+            if (outcome.sentCount == 0 && relayPool.ensureWriteRelaysConnected() > 0) {
+                outcome = relayPool.publishWithConfirmation(event.id, send = send)
+            }
+            if (!outcome.confirmed) {
+                _actionErrors.tryEmit(R.string.vouch_not_confirmed)
+                return@launch
+            }
+            eventRepo.addEvent(event)
+            withContext(Dispatchers.Main) { onSent(event) }
         }
     }
 

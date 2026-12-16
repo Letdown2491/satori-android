@@ -1407,4 +1407,7 @@
     <plurals name="attestation_panel_compromised">
         <item quantity="other">%1$d명이 키 유출을 알림</item>
     </plurals>
+    <string name="settings_attestr_relay">증명에 Attestr 릴레이 사용</string>
+    <string name="settings_attestr_relay_description">프로필이 relay.attestr.xyz에서도 증명을 찾습니다. 이 릴레이는 공개 릴레이에서 증명을 모으며, 내 보증도 그곳에 게시됩니다. 직접 고른 릴레이가 아니므로 프로필을 열 때마다 누구의 증명을 보는지 이 릴레이가 알게 됩니다.</string>
+    <string name="vouch_not_confirmed">보증을 확인한 릴레이가 없습니다. 연결을 확인하고 다시 시도하세요.</string>
 </resources>

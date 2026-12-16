@@ -1492,4 +1492,7 @@
         <item quantity="many">%1$d dicono che la chiave è stata compromessa</item>
         <item quantity="other">%1$d dicono che la chiave è stata compromessa</item>
     </plurals>
+    <string name="settings_attestr_relay">Usa il relay di Attestr per le attestazioni</string>
+    <string name="settings_attestr_relay_description">I profili cercano le attestazioni anche su relay.attestr.xyz, che le raccoglie dai relay pubblici, e anche le tue garanzie vanno lì. Non hai scelto tu questo relay: ogni profilo che apri gli dice di chi stai guardando le attestazioni.</string>
+    <string name="vouch_not_confirmed">Nessun relay ha confermato la tua garanzia. Controlla la connessione e riprova.</string>
 </resources>

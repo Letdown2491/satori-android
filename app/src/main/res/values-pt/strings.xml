@@ -1492,4 +1492,7 @@
         <item quantity="many">%1$d dizem que a chave foi comprometida</item>
         <item quantity="other">%1$d dizem que a chave foi comprometida</item>
     </plurals>
+    <string name="settings_attestr_relay">Usar o relay do Attestr para atestados</string>
+    <string name="settings_attestr_relay_description">Os perfis também procuram atestados em relay.attestr.xyz, que os reúne de relays públicos, e suas garantias também vão para lá. Você não escolheu esse relay: cada perfil que você abre conta a ele de quem são os atestados que você está vendo.</string>
+    <string name="vouch_not_confirmed">Nenhum relay confirmou sua garantia. Verifique sua conexão e tente de novo.</string>
 </resources>

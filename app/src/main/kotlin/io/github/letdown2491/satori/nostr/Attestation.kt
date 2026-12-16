@@ -32,6 +32,17 @@ object Attestation {
 
     private val HEX64 = Regex("^[0-9a-f]{64}$")
 
+    /**
+     * Attestr's relay: it keeps attestations and sweeps them from public relays, and Attestr
+     * publishes there. Asked only when the user turns that on ([useAttestrRelay]), since it's a
+     * relay they didn't choose and each profile panel tells it whose attestations they look at.
+     */
+    const val ATTESTR_RELAY = "wss://relay.attestr.xyz"
+
+    /** Set from Settings at start and on change. Same switch as satori-core's. */
+    @Volatile
+    var useAttestrRelay: Boolean = false
+
     /** The `t` tag that marks a compromised key (Nevermore's). */
     private const val COMPROMISED_TOPIC = "key-compromised"
 

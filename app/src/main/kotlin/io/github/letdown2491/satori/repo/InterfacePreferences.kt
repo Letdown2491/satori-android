@@ -50,6 +50,10 @@ class InterfacePreferences(context: Context) {
         ?: if (prefs.contains("accent_color")) "custom" else "satori"
     fun setTheme(theme: String) = prefs.edit { putString("theme", theme) }
 
+    /** Also read attestations from, and publish vouches to, Attestr's relay (#81). Off by default. */
+    fun isAttestrRelayEnabled(): Boolean = prefs.getBoolean("attestr_relay", false)
+    fun setAttestrRelayEnabled(enabled: Boolean) = prefs.edit { putBoolean("attestr_relay", enabled) }
+
     fun isClientTagEnabled(): Boolean = prefs.getBoolean("client_tag_enabled", true)
     fun setClientTagEnabled(enabled: Boolean) = prefs.edit { putBoolean("client_tag_enabled", enabled) }
 

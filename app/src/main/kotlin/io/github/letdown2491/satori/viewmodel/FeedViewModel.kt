@@ -384,7 +384,9 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    val interfacePrefs = InterfacePreferences(app)
+    val interfacePrefs = InterfacePreferences(app).also {
+        io.github.letdown2491.satori.nostr.Attestation.useAttestrRelay = it.isAttestrRelayEnabled()
+    }
     val nwcRepo = NwcRepository(app, relayPool, pubkeyHex)
     val walletModeRepo = WalletModeRepository(app, pubkeyHex)
 

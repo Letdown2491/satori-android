@@ -1405,4 +1405,7 @@
     <plurals name="attestation_panel_compromised">
         <item quantity="other">%1$d 人说密钥已泄露</item>
     </plurals>
+    <string name="settings_attestr_relay">使用 Attestr 的中继获取证明</string>
+    <string name="settings_attestr_relay_description">个人主页也会在 relay.attestr.xyz 上查找证明，它会从公共中继收集证明，你的担保也会发布到那里。这不是你选择的中继：你打开的每个主页都会让它知道你在看谁的证明。</string>
+    <string name="vouch_not_confirmed">没有中继确认你的担保。请检查网络连接后重试。</string>
 </resources>

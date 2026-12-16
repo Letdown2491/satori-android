@@ -1494,4 +1494,7 @@
         <item quantity="many">%1$d сообщают о компрометации ключа</item>
         <item quantity="other">%1$d сообщают о компрометации ключа</item>
     </plurals>
+    <string name="settings_attestr_relay">Использовать релей Attestr для свидетельств</string>
+    <string name="settings_attestr_relay_description">Профили также ищут свидетельства на relay.attestr.xyz, который собирает их с публичных релеев, и ваши поручительства тоже отправляются туда. Вы не выбирали этот релей: каждый открытый профиль сообщает ему, чьи свидетельства вы смотрите.</string>
+    <string name="vouch_not_confirmed">Ни один релей не подтвердил ваше поручительство. Проверьте подключение и попробуйте ещё раз.</string>
 </resources>

@@ -1476,4 +1476,7 @@
         <item quantity="one">%1$d says their key was compromised</item>
         <item quantity="other">%1$d say their key was compromised</item>
     </plurals>
+    <string name="settings_attestr_relay">Use Attestr\'s relay for attestations</string>
+    <string name="settings_attestr_relay_description">Profiles also look for attestations on relay.attestr.xyz, which collects them from public relays, and your vouches go there too. It\'s a relay you didn\'t choose: each profile you open tells it whose attestations you\'re looking at.</string>
+    <string name="vouch_not_confirmed">No relay confirmed your vouch. Check your connection and try again.</string>
 </resources>

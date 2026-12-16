@@ -580,6 +580,32 @@ fun InterfaceScreen(
                 )
             }
 
+            // Attestr's relay for attestations (#81): off unless turned on.
+            var attestrRelay by remember { mutableStateOf(interfacePrefs.isAttestrRelayEnabled()) }
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_attestr_relay), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.settings_attestr_relay_description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = attestrRelay,
+                    onCheckedChange = {
+                        attestrRelay = it
+                        interfacePrefs.setAttestrRelayEnabled(it)
+                        io.github.letdown2491.satori.nostr.Attestation.useAttestrRelay = it
+                    },
+                    colors = satoriSwitchColors()
+                )
+            }
+
             Spacer(Modifier.height(24.dp))
 
             // Posting section

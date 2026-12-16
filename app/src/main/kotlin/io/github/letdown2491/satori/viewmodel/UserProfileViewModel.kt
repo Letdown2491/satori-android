@@ -555,6 +555,9 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
         relayPool.closeOnAllRelays(ATTEST_SUB)
         relayPool.sendToReadRelays(ClientMessage.req(ATTEST_SUB, filters))
         outboxRouterRef?.subscribeToUserReadRelays(ATTEST_SUB, who, filters)
+        if (Attestation.useAttestrRelay) {
+            relayPool.sendToRelayOrEphemeral(Attestation.ATTESTR_RELAY, ClientMessage.req(ATTEST_SUB, filters))
+        }
         viewModelScope.launch {
             withTimeoutOrNull(8_000) { relayPool.eoseSignals.first { it == ATTEST_SUB } }
             val found = _attestations.value
@@ -571,6 +574,9 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
             relayPool.closeOnAllRelays(ATTEST_VERSIONS_SUB)
             relayPool.sendToReadRelays(ClientMessage.req(ATTEST_VERSIONS_SUB, versions))
             outboxRouterRef?.subscribeToUserReadRelays(ATTEST_VERSIONS_SUB, who, versions)
+            if (Attestation.useAttestrRelay) {
+                relayPool.sendToRelayOrEphemeral(Attestation.ATTESTR_RELAY, ClientMessage.req(ATTEST_VERSIONS_SUB, versions))
+            }
         }
     }
 

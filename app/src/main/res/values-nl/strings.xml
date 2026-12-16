@@ -1447,4 +1447,7 @@
         <item quantity="one">%1$d zegt dat de sleutel gelekt is</item>
         <item quantity="other">%1$d zeggen dat de sleutel gelekt is</item>
     </plurals>
+    <string name="settings_attestr_relay">Attestrs relay gebruiken voor attestaties</string>
+    <string name="settings_attestr_relay_description">Profielen zoeken ook attestaties op relay.attestr.xyz, dat ze verzamelt van openbare relays, en je instemmingen gaan daar ook heen. Je hebt deze relay niet zelf gekozen: elk profiel dat je opent, vertelt hem wiens attestaties je bekijkt.</string>
+    <string name="vouch_not_confirmed">Geen relay heeft je instemming bevestigd. Controleer je verbinding en probeer het opnieuw.</string>
 </resources>

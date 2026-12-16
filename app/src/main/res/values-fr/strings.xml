@@ -1491,4 +1491,7 @@
         <item quantity="many">%1$d disent que sa clé a été compromise</item>
         <item quantity="other">%1$d disent que sa clé a été compromise</item>
     </plurals>
+    <string name="settings_attestr_relay">Utiliser le relais d\'Attestr pour les attestations</string>
+    <string name="settings_attestr_relay_description">Les profils cherchent aussi les attestations sur relay.attestr.xyz, qui les recueille sur les relais publics, et tes garanties y sont aussi publiées. Tu n\'as pas choisi ce relais : chaque profil que tu ouvres lui dit de qui tu regardes les attestations.</string>
+    <string name="vouch_not_confirmed">Aucun relais n\'a confirmé ta garantie. Vérifie ta connexion et réessaie.</string>
 </resources>
