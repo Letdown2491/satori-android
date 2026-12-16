@@ -4,6 +4,7 @@ import androidx.core.content.edit
 import android.content.SharedPreferences
 import android.util.Log
 import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.nostr.Attestation
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Filter
 import io.github.letdown2491.satori.nostr.NostrEvent
@@ -47,7 +48,9 @@ enum class FeedContentFilter(val kinds: Set<Int>?) {
     ARTICLES_ONLY(setOf(30023)),
     PHOTOS_ONLY(setOf(Nip68.KIND_PICTURE)),
     VIDEOS_ONLY(setOf(Nip71.KIND_VIDEO_HORIZONTAL, Nip71.KIND_VIDEO_VERTICAL)),
-    POLLS_ONLY(setOf(Nip88.KIND_POLL, Nip69.KIND_ZAP_POLL));
+    POLLS_ONLY(setOf(Nip88.KIND_POLL, Nip69.KIND_ZAP_POLL)),
+    /** Kind 31871: what people claim about a post or a person (#81). */
+    ATTESTATIONS_ONLY(setOf(Attestation.KIND));
 
     /** Each filter has its own, so posts that arrive after a switch still belong to the right one. */
     val loadSubId: String get() = if (this == ALL) "loadmore" else "loadmore-$name"
@@ -82,7 +85,7 @@ class FeedSubscriptionManager(
     private val prefs: SharedPreferences
 ) {
     companion object {
-        val FEED_KINDS = listOf(1, 6, 1068, 6969, 30023, 20, 21, 22)
+        val FEED_KINDS = listOf(1, 6, 1068, 6969, 30023, 20, 21, 22, Attestation.KIND)
         // How many of a poll's advertised relays to reach past the persistent
         // pool. iOS uses 3 and gets complete tallies; the votes land on the
         // first few relays a poll lists, not the long tail.

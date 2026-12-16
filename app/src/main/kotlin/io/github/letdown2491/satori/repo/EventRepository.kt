@@ -2,6 +2,7 @@ package io.github.letdown2491.satori.repo
 
 import android.util.Log
 import android.util.LruCache
+import io.github.letdown2491.satori.nostr.Attestation
 import io.github.letdown2491.satori.nostr.Nip09
 import io.github.letdown2491.satori.nostr.Nip10
 import io.github.letdown2491.satori.nostr.Nip18
@@ -492,6 +493,32 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
         return !netRepo.isInQualifiedNetwork(pubkey)
     }
 
+    /**
+     * Where a person sits in your network, for an attestation's chip (#81), in desktop D41's
+     * words. [Trust.UNKNOWN] while the network is still being worked out, and it shows nothing:
+     * the graph declining to answer is not a judgment.
+     */
+    enum class Trust { SELF, FOLLOW, NETWORK, OUTSIDE, UNKNOWN }
+
+    fun trustOf(pubkey: String): Trust {
+        if (pubkey == currentUserPubkey) return Trust.SELF
+        if (contactRepo?.isFollowing(pubkey) == true) return Trust.FOLLOW
+        val net = extendedNetworkRepo ?: return Trust.UNKNOWN
+        if (!net.isNetworkReady()) return Trust.UNKNOWN
+        return if (net.isInQualifiedNetwork(pubkey)) Trust.NETWORK else Trust.OUTSIDE
+    }
+
+    /** Whether an attestation may show: not blocked, muted, deleted or expired. */
+    fun isAttestationShown(event: NostrEvent): Boolean =
+        muteRepo?.isBlocked(event.pubkey) != true &&
+            muteRepo?.isEventMuted(event) != true &&
+            deletedEventsRepo?.isDeleted(event.id) != true &&
+            !Attestation.isExpired(event)
+
+    /** The attestations in memory, for a profile's panel before the relays answer. */
+    fun cachedAttestations(): List<NostrEvent> =
+        eventCache.mapNotNull { (_, ev) -> ev.takeIf { it.kind == Attestation.KIND } }
+
     fun addEvent(event: NostrEvent) {
         if (event.kind == Nip88.KIND_POLL_RESPONSE) {
             val isNew = event.id !in seenEventIds
@@ -559,6 +586,10 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
             }
             30023 -> {
                 binaryInsert(event, fromFeed = true)
+            }
+            Attestation.KIND -> {
+                // NIP-40: an expired attestation stays out of the feed (#81).
+                if (!Attestation.isExpired(event)) binaryInsert(event, fromFeed = true)
             }
             20, 21, 22 -> {
                 Log.d("GALLERY", "[EventRepo] routing kind ${event.kind} to binaryInsert id=${event.id.take(12)}")
@@ -1151,7 +1182,7 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
      */
     fun seedFromObjectBox(events: List<NostrEvent>) {
         for (event in events) {
-            if (event.kind != 0 && event.kind != 1 && event.kind != Nip22.KIND_COMMENT && event.kind != 20 && event.kind != 21 && event.kind != 22 && event.kind != 1068 && event.kind != 6969 && event.kind != 30023) continue
+            if (event.kind != 0 && event.kind != 1 && event.kind != Nip22.KIND_COMMENT && event.kind != 20 && event.kind != 21 && event.kind != 22 && event.kind != 1068 && event.kind != 6969 && event.kind != 30023 && event.kind != Attestation.KIND) continue
             if (muteRepo?.isBlocked(event.pubkey) == true) continue
             if (!seenEventIds.add(event.id)) continue
             eventCache[event.id] = event
@@ -1729,7 +1760,7 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
         val snapshot = eventCache
         var inserted = 0
         for ((_, event) in snapshot) {
-            if (event.kind != 1 && event.kind != 20 && event.kind != 21 && event.kind != 22 && event.kind != 1068 && event.kind != 6969 && event.kind != 30023) continue
+            if (event.kind != 1 && event.kind != 20 && event.kind != 21 && event.kind != 22 && event.kind != 1068 && event.kind != 6969 && event.kind != 30023 && event.kind != Attestation.KIND) continue
             if (event.created_at < sinceTimestamp) continue
             if (event.created_at > System.currentTimeMillis() / 1000 + 30) continue  // skip future-dated (scheduled) notes
             if (muteRepo?.isEventMuted(event) == true) continue
@@ -1833,7 +1864,7 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
                 relayHintStore?.extractHintsFromTags(event)
                 relayFeedBinaryInsert(event)
             }
-            30023 -> {
+            30023, Attestation.KIND -> {
                 eventCache[event.id] = event
                 relayHintStore?.extractHintsFromTags(event)
                 relayFeedBinaryInsert(event)

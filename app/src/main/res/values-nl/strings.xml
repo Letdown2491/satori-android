@@ -1374,4 +1374,44 @@
         <item quantity="one">%d gekwalificeerd</item>
         <item quantity="other">%d gekwalificeerd</item>
     </plurals>
+    <!-- Attestations (#81) -->
+    <string name="feed_filter_attestations">Attestaties</string>
+    <string name="attestation_status">Attestatie: %1$s</string>
+    <string name="attestation_status_valid">Geldig</string>
+    <string name="attestation_status_invalid">Ongeldig</string>
+    <string name="attestation_status_revoked">Ingetrokken</string>
+    <string name="attestation_status_verifying">Wordt gecontroleerd</string>
+    <string name="attestation_status_unknown">Onbekend</string>
+    <string name="attestation_claim_named">Bewering van %1$s. Satori heeft het niet gecontroleerd.</string>
+    <string name="attestation_claim_yours">Jouw bewering. Satori heeft het niet gecontroleerd.</string>
+    <string name="attestation_claim_unnamed">Hun bewering. Satori heeft het niet gecontroleerd.</string>
+    <string name="attestation_valid_between">Geldig van %1$s tot %2$s</string>
+    <string name="attestation_valid_from">Geldig vanaf %1$s</string>
+    <string name="attestation_valid_until">Geldig tot %1$s</string>
+    <string name="attestation_about">Over %1$s</string>
+    <string name="attestation_open_target">Het geattesteerde bericht</string>
+    <string name="attestation_no_target">Noemt geen bericht of persoon.</string>
+    <string name="attestation_panel_title">Attestaties over %1$s</string>
+    <string name="attestation_panel_sub">Hun beweringen. Satori heeft ze niet gecontroleerd.</string>
+    <string name="trust_you_follow">Je volgt</string>
+    <string name="trust_in_network">In je netwerk</string>
+    <string name="trust_not_in_network">Niet in je netwerk</string>
+    <string name="cd_expanded">Uitgeklapt</string>
+    <string name="cd_collapsed">Ingeklapt</string>
+    <plurals name="attestation_panel_vouch">
+        <item quantity="one">%1$d persoon in je netwerk staat in voor %2$s</item>
+        <item quantity="other">%1$d personen in je netwerk staan in voor %2$s</item>
+    </plurals>
+    <plurals name="attestation_panel_count">
+        <item quantity="one">%1$d attestatie over %2$s uit je netwerk</item>
+        <item quantity="other">%1$d attestaties over %2$s uit je netwerk</item>
+    </plurals>
+    <plurals name="attestation_panel_more_network">
+        <item quantity="one">en nog %d uit je netwerk</item>
+        <item quantity="other">en nog %d uit je netwerk</item>
+    </plurals>
+    <plurals name="attestation_panel_more_others">
+        <item quantity="one">nog %d van iemand anders</item>
+        <item quantity="other">nog %d van anderen</item>
+    </plurals>
 </resources>

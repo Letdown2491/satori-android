@@ -21,7 +21,8 @@ Satori is a calm, open-source [Nostr](https://nostr.com) app for Android. Like a
 
 - **Posts:** notes, replies, reposts, reactions, custom emoji, polls, pictures, videos and drafts. You can also read articles and watch live streams.
 - **Relays:** Satori reads posts from the relays people publish to, and sends replies to the relays they read.
-- **Feeds:** follows, lists, hashtags and relays. On Home, you can show only notes, articles, photos, videos or polls, except in relay feeds. You can also search for people and posts.
+- **Feeds:** follows, lists, hashtags and relays. On Home, you can show only notes, articles, photos, videos, polls or attestations, except in relay feeds. You can also search for people and posts.
+- **Attestations:** what people claim about a post or a person, as Attestr publishes them, shown as their claim with where they sit in your network. A profile says who in your network vouches for someone.
 - **Messages:** private messages (NIP-17) and group chats (NIP-29).
 - **Zaps:** connect your own Lightning wallet with Nostr Wallet Connect (NWC). Satori doesn't include a wallet.
 - **Filtering:** mute people and words, block relays, and filter spam on your phone. You can also limit what you see to your wider social network.
@@ -84,6 +85,8 @@ Choose how to sign in:
 | 78 | Encrypted wallet connection backup |
 | 88 | Polls |
 | A3 | Payment addresses |
+
+Attestations (kind 31871) follow Attestr's draft Attestation NIP, read-only.
 
 NIP-04 is only used for compatibility with some wallets and for private zaps. Satori doesn't support NIP-04 messages. It also supports Blossom media servers.
 

@@ -1,6 +1,7 @@
 package io.github.letdown2491.satori.db
 
 import android.util.Log
+import io.github.letdown2491.satori.nostr.Attestation
 import io.github.letdown2491.satori.nostr.Nip22
 import io.github.letdown2491.satori.nostr.Nip57
 import io.github.letdown2491.satori.nostr.NostrEvent
@@ -190,6 +191,7 @@ class EventPersistence(
      * Never prunes the current user's own events.
      */
     fun prune(maxEvents: Long = 50_000, maxAgeDays: Int = 90) {
+        capAttestations()
         try {
             val count = box.count()
             if (count <= maxEvents) return
@@ -208,6 +210,26 @@ class EventPersistence(
             Log.d("EventPersistence", "Pruned $removed old events (total was $count)")
         } catch (e: Exception) {
             Log.w("EventPersistence", "prune failed: ${e.message}")
+        }
+    }
+
+    /**
+     * Keeps the newest [MAX_ATTESTATIONS] attestations (kind 31871, #81), as Feather does: they
+     * arrive from strangers' relays as well as follows', and only the recent ones are worth disk.
+     * The current user's own are never removed.
+     */
+    private fun capAttestations() {
+        try {
+            val self = currentUserPubkey
+            val condition = EventEntity_.kind.equal(Attestation.KIND.toLong()).let {
+                if (self != null) it.and(EventEntity_.pubkey.notEqual(self)) else it
+            }
+            box.query(condition).orderDesc(EventEntity_.createdAt).build().use { q ->
+                val extra = q.findIds(MAX_ATTESTATIONS, Long.MAX_VALUE)
+                if (extra.isNotEmpty()) box.remove(*extra)
+            }
+        } catch (e: Exception) {
+            Log.w("EventPersistence", "capAttestations failed: ${e.message}")
         }
     }
 
@@ -249,10 +271,13 @@ class EventPersistence(
          * All accounts share this database, and it doesn't record which notes are private. Private
          * replies and reactions have no signature. They're decrypted again from their gift wraps.
          */
+        /** Attestations kept on disk (#81). */
+        private const val MAX_ATTESTATIONS = 300L
+
         internal fun canShare(event: NostrEvent): Boolean = event.sig.isNotEmpty()
 
-        private val DISPLAY_KINDS = intArrayOf(1, 6, 20, 21, 22, 1068, 6969, Nip22.KIND_COMMENT, 30023)
+        private val DISPLAY_KINDS = intArrayOf(1, 6, 20, 21, 22, 1068, 6969, Nip22.KIND_COMMENT, 30023, Attestation.KIND)
         // 1111 = NIP-22 comments — persisted so thread replies and notifications survive restarts
-        private val PERSISTED_KINDS = setOf(0, 1, 6, 7, 9735, 20, 21, 22, 1068, 6969, Nip22.KIND_COMMENT, 30023)
+        private val PERSISTED_KINDS = setOf(0, 1, 6, 7, 9735, 20, 21, 22, 1068, 6969, Nip22.KIND_COMMENT, 30023, Attestation.KIND)
     }
 }

@@ -166,7 +166,10 @@ class ThreadViewModel : ViewModel() {
         // Resolve root from cached event (we clicked on it, so it's in cache)
         val cached = eventRepo.getEvent(eventId)
         if (cached != null) {
-            val resolvedRoot = Nip10.getRootId(cached) ?: Nip10.getReplyTarget(cached) ?: eventId
+            // An addressable event's `e` tags are references, not a thread: an attestation
+            // opens as its own root, not as its subject's thread (#81).
+            val resolvedRoot = if (cached.kind in 30000..39999) eventId
+                else Nip10.getRootId(cached) ?: Nip10.getReplyTarget(cached) ?: eventId
             rootId = resolvedRoot
             scrollTargetId = if (resolvedRoot != eventId) eventId else null
             threadEvents[cached.id] = cached

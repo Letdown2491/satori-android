@@ -83,6 +83,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.nostr.Attestation
 import io.github.letdown2491.satori.nostr.Nip10
 import io.github.letdown2491.satori.nostr.Nip13
 import io.github.letdown2491.satori.nostr.Nip19
@@ -193,7 +194,7 @@ fun PostCard(
 
     // Reply-to attribution: resolve the author of the event being replied to.
     // Keyed lookups so only this card recomposes when the reply target/profile arrives.
-    val replyTargetId = remember(event) { Nip10.getReplyTarget(event) }
+    val replyTargetId = remember(event) { if (event.kind in 30000..39999) null else Nip10.getReplyTarget(event) }
     val replyTarget = rememberObservedEvent(eventRepo, replyTargetId)
 
     val hasReactionDetails = reactionDetails.isNotEmpty() || zapDetails.isNotEmpty() || repostDetails.isNotEmpty()
@@ -501,7 +502,9 @@ fun PostCard(
                 }
             }
         }
-        if (Nip10.isReply(event) && !isQuote) {
+        // An addressable event's `e` tags are references, not a parent: an attestation names
+        // its subject that way (#81), as desktop's parent_ref reads it.
+        if (event.kind !in 30000..39999 && Nip10.isReply(event) && !isQuote) {
             val replyToPubkey = replyTarget?.pubkey
                 ?: event.tags.firstOrNull { it.size >= 2 && it[0] == "p" }?.get(1)
             val replyProfile = rememberProfile(eventRepo, replyToPubkey)
@@ -536,6 +539,18 @@ fun PostCard(
             // Normal content display
             val emojiMap = remember(event.id) { Nip30.parseEmojiTags(event) }
             val imetaMap = remember(event.id) { parseImetaTags(event.tags) }
+            if (event.kind == Attestation.KIND) {
+                AttestationSection(
+                    event = event,
+                    authorName = profile?.displayString,
+                    eventRepo = eventRepo,
+                    isQuote = isQuote,
+                    onProfileClick = onNavigateToProfile,
+                    onNoteClick = onQuotedNoteClick ?: noteActions?.onNoteClick,
+                    noteActions = noteActions,
+                    quoteDepth = quoteDepth
+                )
+            }
             // Long posts show about 12 lines, then Show more (satori-desktop
             // docs/design.md, Long posts). The opened post in a thread
             // always shows whole.

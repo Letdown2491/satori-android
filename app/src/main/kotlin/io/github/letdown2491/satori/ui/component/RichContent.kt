@@ -303,6 +303,15 @@ internal fun stripTrackingParams(url: String): String {
     return if (kept.isEmpty()) base + fragment else "$base?${kept.joinToString("&")}$fragment"
 }
 
+private val ATTESTR_LINK = Regex("^https://(?:www\\.)?attestr\\.xyz/\\S*?(naddr1[02-9ac-hj-np-z]+)", RegexOption.IGNORE_CASE)
+
+/** The attestation an attestr.xyz link names, from the naddr in its path. Kind 31871 only. */
+internal fun attestrAddress(url: String): NostrUriData.AddressRef? {
+    val naddr = ATTESTR_LINK.find(url)?.groupValues?.get(1) ?: return null
+    val decoded = Nip19.decodeNostrUri("nostr:" + naddr.lowercase()) as? NostrUriData.AddressRef ?: return null
+    return decoded.takeIf { it.kind == io.github.letdown2491.satori.nostr.Attestation.KIND }
+}
+
 internal fun parseContent(content: String, emojiMap: Map<String, String> = emptyMap(), imetaMap: Map<String, MediaMeta> = emptyMap(), trimBlankLines: Boolean = true): List<ContentSegment> {
     val segments = mutableListOf<ContentSegment>()
     var lastEnd = 0
@@ -346,6 +355,11 @@ internal fun parseContent(content: String, emojiMap: Map<String, String> = empty
                 is NostrUriData.AddressRef -> segments.add(ContentSegment.NostrAddressableSegment(decoded.dTag, decoded.relays, decoded.author, decoded.kind))
                 null -> segments.add(ContentSegment.TextSegment(token))
             }
+        } else if (attestrAddress(token) != null) {
+            // An Attestr link names an attestation by its naddr: quote it here instead of
+            // sending the reader to the website (#81). The page is never fetched.
+            val decoded = attestrAddress(token)!!
+            segments.add(ContentSegment.NostrAddressableSegment(decoded.dTag, decoded.relays, decoded.author, decoded.kind))
         } else {
             val url = stripTrackingParams(token.trimEnd('.', ',', ')', ']', ';', ':', '!', '?'))
             val isWebSocket = url.startsWith("wss://") || url.startsWith("ws://")
@@ -1014,7 +1028,7 @@ fun RichContent(
                     is ContentSegment.NostrAddressableSegment -> {
                         val kind = segment.kind
                         when {
-                            kind == 1 || kind == 0 -> {
+                            kind == 1 || kind == 0 || kind == io.github.letdown2491.satori.nostr.Attestation.KIND -> {
                                 if (eventRepo != null && segment.author != null) {
                                     QuotedAddressableNote(
                                         kind = kind,
@@ -1364,7 +1378,7 @@ fun QuotedNote(
 }
 
 @Composable
-private fun QuotedAddressableNote(
+internal fun QuotedAddressableNote(
     kind: Int,
     dTag: String,
     author: String,

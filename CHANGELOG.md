@@ -2,6 +2,19 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
+## [Unreleased]
+
+Satori now shows attestations: what people on Nostr claim about a post or a person, always as their claim, never as Satori's (#81).
+
+### Added
+- Attestations (kind 31871, as Attestr and others publish them) show as cards: the status in words and a shield (Valid, Invalid, Revoked or Verifying), "Bob's claim. Satori hasn't checked it." with where Bob sits in your network, the dates it's valid between, the post it's about, and Bob's reason. Satori checks nothing itself, and the card says so.
+- Home's filter menu has Attestations, after Polls.
+- A profile shows what people say about that person, under the header: "2 people in your network vouch for Alice", up to three of their attestations, and the rest behind "3 more from others". It counts people, not attestations, and only appears when someone has said something. It asks the relays the profile already uses.
+- Attestr links and `nostr:` links to an attestation open in Satori, and Satori never opens the website. Satori keeps at most 300 attestations on your phone.
+
+### Fixed
+- An article or attestation that names a post no longer says "Replying to", and opening one shows it rather than the thread of the post it names.
+
 ## [1.7.0] - 2026-12-11
 
 Satori now shows its text in your language across the whole app, and feeds show one version of each edited article.

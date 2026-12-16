@@ -1340,4 +1340,40 @@
     <plurals name="social_qualified">
         <item quantity="other">조건 충족 %d명</item>
     </plurals>
+    <!-- Attestations (#81) -->
+    <string name="feed_filter_attestations">증명</string>
+    <string name="attestation_status">증명: %1$s</string>
+    <string name="attestation_status_valid">유효</string>
+    <string name="attestation_status_invalid">유효하지 않음</string>
+    <string name="attestation_status_revoked">철회됨</string>
+    <string name="attestation_status_verifying">확인 중</string>
+    <string name="attestation_status_unknown">알 수 없음</string>
+    <string name="attestation_claim_named">%1$s의 주장입니다. Satori는 확인하지 않았습니다.</string>
+    <string name="attestation_claim_yours">내 주장입니다. Satori는 확인하지 않았습니다.</string>
+    <string name="attestation_claim_unnamed">이 사람의 주장입니다. Satori는 확인하지 않았습니다.</string>
+    <string name="attestation_valid_between">%1$s부터 %2$s까지 유효</string>
+    <string name="attestation_valid_from">%1$s부터 유효</string>
+    <string name="attestation_valid_until">%1$s까지 유효</string>
+    <string name="attestation_about">%1$s에 대해</string>
+    <string name="attestation_open_target">증명된 게시물</string>
+    <string name="attestation_no_target">게시물이나 사람을 가리키지 않습니다.</string>
+    <string name="attestation_panel_title">%1$s에 대한 증명</string>
+    <string name="attestation_panel_sub">이들의 주장입니다. Satori는 확인하지 않았습니다.</string>
+    <string name="trust_you_follow">팔로우 중</string>
+    <string name="trust_in_network">내 네트워크</string>
+    <string name="trust_not_in_network">네트워크 밖</string>
+    <string name="cd_expanded">펼침</string>
+    <string name="cd_collapsed">접힘</string>
+    <plurals name="attestation_panel_vouch">
+        <item quantity="other">내 네트워크의 %1$d명이 %2$s님을 보증합니다</item>
+    </plurals>
+    <plurals name="attestation_panel_count">
+        <item quantity="other">내 네트워크에서 온 %2$s에 대한 증명 %1$d개</item>
+    </plurals>
+    <plurals name="attestation_panel_more_network">
+        <item quantity="other">내 네트워크에서 %d개 더</item>
+    </plurals>
+    <plurals name="attestation_panel_more_others">
+        <item quantity="other">다른 사람에게서 %d개 더</item>
+    </plurals>
 </resources>

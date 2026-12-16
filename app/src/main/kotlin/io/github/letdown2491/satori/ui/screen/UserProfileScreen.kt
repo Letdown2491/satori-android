@@ -227,6 +227,7 @@ fun UserProfileScreen(
     }
     val profile by viewModel.profile.collectAsState()
     val rootNotes by viewModel.rootNotes.collectAsState()
+    val attestations by viewModel.attestations.collectAsState()
     val replies by viewModel.replies.collectAsState()
     val followList by viewModel.followList.collectAsState()
     val relayList by viewModel.relayList.collectAsState()
@@ -639,6 +640,20 @@ fun UserProfileScreen(
                         paymentTargets = paymentTargets,
                         onPaymentTargetClick = { paymentTargetSheetTarget = it }
                     )
+                }
+
+                // What people say about them (#81), under the header. Nothing when no one has.
+                if (attestations.isNotEmpty() && eventRepo != null && !isBlocked) {
+                    item(key = "attestations") {
+                        val name = profile?.displayString ?: (profilePubkey.take(8) + "…")
+                        io.github.letdown2491.satori.ui.component.AttestationPanel(
+                            subjectName = name,
+                            attestations = attestations,
+                            eventRepo = eventRepo,
+                            onOpen = { id -> attestations.firstOrNull { it.id == id }?.let(onNoteClick) },
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)
+                        )
+                    }
                 }
 
                 stickyHeader(key = PROFILE_TABS_KEY) {

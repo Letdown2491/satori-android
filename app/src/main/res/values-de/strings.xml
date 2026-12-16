@@ -1375,4 +1375,44 @@
         <item quantity="one">%d qualifiziert</item>
         <item quantity="other">%d qualifiziert</item>
     </plurals>
+    <!-- Attestations (#81) -->
+    <string name="feed_filter_attestations">Bestätigungen</string>
+    <string name="attestation_status">Bestätigung: %1$s</string>
+    <string name="attestation_status_valid">Gültig</string>
+    <string name="attestation_status_invalid">Ungültig</string>
+    <string name="attestation_status_revoked">Widerrufen</string>
+    <string name="attestation_status_verifying">Wird geprüft</string>
+    <string name="attestation_status_unknown">Unbekannt</string>
+    <string name="attestation_claim_named">Behauptung von %1$s. Satori hat sie nicht geprüft.</string>
+    <string name="attestation_claim_yours">Deine Behauptung. Satori hat sie nicht geprüft.</string>
+    <string name="attestation_claim_unnamed">Ihre Behauptung. Satori hat sie nicht geprüft.</string>
+    <string name="attestation_valid_between">Gültig vom %1$s bis %2$s</string>
+    <string name="attestation_valid_from">Gültig ab %1$s</string>
+    <string name="attestation_valid_until">Gültig bis %1$s</string>
+    <string name="attestation_about">Über %1$s</string>
+    <string name="attestation_open_target">Der bestätigte Beitrag</string>
+    <string name="attestation_no_target">Nennt keinen Beitrag und keine Person.</string>
+    <string name="attestation_panel_title">Bestätigungen über %1$s</string>
+    <string name="attestation_panel_sub">Ihre Behauptungen. Satori hat sie nicht geprüft.</string>
+    <string name="trust_you_follow">Du folgst</string>
+    <string name="trust_in_network">In deinem Netzwerk</string>
+    <string name="trust_not_in_network">Nicht in deinem Netzwerk</string>
+    <string name="cd_expanded">Ausgeklappt</string>
+    <string name="cd_collapsed">Eingeklappt</string>
+    <plurals name="attestation_panel_vouch">
+        <item quantity="one">%1$d Person in deinem Netzwerk bürgt für %2$s</item>
+        <item quantity="other">%1$d Personen in deinem Netzwerk bürgen für %2$s</item>
+    </plurals>
+    <plurals name="attestation_panel_count">
+        <item quantity="one">%1$d Bestätigung über %2$s aus deinem Netzwerk</item>
+        <item quantity="other">%1$d Bestätigungen über %2$s aus deinem Netzwerk</item>
+    </plurals>
+    <plurals name="attestation_panel_more_network">
+        <item quantity="one">und %d weitere aus deinem Netzwerk</item>
+        <item quantity="other">und %d weitere aus deinem Netzwerk</item>
+    </plurals>
+    <plurals name="attestation_panel_more_others">
+        <item quantity="one">%d weitere von jemand anderem</item>
+        <item quantity="other">%d weitere von anderen</item>
+    </plurals>
 </resources>

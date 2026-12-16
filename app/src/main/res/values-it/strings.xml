@@ -1413,4 +1413,48 @@
         <item quantity="many">%d idonei</item>
         <item quantity="other">%d idonei</item>
     </plurals>
+    <!-- Attestations (#81) -->
+    <string name="feed_filter_attestations">Attestazioni</string>
+    <string name="attestation_status">Attestazione: %1$s</string>
+    <string name="attestation_status_valid">Valida</string>
+    <string name="attestation_status_invalid">Non valida</string>
+    <string name="attestation_status_revoked">Revocata</string>
+    <string name="attestation_status_verifying">In verifica</string>
+    <string name="attestation_status_unknown">Sconosciuto</string>
+    <string name="attestation_claim_named">Affermazione di %1$s. Satori non l\'ha verificata.</string>
+    <string name="attestation_claim_yours">La tua affermazione. Satori non l\'ha verificata.</string>
+    <string name="attestation_claim_unnamed">La sua affermazione. Satori non l\'ha verificata.</string>
+    <string name="attestation_valid_between">Valida dal %1$s al %2$s</string>
+    <string name="attestation_valid_from">Valida dal %1$s</string>
+    <string name="attestation_valid_until">Valida fino al %1$s</string>
+    <string name="attestation_about">Su %1$s</string>
+    <string name="attestation_open_target">Il post attestato</string>
+    <string name="attestation_no_target">Non indica alcun post né persona.</string>
+    <string name="attestation_panel_title">Attestazioni su %1$s</string>
+    <string name="attestation_panel_sub">Le loro affermazioni. Satori non le ha verificate.</string>
+    <string name="trust_you_follow">Segui</string>
+    <string name="trust_in_network">Nella tua rete</string>
+    <string name="trust_not_in_network">Fuori dalla tua rete</string>
+    <string name="cd_expanded">Espanso</string>
+    <string name="cd_collapsed">Compresso</string>
+    <plurals name="attestation_panel_vouch">
+        <item quantity="one">%1$d persona della tua rete garantisce per %2$s</item>
+        <item quantity="many">%1$d persone della tua rete garantiscono per %2$s</item>
+        <item quantity="other">%1$d persone della tua rete garantiscono per %2$s</item>
+    </plurals>
+    <plurals name="attestation_panel_count">
+        <item quantity="one">%1$d attestazione su %2$s dalla tua rete</item>
+        <item quantity="many">%1$d attestazioni su %2$s dalla tua rete</item>
+        <item quantity="other">%1$d attestazioni su %2$s dalla tua rete</item>
+    </plurals>
+    <plurals name="attestation_panel_more_network">
+        <item quantity="one">e %d altra dalla tua rete</item>
+        <item quantity="many">e altre %d dalla tua rete</item>
+        <item quantity="other">e altre %d dalla tua rete</item>
+    </plurals>
+    <plurals name="attestation_panel_more_others">
+        <item quantity="one">%d altra da un\'altra persona</item>
+        <item quantity="many">altre %d da altre persone</item>
+        <item quantity="other">altre %d da altre persone</item>
+    </plurals>
 </resources>

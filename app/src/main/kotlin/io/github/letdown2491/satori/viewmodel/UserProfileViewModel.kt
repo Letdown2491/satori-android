@@ -4,8 +4,10 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.letdown2491.satori.nostr.Attestation
 import io.github.letdown2491.satori.nostr.Nip18
 import io.github.letdown2491.satori.nostr.ClientMessage
+import kotlinx.coroutines.flow.update
 import io.github.letdown2491.satori.nostr.Filter
 import io.github.letdown2491.satori.nostr.Nip02
 import io.github.letdown2491.satori.nostr.Nip09
@@ -103,6 +105,14 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
     private val _groupsLoading = MutableStateFlow(false)
     val groupsLoading: StateFlow<Boolean> = _groupsLoading
 
+    /**
+     * Attestations about this person (#81, desktop D171): person attestations naming them and
+     * attestations of the notes this profile has loaded, newest first, one version each.
+     */
+    private val _attestations = MutableStateFlow<List<NostrEvent>>(emptyList())
+    val attestations: StateFlow<List<NostrEvent>> = _attestations
+    private var attestedNotes: Set<String> = emptySet()
+
     private var targetPubkey: String = ""
     private var eventRepoRef: EventRepository? = null
     private var relayPoolRef: RelayPool? = null
@@ -132,6 +142,9 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
         private val SUB_IDS = setOf("userprofile", "userposts", "usergallery", "userfollows", "userrelays", "userpins", "usergroups", "userpaytargets", "followprofiles")
 
         const val FOLLOWERS_SUB_PREFIX = "profile-followers-"
+        private const val ATTEST_SUB = "user-attest"
+        /** The notes whose attestations a profile asks for: the ones it shows first. */
+        private const val ATTESTED_NOTES_CAP = 50
         private val FOLLOWERS_RELAYS = listOf("wss://nos.lol", "wss://relay.primal.net")
         private const val FOLLOWERS_PER_RELAY = 50
     }
@@ -200,7 +213,7 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
 
         // Request fresh profile, posts, follow list, and relay list
         val profileFilter = Filter(kinds = listOf(0), authors = listOf(pubkey), limit = 1)
-        val postsFilter = Filter(kinds = listOf(1, Nip22.KIND_COMMENT, 5, 6, 1068, 6969, 30023, 20, 21, 22), authors = listOf(pubkey), limit = 50)
+        val postsFilter = Filter(kinds = listOf(1, Nip22.KIND_COMMENT, 5, 6, 1068, 6969, 30023, 20, 21, 22, Attestation.KIND), authors = listOf(pubkey), limit = 50)
         // Gallery posts can be old and curated — fetch separately with no since filter, higher limit
         val galleryFilter = Filter(kinds = listOf(20, 21, 22), authors = listOf(pubkey), limit = 100)
         val followFilter = Filter(kinds = listOf(3), authors = listOf(pubkey), limit = 1)
@@ -248,6 +261,7 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
                     relayPool.eoseSignals.first { it == "userposts" }
                 }
                 subscribeEngagementForProfile(relayPool)
+                subscribeAttestations(relayPool)
             }
         }
 
@@ -271,6 +285,10 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
                     _relayHints.value = relayHintStore?.getHints(pubkey) ?: emptySet()
                 }
                 // Only process events from our own subscriptions
+                if (subscriptionId == ATTEST_SUB) {
+                    if (event.kind == Attestation.KIND) addAttestations(listOf(event))
+                    return@collect
+                }
                 if (subscriptionId !in SUB_IDS && !subscriptionId.startsWith("followprofiles") && !subscriptionId.startsWith("user-engage") && subscriptionId != "userposts-more" && subscriptionId != "userreplies-more") return@collect
                 if (event.id in _deletedRepostEventIds) return@collect
 
@@ -324,7 +342,7 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
                                 }
                             }
                         }
-                        30023, 1068, 6969 -> {
+                        30023, 1068, 6969, Attestation.KIND -> {
                             eventRepo.cacheEvent(event)
                             if (event.created_at < oldestNoteTimestamp) oldestNoteTimestamp = event.created_at
                             val current = _rootNotes.value.toMutableList()
@@ -505,6 +523,47 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Asks for attestations about this person once their posts are in: `#p` = them, and `#e` =
+     * their first notes (Attestr writes only `e` or `a`, never `p`). Asked of your read relays
+     * and theirs, the relays a profile already uses, never a provider, so it tells no one more
+     * than opening the profile does. What's in memory shows first.
+     */
+    private fun subscribeAttestations(relayPool: RelayPool) {
+        val repo = eventRepoRef ?: return
+        val who = targetPubkey
+        attestedNotes = _rootNotes.value.asSequence()
+            .filter { it.pubkey == who }
+            .map { it.id }
+            .take(ATTESTED_NOTES_CAP)
+            .toSet()
+        addAttestations(repo.cachedAttestations())
+        val filters = buildList {
+            add(Filter(kinds = listOf(Attestation.KIND), pTags = listOf(who), limit = 100))
+            if (attestedNotes.isNotEmpty()) {
+                add(Filter(kinds = listOf(Attestation.KIND), eTags = attestedNotes.toList(), limit = 100))
+            }
+        }
+        relayPool.closeOnAllRelays(ATTEST_SUB)
+        relayPool.sendToReadRelays(ClientMessage.req(ATTEST_SUB, filters))
+        outboxRouterRef?.subscribeToUserReadRelays(ATTEST_SUB, who, filters)
+    }
+
+    /** Merges [incoming] into the panel: only those about this person that may show. */
+    private fun addAttestations(incoming: List<NostrEvent>) {
+        val repo = eventRepoRef ?: return
+        val who = targetPubkey
+        val fresh = incoming.filter {
+            Attestation.isAbout(it, who, attestedNotes) && repo.isAttestationShown(it)
+        }
+        if (fresh.isEmpty()) return
+        _attestations.update { current ->
+            val merged = (current + fresh).distinctBy { it.id }
+                .sortedWith(compareByDescending<NostrEvent> { it.created_at }.thenBy { it.id })
+            Attestation.newest(merged)
+        }
+    }
+
     private fun subscribeEngagementForProfile(relayPool: RelayPool) {
         for (subId in activeEngagementSubIds) relayPool.closeOnAllRelays(subId)
         activeEngagementSubIds.clear()
@@ -554,6 +613,7 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
         }
         relayPool.closeOnAllRelays("userposts-more")
         relayPool.closeOnAllRelays("userreplies-more")
+        relayPool.closeOnAllRelays(ATTEST_SUB)
         for (subId in activeFollowProfileSubIds) {
             relayPool.closeOnAllRelays(subId)
         }
@@ -576,7 +636,7 @@ class UserProfileViewModel(app: Application) : AndroidViewModel(app) {
         if (oldestNoteTimestamp == Long.MAX_VALUE) { isLoadingMoreNotes = false; return }
 
         val pool = relayPoolRef ?: run { isLoadingMoreNotes = false; return }
-        val filter = Filter(kinds = listOf(1, Nip22.KIND_COMMENT, 5, 6, 1068, 6969, 30023, 20, 21, 22), authors = listOf(targetPubkey), until = oldestNoteTimestamp - 1, limit = 50)
+        val filter = Filter(kinds = listOf(1, Nip22.KIND_COMMENT, 5, 6, 1068, 6969, 30023, 20, 21, 22, Attestation.KIND), authors = listOf(targetPubkey), until = oldestNoteTimestamp - 1, limit = 50)
 
         val router = outboxRouterRef
         if (router != null) {

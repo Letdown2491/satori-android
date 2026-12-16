@@ -16,6 +16,7 @@ import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
@@ -201,6 +202,8 @@ object Routes {
     const val SETTINGS = "settings"
     const val RELAY_HEALTH = "relay_health"
     const val ARTICLE = "article/{kind}/{author}/{dTag}"
+    /** A post named by its address, such as an attestation (#81): resolved, then opened. */
+    const val ADDRESS = "address/{kind}/{author}/{dTag}?relays={relays}"
     const val LIVE_STREAM = "live_stream/{hostPubkey}/{dTag}?relayHint={relayHint}"
 }
 
@@ -288,9 +291,16 @@ private fun zapRecipientHasLud16(
 fun NostrUriData.toRoute(): String? = when (this) {
     is NostrUriData.ProfileRef -> "profile/$pubkey"
     is NostrUriData.NoteRef -> "thread/$eventId"
-    is NostrUriData.AddressRef ->
-        if ((kind == 30023 || kind == io.github.letdown2491.satori.nostr.CustomNip.KIND) && author != null)
-            "article/$kind/$author/$dTag" else null
+    is NostrUriData.AddressRef -> when {
+        author == null -> null
+        kind == 30023 || kind == io.github.letdown2491.satori.nostr.CustomNip.KIND ->
+            "article/$kind/$author/$dTag"
+        kind == io.github.letdown2491.satori.nostr.Attestation.KIND -> {
+            val enc = { v: String -> java.net.URLEncoder.encode(v, "UTF-8") }
+            "address/$kind/$author/${enc(dTag)}?relays=${enc(relays.joinToString(" "))}"
+        }
+        else -> null
+    }
 }
 
 @Composable
@@ -2605,6 +2615,49 @@ fun SatoriNavHost(
                 zapAnimatingIds = setFeedZapAnimatingIds,
                 zapInProgressIds = setFeedZapInProgress
             )
+        }
+
+        composable(
+            Routes.ADDRESS,
+            arguments = listOf(
+                navArgument("kind") { type = NavType.IntType },
+                navArgument("author") { type = NavType.StringType },
+                navArgument("dTag") { type = NavType.StringType },
+                navArgument("relays") { type = NavType.StringType; defaultValue = "" }
+            )
+        ) { backStackEntry ->
+            val kind = backStackEntry.arguments?.getInt("kind") ?: return@composable
+            val author = backStackEntry.arguments?.getString("author") ?: return@composable
+            val dec = { v: String -> java.net.URLDecoder.decode(v, "UTF-8") }
+            val dTag = dec(backStackEntry.arguments?.getString("dTag") ?: return@composable)
+            val relays = dec(backStackEntry.arguments?.getString("relays") ?: "")
+                .split(" ").filter { it.startsWith("wss://") || it.startsWith("ws://") }
+            val repo = feedViewModel.eventRepo
+            val found by remember(kind, author, dTag) {
+                repo.observeAddressableEvent(kind, author, dTag)
+            }.collectAsState(initial = repo.findAddressableEvent(kind, author, dTag))
+            LaunchedEffect(kind, author, dTag) {
+                if (repo.findAddressableEvent(kind, author, dTag) == null) {
+                    repo.requestAddressableEvent(kind, author, dTag, relays)
+                }
+            }
+            // Once it's here, the thread takes this screen's place.
+            LaunchedEffect(found?.id) {
+                val id = found?.id ?: return@LaunchedEffect
+                navController.navigate("thread/$id") {
+                    popUpTo(backStackEntry.destination.id) { inclusive = true }
+                }
+            }
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                androidx.compose.material3.Text(
+                    text = androidx.compose.ui.res.stringResource(R.string.rich_loading_post),
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         composable(

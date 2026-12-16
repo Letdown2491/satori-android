@@ -1338,4 +1338,40 @@
     <plurals name="social_qualified">
         <item quantity="other">%d 人符合条件</item>
     </plurals>
+    <!-- Attestations (#81) -->
+    <string name="feed_filter_attestations">证明</string>
+    <string name="attestation_status">证明：%1$s</string>
+    <string name="attestation_status_valid">有效</string>
+    <string name="attestation_status_invalid">无效</string>
+    <string name="attestation_status_revoked">已撤销</string>
+    <string name="attestation_status_verifying">核实中</string>
+    <string name="attestation_status_unknown">未知</string>
+    <string name="attestation_claim_named">%1$s 的声明。Satori 未核实。</string>
+    <string name="attestation_claim_yours">你的声明。Satori 未核实。</string>
+    <string name="attestation_claim_unnamed">对方的声明。Satori 未核实。</string>
+    <string name="attestation_valid_between">有效期 %1$s 至 %2$s</string>
+    <string name="attestation_valid_from">自 %1$s 起有效</string>
+    <string name="attestation_valid_until">有效至 %1$s</string>
+    <string name="attestation_about">关于 %1$s</string>
+    <string name="attestation_open_target">被证明的帖子</string>
+    <string name="attestation_no_target">未指向任何帖子或人。</string>
+    <string name="attestation_panel_title">关于 %1$s 的证明</string>
+    <string name="attestation_panel_sub">他们的声明。Satori 未核实。</string>
+    <string name="trust_you_follow">你关注</string>
+    <string name="trust_in_network">在你的网络中</string>
+    <string name="trust_not_in_network">不在你的网络中</string>
+    <string name="cd_expanded">已展开</string>
+    <string name="cd_collapsed">已收起</string>
+    <plurals name="attestation_panel_vouch">
+        <item quantity="other">你网络中的 %1$d 人为 %2$s 担保</item>
+    </plurals>
+    <plurals name="attestation_panel_count">
+        <item quantity="other">来自你网络的 %1$d 条关于 %2$s 的证明</item>
+    </plurals>
+    <plurals name="attestation_panel_more_network">
+        <item quantity="other">以及来自你网络的另外 %d 条</item>
+    </plurals>
+    <plurals name="attestation_panel_more_others">
+        <item quantity="other">另外 %d 条来自其他人</item>
+    </plurals>
 </resources>

@@ -761,6 +761,7 @@
     <string name="feed_filter_all">Everything</string>
     <string name="feed_filter_articles">Articles</string>
     <string name="feed_filter_polls">Polls</string>
+    <string name="feed_filter_attestations">Attestations</string>
     <string name="feed_filter_loading">Looking for posts…</string>
     <string name="feed_filter_empty">Nothing to show yet</string>
     <string name="cd_feed_filter">Showing: %1$s</string>
@@ -1403,4 +1404,43 @@
         <item quantity="one">%d qualified</item>
         <item quantity="other">%d qualified</item>
     </plurals>
+    <!-- Attestations (#81): an issuer's claim, never Satori's finding -->
+    <string name="attestation_status">Attestation: %1$s</string>
+    <string name="attestation_status_valid">Valid</string>
+    <string name="attestation_status_invalid">Invalid</string>
+    <string name="attestation_status_revoked">Revoked</string>
+    <string name="attestation_status_verifying">Verifying</string>
+    <string name="attestation_status_unknown">Unknown</string>
+    <string name="attestation_claim_named">%1$s\'s claim. Satori hasn\'t checked it.</string>
+    <string name="attestation_claim_yours">Your claim. Satori hasn\'t checked it.</string>
+    <string name="attestation_claim_unnamed">Their claim. Satori hasn\'t checked it.</string>
+    <string name="attestation_valid_between">Valid %1$s to %2$s</string>
+    <string name="attestation_valid_from">Valid from %1$s</string>
+    <string name="attestation_valid_until">Valid until %1$s</string>
+    <string name="attestation_about">About %1$s</string>
+    <string name="attestation_open_target">The attested post</string>
+    <string name="attestation_no_target">Names no post or person.</string>
+    <string name="attestation_panel_title">Attestations about %1$s</string>
+    <string name="attestation_panel_sub">Their claims. Satori hasn\'t checked them.</string>
+    <plurals name="attestation_panel_vouch">
+        <item quantity="one">%1$d person in your network vouches for %2$s</item>
+        <item quantity="other">%1$d people in your network vouch for %2$s</item>
+    </plurals>
+    <plurals name="attestation_panel_count">
+        <item quantity="one">%1$d attestation about %2$s from your network</item>
+        <item quantity="other">%1$d attestations about %2$s from your network</item>
+    </plurals>
+    <plurals name="attestation_panel_more_network">
+        <item quantity="one">and %d more from your network</item>
+        <item quantity="other">and %d more from your network</item>
+    </plurals>
+    <plurals name="attestation_panel_more_others">
+        <item quantity="one">%d more from someone else</item>
+        <item quantity="other">%d more from others</item>
+    </plurals>
+    <string name="trust_you_follow">You follow</string>
+    <string name="trust_in_network">In your network</string>
+    <string name="trust_not_in_network">Not in your network</string>
+    <string name="cd_expanded">Expanded</string>
+    <string name="cd_collapsed">Collapsed</string>
 </resources>

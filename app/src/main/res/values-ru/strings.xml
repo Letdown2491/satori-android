@@ -1409,4 +1409,52 @@
         <item quantity="many">%d подходят</item>
         <item quantity="other">%d подходят</item>
     </plurals>
+    <!-- Attestations (#81) -->
+    <string name="feed_filter_attestations">Свидетельства</string>
+    <string name="attestation_status">Свидетельство: %1$s</string>
+    <string name="attestation_status_valid">Действительно</string>
+    <string name="attestation_status_invalid">Недействительно</string>
+    <string name="attestation_status_revoked">Отозвано</string>
+    <string name="attestation_status_verifying">Проверяется</string>
+    <string name="attestation_status_unknown">Неизвестно</string>
+    <string name="attestation_claim_named">Утверждение %1$s. Satori его не проверял.</string>
+    <string name="attestation_claim_yours">Ваше утверждение. Satori его не проверял.</string>
+    <string name="attestation_claim_unnamed">Их утверждение. Satori его не проверял.</string>
+    <string name="attestation_valid_between">Действительно с %1$s по %2$s</string>
+    <string name="attestation_valid_from">Действительно с %1$s</string>
+    <string name="attestation_valid_until">Действительно до %1$s</string>
+    <string name="attestation_about">О %1$s</string>
+    <string name="attestation_open_target">Подтверждаемая запись</string>
+    <string name="attestation_no_target">Не указывает ни запись, ни человека.</string>
+    <string name="attestation_panel_title">Свидетельства о %1$s</string>
+    <string name="attestation_panel_sub">Их утверждения. Satori их не проверял.</string>
+    <string name="trust_you_follow">Вы подписаны</string>
+    <string name="trust_in_network">В вашей сети</string>
+    <string name="trust_not_in_network">Вне вашей сети</string>
+    <string name="cd_expanded">Развёрнуто</string>
+    <string name="cd_collapsed">Свёрнуто</string>
+    <plurals name="attestation_panel_vouch">
+        <item quantity="one">%1$d человек из вашей сети ручается за %2$s</item>
+        <item quantity="few">%1$d человека из вашей сети ручаются за %2$s</item>
+        <item quantity="many">%1$d человек из вашей сети ручаются за %2$s</item>
+        <item quantity="other">%1$d человека из вашей сети ручаются за %2$s</item>
+    </plurals>
+    <plurals name="attestation_panel_count">
+        <item quantity="one">%1$d свидетельство о %2$s из вашей сети</item>
+        <item quantity="few">%1$d свидетельства о %2$s из вашей сети</item>
+        <item quantity="many">%1$d свидетельств о %2$s из вашей сети</item>
+        <item quantity="other">%1$d свидетельства о %2$s из вашей сети</item>
+    </plurals>
+    <plurals name="attestation_panel_more_network">
+        <item quantity="one">и ещё %d из вашей сети</item>
+        <item quantity="few">и ещё %d из вашей сети</item>
+        <item quantity="many">и ещё %d из вашей сети</item>
+        <item quantity="other">и ещё %d из вашей сети</item>
+    </plurals>
+    <plurals name="attestation_panel_more_others">
+        <item quantity="one">ещё %d от другого человека</item>
+        <item quantity="few">ещё %d от других</item>
+        <item quantity="many">ещё %d от других</item>
+        <item quantity="other">ещё %d от других</item>
+    </plurals>
 </resources>

@@ -1337,4 +1337,40 @@
     <plurals name="social_qualified">
         <item quantity="other">条件を満たす人 %d 人</item>
     </plurals>
+    <!-- Attestations (#81) -->
+    <string name="feed_filter_attestations">証明</string>
+    <string name="attestation_status">証明: %1$s</string>
+    <string name="attestation_status_valid">有効</string>
+    <string name="attestation_status_invalid">無効</string>
+    <string name="attestation_status_revoked">取り消し済み</string>
+    <string name="attestation_status_verifying">確認中</string>
+    <string name="attestation_status_unknown">不明</string>
+    <string name="attestation_claim_named">%1$sの主張です。Satoriは確認していません。</string>
+    <string name="attestation_claim_yours">あなたの主張です。Satoriは確認していません。</string>
+    <string name="attestation_claim_unnamed">その人の主張です。Satoriは確認していません。</string>
+    <string name="attestation_valid_between">有効期間: %1$s〜%2$s</string>
+    <string name="attestation_valid_from">%1$sから有効</string>
+    <string name="attestation_valid_until">%1$sまで有効</string>
+    <string name="attestation_about">%1$sについて</string>
+    <string name="attestation_open_target">証明された投稿</string>
+    <string name="attestation_no_target">投稿や人物を指していません。</string>
+    <string name="attestation_panel_title">%1$sについての証明</string>
+    <string name="attestation_panel_sub">その人たちの主張です。Satoriは確認していません。</string>
+    <string name="trust_you_follow">フォロー中</string>
+    <string name="trust_in_network">あなたのネットワーク内</string>
+    <string name="trust_not_in_network">ネットワーク外</string>
+    <string name="cd_expanded">展開</string>
+    <string name="cd_collapsed">折りたたみ</string>
+    <plurals name="attestation_panel_vouch">
+        <item quantity="other">ネットワーク内の%1$d人が%2$sを保証しています</item>
+    </plurals>
+    <plurals name="attestation_panel_count">
+        <item quantity="other">ネットワーク内からの%2$sについての証明 %1$d件</item>
+    </plurals>
+    <plurals name="attestation_panel_more_network">
+        <item quantity="other">ほかにネットワーク内から%d件</item>
+    </plurals>
+    <plurals name="attestation_panel_more_others">
+        <item quantity="other">ほかの人から%d件</item>
+    </plurals>
 </resources>
