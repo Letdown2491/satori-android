@@ -2925,7 +2925,9 @@ private fun parseAspectRatio(dim: String?): Float? {
     if (parts.size != 2) return null
     val w = parts[0].toFloatOrNull() ?: return null
     val h = parts[1].toFloatOrNull() ?: return null
-    return if (h > 0) w / h else null
+    // A post's own tag: anything but a real shape is no shape, never a crash.
+    if (!(w > 0f && h > 0f)) return null
+    return (w / h).takeIf { it.isFinite() }
 }
 
 private val mediaPlaceholderCache = LruCache<String, BitmapPainter>(200)

@@ -53,11 +53,8 @@ class ConversationScope(val id: String?, val address: String?) {
         /** How deep the walk by parent goes past what the first search found. */
         const val MAX_ROUNDS = 10
 
-        /** The most eTags one filter carries, as the outbox router splits them. */
-        private const val IDS_PER_FILTER = 150
-
         /** Searches for the answers to [ids]: the walk by parent, a level a round. */
-        fun answersTo(ids: List<String>): List<Filter> = ids.chunked(IDS_PER_FILTER).map { chunk ->
+        fun answersTo(ids: List<String>): List<Filter> = ids.chunked(io.github.letdown2491.satori.relay.OutboxRouter.MAX_ETAGS_PER_FILTER).map { chunk ->
             Filter(kinds = listOf(1, Nip22.KIND_COMMENT), eTags = chunk, limit = PAGE_LIMIT)
         }
 

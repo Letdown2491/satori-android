@@ -12,11 +12,17 @@ object TallImage {
     /** Width over height of the tallest box a feed gives a picture. */
     const val LIMIT = 3f / 4f
 
+    /**
+     * The thinnest shape any picture box gets, 1:20, even shown whole: a post's tags could
+     * otherwise ask for a box too tall to lay out.
+     */
+    const val MIN_RATIO = 1f / 20f
+
     /** Whether a picture of this shape (width over height) is cut. */
     fun isCut(ratio: Float, whole: Boolean): Boolean = !whole && ratio > 0f && ratio < LIMIT
 
     /** The shape of the box it gets. */
-    fun boxRatio(ratio: Float, whole: Boolean): Float = if (isCut(ratio, whole)) LIMIT else ratio
+    fun boxRatio(ratio: Float, whole: Boolean): Float = if (isCut(ratio, whole)) LIMIT else ratio.coerceAtLeast(MIN_RATIO)
 
     /** How much of a cut picture is hidden, in percent, as desktop rounds it. */
     fun hiddenPercent(ratio: Float): Int = ((1f - ratio / LIMIT) * 100f).roundToInt()

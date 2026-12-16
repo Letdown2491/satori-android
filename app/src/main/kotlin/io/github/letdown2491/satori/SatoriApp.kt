@@ -105,6 +105,7 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
             serversOf = { pubkey -> MediaServers.of(pubkey) },
             download = { url -> resolver.download(url) },
             keep = { name, bytes -> keepCheckedCopy(context, name, bytes) },
+            stillKept = { kept -> java.io.File(kept.removePrefix("file://")).exists() },
         )
         return ImageLoader.Builder(context)
             .components {
@@ -142,10 +143,14 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
                 val dir = java.io.File(context.cacheDir, "blossom-copies").apply { mkdirs() }
                 val file = java.io.File(dir, name)
                 if (file.parentFile != dir) return@runCatching null
-                if (!file.exists()) {
-                    val tmp = java.io.File(dir, "$name.part")
+                if (file.exists()) {
+                    file.setLastModified(System.currentTimeMillis()) // used again: keep it longest
+                } else {
+                    // Its own temporary file, so two heals of one picture can't mix their writes.
+                    val tmp = java.io.File.createTempFile(name, ".part", dir)
                     tmp.writeBytes(bytes)
-                    tmp.renameTo(file)
+                    if (!tmp.renameTo(file)) tmp.delete()
+                    if (!file.exists()) return@runCatching null
                     dir.listFiles()?.filter { !it.name.endsWith(".part") }
                         ?.sortedByDescending { it.lastModified() }
                         ?.drop(CHECKED_COPIES_KEPT)?.forEach { it.delete() }

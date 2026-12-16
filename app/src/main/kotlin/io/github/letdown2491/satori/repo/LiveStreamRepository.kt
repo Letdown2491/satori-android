@@ -170,10 +170,7 @@ class LiveStreamRepository {
             zapAmountSats = sats
         )
 
-        if (addToChat(aTagValue, msg)) {
-            _streamZapTotal.update { it + sats }
-            emitCurrentChat()
-        }
+        if (addToChat(aTagValue, msg) { _streamZapTotal.update { it + sats } }) emitCurrentChat()
     }
 
     fun setCurrentStream(aTagValue: String?) {
@@ -184,13 +181,15 @@ class LiveStreamRepository {
                 seenChatIds.clear()
             }
             currentStreamKey = aTagValue
+            if (aTagValue != null) {
+                // Recalculate stream zap total from existing messages, under the lock zaps take.
+                val msgs = chatMessages[aTagValue]
+                _streamZapTotal.value = if (msgs != null) {
+                    synchronized(msgs) { msgs.filter { it.isZapAnnouncement }.sumOf { it.zapAmountSats } }
+                } else 0L
+            }
         }
         if (aTagValue != null) {
-            // Recalculate stream zap total from existing messages
-            val msgs = chatMessages[aTagValue]
-            _streamZapTotal.value = if (msgs != null) {
-                synchronized(msgs) { msgs.filter { it.isZapAnnouncement }.sumOf { it.zapAmountSats } }
-            } else 0L
             emitCurrentChat()
         } else {
             _streamZapTotal.value = 0L
@@ -208,12 +207,14 @@ class LiveStreamRepository {
      * False when [aTagValue] isn't the open stream, or [msg] was older than all of a full chat.
      * Under [chatLock], so leaving a stream can't race a late message back in.
      */
-    private fun addToChat(aTagValue: String, msg: LiveChatMessage): Boolean = synchronized(chatLock) {
+    private fun addToChat(aTagValue: String, msg: LiveChatMessage, onAdded: () -> Unit = {}): Boolean = synchronized(chatLock) {
         if (aTagValue != currentStreamKey) return false
         val msgs = chatMessages.getOrPut(aTagValue) { mutableListOf() }
         val dropped = synchronized(msgs) { ChatLog.insert(msgs, msg) { it.createdAt } }
         dropped.forEach { if (it !== msg) seenChatIds.remove(it.id) }
-        dropped.none { it === msg }
+        val added = dropped.none { it === msg }
+        if (added) onAdded()
+        added
     }
 
     private fun emitStreams() {

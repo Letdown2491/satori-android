@@ -522,7 +522,7 @@ fun GalleryCard(
             val whole = LocalWholeMedia.current
             val tallCut = TallImage.isCut(shape, whole)
             val box = TallImage.boxRatio(shape, whole)
-            val aspectRatio = if (whole) box.coerceAtMost(2.5f) else box.coerceIn(0.5f, 2.5f)
+            val aspectRatio = if (whole) box.coerceIn(TallImage.MIN_RATIO, 2.5f) else box.coerceIn(0.5f, 2.5f)
             val pagerState = rememberPagerState(pageCount = { imageEntries.size })
             Column {
                 HorizontalPager(
@@ -990,8 +990,9 @@ private fun parseAspectRatio(dim: String?): Float? {
     if (parts.size != 2) return null
     val w = parts[0].toFloatOrNull() ?: return null
     val h = parts[1].toFloatOrNull() ?: return null
-    if (h == 0f) return null
-    return w / h
+    // A post's own tag: anything but a real shape is no shape, never a crash.
+    if (!(w > 0f && h > 0f)) return null
+    return (w / h).takeIf { it.isFinite() }
 }
 
 

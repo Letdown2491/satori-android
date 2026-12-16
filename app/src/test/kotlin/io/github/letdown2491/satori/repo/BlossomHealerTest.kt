@@ -89,4 +89,35 @@ class BlossomHealerTest {
         assertEquals("file:///copies/$hash.jpg", second.await())
         assertEquals(1, downloads)
     }
+
+    @Test fun `a copy Android cleared away is looked for again`() = runBlocking {
+        var downloads = 0
+        var there = true
+        val healer = BlossomHealer(
+            serversOf = { listOf("https://good.example") },
+            download = { downloads++; picture },
+            keep = keep,
+            stillKept = { there }
+        )
+        healer.heal(dead, "author")
+        there = false
+        assertEquals("file:///copies/$hash.jpg", healer.heal(dead, "author"))
+        assertEquals(2, downloads)
+    }
+
+    @Test fun `when the one searching is cancelled, the others look again`() = runBlocking {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var downloads = 0
+        val healer = BlossomHealer(
+            serversOf = { listOf("https://good.example") },
+            download = { downloads++; if (downloads == 1) gate.await(); picture },
+            keep = keep
+        )
+        val first = async { healer.heal(dead, "author") }
+        kotlinx.coroutines.yield()
+        val second = async { healer.heal(dead, "author") }
+        kotlinx.coroutines.yield()
+        first.cancel()
+        assertEquals("file:///copies/$hash.jpg", second.await())
+    }
 }

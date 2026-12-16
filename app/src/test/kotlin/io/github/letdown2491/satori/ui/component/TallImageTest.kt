@@ -31,4 +31,10 @@ class TallImageTest {
     fun anUnknownShapeIsNeverCut() {
         assertFalse(TallImage.isCut(0f, whole = false))
     }
+
+    @Test
+    fun noShapeAsksForABoxTooTallToLayOut() {
+        assertEquals(TallImage.MIN_RATIO, TallImage.boxRatio(1f / 100_000f, whole = true))
+        assertEquals(TallImage.LIMIT, TallImage.boxRatio(1f / 100_000f, whole = false))
+    }
 }
