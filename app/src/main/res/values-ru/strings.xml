@@ -1428,7 +1428,6 @@
     <string name="attestation_no_target">Не указывает ни запись, ни человека.</string>
     <string name="attestation_panel_title">Свидетельства о %1$s</string>
     <string name="attestation_panel_sub">Их утверждения. Satori их не проверял.</string>
-    <string name="trust_you_follow">Вы подписаны</string>
     <string name="trust_in_network">В вашей сети</string>
     <string name="trust_not_in_network">Вне вашей сети</string>
     <string name="cd_expanded">Развёрнуто</string>
@@ -1456,5 +1455,43 @@
         <item quantity="few">ещё %d от других</item>
         <item quantity="many">ещё %d от других</item>
         <item quantity="other">ещё %d от других</item>
+    </plurals>
+    <!-- Vouching (#81) -->
+    <string name="attestation_status_compromised">Ключ скомпрометирован</string>
+    <string name="attestation_panel_none">Никто из вашей сети не ручается за %1$s</string>
+    <string name="vouch_mine_vouch">Вы ручаетесь за %1$s.</string>
+    <string name="vouch_mine_withdrawn">Вы отозвали поручительство за %1$s.</string>
+    <string name="vouch_mine_compromised">Вы сообщили, что ключ %1$s скомпрометирован.</string>
+    <string name="vouch_change">Изменить</string>
+    <string name="vouch_menu">Поручиться за %1$s…</string>
+    <string name="vouch_title_new">Поручиться за %1$s</string>
+    <string name="vouch_hint_new">Ваше поручительство публично. Его можно отозвать в любой момент.</string>
+    <string name="vouch_placeholder_new">Почему вы ручаетесь (необязательно)</string>
+    <string name="vouch_title_change">Изменить поручительство за %1$s</string>
+    <string name="vouch_hint_change">Все, кто видел ваше поручительство, увидят изменение.</string>
+    <string name="vouch_placeholder_change">Почему, например: потерял ключ (необязательно)</string>
+    <string name="vouch_title_compromised_now">Вы сообщили, что ключ %1$s скомпрометирован</string>
+    <string name="vouch_hint_compromised_now">Можно отказаться от этого или снова поручиться.</string>
+    <string name="vouch_placeholder_why">Почему (необязательно)</string>
+    <string name="vouch_title_confirm">Сообщить, что ключ %1$s скомпрометирован?</string>
+    <string name="vouch_hint_confirm">Это публично, и приложения вроде Nevermore предупреждают подписчиков этого человека. Сообщайте, только если знаете точно.</string>
+    <string name="vouch_placeholder_confirm">Что случилось (необязательно)</string>
+    <string name="vouch_btn_vouch">Поручиться</string>
+    <string name="vouch_btn_withdraw">Отозвать поручительство</string>
+    <string name="vouch_btn_take_back">Отказаться</string>
+    <string name="vouch_btn_compromised">Ключ скомпрометирован</string>
+    <string name="vouch_link_compromised">Ключ скомпрометирован?</string>
+    <string name="vouch_reason_label">Причина</string>
+    <plurals name="attestation_panel_withdrew">
+        <item quantity="one">%1$d отозвал</item>
+        <item quantity="few">%1$d отозвали</item>
+        <item quantity="many">%1$d отозвали</item>
+        <item quantity="other">%1$d отозвали</item>
+    </plurals>
+    <plurals name="attestation_panel_compromised">
+        <item quantity="one">%1$d сообщает о компрометации ключа</item>
+        <item quantity="few">%1$d сообщают о компрометации ключа</item>
+        <item quantity="many">%1$d сообщают о компрометации ключа</item>
+        <item quantity="other">%1$d сообщают о компрометации ключа</item>
     </plurals>
 </resources>

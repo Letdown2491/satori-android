@@ -1,6 +1,7 @@
 package io.github.letdown2491.satori.viewmodel
 
 import androidx.annotation.StringRes
+import io.github.letdown2491.satori.nostr.Attestation
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.CustomEmoji
 import io.github.letdown2491.satori.nostr.Filter
@@ -226,6 +227,29 @@ class SocialActionManager(
             }
         }
         if (job == null) repostActionsInProgress.remove(event.id)
+    }
+
+    /**
+     * Vouch for [subject], withdraw the vouch, or say their key was compromised (#81): a kind 31871
+     * attestation about their profile whose `d` is their key, so it replaces the last one
+     * ([Attestation.vouchTags], the same as satori-core). Nothing is deleted, so each change
+     * reaches everyone who saw the last. [onSent] gets the signed event once a relay took it.
+     */
+    fun setVouch(subject: String, vouch: Attestation.Vouch, reason: String, onSent: (NostrEvent) -> Unit) {
+        if (subject == getUserPubkey()) return
+        signed.launch { s ->
+            val event = s.signEvent(
+                kind = Attestation.KIND,
+                content = reason.trim(),
+                tags = Attestation.vouchTags(subject, vouch)
+            )
+            val sent = relayPool.sendToWriteRelays(ClientMessage.event(event))
+            signed.checkSent(sent)
+            if (sent > 0) {
+                eventRepo.addEvent(event)
+                withContext(Dispatchers.Main) { onSent(event) }
+            }
+        }
     }
 
     fun sendReaction(event: NostrEvent, content: String = "+") {

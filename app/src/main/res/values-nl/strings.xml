@@ -1393,9 +1393,8 @@
     <string name="attestation_no_target">Noemt geen bericht of persoon.</string>
     <string name="attestation_panel_title">Attestaties over %1$s</string>
     <string name="attestation_panel_sub">Hun beweringen. Satori heeft ze niet gecontroleerd.</string>
-    <string name="trust_you_follow">Je volgt</string>
     <string name="trust_in_network">In je netwerk</string>
-    <string name="trust_not_in_network">Niet in je netwerk</string>
+    <string name="trust_not_in_network">Buiten je netwerk</string>
     <string name="cd_expanded">Uitgeklapt</string>
     <string name="cd_collapsed">Ingeklapt</string>
     <plurals name="attestation_panel_vouch">
@@ -1413,5 +1412,39 @@
     <plurals name="attestation_panel_more_others">
         <item quantity="one">nog %d van iemand anders</item>
         <item quantity="other">nog %d van anderen</item>
+    </plurals>
+    <!-- Vouching (#81) -->
+    <string name="attestation_status_compromised">Sleutel gelekt</string>
+    <string name="attestation_panel_none">Niemand in je netwerk staat in voor %1$s</string>
+    <string name="vouch_mine_vouch">Je staat in voor %1$s.</string>
+    <string name="vouch_mine_withdrawn">Je hebt je instemming voor %1$s ingetrokken.</string>
+    <string name="vouch_mine_compromised">Je hebt gezegd dat de sleutel van %1$s gelekt is.</string>
+    <string name="vouch_change">Wijzigen</string>
+    <string name="vouch_menu">Instaan voor %1$s…</string>
+    <string name="vouch_title_new">Instaan voor %1$s</string>
+    <string name="vouch_hint_new">Je instemming is openbaar. Je kunt hem altijd intrekken.</string>
+    <string name="vouch_placeholder_new">Waarom je voor hen instaat (optioneel)</string>
+    <string name="vouch_title_change">Je instemming voor %1$s wijzigen</string>
+    <string name="vouch_hint_change">Iedereen die je instemming zag, ziet de wijziging.</string>
+    <string name="vouch_placeholder_change">Waarom, bijvoorbeeld: sleutel kwijt (optioneel)</string>
+    <string name="vouch_title_compromised_now">Je hebt gezegd dat de sleutel van %1$s gelekt is</string>
+    <string name="vouch_hint_compromised_now">Je kunt dat terugnemen, of weer voor hen instaan.</string>
+    <string name="vouch_placeholder_why">Waarom (optioneel)</string>
+    <string name="vouch_title_confirm">Zeggen dat de sleutel van %1$s gelekt is?</string>
+    <string name="vouch_hint_confirm">Dit is openbaar, en apps zoals Nevermore waarschuwen de mensen die hen volgen. Zeg het alleen als je het zeker weet.</string>
+    <string name="vouch_placeholder_confirm">Wat er gebeurde (optioneel)</string>
+    <string name="vouch_btn_vouch">Instaan</string>
+    <string name="vouch_btn_withdraw">Instemming intrekken</string>
+    <string name="vouch_btn_take_back">Terugnemen</string>
+    <string name="vouch_btn_compromised">Hun sleutel is gelekt</string>
+    <string name="vouch_link_compromised">Is hun sleutel gelekt?</string>
+    <string name="vouch_reason_label">Reden</string>
+    <plurals name="attestation_panel_withdrew">
+        <item quantity="one">%1$d ingetrokken</item>
+        <item quantity="other">%1$d ingetrokken</item>
+    </plurals>
+    <plurals name="attestation_panel_compromised">
+        <item quantity="one">%1$d zegt dat de sleutel gelekt is</item>
+        <item quantity="other">%1$d zeggen dat de sleutel gelekt is</item>
     </plurals>
 </resources>

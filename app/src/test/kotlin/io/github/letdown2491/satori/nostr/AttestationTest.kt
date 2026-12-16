@@ -114,4 +114,37 @@ class AttestationTest {
         val tagged = att(listOf(listOf("e", note), listOf("p", subject)))
         assertTrue(Attestation.isAbout(tagged, subject, emptySet()))
     }
+
+    @Test
+    fun vouchTagsFollowTheDraftAndReplaceEachOther() {
+        val vouch = att(Attestation.vouchTags(subject, Attestation.Vouch.VOUCH), id = "a".repeat(64), at = 10)
+        val p = Attestation.parse(vouch)!!
+        assertEquals(Attestation.Status.VALID, p.status)
+        // The draft's required target: their profile's coordinate.
+        assertEquals(Attestation.Target.Address(0, subject, "", null), p.target)
+        assertEquals(subject, p.target?.person)
+        assertTrue(vouch.tags.contains(listOf("p", subject)))
+        assertTrue(vouch.tags.contains(listOf("d", subject)))
+        val gone = att(Attestation.vouchTags(subject, Attestation.Vouch.WITHDRAW), id = "b".repeat(64), at = 20)
+        assertEquals(Attestation.Status.REVOKED, Attestation.parse(gone)!!.status)
+        val owned = att(Attestation.vouchTags(subject, Attestation.Vouch.COMPROMISED), id = "c".repeat(64), at = 30)
+        assertTrue(Attestation.parse(owned)!!.compromised)
+        assertEquals(Attestation.Vouch.VOUCH, Attestation.vouchState(listOf(vouch), issuer, subject))
+        assertEquals(Attestation.Vouch.WITHDRAW, Attestation.vouchState(listOf(vouch, gone), issuer, subject))
+        assertEquals(Attestation.Vouch.COMPROMISED, Attestation.vouchState(listOf(vouch, gone, owned), issuer, subject))
+        assertNull(Attestation.vouchState(emptyList(), issuer, subject))
+        val s = Attestation.summary(listOf(gone))
+        assertEquals(Attestation.Summary(0, 0, true, withdrew = 1, compromised = 0), s)
+        assertEquals(1, Attestation.summary(listOf(owned)).compromised)
+    }
+
+    @Test
+    fun aBareRevocationReplacesTheClaimItWithdraws() {
+        val vouch = att(listOf(listOf("d", "x"), listOf("p", subject), listOf("s", "valid")), id = "d".repeat(64), at = 10)
+        // The draft's revocation example: d and s only.
+        val bare = att(listOf(listOf("d", "x"), listOf("s", "revoked")), id = "e".repeat(64), at = 20)
+        val unrelated = att(listOf(listOf("d", "y"), listOf("s", "revoked")), id = "f".repeat(64), at = 20)
+        val kept = Attestation.currentAbout(listOf(bare, unrelated, vouch), subject, emptySet())
+        assertEquals(listOf(bare.id), kept.map { it.id })
+    }
 }

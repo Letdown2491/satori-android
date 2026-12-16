@@ -1357,9 +1357,8 @@
     <string name="attestation_no_target">未指向任何帖子或人。</string>
     <string name="attestation_panel_title">关于 %1$s 的证明</string>
     <string name="attestation_panel_sub">他们的声明。Satori 未核实。</string>
-    <string name="trust_you_follow">你关注</string>
     <string name="trust_in_network">在你的网络中</string>
-    <string name="trust_not_in_network">不在你的网络中</string>
+    <string name="trust_not_in_network">在你的网络之外</string>
     <string name="cd_expanded">已展开</string>
     <string name="cd_collapsed">已收起</string>
     <plurals name="attestation_panel_vouch">
@@ -1373,5 +1372,37 @@
     </plurals>
     <plurals name="attestation_panel_more_others">
         <item quantity="other">另外 %d 条来自其他人</item>
+    </plurals>
+    <!-- Vouching (#81) -->
+    <string name="attestation_status_compromised">密钥已泄露</string>
+    <string name="attestation_panel_none">你的网络中没有人为 %1$s 担保</string>
+    <string name="vouch_mine_vouch">你为 %1$s 担保。</string>
+    <string name="vouch_mine_withdrawn">你撤回了对 %1$s 的担保。</string>
+    <string name="vouch_mine_compromised">你说过 %1$s 的密钥已泄露。</string>
+    <string name="vouch_change">更改</string>
+    <string name="vouch_menu">为 %1$s 担保…</string>
+    <string name="vouch_title_new">为 %1$s 担保</string>
+    <string name="vouch_hint_new">你的担保是公开的，可以随时撤回。</string>
+    <string name="vouch_placeholder_new">你为什么担保（可选）</string>
+    <string name="vouch_title_change">更改你对 %1$s 的担保</string>
+    <string name="vouch_hint_change">看到你担保的人都会看到这次更改。</string>
+    <string name="vouch_placeholder_change">原因，例如：丢失了密钥（可选）</string>
+    <string name="vouch_title_compromised_now">你说过 %1$s 的密钥已泄露</string>
+    <string name="vouch_hint_compromised_now">你可以收回这个说法，或再次为对方担保。</string>
+    <string name="vouch_placeholder_why">原因（可选）</string>
+    <string name="vouch_title_confirm">要说 %1$s 的密钥已泄露吗？</string>
+    <string name="vouch_hint_confirm">这是公开的，Nevermore 等应用会提醒关注对方的人。只有确定时才这样说。</string>
+    <string name="vouch_placeholder_confirm">发生了什么（可选）</string>
+    <string name="vouch_btn_vouch">担保</string>
+    <string name="vouch_btn_withdraw">撤回担保</string>
+    <string name="vouch_btn_take_back">收回</string>
+    <string name="vouch_btn_compromised">密钥已泄露</string>
+    <string name="vouch_link_compromised">密钥泄露了吗？</string>
+    <string name="vouch_reason_label">原因</string>
+    <plurals name="attestation_panel_withdrew">
+        <item quantity="other">%1$d 人撤回</item>
+    </plurals>
+    <plurals name="attestation_panel_compromised">
+        <item quantity="other">%1$d 人说密钥已泄露</item>
     </plurals>
 </resources>

@@ -1359,7 +1359,6 @@
     <string name="attestation_no_target">게시물이나 사람을 가리키지 않습니다.</string>
     <string name="attestation_panel_title">%1$s에 대한 증명</string>
     <string name="attestation_panel_sub">이들의 주장입니다. Satori는 확인하지 않았습니다.</string>
-    <string name="trust_you_follow">팔로우 중</string>
     <string name="trust_in_network">내 네트워크</string>
     <string name="trust_not_in_network">네트워크 밖</string>
     <string name="cd_expanded">펼침</string>
@@ -1375,5 +1374,37 @@
     </plurals>
     <plurals name="attestation_panel_more_others">
         <item quantity="other">다른 사람에게서 %d개 더</item>
+    </plurals>
+    <!-- Vouching (#81) -->
+    <string name="attestation_status_compromised">키 유출됨</string>
+    <string name="attestation_panel_none">내 네트워크에서 %1$s님을 보증하는 사람이 없습니다</string>
+    <string name="vouch_mine_vouch">%1$s님을 보증하고 있습니다.</string>
+    <string name="vouch_mine_withdrawn">%1$s님에 대한 보증을 철회했습니다.</string>
+    <string name="vouch_mine_compromised">%1$s님의 키가 유출되었다고 말했습니다.</string>
+    <string name="vouch_change">변경</string>
+    <string name="vouch_menu">%1$s님 보증…</string>
+    <string name="vouch_title_new">%1$s님 보증</string>
+    <string name="vouch_hint_new">보증은 공개됩니다. 언제든지 철회할 수 있습니다.</string>
+    <string name="vouch_placeholder_new">보증하는 이유 (선택)</string>
+    <string name="vouch_title_change">%1$s님에 대한 보증 변경</string>
+    <string name="vouch_hint_change">보증을 본 모든 사람이 변경 사항을 보게 됩니다.</string>
+    <string name="vouch_placeholder_change">이유, 예: 키를 잃어버림 (선택)</string>
+    <string name="vouch_title_compromised_now">%1$s님의 키가 유출되었다고 말했습니다</string>
+    <string name="vouch_hint_compromised_now">취소하거나 다시 보증할 수 있습니다.</string>
+    <string name="vouch_placeholder_why">이유 (선택)</string>
+    <string name="vouch_title_confirm">%1$s님의 키가 유출되었다고 말할까요?</string>
+    <string name="vouch_hint_confirm">이 내용은 공개되며, Nevermore 같은 앱은 이 사람의 팔로워에게 경고합니다. 확실할 때만 말하세요.</string>
+    <string name="vouch_placeholder_confirm">무슨 일이 있었는지 (선택)</string>
+    <string name="vouch_btn_vouch">보증</string>
+    <string name="vouch_btn_withdraw">보증 철회</string>
+    <string name="vouch_btn_take_back">취소</string>
+    <string name="vouch_btn_compromised">키가 유출됨</string>
+    <string name="vouch_link_compromised">키가 유출되었나요?</string>
+    <string name="vouch_reason_label">이유</string>
+    <plurals name="attestation_panel_withdrew">
+        <item quantity="other">%1$d명 철회</item>
+    </plurals>
+    <plurals name="attestation_panel_compromised">
+        <item quantity="other">%1$d명이 키 유출을 알림</item>
     </plurals>
 </resources>

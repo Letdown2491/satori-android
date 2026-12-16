@@ -1394,9 +1394,8 @@
     <string name="attestation_no_target">Nennt keinen Beitrag und keine Person.</string>
     <string name="attestation_panel_title">Bestätigungen über %1$s</string>
     <string name="attestation_panel_sub">Ihre Behauptungen. Satori hat sie nicht geprüft.</string>
-    <string name="trust_you_follow">Du folgst</string>
     <string name="trust_in_network">In deinem Netzwerk</string>
-    <string name="trust_not_in_network">Nicht in deinem Netzwerk</string>
+    <string name="trust_not_in_network">Außerhalb deines Netzwerks</string>
     <string name="cd_expanded">Ausgeklappt</string>
     <string name="cd_collapsed">Eingeklappt</string>
     <plurals name="attestation_panel_vouch">
@@ -1414,5 +1413,39 @@
     <plurals name="attestation_panel_more_others">
         <item quantity="one">%d weitere von jemand anderem</item>
         <item quantity="other">%d weitere von anderen</item>
+    </plurals>
+    <!-- Vouching (#81) -->
+    <string name="attestation_status_compromised">Schlüssel kompromittiert</string>
+    <string name="attestation_panel_none">Niemand in deinem Netzwerk bürgt für %1$s</string>
+    <string name="vouch_mine_vouch">Du bürgst für %1$s.</string>
+    <string name="vouch_mine_withdrawn">Du hast deine Bürgschaft für %1$s zurückgezogen.</string>
+    <string name="vouch_mine_compromised">Du hast gesagt, dass der Schlüssel von %1$s kompromittiert wurde.</string>
+    <string name="vouch_change">Ändern</string>
+    <string name="vouch_menu">Für %1$s bürgen…</string>
+    <string name="vouch_title_new">Für %1$s bürgen</string>
+    <string name="vouch_hint_new">Deine Bürgschaft ist öffentlich. Du kannst sie jederzeit zurückziehen.</string>
+    <string name="vouch_placeholder_new">Warum du für die Person bürgst (optional)</string>
+    <string name="vouch_title_change">Deine Bürgschaft für %1$s ändern</string>
+    <string name="vouch_hint_change">Alle, die deine Bürgschaft gesehen haben, sehen die Änderung.</string>
+    <string name="vouch_placeholder_change">Warum, zum Beispiel: Schlüssel verloren (optional)</string>
+    <string name="vouch_title_compromised_now">Du hast gesagt, dass der Schlüssel von %1$s kompromittiert wurde</string>
+    <string name="vouch_hint_compromised_now">Du kannst das zurücknehmen oder wieder für die Person bürgen.</string>
+    <string name="vouch_placeholder_why">Warum (optional)</string>
+    <string name="vouch_title_confirm">Sagen, dass der Schlüssel von %1$s kompromittiert wurde?</string>
+    <string name="vouch_hint_confirm">Das ist öffentlich, und Apps wie Nevermore warnen die Leute, die der Person folgen. Sag es nur, wenn du es weißt.</string>
+    <string name="vouch_placeholder_confirm">Was passiert ist (optional)</string>
+    <string name="vouch_btn_vouch">Bürgen</string>
+    <string name="vouch_btn_withdraw">Bürgschaft zurückziehen</string>
+    <string name="vouch_btn_take_back">Zurücknehmen</string>
+    <string name="vouch_btn_compromised">Der Schlüssel wurde kompromittiert</string>
+    <string name="vouch_link_compromised">Wurde der Schlüssel kompromittiert?</string>
+    <string name="vouch_reason_label">Grund</string>
+    <plurals name="attestation_panel_withdrew">
+        <item quantity="one">%1$d zurückgezogen</item>
+        <item quantity="other">%1$d zurückgezogen</item>
+    </plurals>
+    <plurals name="attestation_panel_compromised">
+        <item quantity="one">%1$d sagt, der Schlüssel wurde kompromittiert</item>
+        <item quantity="other">%1$d sagen, der Schlüssel wurde kompromittiert</item>
     </plurals>
 </resources>

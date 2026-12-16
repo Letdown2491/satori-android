@@ -1441,6 +1441,9 @@ fun SatoriNavHost(
                     navController.popBackStack()
                 },
                 onUnblockUser = { feedViewModel.unblockUser(pubkey) },
+                onVouch = { vouch, reason ->
+                    feedViewModel.setVouch(pubkey, vouch, reason) { userProfileViewModel.addOwnAttestation(it) }
+                },
                 onNoteClick = { event -> navController.navigate("thread/${event.id}") },
                 onQuotedNoteClick = { eventId -> navController.navigate("thread/$eventId") },
                 onReact = { event, emoji -> feedViewModel.toggleReaction(event, emoji) },

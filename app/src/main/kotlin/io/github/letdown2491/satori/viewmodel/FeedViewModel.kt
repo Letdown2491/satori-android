@@ -702,6 +702,12 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     fun sendRepost(event: NostrEvent) = socialActions.sendRepost(event)
     fun sendReaction(event: NostrEvent, content: String = "+") = socialActions.toggleReaction(event, content)
     fun toggleReaction(event: NostrEvent, emoji: String) = socialActions.toggleReaction(event, emoji)
+    fun setVouch(
+        subject: String,
+        vouch: io.github.letdown2491.satori.nostr.Attestation.Vouch,
+        reason: String,
+        onSent: (NostrEvent) -> Unit
+    ) = socialActions.setVouch(subject, vouch, reason, onSent)
     fun sendZap(event: NostrEvent, amountMsats: Long, message: String = "", isAnonymous: Boolean = false, isPrivate: Boolean = false, extraRelayHints: List<String> = emptyList(), recipientOverride: String? = null, eventATag: String? = null) = socialActions.sendZap(event, amountMsats, message, isAnonymous, isPrivate, extraRelayHints, recipientOverride, eventATag)
     fun togglePin(eventId: String) = socialActions.togglePin(eventId)
     fun deleteEvent(eventId: String, kind: Int) = socialActions.deleteEvent(eventId, kind)

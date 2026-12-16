@@ -1431,7 +1431,6 @@
     <string name="attestation_no_target">Ne nomme aucune publication ni personne.</string>
     <string name="attestation_panel_title">Attestations sur %1$s</string>
     <string name="attestation_panel_sub">Leurs affirmations. Satori ne les a pas vérifiées.</string>
-    <string name="trust_you_follow">Tu suis</string>
     <string name="trust_in_network">Dans ton réseau</string>
     <string name="trust_not_in_network">Hors de ton réseau</string>
     <string name="cd_expanded">Déplié</string>
@@ -1455,5 +1454,41 @@
         <item quantity="one">%d de plus d\'une autre personne</item>
         <item quantity="many">%d de plus d\'autres personnes</item>
         <item quantity="other">%d de plus d\'autres personnes</item>
+    </plurals>
+    <!-- Vouching (#81) -->
+    <string name="attestation_status_compromised">Clé compromise</string>
+    <string name="attestation_panel_none">Personne dans ton réseau ne se porte garant de %1$s</string>
+    <string name="vouch_mine_vouch">Tu te portes garant de %1$s.</string>
+    <string name="vouch_mine_withdrawn">Tu as retiré ta garantie pour %1$s.</string>
+    <string name="vouch_mine_compromised">Tu as dit que la clé de %1$s a été compromise.</string>
+    <string name="vouch_change">Modifier</string>
+    <string name="vouch_menu">Se porter garant de %1$s…</string>
+    <string name="vouch_title_new">Se porter garant de %1$s</string>
+    <string name="vouch_hint_new">Ta garantie est publique. Tu peux la retirer à tout moment.</string>
+    <string name="vouch_placeholder_new">Pourquoi tu te portes garant (facultatif)</string>
+    <string name="vouch_title_change">Modifier ta garantie pour %1$s</string>
+    <string name="vouch_hint_change">Tous ceux qui ont vu ta garantie verront le changement.</string>
+    <string name="vouch_placeholder_change">Pourquoi, par exemple : clé perdue (facultatif)</string>
+    <string name="vouch_title_compromised_now">Tu as dit que la clé de %1$s a été compromise</string>
+    <string name="vouch_hint_compromised_now">Tu peux revenir dessus, ou te porter garant à nouveau.</string>
+    <string name="vouch_placeholder_why">Pourquoi (facultatif)</string>
+    <string name="vouch_title_confirm">Dire que la clé de %1$s a été compromise ?</string>
+    <string name="vouch_hint_confirm">C\'est public, et des apps comme Nevermore préviennent les personnes qui la suivent. Ne le dis que si tu le sais.</string>
+    <string name="vouch_placeholder_confirm">Ce qui s\'est passé (facultatif)</string>
+    <string name="vouch_btn_vouch">Se porter garant</string>
+    <string name="vouch_btn_withdraw">Retirer ma garantie</string>
+    <string name="vouch_btn_take_back">Revenir dessus</string>
+    <string name="vouch_btn_compromised">Sa clé a été compromise</string>
+    <string name="vouch_link_compromised">Sa clé a-t-elle été compromise ?</string>
+    <string name="vouch_reason_label">Raison</string>
+    <plurals name="attestation_panel_withdrew">
+        <item quantity="one">%1$d l\'a retirée</item>
+        <item quantity="many">%1$d l\'ont retirée</item>
+        <item quantity="other">%1$d l\'ont retirée</item>
+    </plurals>
+    <plurals name="attestation_panel_compromised">
+        <item quantity="one">%1$d dit que sa clé a été compromise</item>
+        <item quantity="many">%1$d disent que sa clé a été compromise</item>
+        <item quantity="other">%1$d disent que sa clé a été compromise</item>
     </plurals>
 </resources>

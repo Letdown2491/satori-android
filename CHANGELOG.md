@@ -7,9 +7,10 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 Satori now shows attestations: what people on Nostr claim about a post or a person, always as their claim, never as Satori's (#81).
 
 ### Added
-- Attestations (kind 31871, as Attestr and others publish them) show as cards: the status in words and a shield (Valid, Invalid, Revoked or Verifying), "Bob's claim. Satori hasn't checked it." with where Bob sits in your network, the dates it's valid between, the post it's about, and Bob's reason. Satori checks nothing itself, and the card says so.
+- Attestations (kind 31871, as Attestr and others publish them) show as cards: the status in words and a shield (Valid, Invalid, Revoked or Verifying), "Bob's claim. Satori hasn't checked it." with where Bob sits in your network (nothing for people you follow), the dates it's valid between, the post it's about, and Bob's reason. Satori checks nothing itself, and the card says so.
 - Home's filter menu has Attestations, after Polls.
-- A profile shows what people say about that person, under the header: "2 people in your network vouch for Alice", up to three of their attestations, and the rest behind "3 more from others". It counts people, not attestations, and only appears when someone has said something. It asks the relays the profile already uses.
+- Vouch for someone from a profile's ⋮ menu, with an optional reason. Later you can withdraw the vouch, or say their key was compromised, which asks you to confirm first because apps like Nevermore warn that person's followers. Each one replaces the last, so everyone who saw your vouch sees the change, and the profile shows your current word on them first. Vouches follow the draft Attestation NIP, so Attestr, Amethyst, Ditto, Feather and Nevermore read them.
+- A profile shows what people say about that person, under the header: "2 people in your network vouch for Alice", up to three of their attestations, and the rest behind "3 more from others". It counts people, not attestations, and only appears when someone has said something. It finds attestations about the person, their profile and their recent posts, and newer versions of each, so a withdrawal that names nothing still replaces what it withdraws. It asks the relays the profile already uses.
 - Attestr links and `nostr:` links to an attestation open in Satori, and Satori never opens the website. Satori keeps at most 300 attestations on your phone.
 
 ### Fixed

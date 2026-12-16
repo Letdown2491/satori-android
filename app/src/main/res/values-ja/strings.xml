@@ -1356,7 +1356,6 @@
     <string name="attestation_no_target">投稿や人物を指していません。</string>
     <string name="attestation_panel_title">%1$sについての証明</string>
     <string name="attestation_panel_sub">その人たちの主張です。Satoriは確認していません。</string>
-    <string name="trust_you_follow">フォロー中</string>
     <string name="trust_in_network">あなたのネットワーク内</string>
     <string name="trust_not_in_network">ネットワーク外</string>
     <string name="cd_expanded">展開</string>
@@ -1372,5 +1371,37 @@
     </plurals>
     <plurals name="attestation_panel_more_others">
         <item quantity="other">ほかの人から%d件</item>
+    </plurals>
+    <!-- Vouching (#81) -->
+    <string name="attestation_status_compromised">鍵が漏えい</string>
+    <string name="attestation_panel_none">ネットワーク内に%1$sを保証している人はいません</string>
+    <string name="vouch_mine_vouch">あなたは%1$sを保証しています。</string>
+    <string name="vouch_mine_withdrawn">%1$sへの保証を取り下げました。</string>
+    <string name="vouch_mine_compromised">%1$sの鍵が漏えいしたと伝えました。</string>
+    <string name="vouch_change">変更</string>
+    <string name="vouch_menu">%1$sを保証…</string>
+    <string name="vouch_title_new">%1$sを保証</string>
+    <string name="vouch_hint_new">保証は公開されます。いつでも取り下げられます。</string>
+    <string name="vouch_placeholder_new">保証する理由（任意）</string>
+    <string name="vouch_title_change">%1$sへの保証を変更</string>
+    <string name="vouch_hint_change">保証を見た人全員に変更が伝わります。</string>
+    <string name="vouch_placeholder_change">理由。例: 鍵をなくした（任意）</string>
+    <string name="vouch_title_compromised_now">%1$sの鍵が漏えいしたと伝えました</string>
+    <string name="vouch_hint_compromised_now">取り消すことも、もう一度保証することもできます。</string>
+    <string name="vouch_placeholder_why">理由（任意）</string>
+    <string name="vouch_title_confirm">%1$sの鍵が漏えいしたと伝えますか？</string>
+    <string name="vouch_hint_confirm">これは公開され、Nevermoreなどのアプリはその人のフォロワーに警告します。確かな場合だけ伝えてください。</string>
+    <string name="vouch_placeholder_confirm">何があったか（任意）</string>
+    <string name="vouch_btn_vouch">保証する</string>
+    <string name="vouch_btn_withdraw">保証を取り下げる</string>
+    <string name="vouch_btn_take_back">取り消す</string>
+    <string name="vouch_btn_compromised">鍵が漏えいした</string>
+    <string name="vouch_link_compromised">鍵が漏えいしましたか？</string>
+    <string name="vouch_reason_label">理由</string>
+    <plurals name="attestation_panel_withdrew">
+        <item quantity="other">%1$d人が取り下げ</item>
+    </plurals>
+    <plurals name="attestation_panel_compromised">
+        <item quantity="other">%1$d人が鍵の漏えいを報告</item>
     </plurals>
 </resources>

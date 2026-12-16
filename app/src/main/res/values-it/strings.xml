@@ -1432,7 +1432,6 @@
     <string name="attestation_no_target">Non indica alcun post né persona.</string>
     <string name="attestation_panel_title">Attestazioni su %1$s</string>
     <string name="attestation_panel_sub">Le loro affermazioni. Satori non le ha verificate.</string>
-    <string name="trust_you_follow">Segui</string>
     <string name="trust_in_network">Nella tua rete</string>
     <string name="trust_not_in_network">Fuori dalla tua rete</string>
     <string name="cd_expanded">Espanso</string>
@@ -1456,5 +1455,41 @@
         <item quantity="one">%d altra da un\'altra persona</item>
         <item quantity="many">altre %d da altre persone</item>
         <item quantity="other">altre %d da altre persone</item>
+    </plurals>
+    <!-- Vouching (#81) -->
+    <string name="attestation_status_compromised">Chiave compromessa</string>
+    <string name="attestation_panel_none">Nessuno della tua rete garantisce per %1$s</string>
+    <string name="vouch_mine_vouch">Garantisci per %1$s.</string>
+    <string name="vouch_mine_withdrawn">Hai ritirato la tua garanzia per %1$s.</string>
+    <string name="vouch_mine_compromised">Hai detto che la chiave di %1$s è stata compromessa.</string>
+    <string name="vouch_change">Modifica</string>
+    <string name="vouch_menu">Garantisci per %1$s…</string>
+    <string name="vouch_title_new">Garantisci per %1$s</string>
+    <string name="vouch_hint_new">La tua garanzia è pubblica. Puoi ritirarla in qualsiasi momento.</string>
+    <string name="vouch_placeholder_new">Perché garantisci (facoltativo)</string>
+    <string name="vouch_title_change">Modifica la tua garanzia per %1$s</string>
+    <string name="vouch_hint_change">Chi ha visto la tua garanzia vedrà la modifica.</string>
+    <string name="vouch_placeholder_change">Perché, ad esempio: ha perso la chiave (facoltativo)</string>
+    <string name="vouch_title_compromised_now">Hai detto che la chiave di %1$s è stata compromessa</string>
+    <string name="vouch_hint_compromised_now">Puoi ritrattare, o garantire di nuovo.</string>
+    <string name="vouch_placeholder_why">Perché (facoltativo)</string>
+    <string name="vouch_title_confirm">Dire che la chiave di %1$s è stata compromessa?</string>
+    <string name="vouch_hint_confirm">È pubblico, e app come Nevermore avvisano chi la segue. Dillo solo se lo sai.</string>
+    <string name="vouch_placeholder_confirm">Cos\'è successo (facoltativo)</string>
+    <string name="vouch_btn_vouch">Garantisci</string>
+    <string name="vouch_btn_withdraw">Ritira garanzia</string>
+    <string name="vouch_btn_take_back">Ritratta</string>
+    <string name="vouch_btn_compromised">La chiave è stata compromessa</string>
+    <string name="vouch_link_compromised">La chiave è stata compromessa?</string>
+    <string name="vouch_reason_label">Motivo</string>
+    <plurals name="attestation_panel_withdrew">
+        <item quantity="one">%1$d l\'ha ritirata</item>
+        <item quantity="many">%1$d l\'hanno ritirata</item>
+        <item quantity="other">%1$d l\'hanno ritirata</item>
+    </plurals>
+    <plurals name="attestation_panel_compromised">
+        <item quantity="one">%1$d dice che la chiave è stata compromessa</item>
+        <item quantity="many">%1$d dicono che la chiave è stata compromessa</item>
+        <item quantity="other">%1$d dicono che la chiave è stata compromessa</item>
     </plurals>
 </resources>

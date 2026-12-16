@@ -17,11 +17,14 @@ import androidx.compose.material.icons.outlined.GppBad
 import androidx.compose.material.icons.outlined.GppGood
 import androidx.compose.material.icons.outlined.GppMaybe
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,8 +62,8 @@ import io.github.letdown2491.satori.ui.util.fullDate
  */
 
 @Composable
-private fun statusLabel(status: Attestation.Status): String = stringResource(
-    when (status) {
+private fun statusLabel(status: Attestation.Status, compromised: Boolean = false): String = stringResource(
+    if (compromised) R.string.attestation_status_compromised else when (status) {
         Attestation.Status.VALID -> R.string.attestation_status_valid
         Attestation.Status.INVALID -> R.string.attestation_status_invalid
         Attestation.Status.REVOKED -> R.string.attestation_status_revoked
@@ -83,13 +86,16 @@ private fun statusIcon(status: Attestation.Status): ImageVector = when (status) 
     Attestation.Status.VERIFYING, Attestation.Status.UNKNOWN -> Icons.Outlined.GppMaybe
 }
 
-/** The chip's words for where someone sits in your network. Unknown and you say nothing. */
+/**
+ * The chip's words for where someone sits in your network: only what the screen doesn't already
+ * say. A follow shows on the Follow button and the follows feed, you on the claim line, and
+ * Unknown is the graph declining to answer. Same as satori-core's `Verdict::chip`.
+ */
 @Composable
 internal fun trustLabel(trust: Trust): String? = when (trust) {
-    Trust.FOLLOW -> stringResource(R.string.trust_you_follow)
     Trust.NETWORK -> stringResource(R.string.trust_in_network)
     Trust.OUTSIDE -> stringResource(R.string.trust_not_in_network)
-    Trust.SELF, Trust.UNKNOWN -> null
+    Trust.SELF, Trust.FOLLOW, Trust.UNKNOWN -> null
 }
 
 @Composable
@@ -132,7 +138,7 @@ internal fun AttestationSection(
         Icon(statusIcon(status), contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
         Text(
-            text = stringResource(R.string.attestation_status, statusLabel(status)),
+            text = stringResource(R.string.attestation_status, statusLabel(status, parsed.compromised)),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = color
@@ -173,22 +179,27 @@ internal fun AttestationSection(
             modifier = Modifier.padding(top = 2.dp)
         )
     }
+    // About a person: a lone `p`, or their profile's coordinate (`0:<key>:`).
+    val person = parsed.target?.person
+    if (person != null) {
+        val profile = rememberProfile(eventRepo, person)
+        val name = profile?.displayString ?: (person.take(8) + "…")
+        Text(
+            text = stringResource(R.string.attestation_about, name),
+            style = MaterialTheme.typography.bodyMedium,
+            color = SatoriThemeColors.linkColor,
+            textDecoration = SatoriThemeColors.linkDecoration,
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .clickable(role = Role.Button, enabled = onProfileClick != null) {
+                    onProfileClick?.invoke(person)
+                }
+        )
+        return
+    }
     when (val target = parsed.target) {
-        is Attestation.Target.Person -> {
-            val profile = rememberProfile(eventRepo, target.pubkey)
-            val name = profile?.displayString ?: (target.pubkey.take(8) + "…")
-            Text(
-                text = stringResource(R.string.attestation_about, name),
-                style = MaterialTheme.typography.bodyMedium,
-                color = SatoriThemeColors.linkColor,
-                textDecoration = SatoriThemeColors.linkDecoration,
-                modifier = Modifier
-                    .padding(top = 6.dp)
-                    .clickable(role = Role.Button, enabled = onProfileClick != null) {
-                        onProfileClick?.invoke(target.pubkey)
-                    }
-            )
-        }
+        // Shown above as "About …".
+        is Attestation.Target.Person -> Unit
         is Attestation.Target.Event -> {
             if (isQuote || eventRepo == null) {
                 AttestedLink { onNoteClick?.invoke(target.id) }
@@ -259,23 +270,39 @@ private const val OTHER_ROWS = 5
 @Composable
 internal fun AttestationPanel(
     subjectName: String,
+    subject: String,
+    me: String?,
     attestations: List<NostrEvent>,
     eventRepo: EventRepository,
     onOpen: (String) -> Unit,
+    onChangeVouch: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     if (attestations.isEmpty()) return
-    val (network, others) = remember(attestations) {
-        attestations.partition {
-            eventRepo.trustOf(it.pubkey) in setOf(Trust.SELF, Trust.FOLLOW, Trust.NETWORK)
-        }
+    // Your own word on them is its own line, first, and doesn't count toward the title.
+    val mine = remember(attestations, me) { me?.let { Attestation.vouchState(attestations, it, subject) } }
+    val (network, others) = remember(attestations, mine) {
+        attestations
+            .filterNot { ev ->
+                mine != null && ev.pubkey == me && Attestation.parse(ev)?.target?.person == subject
+            }
+            .partition { eventRepo.trustOf(it.pubkey) in setOf(Trust.SELF, Trust.FOLLOW, Trust.NETWORK) }
     }
     val sum = remember(network) { Attestation.summary(network) }
-    val title = when {
+    val main = when {
+        sum.attestations == 0 && sum.withdrew + sum.compromised > 0 ->
+            stringResource(R.string.attestation_panel_none, subjectName)
         sum.attestations == 0 -> stringResource(R.string.attestation_panel_title, subjectName)
         sum.allValid -> pluralStringResource(R.plurals.attestation_panel_vouch, sum.people, sum.people, subjectName)
         else -> pluralStringResource(R.plurals.attestation_panel_count, sum.attestations, sum.attestations, subjectName)
     }
+    val compromisedPart = if (sum.compromised > 0) {
+        pluralStringResource(R.plurals.attestation_panel_compromised, sum.compromised, sum.compromised)
+    } else null
+    val withdrewPart = if (sum.withdrew > 0) {
+        pluralStringResource(R.plurals.attestation_panel_withdrew, sum.withdrew, sum.withdrew)
+    } else null
+    val title = listOfNotNull(main, compromisedPart, withdrewPart).joinToString(" · ")
     var showOthers by rememberSaveable { mutableStateOf(false) }
     Surface(
         shape = RoundedCornerShape(8.dp),
@@ -306,6 +333,20 @@ internal fun AttestationPanel(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+            if (mine != null) {
+                val line = when (mine) {
+                    Attestation.Vouch.VOUCH -> stringResource(R.string.vouch_mine_vouch, subjectName)
+                    Attestation.Vouch.WITHDRAW -> stringResource(R.string.vouch_mine_withdrawn, subjectName)
+                    Attestation.Vouch.COMPROMISED -> stringResource(R.string.vouch_mine_compromised, subjectName)
+                }
+                PanelLine(
+                    text = line,
+                    action = onChangeVouch?.let { stringResource(R.string.vouch_change) },
+                    modifier = if (onChangeVouch != null) {
+                        Modifier.clickable(role = Role.Button, onClick = onChangeVouch)
+                    } else Modifier
+                )
             }
             network.take(NETWORK_ROWS).forEach { AttestationRow(it, eventRepo, onOpen) }
             if (network.size > NETWORK_ROWS) {
@@ -377,7 +418,7 @@ private fun AttestationRow(event: NostrEvent, eventRepo: EventRepository, onOpen
                 modifier = Modifier.align(Alignment.CenterVertically)
             )
             Text(
-                statusLabel(parsed.status),
+                statusLabel(parsed.status, parsed.compromised),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = statusColor(parsed.status),
@@ -400,4 +441,91 @@ private fun AttestationRow(event: NostrEvent, eventRepo: EventRepository, onOpen
             )
         }
     }
+}
+
+/**
+ * Vouch for someone, withdraw it, or say their key was compromised (#81). Saying a key was
+ * compromised asks once more: it's a public claim that apps like Nevermore turn into a warning.
+ * [onSend] gets what to publish and the optional reason.
+ */
+@Composable
+internal fun VouchDialog(
+    name: String,
+    current: Attestation.Vouch?,
+    onSend: (Attestation.Vouch, String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var confirming by rememberSaveable { mutableStateOf(false) }
+    var reason by rememberSaveable { mutableStateOf("") }
+    val title: String
+    val hint: String
+    val placeholder: String
+    when {
+        confirming -> {
+            title = stringResource(R.string.vouch_title_confirm, name)
+            hint = stringResource(R.string.vouch_hint_confirm)
+            placeholder = stringResource(R.string.vouch_placeholder_confirm)
+        }
+        current == Attestation.Vouch.VOUCH -> {
+            title = stringResource(R.string.vouch_title_change, name)
+            hint = stringResource(R.string.vouch_hint_change)
+            placeholder = stringResource(R.string.vouch_placeholder_change)
+        }
+        current == Attestation.Vouch.COMPROMISED -> {
+            title = stringResource(R.string.vouch_title_compromised_now, name)
+            hint = stringResource(R.string.vouch_hint_compromised_now)
+            placeholder = stringResource(R.string.vouch_placeholder_why)
+        }
+        else -> {
+            title = stringResource(R.string.vouch_title_new, name)
+            hint = stringResource(R.string.vouch_hint_new)
+            placeholder = stringResource(R.string.vouch_placeholder_new)
+        }
+    }
+    val (primaryLabel, primary) = when {
+        confirming -> stringResource(R.string.vouch_btn_compromised) to Attestation.Vouch.COMPROMISED
+        current == Attestation.Vouch.VOUCH -> stringResource(R.string.vouch_btn_withdraw) to Attestation.Vouch.WITHDRAW
+        else -> stringResource(R.string.vouch_btn_vouch) to Attestation.Vouch.VOUCH
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(hint, style = MaterialTheme.typography.bodyMedium)
+                OutlinedTextField(
+                    value = reason,
+                    onValueChange = { reason = it },
+                    label = { Text(stringResource(R.string.vouch_reason_label)) },
+                    placeholder = { Text(placeholder) },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (current == Attestation.Vouch.COMPROMISED && !confirming) {
+                    TextButton(onClick = { onSend(Attestation.Vouch.WITHDRAW, reason) }) {
+                        Text(stringResource(R.string.vouch_btn_take_back))
+                    }
+                }
+                if (!confirming && current != Attestation.Vouch.COMPROMISED) {
+                    Text(
+                        text = stringResource(R.string.vouch_link_compromised),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = SatoriThemeColors.linkColor,
+                        textDecoration = SatoriThemeColors.linkDecoration,
+                        modifier = Modifier
+                            .clickable(role = Role.Button) { confirming = true }
+                            .padding(vertical = 4.dp)
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSend(primary, reason) }) { Text(primaryLabel) }
+        },
+        dismissButton = {
+            TextButton(onClick = { if (confirming) confirming = false else onDismiss() }) {
+                Text(stringResource(if (confirming) R.string.cd_back else R.string.btn_cancel))
+            }
+        }
+    )
 }

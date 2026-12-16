@@ -1,8 +1,9 @@
 package io.github.letdown2491.satori.nostr
 
 /**
- * Attestations (kind 31871): one person's verdict on another event or on a person. Read-only
- * (#81): Satori shows what the issuer claims and never checks or publishes one.
+ * Attestations (kind 31871): one person's verdict on another event or on a person (#81). Satori
+ * shows what the issuer claims and never checks it. The only one it writes is the user's vouch for
+ * a person ([vouchTags]).
  *
  * The rules mirror satori-core's `nip/attestation.rs` (satori-desktop D171), so the three apps
  * read the same event the same way. The format follows Attestr's Attestation NIP (a draft, not
@@ -12,6 +13,12 @@ package io.github.letdown2491.satori.nostr
  *   `s` = valid, invalid, revoked or verifying, optional `valid_from`, `valid_to`, `expiration`.
  * - WalletScrutiny: `validity` in place of `s`.
  * - Brainstorm's "Trust vouch": no `e` or `a`, a lone `p` (the person vouched for), `s` = vouched.
+ * - Nevermore's key migration (the BitFest 2026 "Your Key Got Owned" design): `e` = the new key's
+ *   claim note with `p` for both keys and `t` = key-migration; or, for a key compromised with no
+ *   successor, `a` = `0:<key>:`, `s` = invalid and `t` = key-compromised.
+ *
+ * The draft's revocation example carries only `d` and `s`, so a version can name nothing:
+ * [currentAbout] keeps it when an older version of the same attestation was about the person.
  *
  * So the parse is forgiving: the status reads `s`, then `validity`; the target is a well-formed
  * `a`, then a 64-hex `e`, then a lone `p`. An unrecognized status is [Status.UNKNOWN]: shown,
@@ -24,6 +31,9 @@ object Attestation {
     private const val MAX_TIME = 253_402_300_799L
 
     private val HEX64 = Regex("^[0-9a-f]{64}$")
+
+    /** The `t` tag that marks a compromised key (Nevermore's). */
+    private const val COMPROMISED_TOPIC = "key-compromised"
 
     /** The issuer's stated status. A claim, never Satori's finding. */
     enum class Status {
@@ -46,6 +56,17 @@ object Attestation {
         /** The author of what was attested, when the tags say. */
         val author: String?
 
+        /**
+         * The person this is about, when it's about a person rather than a post: a lone `p`, or
+         * their profile (`a` = `0:<key>:`, the draft's way to name someone).
+         */
+        val person: String?
+            get() = when (this) {
+                is Person -> pubkey
+                is Address -> author.takeIf { kind == 0 }
+                is Event -> null
+            }
+
         /** A regular event (`e`), with its relay hint and author when given. */
         data class Event(val id: String, val relay: String?, override val author: String?) : Target
 
@@ -65,7 +86,9 @@ object Attestation {
         val validFrom: Long?,
         val validTo: Long?,
         /** The issuer's explanation: the event content, trimmed. */
-        val note: String
+        val note: String,
+        /** It says the key was compromised: `s` = invalid with `t` = key-compromised. */
+        val compromised: Boolean = false
     )
 
     private fun dTag(event: NostrEvent): String = tagValue(event, "d") ?: ""
@@ -136,7 +159,9 @@ object Attestation {
             target = target,
             validFrom = timeValue(event, "valid_from"),
             validTo = timeValue(event, "valid_to"),
-            note = event.content.trim()
+            note = event.content.trim(),
+            compromised = status == Status.INVALID &&
+                event.tags.any { it.size >= 2 && it[0] == "t" && it[1] == COMPROMISED_TOPIC }
         )
     }
 
@@ -159,17 +184,111 @@ object Attestation {
         return events.filter { it.id in keep && seen.add(it.id) }
     }
 
-    /**
-     * What a set of attestations says, for a panel's title: how many different people made them,
-     * and whether every one is valid. One person attesting a profile and a post is one voucher.
-     */
-    data class Summary(val people: Int, val attestations: Int, val allValid: Boolean)
+    /** What the user says about a person (#81). */
+    enum class Vouch {
+        /** I vouch for them (`s` = valid). */
+        VOUCH,
+        /** I no longer vouch for them (`s` = revoked). */
+        WITHDRAW,
+        /** Their key was compromised (`s` = invalid, `t` = key-compromised). */
+        COMPROMISED
+    }
 
-    fun summary(events: List<NostrEvent>): Summary = Summary(
-        people = events.mapTo(HashSet()) { it.pubkey }.size,
-        attestations = events.size,
-        allValid = events.all { parse(it)?.status == Status.VALID }
+    /**
+     * The tags of the user's vouch for [subject], in the draft's shape: `a` = their profile
+     * (`0:<key>:`, the spec's required target) and `p` so clients can find it by person. `d` is
+     * their hex key, so each person has one and every change replaces it. Withdrawing republishes
+     * rather than deletes, and keeps the target, so the change reaches everyone who saw the vouch.
+     * `alt` (NIP-31) tells apps that don't know the kind what it is. Same as satori-core.
+     */
+    fun vouchTags(subject: String, vouch: Vouch): List<List<String>> {
+        val npub = runCatching { subject.toNpub() }.getOrDefault(subject)
+        val (status, alt) = when (vouch) {
+            Vouch.VOUCH -> "valid" to "Vouch for $npub"
+            Vouch.WITHDRAW -> "revoked" to "Withdrawn vouch for $npub"
+            Vouch.COMPROMISED -> "invalid" to "Says the key $npub was compromised"
+        }
+        return buildList {
+            add(listOf("d", subject))
+            add(listOf("a", "0:$subject:"))
+            add(listOf("p", subject))
+            add(listOf("s", status))
+            if (vouch == Vouch.COMPROMISED) add(listOf("t", COMPROMISED_TOPIC))
+            add(listOf("alt", alt))
+        }
+    }
+
+    /**
+     * The user's current word on [subject] among [events]: their newest attestation about that
+     * person. Null = nothing, or something else (verifying, or invalid without a compromise).
+     */
+    fun vouchState(events: List<NostrEvent>, me: String, subject: String): Vouch? {
+        val parsed = events.asSequence()
+            .filter { it.pubkey == me }
+            .mapNotNull { ev -> parse(ev)?.let { ev to it } }
+            .filter { (_, a) -> a.target?.person == subject }
+            .maxWithOrNull(compareBy<Pair<NostrEvent, Parsed>> { it.first.created_at }
+                .thenByDescending { it.first.id })
+            ?.second ?: return null
+        return when {
+            parsed.status == Status.VALID -> Vouch.VOUCH
+            parsed.status == Status.REVOKED -> Vouch.WITHDRAW
+            parsed.compromised -> Vouch.COMPROMISED
+            else -> null
+        }
+    }
+
+    /**
+     * The attestations about [who], current versions only: the newest of each (author, `d`), kept
+     * when any version of it was about them. A bare revocation still replaces what it withdraws.
+     */
+    fun currentAbout(events: List<NostrEvent>, who: String, notes: Set<String>): List<NostrEvent> {
+        val about = events.filter { isAbout(it, who, notes) }.mapTo(HashSet()) { it.pubkey to dTag(it) }
+        return newest(events).filter { (it.pubkey to dTag(it)) in about }
+    }
+
+    /** The (author, `d`) of an attestation, for asking relays for newer versions. */
+    fun address(event: NostrEvent): Pair<String, String> = event.pubkey to dTag(event)
+
+    /**
+     * What a set of attestations says, for a panel's title: how many different people made them
+     * (not counting withdrawals or compromise claims), whether every counted one is valid, and how
+     * many people withdrew or said the key was compromised. Same as satori-core.
+     */
+    data class Summary(
+        val people: Int,
+        val attestations: Int,
+        val allValid: Boolean,
+        val withdrew: Int = 0,
+        val compromised: Int = 0
     )
+
+    fun summary(events: List<NostrEvent>): Summary {
+        class Person { var counted = 0; var revoked = false; var compromised = false }
+        val by = HashMap<String, Person>()
+        var attestations = 0
+        var allValid = true
+        for (ev in events) {
+            val a = parse(ev)
+            val p = by.getOrPut(ev.pubkey) { Person() }
+            when {
+                a?.compromised == true -> p.compromised = true
+                a?.status == Status.REVOKED -> p.revoked = true
+                else -> {
+                    p.counted++
+                    attestations++
+                    allValid = allValid && a?.status == Status.VALID
+                }
+            }
+        }
+        return Summary(
+            people = by.values.count { it.counted > 0 },
+            attestations = attestations,
+            allValid = allValid,
+            withdrew = by.values.count { it.counted == 0 && it.revoked && !it.compromised },
+            compromised = by.values.count { it.compromised }
+        )
+    }
 
     /**
      * Whether an attestation is about [who]: it names them, an event of theirs, or one of

@@ -1432,7 +1432,6 @@
     <string name="attestation_no_target">No nombra ninguna publicación ni persona.</string>
     <string name="attestation_panel_title">Atestaciones sobre %1$s</string>
     <string name="attestation_panel_sub">Sus afirmaciones. Satori no las ha comprobado.</string>
-    <string name="trust_you_follow">Sigues</string>
     <string name="trust_in_network">En tu red</string>
     <string name="trust_not_in_network">Fuera de tu red</string>
     <string name="cd_expanded">Desplegado</string>
@@ -1456,5 +1455,41 @@
         <item quantity="one">%d más de otra persona</item>
         <item quantity="many">%d más de otras personas</item>
         <item quantity="other">%d más de otras personas</item>
+    </plurals>
+    <!-- Vouching (#81) -->
+    <string name="attestation_status_compromised">Clave comprometida</string>
+    <string name="attestation_panel_none">Nadie de tu red avala a %1$s</string>
+    <string name="vouch_mine_vouch">Avalas a %1$s.</string>
+    <string name="vouch_mine_withdrawn">Retiraste tu aval a %1$s.</string>
+    <string name="vouch_mine_compromised">Dijiste que la clave de %1$s fue comprometida.</string>
+    <string name="vouch_change">Cambiar</string>
+    <string name="vouch_menu">Avalar a %1$s…</string>
+    <string name="vouch_title_new">Avalar a %1$s</string>
+    <string name="vouch_hint_new">Tu aval es público. Puedes retirarlo en cualquier momento.</string>
+    <string name="vouch_placeholder_new">Por qué lo avalas (opcional)</string>
+    <string name="vouch_title_change">Cambiar tu aval a %1$s</string>
+    <string name="vouch_hint_change">Todos los que vieron tu aval verán el cambio.</string>
+    <string name="vouch_placeholder_change">Por qué, por ejemplo: perdió su clave (opcional)</string>
+    <string name="vouch_title_compromised_now">Dijiste que la clave de %1$s fue comprometida</string>
+    <string name="vouch_hint_compromised_now">Puedes retractarte o volver a avalarlo.</string>
+    <string name="vouch_placeholder_why">Por qué (opcional)</string>
+    <string name="vouch_title_confirm">¿Decir que la clave de %1$s fue comprometida?</string>
+    <string name="vouch_hint_confirm">Esto es público, y apps como Nevermore avisan a quienes lo siguen. Dilo solo si lo sabes.</string>
+    <string name="vouch_placeholder_confirm">Qué pasó (opcional)</string>
+    <string name="vouch_btn_vouch">Avalar</string>
+    <string name="vouch_btn_withdraw">Retirar aval</string>
+    <string name="vouch_btn_take_back">Retractarme</string>
+    <string name="vouch_btn_compromised">Su clave fue comprometida</string>
+    <string name="vouch_link_compromised">¿Su clave fue comprometida?</string>
+    <string name="vouch_reason_label">Motivo</string>
+    <plurals name="attestation_panel_withdrew">
+        <item quantity="one">%1$d lo retiró</item>
+        <item quantity="many">%1$d lo retiraron</item>
+        <item quantity="other">%1$d lo retiraron</item>
+    </plurals>
+    <plurals name="attestation_panel_compromised">
+        <item quantity="one">%1$d dice que su clave fue comprometida</item>
+        <item quantity="many">%1$d dicen que su clave fue comprometida</item>
+        <item quantity="other">%1$d dicen que su clave fue comprometida</item>
     </plurals>
 </resources>

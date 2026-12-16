@@ -1438,9 +1438,42 @@
         <item quantity="one">%d more from someone else</item>
         <item quantity="other">%d more from others</item>
     </plurals>
-    <string name="trust_you_follow">You follow</string>
     <string name="trust_in_network">In your network</string>
-    <string name="trust_not_in_network">Not in your network</string>
+    <string name="trust_not_in_network">Outside your network</string>
     <string name="cd_expanded">Expanded</string>
     <string name="cd_collapsed">Collapsed</string>
+    <!-- Vouching (#81) -->
+    <string name="attestation_status_compromised">Key compromised</string>
+    <string name="attestation_panel_none">No one in your network vouches for %1$s</string>
+    <string name="vouch_mine_vouch">You vouch for %1$s.</string>
+    <string name="vouch_mine_withdrawn">You withdrew your vouch for %1$s.</string>
+    <string name="vouch_mine_compromised">You said %1$s\'s key was compromised.</string>
+    <string name="vouch_change">Change</string>
+    <string name="vouch_menu">Vouch for %1$s…</string>
+    <string name="vouch_title_new">Vouch for %1$s</string>
+    <string name="vouch_hint_new">Your vouch is public. You can withdraw it at any time.</string>
+    <string name="vouch_placeholder_new">Why you vouch for them (optional)</string>
+    <string name="vouch_title_change">Change your vouch for %1$s</string>
+    <string name="vouch_hint_change">Everyone who saw your vouch will see the change.</string>
+    <string name="vouch_placeholder_change">Why, for example: they lost their key (optional)</string>
+    <string name="vouch_title_compromised_now">You said %1$s\'s key was compromised</string>
+    <string name="vouch_hint_compromised_now">You can take that back, or vouch for them again.</string>
+    <string name="vouch_placeholder_why">Why (optional)</string>
+    <string name="vouch_title_confirm">Say that %1$s\'s key was compromised?</string>
+    <string name="vouch_hint_confirm">This is public, and apps like Nevermore warn the people who follow them. Only say it if you know.</string>
+    <string name="vouch_placeholder_confirm">What happened (optional)</string>
+    <string name="vouch_btn_vouch">Vouch</string>
+    <string name="vouch_btn_withdraw">Withdraw vouch</string>
+    <string name="vouch_btn_take_back">Take it back</string>
+    <string name="vouch_btn_compromised">Their key was compromised</string>
+    <string name="vouch_link_compromised">Was their key compromised?</string>
+    <string name="vouch_reason_label">Reason</string>
+    <plurals name="attestation_panel_withdrew">
+        <item quantity="one">%1$d withdrew</item>
+        <item quantity="other">%1$d withdrew</item>
+    </plurals>
+    <plurals name="attestation_panel_compromised">
+        <item quantity="one">%1$d says their key was compromised</item>
+        <item quantity="other">%1$d say their key was compromised</item>
+    </plurals>
 </resources>

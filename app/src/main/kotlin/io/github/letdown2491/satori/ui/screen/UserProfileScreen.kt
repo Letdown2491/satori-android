@@ -198,6 +198,8 @@ fun UserProfileScreen(
     onOpenEmojiLibrary: (() -> Unit)? = null,
     onSearchAuthor: (() -> Unit)? = null,
     onPayInvoice: (suspend (String) -> Boolean)? = null,
+    /** Vouch for this person, withdraw it, or say their key was compromised (#81). */
+    onVouch: ((io.github.letdown2491.satori.nostr.Attestation.Vouch, String) -> Unit)? = null,
     onGroupRoom: ((String, String) -> Unit)? = null,
     onLiveStreamClick: ((String, String, String?) -> Unit)? = null,
     fetchGroupPreview: (suspend (String, String) -> io.github.letdown2491.satori.repo.GroupPreview?)? = null,
@@ -374,6 +376,24 @@ fun UserProfileScreen(
 
     var showQrDialog by remember { mutableStateOf(false) }
     var showAddToListDialog by remember { mutableStateOf(false) }
+    var showVouchDialog by remember { mutableStateOf(false) }
+    if (showVouchDialog && onVouch != null) {
+        val vouchName = profile?.displayString ?: (profilePubkey.take(8) + "…")
+        val current = remember(attestations, userPubkey) {
+            userPubkey?.let {
+                io.github.letdown2491.satori.nostr.Attestation.vouchState(attestations, it, profilePubkey)
+            }
+        }
+        io.github.letdown2491.satori.ui.component.VouchDialog(
+            name = vouchName,
+            current = current,
+            onSend = { vouch, reason ->
+                showVouchDialog = false
+                onVouch(vouch, reason)
+            },
+            onDismiss = { showVouchDialog = false }
+        )
+    }
 
     var showLightningSheet by remember { mutableStateOf(false) }
 
@@ -513,6 +533,22 @@ fun UserProfileScreen(
                                     showAddToListDialog = true
                                 }
                             )
+                            if (onVouch != null && userPubkey != null) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            stringResource(
+                                                R.string.vouch_menu,
+                                                profile?.displayString ?: (profilePubkey.take(8) + "…")
+                                            )
+                                        )
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        showVouchDialog = true
+                                    }
+                                )
+                            }
                             if (isBlocked) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.profile_unblock)) },
@@ -648,9 +684,14 @@ fun UserProfileScreen(
                         val name = profile?.displayString ?: (profilePubkey.take(8) + "…")
                         io.github.letdown2491.satori.ui.component.AttestationPanel(
                             subjectName = name,
+                            subject = profilePubkey,
+                            me = userPubkey,
                             attestations = attestations,
                             eventRepo = eventRepo,
                             onOpen = { id -> attestations.firstOrNull { it.id == id }?.let(onNoteClick) },
+                            onChangeVouch = if (onVouch != null && !isOwnProfile) {
+                                { showVouchDialog = true }
+                            } else null,
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)
                         )
                     }
