@@ -61,5 +61,27 @@ object Nip22 {
         return tags
     }
 
+    /**
+     * A stand-in for what a saved comment draft answers, built from the draft's own tags, for
+     * when that post isn't loaded. [buildCommentTags] on it gives the draft's tags back, so the
+     * restored reply still goes out as a comment in the same conversation. Null if the tags
+     * don't name a parent.
+     */
+    fun parentFromCommentTags(tags: List<List<String>>): NostrEvent? {
+        fun first(name: String) = tags.firstOrNull { it.size >= 2 && it[0] == name }
+        val e = first("e") ?: return null
+        val pubkey = first("p")?.get(1) ?: e.getOrNull(3) ?: ""
+        val kind = first("k")?.get(1)?.toIntOrNull() ?: return null
+        val parentTags = if (kind == KIND_COMMENT) {
+            // A comment's root is its answer's root.
+            tags.filter { it.size >= 2 && it[0] in ROOT_TAGS }
+        } else {
+            // An editable post is named by its address, so keep its d tag.
+            val d = first("a")?.get(1)?.split(':', limit = 3)?.getOrNull(2)
+            listOfNotNull(d?.let { listOf("d", it) })
+        }
+        return NostrEvent(id = e[1], pubkey = pubkey, created_at = 0L, kind = kind, tags = parentTags, content = "", sig = "")
+    }
+
     private val ROOT_TAGS = setOf("E", "A", "I", "K", "P")
 }

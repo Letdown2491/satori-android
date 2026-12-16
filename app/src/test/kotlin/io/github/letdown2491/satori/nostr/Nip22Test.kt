@@ -149,4 +149,31 @@ class Nip22Test {
         assertEquals(rootId, ConversationScope.rootIdOf(reply))
         assertEquals(topCommentId, ConversationScope.parentOf(reply))
     }
+
+    private fun post(id: String, kind: Int, tags: List<List<String>> = emptyList()) =
+        NostrEvent(id = id, pubkey = "author", created_at = 1, kind = kind, tags = tags, content = "", sig = "")
+
+    @Test
+    fun `a comment draft on a photo restores to the same tags`() {
+        val photo = post("photo", 20)
+        val tags = Nip22.buildCommentTags(photo)
+        val stand = Nip22.parentFromCommentTags(tags)!!
+        assertEquals(tags, Nip22.buildCommentTags(stand))
+        assertTrue(Nip22.answersWithComment(stand))
+    }
+
+    @Test
+    fun `a comment draft on an article restores to the same tags`() {
+        val article = post("v1", 30023, listOf(listOf("d", "my-article")))
+        val tags = Nip22.buildCommentTags(article)
+        assertEquals(tags, Nip22.buildCommentTags(Nip22.parentFromCommentTags(tags)!!))
+    }
+
+    @Test
+    fun `a draft answering a comment keeps the conversation's root`() {
+        val video = post("video", 21)
+        val comment = post("c1", Nip22.KIND_COMMENT, Nip22.buildCommentTags(video))
+        val tags = Nip22.buildCommentTags(comment)
+        assertEquals(tags, Nip22.buildCommentTags(Nip22.parentFromCommentTags(tags)!!))
+    }
 }

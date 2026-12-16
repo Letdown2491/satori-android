@@ -1289,6 +1289,16 @@ fun SatoriNavHost(
                 viewModel = draftsViewModel,
                 onBack = { navController.popBackStack() },
                 onDraftClick = { draft ->
+                    // A comment draft names what it answers with its lowercase e and k tags.
+                    if (draft.kind == io.github.letdown2491.satori.nostr.Nip22.KIND_COMMENT) {
+                        val parentId = draft.tags.firstOrNull { it.size >= 2 && it[0] == "e" }?.get(1)
+                        replyTarget = parentId?.let { feedViewModel.eventRepo.getEvent(it) }
+                            ?: io.github.letdown2491.satori.nostr.Nip22.parentFromCommentTags(draft.tags)
+                        quoteTarget = null
+                        composeViewModel.loadDraft(draft)
+                        navController.navigate(Routes.COMPOSE)
+                        return@DraftsScreen
+                    }
                     // Extract reply target from draft tags if present
                     // Prefer "reply" marker, fall back to "root"
                     val replyTag = draft.tags

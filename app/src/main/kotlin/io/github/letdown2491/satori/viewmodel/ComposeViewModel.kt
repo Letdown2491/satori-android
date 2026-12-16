@@ -646,6 +646,19 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         val resolvedEmojis: Map<String, String>
     )
 
+    /**
+     * A reply to anything but a note is a NIP-22 comment, so it stays in that conversation for
+     * every app (#75). Private replies keep NIP-10 tags inside their wrap. Drafts ask too, so a
+     * restored draft goes out the same way.
+     */
+    private fun repliesAsComment(
+        replyTo: NostrEvent?,
+        privateReply: Boolean,
+        galleryMode: Boolean,
+        pollEnabled: Boolean
+    ): Boolean = replyTo != null && !privateReply && !galleryMode && !pollEnabled &&
+        Nip22.answersWithComment(replyTo)
+
     /** Stops the countdown and keeps the text. Does nothing once the post is being sent. */
     fun cancelPublish() = publisher.undo()
 
@@ -667,10 +680,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         if (post.explicit) {
             tags.add(listOf("content-warning", ""))
         }
-        // A reply to anything but a note is a NIP-22 comment, so it stays in that conversation
-        // for every app (#75). Private replies keep NIP-10 tags inside their wrap.
-        val asComment = replyTo != null && !post.isPrivateReply && !post.galleryMode &&
-            !post.pollEnabled && Nip22.answersWithComment(replyTo)
+        val asComment = repliesAsComment(replyTo, post.isPrivateReply, post.galleryMode, post.pollEnabled)
         if (replyTo != null) {
             val hint = outboxRouter?.getRelayHint(replyTo.pubkey) ?: ""
             tags.addAll(if (asComment) Nip22.buildCommentTags(replyTo, hint) else Nip10.buildReplyTags(replyTo, hint))
@@ -1051,13 +1061,15 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         val draftId = post.draftId ?: Nip37.newDraftId().also { post.draftId = it }
         // Read now, because the text may be cleared for a new post
         val altTexts = _altTexts.value
+        val asComment = repliesAsComment(replyTo, _privateReply.value, _galleryMode.value, _pollEnabled.value)
+        val innerKind = if (asComment) Nip22.KIND_COMMENT else 1
 
         accountWork.launch(Dispatchers.Default) {
             try { post.draftLock.withLock {
                 if (post.published) return@withLock
                 val innerTags = mutableListOf<List<String>>()
                 if (replyTo != null) {
-                    innerTags.addAll(Nip10.buildReplyTags(replyTo))
+                    innerTags.addAll(if (asComment) Nip22.buildCommentTags(replyTo) else Nip10.buildReplyTags(replyTo))
                 }
                 // Alt text rides in the draft as imeta inner tags keyed by URL
                 // so a restored draft can re-apply the descriptions. Only
@@ -1070,12 +1082,12 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                 }
                 val innerJson = Nip37.serializeDraftContent(
                     pubkeyHex = signer.pubkeyHex,
-                    innerKind = 1,
+                    innerKind = innerKind,
                     content = text,
                     tags = innerTags
                 )
                 val encrypted = signer.nip44Encrypt(innerJson, signer.pubkeyHex)
-                val wrapperTags = Nip37.buildDraftTags(draftId, 1)
+                val wrapperTags = Nip37.buildDraftTags(draftId, innerKind)
                 val event = signer.signEvent(
                     kind = Nip37.KIND_DRAFT,
                     content = encrypted,
