@@ -13,6 +13,8 @@ import io.github.letdown2491.satori.nostr.NostrEvent
  *    navigating away. Putting the anchor in [expandedIds] overrides the cap for that branch.
  *  - **Collapsible branches**: a node in [collapsedIds] emits only itself; its descendants fold
  *    into the "+N replies" affordance the UI renders from [ThreadItem.Post.descendantCount].
+ *  - **Folded replies**: a reply in [foldedIds] (from outside your network, #63) shows as one
+ *    [ThreadItem.OutsideReplies] row that counts it and the replies under it.
  *  - **High fan-out**: a parent with more than [maxSiblingsInline] direct replies shows the first
  *    few then a [ThreadItem.ShowMoreReplies] affordance (unless it is in [expandedFanOut]).
  *
@@ -36,6 +38,7 @@ object ThreadFlattener {
         collapsedIds: Set<String> = emptySet(),
         expandedIds: Set<String> = emptySet(),
         expandedFanOut: Set<String> = emptySet(),
+        foldedIds: Set<String> = emptySet(),
         scrollTargetId: String? = null,
         maxSiblingsInline: Int = MAX_SIBLINGS_INLINE,
         depthCap: Int = DEPTH_CAP
@@ -55,12 +58,16 @@ object ThreadFlattener {
                     collapsed = false
                 )
             )
-            walk(rootEvent, 0, parentToChildren, subtreeSizes, collapsedIds, expandedIds, expandedFanOut, pathToTarget, visited, raw, maxSiblingsInline, depthCap, false)
+            walk(rootEvent, 0, parentToChildren, subtreeSizes, collapsedIds, expandedIds, expandedFanOut, foldedIds, pathToTarget, visited, raw, maxSiblingsInline, depthCap, false)
         } else {
             // Root not yet loaded — render the top-level replies we have, each as a depth-0 root.
             for (child in parentToChildren[rootId].orEmpty()) {
                 if (child.id in visited) continue
                 visited.add(child.id)
+                if (child.id in foldedIds && child.id !in pathToTarget) {
+                    raw.add(ThreadItem.OutsideReplies(child, 0, 1 + (subtreeSizes[child.id] ?: 0)))
+                    continue
+                }
                 val collapsed = child.id in collapsedIds && child.id !in pathToTarget
                 raw.add(
                     ThreadItem.Post(
@@ -70,7 +77,7 @@ object ThreadFlattener {
                         collapsed = collapsed
                     )
                 )
-                walk(child, 0, parentToChildren, subtreeSizes, collapsedIds, expandedIds, expandedFanOut, pathToTarget, visited, raw, maxSiblingsInline, depthCap, false)
+                walk(child, 0, parentToChildren, subtreeSizes, collapsedIds, expandedIds, expandedFanOut, foldedIds, pathToTarget, visited, raw, maxSiblingsInline, depthCap, false)
             }
         }
         return applyConnectorFlags(raw)
@@ -84,6 +91,7 @@ object ThreadFlattener {
         collapsedIds: Set<String>,
         expandedIds: Set<String>,
         expandedFanOut: Set<String>,
+        foldedIds: Set<String>,
         pathToTarget: Set<String>,
         visited: HashSet<String>,
         result: MutableList<ThreadItem>,
@@ -99,6 +107,10 @@ object ThreadFlattener {
         for (child in visibleChildren) {
             if (child.id in visited) continue
             visited.add(child.id)
+            if (child.id in foldedIds && child.id !in pathToTarget) {
+                result.add(ThreadItem.OutsideReplies(child, childDepth, 1 + (subtreeSizes[child.id] ?: 0)))
+                continue
+            }
             val collapsed = child.id in collapsedIds && child.id !in pathToTarget
             val hasChildren = !parentToChildren[child.id].isNullOrEmpty()
             result.add(
@@ -130,7 +142,7 @@ object ThreadFlattener {
                         )
                     )
                 }
-                else -> walk(child, childDepth, parentToChildren, subtreeSizes, collapsedIds, expandedIds, expandedFanOut, pathToTarget, visited, result, maxSiblingsInline, depthCap, insideExpanded || child.id in expandedIds)
+                else -> walk(child, childDepth, parentToChildren, subtreeSizes, collapsedIds, expandedIds, expandedFanOut, foldedIds, pathToTarget, visited, result, maxSiblingsInline, depthCap, insideExpanded || child.id in expandedIds)
             }
         }
 
@@ -199,4 +211,22 @@ object ThreadFlattener {
         }
         return result
     }
+}
+
+/**
+ * The replies that start folded (#63): from outside your network, and not yet tapped open.
+ * Shared by threads and article comments so the two fold the same replies.
+ */
+fun foldedReplies(
+    replies: Collection<io.github.letdown2491.satori.nostr.NostrEvent>,
+    eventRepo: io.github.letdown2491.satori.repo.EventRepository?,
+    opened: Set<String>
+): Set<String> {
+    val repo = eventRepo ?: return emptySet()
+    // One answer per person, since a stranger often replies many times.
+    val folds = HashMap<String, Boolean>()
+    return replies.asSequence()
+        .filter { it.id !in opened && folds.getOrPut(it.pubkey) { repo.startsFolded(it.pubkey) } }
+        .map { it.id }
+        .toSet()
 }

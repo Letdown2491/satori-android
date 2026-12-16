@@ -48,7 +48,7 @@ import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.Attestation
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.repo.EventRepository
-import io.github.letdown2491.satori.repo.EventRepository.Trust
+import io.github.letdown2491.satori.repo.Trust
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
 import io.github.letdown2491.satori.ui.util.appLocale
 import io.github.letdown2491.satori.ui.util.compactAge

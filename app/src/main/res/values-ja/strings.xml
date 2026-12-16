@@ -615,7 +615,7 @@
     <string name="settings_private_key_copied_autoclear">秘密鍵をコピーしました。クリップボードは60秒後に消去されます。</string>
     <string name="tab_filters">フィルター</string>
     <string name="safety_spam_filter_title">スパム返信</string>
-    <string name="safety_spam_filter_description">スレッドと通知で、フォローしていない人からのボットと思われる返信を非表示にします。見た目の似た文字で書かれた単語や、多くのアカウントから送られた同じメッセージが対象です。チェックは端末内で行われます。</string>
+    <string name="safety_spam_filter_description">スレッドと通知で、フォローしていない人からのボットと思われる返信を非表示にします。見た目の似た文字で書かれた単語、多くのアカウントから送られた同じメッセージ、同じ長いメッセージを何度も投稿するアカウントが対象です。チェックは端末内で行われます。</string>
     <string name="safety_wot_title">信頼の輪</string>
     <string name="safety_wot_description">ソーシャルグラフに含まれるアカウントのコンテンツだけを表示します。先にソーシャルグラフの計算が必要です。</string>
     <string name="safety_wot_last_computed">前回の計算：%s前</string>
@@ -1409,4 +1409,9 @@
     <string name="settings_attestr_relay">証明にAttestrのリレーを使う</string>
     <string name="settings_attestr_relay_description">プロフィールはrelay.attestr.xyzでも証明を探します。このリレーは公開リレーから証明を集めており、あなたの保証もそこに送られます。自分で選んだリレーではないため、プロフィールを開くたびに、誰の証明を見ているかがこのリレーに伝わります。</string>
     <string name="vouch_not_confirmed">保証を確認したリレーがありません。接続を確認して、もう一度お試しください。</string>
+    <string name="safety_fold_strangers_title">ネットワーク外からの返信を折りたたむ</string>
+    <string name="safety_fold_strangers_description">スレッドでは、あなたのネットワークの誰もフォローしていない人の返信は折りたたまれ、ほかの返信の下に表示されます。タップすると読めます。ネットワークは、フォローしている人たちのフォローリストから割り出します。</string>
+    <plurals name="thread_outside_network">
+        <item quantity="other">ネットワーク外から%1$d件</item>
+    </plurals>
 </resources>

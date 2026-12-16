@@ -616,7 +616,7 @@
     <string name="settings_private_key_copied_autoclear">私钥已复制。剪贴板将在 60 秒后清空。</string>
     <string name="tab_filters">筛选</string>
     <string name="safety_spam_filter_title">垃圾回复</string>
-    <string name="safety_spam_filter_description">在讨论串和通知中隐藏你未关注的人发出的疑似机器人回复：用形近字母拼写的词，或来自许多账号的相同消息。检查在你的设备上进行。</string>
+    <string name="safety_spam_filter_description">在讨论串和通知中隐藏你未关注的人发出的疑似机器人回复：用形近字母拼写的词、来自许多账号的相同消息，或同一账号反复发布的同一条长消息。检查在你的设备上进行。</string>
     <string name="safety_wot_title">信任网络</string>
     <string name="safety_wot_description">仅显示你社交图谱中账号的内容。需要先计算社交图谱。</string>
     <string name="safety_wot_last_computed">上次计算：%s前</string>
@@ -1410,4 +1410,9 @@
     <string name="settings_attestr_relay">使用 Attestr 的中继获取证明</string>
     <string name="settings_attestr_relay_description">个人主页也会在 relay.attestr.xyz 上查找证明，它会从公共中继收集证明，你的担保也会发布到那里。这不是你选择的中继：你打开的每个主页都会让它知道你在看谁的证明。</string>
     <string name="vouch_not_confirmed">没有中继确认你的担保。请检查网络连接后重试。</string>
+    <string name="safety_fold_strangers_title">折叠来自你的网络之外的回复</string>
+    <string name="safety_fold_strangers_description">在讨论串中，你的网络里没有人关注的人所发的回复会被折叠，并排在其他回复下方。点按即可阅读。Satori 根据你关注的人的关注列表来确定你的网络。</string>
+    <plurals name="thread_outside_network">
+        <item quantity="other">%1$d 条来自你的网络之外</item>
+    </plurals>
 </resources>

@@ -448,7 +448,7 @@
     <!-- Safety Filters -->
     <string name="tab_filters">Filters</string>
     <string name="safety_spam_filter_title">Spam replies</string>
-    <string name="safety_spam_filter_description">Hides likely bot replies in threads and notifications from people you don\'t follow: words spelled with lookalike letters, or the same message from many accounts. The checks run on your device.</string>
+    <string name="safety_spam_filter_description">Hides likely bot replies in threads and notifications from people you don\'t follow: words spelled with lookalike letters, the same message from many accounts, or one account posting the same long message again and again. The checks run on your device.</string>
     <string name="safety_wot_title">Web of trust</string>
     <string name="safety_wot_description">Only show content from accounts within your social graph. Requires a computed social graph.</string>
     <string name="safety_wot_last_computed">Last computed %s ago</string>
@@ -1481,4 +1481,10 @@
     <string name="settings_attestr_relay">Use Attestr\'s relay for attestations</string>
     <string name="settings_attestr_relay_description">Profiles also look for attestations on relay.attestr.xyz, which collects them from public relays, and your vouches go there too. It\'s a relay you didn\'t choose: each profile you open tells it whose attestations you\'re looking at.</string>
     <string name="vouch_not_confirmed">No relay confirmed your vouch. Check your connection and try again.</string>
+    <string name="safety_fold_strangers_title">Fold replies from outside your network</string>
+    <string name="safety_fold_strangers_description">In threads, a reply from someone none of your network follows starts folded, below the others. Tap it to read it. Satori works out your network from your follows\' follow lists.</string>
+    <plurals name="thread_outside_network">
+        <item quantity="one">%1$d from outside your network</item>
+        <item quantity="other">%1$d from outside your network</item>
+    </plurals>
 </resources>

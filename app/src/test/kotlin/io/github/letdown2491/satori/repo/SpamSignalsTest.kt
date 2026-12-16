@@ -49,4 +49,16 @@ class SpamSignalsTest {
         safety.setSpamFilterEnabled(false)
         assertNull(signals.check(note("bot", lookalike)))
     }
+
+    @Test
+    fun `an account repeating one long message is spam, and stays so after a restart`() {
+        val message = "ETH Reward Alert! Instant check for active Ethereum wallets. Verify here: https://example.cc/?ref=1"
+        val ledger = MemoryPreferences()
+        val first = SpamSignals(safety, ContactRepository(context, "me"), ledger) { "me" }
+        fun copy(i: Int) = NostrEvent("r$i", "bot", 1, 1, listOf(listOf("e", "post")), message, "")
+        for (i in 0..4) assertNull(first.check(copy(i)))
+        assertEquals(SpamSignals.Reason.REPEATS, first.check(copy(5)))
+        val restarted = SpamSignals(safety, ContactRepository(context, "me"), ledger) { "me" }
+        assertEquals(SpamSignals.Reason.REPEATS, restarted.check(copy(99)))
+    }
 }

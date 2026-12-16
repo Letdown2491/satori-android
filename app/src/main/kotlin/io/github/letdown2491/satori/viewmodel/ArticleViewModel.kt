@@ -19,6 +19,7 @@ import io.github.letdown2491.satori.repo.MetadataFetcher
 import io.github.letdown2491.satori.repo.RelayHintStore
 import io.github.letdown2491.satori.repo.RelayListRepository
 import io.github.letdown2491.satori.viewmodel.thread.ThreadFlattener
+import io.github.letdown2491.satori.viewmodel.thread.foldedReplies
 import io.github.letdown2491.satori.viewmodel.thread.ThreadItem
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -60,6 +61,9 @@ class ArticleViewModel : ViewModel() {
     private var currentArticleEventId: String? = null
     /** Anchors whose folded comment subtree the user expanded inline. */
     private val expandedIds = mutableSetOf<String>()
+    /** Folded comments from outside your network that were tapped open (#63). */
+    private val openedFolds = mutableSetOf<String>()
+    private var eventRepoRef: EventRepository? = null
     private var collectorJob: Job? = null
     private var engagementCollectorJob: Job? = null
     private var rebuildJob: Job? = null
@@ -116,6 +120,7 @@ class ArticleViewModel : ViewModel() {
         relayHintStore: RelayHintStore? = null
     ) {
         this.relayPoolRef = relayPool
+        this.eventRepoRef = eventRepo
         this.topRelayUrls = topRelayUrls
         this.relayListRepoRef = relayListRepo
         this.relayHintStoreRef = relayHintStore
@@ -338,8 +343,10 @@ class ArticleViewModel : ViewModel() {
             parentToChildren.getOrPut(parentId) { mutableListOf() }.add(event)
         }
 
+        val folded = foldedReplies(commentEvents.values, eventRepoRef, openedFolds)
+        // Folded comments sink below the others, as on desktop (D114).
         for (children in parentToChildren.values) {
-            children.sortBy { it.created_at }
+            children.sortWith(compareBy({ it.id in folded }, { it.created_at }))
         }
 
         // Article comments share note threads' progressive disclosure: deeper-than-cap
@@ -349,6 +356,7 @@ class ArticleViewModel : ViewModel() {
             rootEvent = null,
             parentToChildren = parentToChildren,
             expandedIds = expandedIds,
+            foldedIds = folded,
             // Fan-out ("show more replies") cap stays disabled for article comments.
             maxSiblingsInline = Int.MAX_VALUE
         )
@@ -361,6 +369,11 @@ class ArticleViewModel : ViewModel() {
 
     fun collapseBranch(anchorId: String) {
         if (expandedIds.remove(anchorId)) rebuildTree(currentArticleEventId)
+    }
+
+    /** Show a comment from outside your network, and the replies under it. */
+    fun openFold(anchorId: String) {
+        if (openedFolds.add(anchorId)) rebuildTree(currentArticleEventId)
     }
 
     private fun parseAndEmit(event: NostrEvent) {

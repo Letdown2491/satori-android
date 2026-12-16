@@ -707,6 +707,15 @@ class StartupCoordinator(
             if (!relayScoreBoard.needsRecompute()) {
                 fetchRelayListsForFollows()
             }
+
+            // Background: work out who's in your network, once the feed has had the relays to
+            // itself, so threads can fold replies from strangers (#63).
+            if (!keyRepo.identity.isAnonymous) {
+                launch {
+                    delay(TRUST_GRAPH_DELAY_MS)
+                    extendedNetworkRepo.buildTrustGraphIfDue()
+                }
+            }
         }
     }
 
@@ -1120,6 +1129,9 @@ class StartupCoordinator(
     }
 
     companion object {
+        /** How long after startup the trust graph waits, so the feed loads first. */
+        const val TRUST_GRAPH_DELAY_MS = 20_000L
+
         /** NIP-17 lets a gift wrap's date be up to two days early; ten minutes spare. */
         const val GIFT_WRAP_BACKDATE_SECS = 2 * 24 * 3600L + 10 * 60
 

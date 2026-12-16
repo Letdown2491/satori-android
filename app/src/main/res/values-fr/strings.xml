@@ -618,7 +618,7 @@
     <string name="settings_private_key_copied_autoclear">Clé privée copiée. Le presse-papiers sera effacé dans 60 secondes.</string>
     <string name="tab_filters">Filtres</string>
     <string name="safety_spam_filter_title">Réponses indésirables</string>
-    <string name="safety_spam_filter_description">Masque dans les fils et les notifications les réponses provenant probablement de bots et de personnes que vous ne suivez pas : des mots écrits avec des lettres qui se ressemblent, ou le même message envoyé par de nombreux comptes. La vérification se fait sur votre appareil.</string>
+    <string name="safety_spam_filter_description">Masque dans les fils et les notifications les réponses provenant probablement de bots et de personnes que vous ne suivez pas : des mots écrits avec des lettres qui se ressemblent, le même message envoyé par de nombreux comptes, ou un compte qui publie sans cesse le même long message. La vérification se fait sur votre appareil.</string>
     <string name="safety_wot_title">Toile de confiance</string>
     <string name="safety_wot_description">Affiche uniquement le contenu des comptes de votre graphe social. Le graphe social doit d\'abord être calculé.</string>
     <string name="safety_wot_last_computed">Dernier calcul il y a %s</string>
@@ -1496,4 +1496,11 @@
     <string name="settings_attestr_relay">Utiliser le relais d\'Attestr pour les attestations</string>
     <string name="settings_attestr_relay_description">Les profils cherchent aussi les attestations sur relay.attestr.xyz, qui les recueille sur les relais publics, et tes garanties y sont aussi publiées. Tu n\'as pas choisi ce relais : chaque profil que tu ouvres lui dit de qui tu regardes les attestations.</string>
     <string name="vouch_not_confirmed">Aucun relais n\'a confirmé ta garantie. Vérifie ta connexion et réessaie.</string>
+    <string name="safety_fold_strangers_title">Replier les réponses venant de hors de votre réseau</string>
+    <string name="safety_fold_strangers_description">Dans les fils, la réponse d\'une personne que personne dans votre réseau ne suit est repliée et placée sous les autres. Touchez-la pour la lire. Satori détermine votre réseau à partir des listes d\'abonnements des personnes que vous suivez.</string>
+    <plurals name="thread_outside_network">
+        <item quantity="one">%1$d hors de votre réseau</item>
+        <item quantity="other">%1$d hors de votre réseau</item>
+        <item quantity="many">%1$d hors de votre réseau</item>
+    </plurals>
 </resources>

@@ -616,7 +616,7 @@
     <string name="settings_private_key_copied_autoclear">Privésleutel gekopieerd. Het klembord wordt over 60 seconden gewist.</string>
     <string name="tab_filters">Filters</string>
     <string name="safety_spam_filter_title">Spamreacties</string>
-    <string name="safety_spam_filter_description">Verbergt in gesprekken en meldingen reacties die waarschijnlijk van bots komen, van mensen die je niet volgt: woorden met letters die op elkaar lijken, of hetzelfde bericht van veel accounts. De controle gebeurt op je apparaat.</string>
+    <string name="safety_spam_filter_description">Verbergt in gesprekken en meldingen reacties die waarschijnlijk van bots komen, van mensen die je niet volgt: woorden met letters die op elkaar lijken, hetzelfde bericht van veel accounts, of een account dat steeds hetzelfde lange bericht plaatst. De controle gebeurt op je apparaat.</string>
     <string name="safety_wot_title">Vertrouwensnetwerk</string>
     <string name="safety_wot_description">Toon alleen inhoud van accounts in je sociale graaf. De sociale graaf moet eerst worden berekend.</string>
     <string name="safety_wot_last_computed">Laatst berekend: %s geleden</string>
@@ -1452,4 +1452,10 @@
     <string name="settings_attestr_relay">Attestrs relay gebruiken voor attestaties</string>
     <string name="settings_attestr_relay_description">Profielen zoeken ook attestaties op relay.attestr.xyz, dat ze verzamelt van openbare relays, en je instemmingen gaan daar ook heen. Je hebt deze relay niet zelf gekozen: elk profiel dat je opent, vertelt hem wiens attestaties je bekijkt.</string>
     <string name="vouch_not_confirmed">Geen relay heeft je instemming bevestigd. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="safety_fold_strangers_title">Reacties van buiten je netwerk invouwen</string>
+    <string name="safety_fold_strangers_description">In gesprekken is een reactie van iemand die niemand in je netwerk volgt eerst ingevouwen en staat die onder de andere. Tik erop om hem te lezen. Satori bepaalt je netwerk aan de hand van de volglijsten van de mensen die je volgt.</string>
+    <plurals name="thread_outside_network">
+        <item quantity="one">%1$d van buiten je netwerk</item>
+        <item quantity="other">%1$d van buiten je netwerk</item>
+    </plurals>
 </resources>

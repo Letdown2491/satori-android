@@ -64,6 +64,7 @@ import io.github.letdown2491.satori.repo.Nip05Repository
 import io.github.letdown2491.satori.repo.RelayInfoRepository
 import io.github.letdown2491.satori.ui.component.NoteActions
 import io.github.letdown2491.satori.ui.component.CollapsedRepliesRow
+import io.github.letdown2491.satori.ui.component.OutsideRepliesRow
 import io.github.letdown2491.satori.ui.component.GalleryCard
 import io.github.letdown2491.satori.ui.component.isGalleryEvent
 import io.github.letdown2491.satori.ui.component.PostCard
@@ -255,6 +256,12 @@ fun ThreadScreen(
                                 CollapsedRepliesRow(
                                     item = item,
                                     onExpand = { expandBranch(item.anchor.id) },
+                                    modifier = Modifier.animateItem()
+                                )
+                            } else if (item is ThreadItem.OutsideReplies) {
+                                OutsideRepliesRow(
+                                    item = item,
+                                    onExpand = { viewModel.openFold(item.anchor.id) },
                                     modifier = Modifier.animateItem()
                                 )
                             }

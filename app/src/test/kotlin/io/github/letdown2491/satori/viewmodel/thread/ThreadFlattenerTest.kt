@@ -105,4 +105,33 @@ class ThreadFlattenerTest {
         assertEquals(0, p[0].depth)
         assertTrue(p.any { it.event.id == "A1" && it.depth == 1 })
     }
+
+    @Test
+    fun foldedReply_showsAsOneRow_countingTheRepliesUnderIt() {
+        val t = tree("R" to listOf("A", "S"), "S" to listOf("S1"), "S1" to listOf("S2"))
+        val out = ThreadFlattener.flatten("R", ev("R"), t, foldedIds = setOf("S"))
+        assertEquals(listOf("R", "A"), posts(out).map { it.event.id })
+        val folds = out.filterIsInstance<ThreadItem.OutsideReplies>()
+        assertEquals(1, folds.size)
+        assertEquals("S", folds[0].anchor.id)
+        assertEquals(1, folds[0].depth)
+        assertEquals(3, folds[0].hiddenCount) // S, S1 and S2
+    }
+
+    @Test
+    fun foldedReply_onTheScrollTargetPath_stays_open() {
+        // Your own reply under a stranger's must stay reachable.
+        val t = tree("R" to listOf("S"), "S" to listOf("MINE"))
+        val out = ThreadFlattener.flatten("R", ev("R"), t, foldedIds = setOf("S"), scrollTargetId = "MINE")
+        assertEquals(listOf("R", "S", "MINE"), posts(out).map { it.event.id })
+        assertTrue(out.none { it is ThreadItem.OutsideReplies })
+    }
+
+    @Test
+    fun foldedReply_beforeTheRootLoads_isStillFolded() {
+        val t = tree("R" to listOf("A", "S"))
+        val out = ThreadFlattener.flatten("R", null, t, foldedIds = setOf("S"))
+        assertEquals(listOf("A"), posts(out).map { it.event.id })
+        assertEquals(listOf("S"), out.filterIsInstance<ThreadItem.OutsideReplies>().map { it.anchor.id })
+    }
 }

@@ -323,10 +323,14 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     )
     val socialGraphDb = SocialGraphDb(accountStorage, pubkeyHex)
     val extendedNetworkRepo = ExtendedNetworkRepository(
-        accountStorage, contactRepo, muteRepo, relayListRepo, relayPool, subManager, relayScoreBoard, pubkeyHex, socialGraphDb
+        accountStorage, contactRepo, muteRepo, relayListRepo, relayPool, subManager, relayScoreBoard, pubkeyHex, socialGraphDb,
+        io.github.letdown2491.satori.repo.TrustGraph(accountStorage, pubkeyHex)
     )
     val safetyPrefs = SafetyPreferences(app, pubkeyHex)
-    val spamSignals = io.github.letdown2491.satori.repo.SpamSignals(safetyPrefs, contactRepo) { eventRepo.currentUserPubkey }
+    val spamSignals = io.github.letdown2491.satori.repo.SpamSignals(
+        safetyPrefs, contactRepo,
+        ledger = app.getSharedPreferences("satori_repeat_posters", Context.MODE_PRIVATE)
+    ) { eventRepo.currentUserPubkey }
 
     /** Reads people's media servers, so a picture from a dead Blossom server can be found (#82). */
     private val mediaServerLookup: suspend (String) -> List<String> =

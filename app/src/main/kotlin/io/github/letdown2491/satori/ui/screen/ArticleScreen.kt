@@ -63,6 +63,7 @@ import io.github.letdown2491.satori.ui.component.ActionBar
 import io.github.letdown2491.satori.ui.component.BackButton
 import io.github.letdown2491.satori.ui.component.BackToTopPill
 import io.github.letdown2491.satori.ui.component.CollapsedRepliesRow
+import io.github.letdown2491.satori.ui.component.OutsideRepliesRow
 import io.github.letdown2491.satori.ui.component.NoteActions
 import io.github.letdown2491.satori.ui.component.PostCard
 import io.github.letdown2491.satori.ui.component.ProfilePicture
@@ -358,6 +359,12 @@ fun ArticleScreen(
                                 CollapsedRepliesRow(
                                     item = item,
                                     onExpand = { viewModel.expandBranch(item.anchor.id) },
+                                    modifier = Modifier.animateItem()
+                                )
+                            } else if (item is ThreadItem.OutsideReplies) {
+                                OutsideRepliesRow(
+                                    item = item,
+                                    onExpand = { viewModel.openFold(item.anchor.id) },
                                     modifier = Modifier.animateItem()
                                 )
                             }

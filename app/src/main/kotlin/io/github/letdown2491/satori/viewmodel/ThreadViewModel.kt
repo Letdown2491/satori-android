@@ -23,6 +23,7 @@ import io.github.letdown2491.satori.repo.RelayListRepository
 import io.github.letdown2491.satori.repo.SafetyPreferences
 import io.github.letdown2491.satori.repo.SpamSignals
 import io.github.letdown2491.satori.viewmodel.thread.ThreadFlattener
+import io.github.letdown2491.satori.viewmodel.thread.foldedReplies
 import io.github.letdown2491.satori.viewmodel.thread.ThreadItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -64,6 +65,8 @@ class ThreadViewModel : ViewModel() {
     private var seedEventId: String? = null
     /** Anchors whose depth-capped subtree the user expanded inline. */
     private val expandedIds = mutableSetOf<String>()
+    /** Folded replies from outside your network that were tapped open (#63). */
+    private val openedFolds = mutableSetOf<String>()
     private var muteRepo: MuteRepository? = null
     private val activeMetadataSubs = mutableListOf<String>()
     private var relayPoolRef: RelayPool? = null
@@ -124,6 +127,11 @@ class ThreadViewModel : ViewModel() {
 
     fun collapseBranch(anchorId: String) {
         if (expandedIds.remove(anchorId)) rebuildTree()
+    }
+
+    /** Show a reply from outside your network, and the replies under it. */
+    fun openFold(anchorId: String) {
+        if (openedFolds.add(anchorId)) rebuildTree()
     }
 
     fun loadThread(
@@ -508,8 +516,10 @@ class ThreadViewModel : ViewModel() {
         spamEvents.sortBy { it.created_at }
         _spamThread.value = spamEvents.map { it to 0 }
 
+        val folded = foldedReplies(threadEvents.values, eventRepoRef, openedFolds)
+        // Folded replies sink below the others, as on desktop (D114).
         for (children in parentToChildren.values) {
-            children.sortBy { it.created_at }
+            children.sortWith(compareBy({ it.id in folded }, { it.created_at }))
         }
 
         val root = threadEvents[rootId]
@@ -518,6 +528,7 @@ class ThreadViewModel : ViewModel() {
             rootEvent = root,
             parentToChildren = parentToChildren,
             expandedIds = expandedIds,
+            foldedIds = folded,
             scrollTargetId = scrollTargetId,
             // Fan-out ("show more replies") cap lands with its UI toggle in a follow-up.
             maxSiblingsInline = Int.MAX_VALUE

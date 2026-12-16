@@ -32,13 +32,42 @@ fun CollapsedRepliesRow(
     item: ThreadItem.CollapsedReplies,
     onExpand: () -> Unit,
     modifier: Modifier = Modifier
+) = FoldRow(
+    depth = item.depth,
+    text = pluralStringResource(R.plurals.thread_continue, item.hiddenCount, item.hiddenCount),
+    onExpand = onExpand,
+    modifier = modifier
+)
+
+/**
+ * A reply from outside your network, folded with the replies under it (#63): "N from outside
+ * your network". It sits where the reply would, so the rail reads the same.
+ */
+@Composable
+fun OutsideRepliesRow(
+    item: ThreadItem.OutsideReplies,
+    onExpand: () -> Unit,
+    modifier: Modifier = Modifier
+) = FoldRow(
+    depth = item.depth,
+    text = pluralStringResource(R.plurals.thread_outside_network, item.hiddenCount, item.hiddenCount),
+    onExpand = onExpand,
+    modifier = modifier
+)
+
+@Composable
+private fun FoldRow(
+    depth: Int,
+    text: String,
+    onExpand: () -> Unit,
+    modifier: Modifier
 ) {
-    val indent = threadIndentDp(item.depth)
+    val indent = threadIndentDp(depth)
     val lineColor = MaterialTheme.colorScheme.outlineVariant
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .threadConnector(show = true, indent = indent, lineColor = lineColor, dashedTop = true)
+            .threadConnector(show = depth > 0, indent = indent, lineColor = lineColor, dashedTop = true)
             .clickable(onClick = onExpand)
             .padding(start = indent, top = 8.dp, bottom = 8.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -51,7 +80,7 @@ fun CollapsedRepliesRow(
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            text = pluralStringResource(R.plurals.thread_continue, item.hiddenCount, item.hiddenCount),
+            text = text,
             style = MaterialTheme.typography.labelMedium,
             color = SatoriThemeColors.linkColor
         )

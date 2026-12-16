@@ -43,6 +43,17 @@ sealed interface ThreadItem {
         override val contentType: String get() = "collapsed"
     }
 
+    /** A reply from outside your network, folded with the replies under it (#63). [hiddenCount]
+     *  counts it and them. Tapping shows them. */
+    data class OutsideReplies(
+        val anchor: NostrEvent,
+        override val depth: Int,
+        val hiddenCount: Int
+    ) : ThreadItem {
+        override val key: Any get() = "outside_${anchor.id}"
+        override val contentType: String get() = "outside"
+    }
+
     /** High-fan-out cap: [hiddenCount] sibling replies under [parent] are folded away. Tapping
      *  expands them inline. */
     data class ShowMoreReplies(

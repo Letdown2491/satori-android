@@ -67,7 +67,9 @@ class ExtendedNetworkRepository(
     private val subManager: SubscriptionManager,
     private val relayScoreBoard: RelayScoreBoard,
     private var pubkeyHex: String?,
-    private val socialGraphDb: SocialGraphDb
+    private val socialGraphDb: SocialGraphDb,
+    /** Who's in your network, for everyone (#63). Discovery updates it too. */
+    val trustGraph: TrustGraph
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -160,72 +162,15 @@ class ExtendedNetworkRepository(
             pendingFollowLists.clear()
             discoveryTotal = firstDegree.size
 
-            // Step 1: Fetch kind 3 events for all follows using scoreboard routing, 3s timeout.
-            // Group authors by their optimal relay and fire all requests simultaneously.
+            // Step 1: Fetch kind 3 events for all follows.
             _discoveryState.value = DiscoveryState.FetchingFollowLists(0, firstDegree.size)
-
-            // Send a single subscription to top relays instead of per-relay subscriptions.
-            // Per-relay routing created 300+ ephemeral connections and 300+ closeOnAllRelays
-            // calls that blocked the main thread and caused OOM kills.
-            val subId = "extnet-k3"
-            val chunks = firstDegree.chunked(200)
-            val allFilters = chunks.map { chunk -> Filter(kinds = listOf(3), authors = chunk) }
-            val msg = if (allFilters.size == 1) ClientMessage.req(subId, allFilters[0])
-            else ClientMessage.req(subId, allFilters)
-
-            // Collect discovery events directly from the relay pool, bypassing the main
-            // event processing pipeline. The main pipeline processes events sequentially
-            // and gets congested with feed events (kind 1/6), causing discovery events
-            // to trickle through slowly. This dedicated collector runs in parallel.
-            val coverageTarget = (firstDegree.size * 0.7).toInt()
-            coroutineScope {
-                val collectorJob = launch {
-                    relayPool.relayEvents.collect { relayEvent: io.github.letdown2491.satori.relay.RelayEvent ->
-                        if (relayEvent.subscriptionId == subId && relayEvent.event.kind == 3) {
-                            pendingFollowLists[relayEvent.event.pubkey] = relayEvent.event
-                            _discoveryState.value = DiscoveryState.FetchingFollowLists(
-                                fetched = pendingFollowLists.size,
-                                total = firstDegree.size
-                            )
-                        }
-                    }
-                }
-
-                val sentCount = relayPool.sendToTopRelays(msg, maxRelays = 15)
-                val eoseDeferred = async {
-                    subManager.awaitEoseCount(subId, sentCount, FOLLOW_LIST_TIMEOUT_MS)
-                }
-                var lastFetched = 0
-                var lastChangeTime = System.currentTimeMillis()
-                val deadline = System.currentTimeMillis() + FOLLOW_LIST_TIMEOUT_MS
-                while (System.currentTimeMillis() < deadline) {
-                    val fetched = pendingFollowLists.size
-                    if (fetched != lastFetched) {
-                        lastFetched = fetched
-                        lastChangeTime = System.currentTimeMillis()
-                    }
-                    if (fetched >= coverageTarget) {
-                        Log.d(TAG, "Follow list coverage target met: $fetched/$coverageTarget")
-                        break
-                    }
-                    if (eoseDeferred.isCompleted) {
-                        Log.d(TAG, "All EOSE received, $fetched follow lists collected")
-                        break
-                    }
-                    // Stall detection: no new events for 1.5s means relays are done
-                    if (fetched > 0 && System.currentTimeMillis() - lastChangeTime > 1_500) {
-                        Log.d(TAG, "Follow list fetch stalled at $fetched/${firstDegree.size}, proceeding")
-                        break
-                    }
-                    kotlinx.coroutines.delay(200)
-                }
-                eoseDeferred.cancel()
-                collectorJob.cancel()
-            }
-            subManager.closeSubscription(subId)
+            pendingFollowLists.putAll(fetchFollowLists(firstDegree, "extnet-k3") { fetched ->
+                _discoveryState.value = DiscoveryState.FetchingFollowLists(fetched, firstDegree.size)
+            })
             discoveryTotal = 0
 
             Log.d(TAG, "Fetched ${pendingFollowLists.size} follow lists from ${firstDegree.size} follows")
+            saveTrustGraph(myPubkey, firstDegreeSet, pendingFollowLists)
 
             // Step 2: Parse follow lists, count 2nd-degree appearances, collect relay hints.
             // Write followedBy pairs to SQLite in batches to avoid OOM.
@@ -401,6 +346,123 @@ class ExtendedNetworkRepository(
     }
 
     /**
+     * Builds [trustGraph] in the background when it's missing, a week old, or your follows
+     * changed. Fetches only your follows' follow lists, unlike [discoverNetwork], and changes
+     * nothing the Extended network feed uses. Skipped while discovery runs, since that updates
+     * the graph too.
+     */
+    suspend fun buildTrustGraphIfDue() {
+        val myPubkey = pubkeyHex ?: return
+        val follows = contactRepo.getFollowList().map { it.pubkey }
+        val nowSecs = System.currentTimeMillis() / 1000
+        if (!trustGraph.needsBuilding(follows.toSet(), nowSecs)) return
+        if (discoveryInProgress) return
+        discoveryInProgress = true
+        try {
+            val lists = if (follows.size > TrustGraph.MAX_FOLLOWS) emptyMap()
+            else fetchFollowLists(follows, "trust-k3") {}
+            // An account switch may have happened while the lists were coming in.
+            if (pubkeyHex != myPubkey) return
+            saveTrustGraph(myPubkey, follows.toSet(), lists)
+            Log.d(TAG, "Trust graph: ${lists.size}/${follows.size} follow lists, ${trustGraph.built?.qualified?.size} in network")
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Trust graph build failed", e)
+        } finally {
+            discoveryInProgress = false
+        }
+    }
+
+    private suspend fun saveTrustGraph(me: String, follows: Set<String>, lists: Map<String, NostrEvent>) {
+        val built = withContext(Dispatchers.Default) {
+            TrustGraph.build(
+                me = me,
+                follows = follows,
+                lists = lists.mapValues { (_, event) -> Nip02.parseFollowList(event).map { it.pubkey } },
+                isMuted = { muteRepo.isBlocked(it) },
+                nowSecs = System.currentTimeMillis() / 1000
+            )
+        }
+        trustGraph.save(built)
+    }
+
+    /**
+     * Fetches the newest follow list of each of [authors] from the top relays, under [subId].
+     * Returns once 70% have arrived, every relay has finished, nothing new came for 1.5
+     * seconds, or [FOLLOW_LIST_TIMEOUT_MS] passed.
+     */
+    private suspend fun fetchFollowLists(
+        authors: List<String>,
+        subId: String,
+        onProgress: (Int) -> Unit
+    ): Map<String, NostrEvent> {
+        val found = java.util.concurrent.ConcurrentHashMap<String, NostrEvent>()
+        // Send a single subscription to top relays instead of per-relay subscriptions.
+        // Per-relay routing created 300+ ephemeral connections and 300+ closeOnAllRelays
+        // calls that blocked the main thread and caused OOM kills.
+        val filters = authors.chunked(200).map { chunk -> Filter(kinds = listOf(3), authors = chunk) }
+        val msg = if (filters.size == 1) ClientMessage.req(subId, filters[0])
+        else ClientMessage.req(subId, filters)
+
+        // Collect discovery events directly from the relay pool, bypassing the main
+        // event processing pipeline. The main pipeline processes events sequentially
+        // and gets congested with feed events (kind 1/6), causing discovery events
+        // to trickle through slowly. This dedicated collector runs in parallel.
+        val coverageTarget = (authors.size * 0.7).toInt()
+        try {
+            coroutineScope {
+                val collectorJob = launch {
+                    relayPool.relayEvents.collect { relayEvent: io.github.letdown2491.satori.relay.RelayEvent ->
+                        val event = relayEvent.event
+                        if (relayEvent.subscriptionId == subId && event.kind == 3) {
+                            // Keep the newest list from each author.
+                            found.merge(event.pubkey, event) { old, new ->
+                                if (new.created_at > old.created_at) new else old
+                            }
+                            onProgress(found.size)
+                        }
+                    }
+                }
+
+                val sentCount = relayPool.sendToTopRelays(msg, maxRelays = 15)
+                val eoseDeferred = async {
+                    subManager.awaitEoseCount(subId, sentCount, FOLLOW_LIST_TIMEOUT_MS)
+                }
+                var lastFetched = 0
+                var lastChangeTime = System.currentTimeMillis()
+                val deadline = System.currentTimeMillis() + FOLLOW_LIST_TIMEOUT_MS
+                while (System.currentTimeMillis() < deadline) {
+                    val fetched = found.size
+                    if (fetched != lastFetched) {
+                        lastFetched = fetched
+                        lastChangeTime = System.currentTimeMillis()
+                    }
+                    if (fetched >= coverageTarget) {
+                        Log.d(TAG, "Follow list coverage target met: $fetched/$coverageTarget")
+                        break
+                    }
+                    if (eoseDeferred.isCompleted) {
+                        Log.d(TAG, "All EOSE received, $fetched follow lists collected")
+                        break
+                    }
+                    // Stall detection: no new events for 1.5s means relays are done
+                    if (fetched > 0 && System.currentTimeMillis() - lastChangeTime > 1_500) {
+                        Log.d(TAG, "Follow list fetch stalled at $fetched/${authors.size}, proceeding")
+                        break
+                    }
+                    kotlinx.coroutines.delay(200)
+                }
+                eoseDeferred.cancel()
+                collectorJob.cancel()
+            }
+        } finally {
+            subManager.closeSubscription(subId)
+        }
+        return found
+    }
+
+    /**
      * Greedy set-cover: pick relay covering most uncovered qualified pubkeys, repeat.
      * Returns the selected relay URLs in coverage order.
      */
@@ -522,6 +584,7 @@ class ExtendedNetworkRepository(
         this.pubkeyHex = pubkeyHex
         prefs = context.getSharedPreferences(prefsName(pubkeyHex), Context.MODE_PRIVATE)
         socialGraphDb.reload(pubkeyHex)
+        trustGraph.reload(pubkeyHex)
         loadFromPrefs()
     }
 

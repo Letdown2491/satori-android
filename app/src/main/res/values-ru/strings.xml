@@ -579,7 +579,7 @@
     <string name="settings_private_key_copied_autoclear">Приватный ключ скопирован. Буфер обмена будет очищен через 60 секунд.</string>
     <string name="tab_filters">Фильтры</string>
     <string name="safety_spam_filter_title">Спам в ответах</string>
-    <string name="safety_spam_filter_description">Скрывает в обсуждениях и уведомлениях ответы, похожие на ответы ботов, от людей, на которых вы не подписаны: слова из похожих букв других алфавитов или одно и то же сообщение от многих аккаунтов. Проверка выполняется на вашем устройстве.</string>
+    <string name="safety_spam_filter_description">Скрывает в обсуждениях и уведомлениях ответы, похожие на ответы ботов, от людей, на которых вы не подписаны: слова из похожих букв других алфавитов, одно и то же сообщение от многих аккаунтов или аккаунт, который снова и снова публикует одно и то же длинное сообщение. Проверка выполняется на вашем устройстве.</string>
     <string name="safety_wot_title">Сеть доверия</string>
     <string name="safety_wot_description">Показывать записи только от аккаунтов из вашего социального графа. Сначала нужно рассчитать социальный граф.</string>
     <string name="safety_wot_last_computed">Последний расчёт: %s назад</string>
@@ -1499,4 +1499,12 @@
     <string name="settings_attestr_relay">Использовать релей Attestr для свидетельств</string>
     <string name="settings_attestr_relay_description">Профили также ищут свидетельства на relay.attestr.xyz, который собирает их с публичных релеев, и ваши поручительства тоже отправляются туда. Вы не выбирали этот релей: каждый открытый профиль сообщает ему, чьи свидетельства вы смотрите.</string>
     <string name="vouch_not_confirmed">Ни один релей не подтвердил ваше поручительство. Проверьте подключение и попробуйте ещё раз.</string>
+    <string name="safety_fold_strangers_title">Сворачивать ответы извне вашей сети</string>
+    <string name="safety_fold_strangers_description">В обсуждениях ответ человека, на которого никто из вашей сети не подписан, сначала свёрнут и стоит ниже остальных. Нажмите, чтобы прочитать. Satori определяет вашу сеть по спискам подписок людей, на которых вы подписаны.</string>
+    <plurals name="thread_outside_network">
+        <item quantity="one">%1$d извне вашей сети</item>
+        <item quantity="few">%1$d извне вашей сети</item>
+        <item quantity="many">%1$d извне вашей сети</item>
+        <item quantity="other">%1$d извне вашей сети</item>
+    </plurals>
 </resources>

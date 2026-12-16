@@ -504,18 +504,24 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
     }
 
     /**
-     * Where a person sits in your network, for an attestation's chip (#81), in desktop D41's
-     * words. [Trust.UNKNOWN] while the network is still being worked out, and it shows nothing:
-     * the graph declining to answer is not a judgment.
+     * Where a person sits in your network, for an attestation's chip (#81) and for folding
+     * replies from strangers (#63). [Trust.UNKNOWN] while the network is still being worked
+     * out, and it shows nothing: the graph declining to answer is not a judgment.
      */
-    enum class Trust { SELF, FOLLOW, NETWORK, OUTSIDE, UNKNOWN }
-
     fun trustOf(pubkey: String): Trust {
         if (pubkey == currentUserPubkey) return Trust.SELF
         if (contactRepo?.isFollowing(pubkey) == true) return Trust.FOLLOW
-        val net = extendedNetworkRepo ?: return Trust.UNKNOWN
-        if (!net.isNetworkReady()) return Trust.UNKNOWN
-        return if (net.isInQualifiedNetwork(pubkey)) Trust.NETWORK else Trust.OUTSIDE
+        return extendedNetworkRepo?.trustGraph?.placeOf(pubkey) ?: Trust.UNKNOWN
+    }
+
+    /**
+     * Whether a reply from [pubkey] starts folded in a thread (#63): the setting is on and the
+     * graph places them outside your network. People you marked as not spam never fold.
+     */
+    fun startsFolded(pubkey: String): Boolean {
+        val prefs = safetyPrefs ?: return false
+        if (!prefs.foldStrangers.value || prefs.isSpamSafelisted(pubkey)) return false
+        return trustOf(pubkey) == Trust.OUTSIDE
     }
 
     /** Whether an attestation may show: not blocked, muted, deleted or expired. */

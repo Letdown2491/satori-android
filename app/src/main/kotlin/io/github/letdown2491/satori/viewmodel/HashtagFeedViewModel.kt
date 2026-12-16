@@ -125,8 +125,8 @@ class HashtagFeedViewModel(app: Application) : AndroidViewModel(app) {
                             if (muteRepo?.isEventMuted(event) == true) return@collect
                             seenIds.add(event.id)
                             val spam = spamSignals?.check(event)
-                            if (spam == SpamSignals.Reason.TEMPLATE) {
-                                // Copies that arrived before the message was flagged go too.
+                            if (spam == SpamSignals.Reason.TEMPLATE || spam == SpamSignals.Reason.REPEATS) {
+                                // Copies, or the account's earlier notes, that arrived before it was flagged go too.
                                 _notes.value = _notes.value.filter { spamSignals.check(it) == null }
                             }
                             if (spam != null) return@collect
