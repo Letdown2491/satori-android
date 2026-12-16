@@ -328,7 +328,12 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     val safetyPrefs = SafetyPreferences(app, pubkeyHex)
     val spamSignals = io.github.letdown2491.satori.repo.SpamSignals(safetyPrefs, contactRepo) { eventRepo.currentUserPubkey }
 
+    /** Reads people's media servers, so a picture from a dead Blossom server can be found (#82). */
+    private val mediaServerLookup: suspend (String) -> List<String> =
+        io.github.letdown2491.satori.repo.MediaServerLookup(relayPool, relayListRepo)::serversOf
+
     init {
+        io.github.letdown2491.satori.repo.MediaServers.lookup = mediaServerLookup
         eventRepo.safetyPrefs = safetyPrefs
         eventRepo.extendedNetworkRepo = extendedNetworkRepo
         notifRepo.spamSignals = spamSignals
@@ -956,6 +961,9 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        if (io.github.letdown2491.satori.repo.MediaServers.lookup === mediaServerLookup) {
+            io.github.letdown2491.satori.repo.MediaServers.lookup = null
+        }
         nwcRepo.disconnect()
         relayPool.disconnectAll()
         notifRepo.shutdown()

@@ -2114,6 +2114,11 @@ private fun formatAudioTime(ms: Long): String {
 @Composable
 private fun ImageWithContextMenu(meta: MediaMeta, onFullScreen: () -> Unit) {
     val url = meta.url
+    // So a picture from a dead Blossom server can be found on the poster's others (#82).
+    val poster = LocalAudioPostContext.current.authorPubkey
+    if (poster != null) {
+        androidx.compose.runtime.SideEffect { io.github.letdown2491.satori.repo.MediaServers.noteAuthor(url, poster) }
+    }
     val autoLoad = LocalMediaSettings.current.autoLoadMedia
     var loaded by remember { mutableStateOf(autoLoad) }
     var showMenu by remember { mutableStateOf(false) }

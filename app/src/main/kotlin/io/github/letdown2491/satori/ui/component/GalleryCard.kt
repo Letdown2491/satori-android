@@ -166,6 +166,10 @@ fun GalleryCard(
 
     // Parse media entries
     val imageEntries = remember(event.id) { Nip68.parseImetaEntries(event) }
+    // So a picture from a dead Blossom server can be found on the poster's others (#82).
+    androidx.compose.runtime.SideEffect {
+        for (entry in imageEntries) io.github.letdown2491.satori.repo.MediaServers.noteAuthor(entry.url, event.pubkey)
+    }
     val videoEntries = remember(event.id) { Nip71.parseVideoMeta(event) }
 
     // Parse event emoji tags and combine with resolved emojis

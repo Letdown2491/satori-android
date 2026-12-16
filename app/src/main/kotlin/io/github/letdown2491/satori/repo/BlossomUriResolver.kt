@@ -54,12 +54,17 @@ class BlossomUriResolver(
     }
 
     /** GETs the blob and returns the URL only when the bytes hash to [sha256]. */
-    private fun fetchVerified(url: String, sha256: String): String? = runCatching {
+    private fun fetchVerified(url: String, sha256: String): String? =
+        url.takeIf { hashOfBlocking(url)?.equals(sha256, ignoreCase = true) == true }
+
+    /** Downloads [url] and returns its SHA-256, lowercase, or null when it can't be had (#82). */
+    suspend fun hashOf(url: String): String? = withContext(Dispatchers.IO) { hashOfBlocking(url) }
+
+    private fun hashOfBlocking(url: String): String? = runCatching {
         httpClient().newCall(Request.Builder().url(url).get().build()).execute().use { response ->
             if (!response.isSuccessful) return null
             // Hash while reading, so a large file isn't held in memory.
-            val hash = LimitedBody.sha256Hex(response.body, MAX_BLOB_BYTES)
-            if (hash.equals(sha256, ignoreCase = true)) url else null
+            LimitedBody.sha256Hex(response.body, MAX_BLOB_BYTES)
         }
     }.getOrNull()
 

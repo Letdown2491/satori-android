@@ -10,6 +10,7 @@ import coil3.gif.AnimatedImageDecoder
 import coil3.gif.GifDecoder
 import coil3.intercept.Interceptor
 import coil3.memory.MemoryCache
+import coil3.request.ErrorResult
 import coil3.request.ImageResult
 import coil3.video.VideoFrameDecoder
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
@@ -19,7 +20,9 @@ import io.github.letdown2491.satori.nostr.BlossomUri
 import io.github.letdown2491.satori.relay.HttpClientFactory
 import io.github.letdown2491.satori.relay.TorManager
 import io.github.letdown2491.satori.repo.BlossomRepository
+import io.github.letdown2491.satori.repo.BlossomHealer
 import io.github.letdown2491.satori.repo.BlossomUriResolver
+import io.github.letdown2491.satori.repo.MediaServers
 import io.github.letdown2491.satori.repo.DiagnosticLogger
 import io.github.letdown2491.satori.repo.KeyRepository
 import io.github.letdown2491.satori.repo.TorPreferences
@@ -96,6 +99,12 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
                 BlossomRepository.readServersFromPrefs(context, keyRepo.getPubkeyHex())
             },
         )
+        // NIP-B7 (#82): a picture whose Blossom server is down is looked for on its poster's
+        // other servers. Each copy is downloaded and hash-checked before it's used.
+        val healer = BlossomHealer(
+            serversOf = { pubkey -> MediaServers.of(pubkey) },
+            hashOf = { url -> resolver.hashOf(url) },
+        )
         return ImageLoader.Builder(context)
             .components {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -110,7 +119,7 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
                 add(OkHttpNetworkFetcherFactory(callFactory = {
                     Call.Factory { request -> HttpClientFactory.getImageClient().newCall(request) }
                 }))
-                add(BlossomUriInterceptor(resolver))
+                add(BlossomUriInterceptor(resolver, healer))
             }
             .memoryCache {
                 MemoryCache.Builder()
@@ -121,12 +130,22 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
             .build()
     }
 
-    /** Rewrites `blossom:` model strings to their resolved https URL; every other request passes through. */
-    private class BlossomUriInterceptor(private val resolver: BlossomUriResolver) : Interceptor {
+    /**
+     * Rewrites `blossom:` model strings to their resolved https URL. Any other picture that fails
+     * is looked for on its poster's media servers when its link is a Blossom address (#82).
+     */
+    private class BlossomUriInterceptor(
+        private val resolver: BlossomUriResolver,
+        private val healer: BlossomHealer,
+    ) : Interceptor {
         override suspend fun intercept(chain: Interceptor.Chain): ImageResult {
             val data = chain.request.data as? String
             if (data == null || !data.startsWith(BlossomUri.SCHEME, ignoreCase = true)) {
-                return chain.proceed()
+                val result = chain.proceed()
+                if (result !is ErrorResult || data == null || !data.startsWith("https://", ignoreCase = true)) return result
+                val author = MediaServers.authorOf(data) ?: return result
+                val copy = healer.heal(data, author) ?: return result
+                return chain.withRequest(chain.request.newBuilder().data(copy).build()).proceed()
             }
             val resolved = resolver.resolve(data)
                 // No server answered — proceed and let the fetch fail as a normal image error.
