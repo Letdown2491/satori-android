@@ -23,6 +23,7 @@ Satori now shows attestations, loads whole conversations under photos, videos an
 - Satori keeps at most 15,000 posts in memory, and live stream and group chats keep their newest 500 messages, so long sessions use less memory. Your own posts and what your feed shows always stay (#41).
 
 ### Fixed
+- **Signing in on a new install:** tapping Sign in on a fresh install no longer skips straight to an empty loading screen that never finishes. It now asks about Tor, then opens the sign-in page. This had been broken since 1.6.0.
 - An article or attestation that names a post no longer says "Replying to", and opening one shows it rather than the thread of the post it names.
 - Coming back to a live stream, from a profile or after turning the phone, now shows its chat again and keeps it updating. Before, the chat stayed empty.
 - Two group messages arriving at once no longer lose one of them.

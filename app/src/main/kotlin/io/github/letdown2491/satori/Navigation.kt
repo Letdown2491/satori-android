@@ -678,7 +678,7 @@ fun SatoriNavHost(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    val nonAppRoutes = setOf(Routes.SPLASH, Routes.AUTH, Routes.LOADING, Routes.ONBOARDING_PROFILE, Routes.ONBOARDING_SUGGESTIONS, Routes.ONBOARDING_TOPICS, Routes.ONBOARDING_FIRST_POST, Routes.EXISTING_USER_ONBOARDING)
+    val nonAppRoutes = setOf(Routes.SPLASH, Routes.TOR_SETUP, Routes.AUTH, Routes.LOADING, Routes.ONBOARDING_PROFILE, Routes.ONBOARDING_SUGGESTIONS, Routes.ONBOARDING_TOPICS, Routes.ONBOARDING_FIRST_POST, Routes.EXISTING_USER_ONBOARDING)
     val hideBottomBarRoutes = nonAppRoutes + Routes.DM_CONVERSATION + Routes.DM_CONVERSATION_GROUP + Routes.CONTACT_PICKER + Routes.GROUP_ROOM + Routes.GROUP_DETAIL + Routes.LIVE_STREAM + Routes.COMPOSE
     val socialGraphDiscoveryState by feedViewModel.extendedNetworkRepo.discoveryState.collectAsState()
     val socialGraphComputing = currentRoute == Routes.SOCIAL_GRAPH && (
@@ -696,8 +696,9 @@ fun SatoriNavHost(
     val loadingComplete by feedViewModel.loadingScreenComplete.collectAsState()
     // A switch or an added account also clears the feed. That isn't process death, and the
     // switch decides what loads next.
+    // Only a signed-in app can have been on an app screen, so never load without an account.
     if (currentRoute != null && currentRoute !in nonAppRoutes && !loadingComplete &&
-        !accountSwitching && !feedViewModel.isAddingAccount
+        !accountSwitching && !feedViewModel.isAddingAccount && authViewModel.isLoggedIn
     ) {
         LaunchedEffect(Unit) {
             feedViewModel.initRelays()
