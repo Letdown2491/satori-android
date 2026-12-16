@@ -53,7 +53,7 @@ class ThreadViewModel : ViewModel() {
 
     private val threadEvents = mutableMapOf<String, NostrEvent>()
     /** What belongs under the post; its address is known once the post is (#75). */
-    private var gatherer = ConversationGatherer(ConversationScope("", null))
+    private var gatherer = ConversationGatherer(ConversationScope(null, null))
     private var rootId: String = ""
     private var scrollTargetId: String? = null
     /**
@@ -283,7 +283,7 @@ class ThreadViewModel : ViewModel() {
                 subManager.awaitEoseWithTimeout("thread-root", 5_000)
             }
 
-            // Phase 2: Now we (hopefully) have the root — use outbox routing for replies.
+            // Phase 2: now we (hopefully) have the root, so use outbox routing for replies.
             // By root (#75): lowercase #e for notes and top-level comments, uppercase #E for
             // comments however deep, and #A and #a by address for a post that can be edited.
             // Separate filters, since one object would AND the conditions.
@@ -347,10 +347,7 @@ class ThreadViewModel : ViewModel() {
             val frontier = threadEvents.keys.filter { it !in asked }
             if (frontier.isEmpty()) return
             asked += frontier
-            val filters = frontier.chunked(OutboxRouter.MAX_ETAGS_PER_FILTER).map { ids ->
-                Filter(kinds = listOf(1, Nip22.KIND_COMMENT), eTags = ids, limit = ConversationScope.PAGE_LIMIT)
-            }
-            sendThreadReq("thread-walk", filters, authorPubkey)
+            sendThreadReq("thread-walk", ConversationScope.answersTo(frontier), authorPubkey)
             subManager.awaitEoseWithTimeout("thread-walk", 4_000)
         }
     }

@@ -1,6 +1,7 @@
 package io.github.letdown2491.satori.repo
 
 import io.github.letdown2491.satori.nostr.BlossomAddress
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -9,7 +10,11 @@ import org.junit.Test
 
 /** Finding a picture from a dead Blossom server on the poster's other servers (#82, NIP-B7). */
 class BlossomHealerTest {
-    private val hash = "b1674191a88ec5cdd733e4240a81803105dc412d6c6708d53ab94fc248f4f553"
+    // The picture's bytes and their real SHA-256, so the check is the real one.
+    private val picture = "a picture".toByteArray()
+    private val hash = io.github.letdown2491.satori.nostr.Blossom.sha256Hex(picture)
+    private val kept = mutableMapOf<String, ByteArray>()
+    private val keep: suspend (String, ByteArray) -> String? = { name, bytes -> kept[name] = bytes; "file:///copies/$name" }
     private val dead = "https://dead.example/$hash.jpg"
 
     @Test fun `only a link whose last part is a hash is a Blossom address`() {
@@ -38,31 +43,50 @@ class BlossomHealerTest {
         assertTrue(BlossomAddress.alternates("https://x.example/photo.jpg", servers).isEmpty())
     }
 
-    @Test fun `a copy counts only when it hashes to the address`() = runBlocking {
+    @Test fun `a copy counts only when it hashes to the address, and those bytes are shown`() = runBlocking {
         val tried = mutableListOf<String>()
         val healer = BlossomHealer(
             serversOf = { listOf("https://liar.example", "https://good.example") },
-            hashOf = { url -> tried += url; if ("good" in url) hash else "0".repeat(64) }
+            download = { url -> tried += url; if ("good" in url) picture else "another picture".toByteArray() },
+            keep = keep
         )
-        assertEquals("https://good.example/$hash.jpg", healer.heal(dead, "author"))
+        assertEquals("file:///copies/$hash.jpg", healer.heal(dead, "author"))
         assertEquals(listOf("https://liar.example/$hash.jpg", "https://good.example/$hash.jpg"), tried)
+        assertTrue(picture.contentEquals(kept["$hash.jpg"]))
         // Found once, then remembered.
-        assertEquals("https://good.example/$hash.jpg", healer.heal(dead, "author"))
+        assertEquals("file:///copies/$hash.jpg", healer.heal(dead, "author"))
         assertEquals(2, tried.size)
     }
 
     @Test fun `a link that isn't a hash isn't looked for`() = runBlocking {
         var asked = false
-        val healer = BlossomHealer(serversOf = { asked = true; listOf("https://a.example") }, hashOf = { hash })
+        val healer = BlossomHealer(serversOf = { asked = true; listOf("https://a.example") }, download = { picture }, keep = keep)
         assertNull(healer.heal("https://x.example/photo.jpg", "author"))
         assertTrue(!asked)
     }
 
     @Test fun `a miss isn't tried again for a while`() = runBlocking {
         var lookups = 0
-        val healer = BlossomHealer(serversOf = { lookups++; listOf("https://a.example") }, hashOf = { null })
+        val healer = BlossomHealer(serversOf = { lookups++; listOf("https://a.example") }, download = { null }, keep = keep)
         assertNull(healer.heal(dead, "author"))
         assertNull(healer.heal(dead, "author"))
         assertEquals(1, lookups)
+    }
+
+    @Test fun `the same picture failing twice at once is looked for once`() = runBlocking {
+        var downloads = 0
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val healer = BlossomHealer(
+            serversOf = { listOf("https://good.example") },
+            download = { downloads++; gate.await(); picture },
+            keep = keep
+        )
+        val first = async { healer.heal(dead, "author") }
+        val second = async { healer.heal(dead, "author") }
+        kotlinx.coroutines.yield()
+        gate.complete(Unit)
+        assertEquals("file:///copies/$hash.jpg", first.await())
+        assertEquals("file:///copies/$hash.jpg", second.await())
+        assertEquals(1, downloads)
     }
 }

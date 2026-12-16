@@ -55,16 +55,26 @@ class BlossomUriResolver(
 
     /** GETs the blob and returns the URL only when the bytes hash to [sha256]. */
     private fun fetchVerified(url: String, sha256: String): String? =
-        url.takeIf { hashOfBlocking(url)?.equals(sha256, ignoreCase = true) == true }
+        url.takeIf { hashOfBlocking(url, MAX_BLOB_BYTES)?.equals(sha256, ignoreCase = true) == true }
 
-    /** Downloads [url] and returns its SHA-256, lowercase, or null when it can't be had (#82). */
-    suspend fun hashOf(url: String): String? = withContext(Dispatchers.IO) { hashOfBlocking(url) }
+    /**
+     * Downloads the picture at [url], or null when it can't be had (#82). Capped as desktop caps a
+     * picture: the servers come from the poster's list, and shouldn't make every reader download
+     * something huge.
+     */
+    suspend fun download(url: String): ByteArray? = withContext(Dispatchers.IO) {
+        runCatching {
+            httpClient().newCall(Request.Builder().url(url).get().build()).execute().use { response ->
+                if (response.isSuccessful) LimitedBody.bytes(response.body, MAX_PICTURE_BYTES) else null
+            }
+        }.getOrNull()
+    }
 
-    private fun hashOfBlocking(url: String): String? = runCatching {
+    private fun hashOfBlocking(url: String, limit: Long): String? = runCatching {
         httpClient().newCall(Request.Builder().url(url).get().build()).execute().use { response ->
             if (!response.isSuccessful) return null
             // Hash while reading, so a large file isn't held in memory.
-            LimitedBody.sha256Hex(response.body, MAX_BLOB_BYTES)
+            LimitedBody.sha256Hex(response.body, limit)
         }
     }.getOrNull()
 
@@ -72,5 +82,6 @@ class BlossomUriResolver(
         const val CACHE_SIZE = 200
         const val MISS_TTL_MS = 5 * 60 * 1000L
         const val MAX_BLOB_BYTES = 200 * 1024 * 1024L
+        const val MAX_PICTURE_BYTES = 20 * 1024 * 1024L
     }
 }

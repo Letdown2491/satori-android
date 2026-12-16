@@ -46,32 +46,20 @@ class ConversationScope(val id: String?, val address: String?) {
         }
     }
 
-    /**
-     * The events in [found] that belong: those that name the post, and those that answer one of
-     * them, however deep. Each appears once, and a loop is safe.
-     */
-    fun members(found: Collection<NostrEvent>): List<NostrEvent> {
-        val under = HashMap<String, MutableList<NostrEvent>>()
-        val next = ArrayDeque<NostrEvent>()
-        for (event in found) {
-            if (event.id == id) continue
-            if (namedBy(event)) next.add(event)
-            else parentOf(event)?.let { under.getOrPut(it) { mutableListOf() }.add(event) }
-        }
-        val out = LinkedHashMap<String, NostrEvent>()
-        while (next.isNotEmpty()) {
-            val event = next.removeFirst()
-            if (out.put(event.id, event) == null) under[event.id]?.let(next::addAll)
-        }
-        return out.values.toList()
-    }
-
     companion object {
         /** Events one search asks each relay for. */
         const val PAGE_LIMIT = 200
 
         /** How deep the walk by parent goes past what the first search found. */
         const val MAX_ROUNDS = 10
+
+        /** The most eTags one filter carries, as the outbox router splits them. */
+        private const val IDS_PER_FILTER = 150
+
+        /** Searches for the answers to [ids]: the walk by parent, a level a round. */
+        fun answersTo(ids: List<String>): List<Filter> = ids.chunked(IDS_PER_FILTER).map { chunk ->
+            Filter(kinds = listOf(1, Nip22.KIND_COMMENT), eTags = chunk, limit = PAGE_LIMIT)
+        }
 
         fun of(post: NostrEvent): ConversationScope = ConversationScope(post.id, addressOf(post))
 
@@ -106,13 +94,12 @@ class ConversationScope(val id: String?, val address: String?) {
 class ConversationGatherer(var scope: ConversationScope) {
     private val known = HashSet<String>()
     private val waiting = HashMap<String, MutableList<NostrEvent>>()
+    private var waitingCount = 0
 
     /** Counts [id] as part of the conversation: the post, or a reply found another way. */
     fun markKnown(id: String) {
         known.add(id)
     }
-
-    fun isKnown(id: String): Boolean = id in known
 
     /**
      * Offers [event]. Returns what joins the conversation with it: nothing, or the event and the
@@ -122,9 +109,13 @@ class ConversationGatherer(var scope: ConversationScope) {
         if (event.id in known) return emptyList()
         val parent = ConversationScope.parentOf(event)
         if (!scope.namedBy(event) && (parent == null || parent !in known)) {
-            if (parent != null) {
+            // At most MAX_WAITING wait, so relays that ignore the filters can't fill memory.
+            if (parent != null && waitingCount < MAX_WAITING) {
                 val list = waiting.getOrPut(parent) { mutableListOf() }
-                if (list.none { it.id == event.id }) list.add(event)
+                if (list.none { it.id == event.id }) {
+                    list.add(event)
+                    waitingCount++
+                }
             }
             return emptyList()
         }
@@ -134,8 +125,15 @@ class ConversationGatherer(var scope: ConversationScope) {
             val e = next.removeFirst()
             if (!known.add(e.id)) continue
             joined.add(e)
-            waiting.remove(e.id)?.let(next::addAll)
+            waiting.remove(e.id)?.let {
+                waitingCount -= it.size
+                next.addAll(it)
+            }
         }
         return joined
+    }
+
+    private companion object {
+        const val MAX_WAITING = 2000
     }
 }

@@ -14,6 +14,10 @@ class ConversationScopeTest {
         NostrEvent(id = id, pubkey = pubkey, created_at = 1L, kind = kind, tags = tags, content = "", sig = "")
 
     private val note = ev("root", 1)
+
+    /** What joins the conversation from [found], arriving in that order. */
+    private fun ConversationScope.members(found: List<NostrEvent>): List<NostrEvent> =
+        ConversationGatherer(this).let { g -> found.flatMap { g.offer(it) } }
     private val photo = ev("photo", 20, listOf(listOf("d", "beach")))
     private val photoAddress = "20:$author:beach"
 

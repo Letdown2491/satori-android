@@ -267,13 +267,13 @@ class EventPersistence(
     }
 
     companion object {
+        /** Attestations kept on disk (#81). */
+        private const val MAX_ATTESTATIONS = 300L
+
         /**
          * All accounts share this database, and it doesn't record which notes are private. Private
          * replies and reactions have no signature. They're decrypted again from their gift wraps.
          */
-        /** Attestations kept on disk (#81). */
-        private const val MAX_ATTESTATIONS = 300L
-
         internal fun canShare(event: NostrEvent): Boolean = event.sig.isNotEmpty()
 
         private val DISPLAY_KINDS = intArrayOf(1, 6, 20, 21, 22, 1068, 6969, Nip22.KIND_COMMENT, 30023, Attestation.KIND)

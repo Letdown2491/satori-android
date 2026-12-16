@@ -2190,7 +2190,7 @@ private fun ImageWithContextMenu(meta: MediaMeta, onFullScreen: () -> Unit) {
                 .let { if (ratio != null) it.aspectRatio(TallImage.boxRatio(ratio, whole)) else it }
                 .clip(RoundedCornerShape(12.dp)),
         )
-        if (cut && ratio != null) {
+        if (cut) {
             TallImageFade(
                 hiddenPercent = TallImage.hiddenPercent(ratio),
                 modifier = Modifier.align(Alignment.BottomCenter)

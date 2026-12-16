@@ -5,6 +5,7 @@ import io.github.letdown2491.satori.nostr.Nip57
 import io.github.letdown2491.satori.nostr.NostrEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import java.util.concurrent.ConcurrentHashMap
 
 data class LiveChatMessage(
@@ -32,6 +33,7 @@ class LiveStreamRepository {
     // it, and opening it again fetches the chat again.
     private val seenChatIds = ConcurrentHashMap.newKeySet<String>()
     @Volatile private var currentStreamKey: String? = null
+    private val chatLock = Any()
 
     private val _liveStreams = MutableStateFlow<Map<String, LiveStream>>(emptyMap())
     val liveStreams: StateFlow<Map<String, LiveStream>> = _liveStreams
@@ -129,9 +131,7 @@ class LiveStreamRepository {
         }
 
         // A late message for a stream you've left isn't kept.
-        if (aTagValue != currentStreamKey) return
-        addToChat(aTagValue, msg)
-        emitCurrentChat()
+        if (addToChat(aTagValue, msg)) emitCurrentChat()
     }
 
     fun addReaction(aTagValue: String, messageId: String, reactorPubkey: String, emoji: String) {
@@ -170,17 +170,21 @@ class LiveStreamRepository {
             zapAmountSats = sats
         )
 
-        if (addToChat(aTagValue, msg)) _streamZapTotal.value += sats
-        emitCurrentChat()
+        if (addToChat(aTagValue, msg)) {
+            _streamZapTotal.update { it + sats }
+            emitCurrentChat()
+        }
     }
 
     fun setCurrentStream(aTagValue: String?) {
-        if (aTagValue != currentStreamKey) {
-            // The chat of a stream you've left is no longer needed.
-            chatMessages.clear()
-            seenChatIds.clear()
+        synchronized(chatLock) {
+            if (aTagValue != currentStreamKey) {
+                // The chat of a stream you've left is no longer needed.
+                chatMessages.clear()
+                seenChatIds.clear()
+            }
+            currentStreamKey = aTagValue
         }
-        currentStreamKey = aTagValue
         if (aTagValue != null) {
             // Recalculate stream zap total from existing messages
             val msgs = chatMessages[aTagValue]
@@ -200,14 +204,16 @@ class LiveStreamRepository {
         streams[aTagValue]?.activity?.relayHints?.firstOrNull()
 
     /**
-     * Puts [msg] in the stream's chat by time, keeping the newest [ChatLog.MAX_MESSAGES]. False
-     * when it was older than all of a full chat and so left out.
+     * Puts [msg] in the open stream's chat by time, keeping the newest [ChatLog.MAX_MESSAGES].
+     * False when [aTagValue] isn't the open stream, or [msg] was older than all of a full chat.
+     * Under [chatLock], so leaving a stream can't race a late message back in.
      */
-    private fun addToChat(aTagValue: String, msg: LiveChatMessage): Boolean {
+    private fun addToChat(aTagValue: String, msg: LiveChatMessage): Boolean = synchronized(chatLock) {
+        if (aTagValue != currentStreamKey) return false
         val msgs = chatMessages.getOrPut(aTagValue) { mutableListOf() }
         val dropped = synchronized(msgs) { ChatLog.insert(msgs, msg) { it.createdAt } }
         dropped.forEach { if (it !== msg) seenChatIds.remove(it.id) }
-        return dropped.none { it === msg }
+        dropped.none { it === msg }
     }
 
     private fun emitStreams() {

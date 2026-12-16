@@ -518,11 +518,11 @@ fun GalleryCard(
             // Picture event — always use pager for swipe support
             val firstDim = imageEntries.firstOrNull()?.dim
             val shape = parseAspectRatio(firstDim) ?: (4f / 3f)
-            // Feeds cut a tall picture at a 3:4 portrait (#71); the opened post shows it whole,
-            // up to the old 1:2 cap so a strip of pictures still fits the screen.
+            // Feeds cut a tall picture at a 3:4 portrait (#71); the opened post shows it whole.
             val whole = LocalWholeMedia.current
             val tallCut = TallImage.isCut(shape, whole)
-            val aspectRatio = TallImage.boxRatio(shape, whole).coerceIn(0.5f, 2.5f)
+            val box = TallImage.boxRatio(shape, whole)
+            val aspectRatio = if (whole) box.coerceAtMost(2.5f) else box.coerceIn(0.5f, 2.5f)
             val pagerState = rememberPagerState(pageCount = { imageEntries.size })
             Column {
                 HorizontalPager(

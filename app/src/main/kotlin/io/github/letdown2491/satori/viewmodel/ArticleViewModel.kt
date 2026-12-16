@@ -196,9 +196,7 @@ class ArticleViewModel : ViewModel() {
                 val frontier = commentEvents.keys.filter { it !in asked }
                 if (frontier.isEmpty() || commentEvents.size >= MAX_ARTICLE_COMMENTS) break
                 asked += frontier
-                send(walkSubId, frontier.chunked(OutboxRouter.MAX_ETAGS_PER_FILTER).map { ids ->
-                    Filter(kinds = listOf(1, Nip22.KIND_COMMENT), eTags = ids, limit = ConversationScope.PAGE_LIMIT)
-                })
+                send(walkSubId, ConversationScope.answersTo(frontier))
                 subManager.awaitEoseWithTimeout(walkSubId, 4_000)
             }
             metadataFetcher.sweepMissingProfiles()

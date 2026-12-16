@@ -103,7 +103,8 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
         // other servers. Each copy is downloaded and hash-checked before it's used.
         val healer = BlossomHealer(
             serversOf = { pubkey -> MediaServers.of(pubkey) },
-            hashOf = { url -> resolver.hashOf(url) },
+            download = { url -> resolver.download(url) },
+            keep = { name, bytes -> keepCheckedCopy(context, name, bytes) },
         )
         return ImageLoader.Builder(context)
             .components {
@@ -131,6 +132,29 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
     }
 
     /**
+     * Stores a picture copy whose hash was checked (#82), so the bytes shown are the bytes checked.
+     * [name] is its hash and extension. At most [CHECKED_COPIES_KEPT] are kept, in the cache
+     * folder Android may clear.
+     */
+    private suspend fun keepCheckedCopy(context: android.content.Context, name: String, bytes: ByteArray): String? =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                val dir = java.io.File(context.cacheDir, "blossom-copies").apply { mkdirs() }
+                val file = java.io.File(dir, name)
+                if (file.parentFile != dir) return@runCatching null
+                if (!file.exists()) {
+                    val tmp = java.io.File(dir, "$name.part")
+                    tmp.writeBytes(bytes)
+                    tmp.renameTo(file)
+                    dir.listFiles()?.filter { !it.name.endsWith(".part") }
+                        ?.sortedByDescending { it.lastModified() }
+                        ?.drop(CHECKED_COPIES_KEPT)?.forEach { it.delete() }
+                }
+                "file://${file.absolutePath}"
+            }.getOrNull()
+        }
+
+    /**
      * Rewrites `blossom:` model strings to their resolved https URL. Any other picture that fails
      * is looked for on its poster's media servers when its link is a Blossom address (#82).
      */
@@ -154,3 +178,6 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
         }
     }
 }
+
+/** Checked picture copies kept on disk (#82). */
+private const val CHECKED_COPIES_KEPT = 100
