@@ -615,7 +615,7 @@
     <string name="settings_private_key_copied_autoclear">Chave privada copiada. A área de transferência será limpa em 60 segundos.</string>
     <string name="tab_filters">Filtros</string>
     <string name="safety_spam_filter_title">Respostas de spam</string>
-    <string name="safety_spam_filter_description">Usa um modelo no seu dispositivo para ocultar, em conversas e notificações, respostas provavelmente de bots e de pessoas que você não segue. O modelo funciona localmente e nenhum dado sai do seu dispositivo.</string>
+    <string name="safety_spam_filter_description">Oculta em conversas e notificações respostas provavelmente de bots e de pessoas que você não segue: palavras escritas com letras parecidas ou a mesma mensagem enviada por muitas contas. A verificação é feita no seu dispositivo.</string>
     <string name="safety_wot_title">Rede de confiança</string>
     <string name="safety_wot_description">Mostra apenas conteúdo de contas no seu grafo social. Primeiro, o grafo social precisa ser calculado.</string>
     <string name="safety_wot_last_computed">Último cálculo há %s</string>

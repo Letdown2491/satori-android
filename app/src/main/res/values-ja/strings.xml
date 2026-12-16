@@ -613,7 +613,7 @@
     <string name="settings_private_key_copied_autoclear">秘密鍵をコピーしました。クリップボードは60秒後に消去されます。</string>
     <string name="tab_filters">フィルター</string>
     <string name="safety_spam_filter_title">スパム返信</string>
-    <string name="safety_spam_filter_description">端末上のモデルを使い、スレッドと通知で、フォローしていない人からのボットと思われる返信を非表示にします。モデルは端末内で動作し、データが端末の外に送信されることはありません。</string>
+    <string name="safety_spam_filter_description">スレッドと通知で、フォローしていない人からのボットと思われる返信を非表示にします。見た目の似た文字で書かれた単語や、多くのアカウントから送られた同じメッセージが対象です。チェックは端末内で行われます。</string>
     <string name="safety_wot_title">信頼の輪</string>
     <string name="safety_wot_description">ソーシャルグラフに含まれるアカウントのコンテンツだけを表示します。先にソーシャルグラフの計算が必要です。</string>
     <string name="safety_wot_last_computed">前回の計算：%s前</string>

@@ -577,7 +577,7 @@
     <string name="settings_private_key_copied_autoclear">Приватный ключ скопирован. Буфер обмена будет очищен через 60 секунд.</string>
     <string name="tab_filters">Фильтры</string>
     <string name="safety_spam_filter_title">Спам в ответах</string>
-    <string name="safety_spam_filter_description">Использует модель на вашем устройстве, чтобы скрывать в обсуждениях и уведомлениях ответы, похожие на ответы ботов, от людей, на которых вы не подписаны. Модель работает локально, данные не покидают устройство.</string>
+    <string name="safety_spam_filter_description">Скрывает в обсуждениях и уведомлениях ответы, похожие на ответы ботов, от людей, на которых вы не подписаны: слова из похожих букв других алфавитов или одно и то же сообщение от многих аккаунтов. Проверка выполняется на вашем устройстве.</string>
     <string name="safety_wot_title">Сеть доверия</string>
     <string name="safety_wot_description">Показывать записи только от аккаунтов из вашего социального графа. Сначала нужно рассчитать социальный граф.</string>
     <string name="safety_wot_last_computed">Последний расчёт: %s назад</string>

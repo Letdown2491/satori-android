@@ -2169,8 +2169,6 @@ fun SatoriNavHost(
                     topRelayUrls = feedViewModel.getScoredRelays().take(5).map { it.url },
                     relayListRepo = feedViewModel.relayListRepo,
                     relayHintStore = feedViewModel.relayHintStore,
-                    spamClassifier = feedViewModel.nspamClassifier,
-                    spamAuthorCache = feedViewModel.spamAuthorCache,
                     safetyPrefs = feedViewModel.safetyPrefs,
                     contactRepo = feedViewModel.contactRepo,
                     spamSignals = feedViewModel.spamSignals

@@ -614,7 +614,7 @@
     <string name="settings_private_key_copied_autoclear">Privésleutel gekopieerd. Het klembord wordt over 60 seconden gewist.</string>
     <string name="tab_filters">Filters</string>
     <string name="safety_spam_filter_title">Spamreacties</string>
-    <string name="safety_spam_filter_description">Gebruikt een model op je apparaat om in gesprekken en meldingen reacties te verbergen die waarschijnlijk van bots komen, van mensen die je niet volgt. Het model draait lokaal en er verlaten geen gegevens je apparaat.</string>
+    <string name="safety_spam_filter_description">Verbergt in gesprekken en meldingen reacties die waarschijnlijk van bots komen, van mensen die je niet volgt: woorden met letters die op elkaar lijken, of hetzelfde bericht van veel accounts. De controle gebeurt op je apparaat.</string>
     <string name="safety_wot_title">Vertrouwensnetwerk</string>
     <string name="safety_wot_description">Toon alleen inhoud van accounts in je sociale graaf. De sociale graaf moet eerst worden berekend.</string>
     <string name="safety_wot_last_computed">Laatst berekend: %s geleden</string>

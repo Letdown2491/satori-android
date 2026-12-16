@@ -6,10 +6,9 @@ import io.github.letdown2491.satori.nostr.Nip22
 import io.github.letdown2491.satori.nostr.NostrEvent
 
 /**
- * The spam checks that need only one note: lookalike letters and the same message from many
- * accounts. They cover new keys the classifier can't score yet. Notes from you, people you follow
- * and people you've marked as not spam are never checked, and nothing is checked while the spam
- * filter is off.
+ * The spam checks, which need only one note: lookalike letters and the same message from many
+ * accounts, as desktop's are (#63). Notes from you, people you follow and people you've marked as
+ * not spam are never checked, and nothing is checked while the spam filter is off.
  */
 class SpamSignals(
     private val safetyPrefs: SafetyPreferences,

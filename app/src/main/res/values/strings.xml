@@ -448,7 +448,7 @@
     <!-- Safety Filters -->
     <string name="tab_filters">Filters</string>
     <string name="safety_spam_filter_title">Spam replies</string>
-    <string name="safety_spam_filter_description">Uses an on-device model to hide likely-bot replies in threads and notifications from people you don\'t follow. Model runs locally, no data leaves your device.</string>
+    <string name="safety_spam_filter_description">Hides likely bot replies in threads and notifications from people you don\'t follow: words spelled with lookalike letters, or the same message from many accounts. The checks run on your device.</string>
     <string name="safety_wot_title">Web of trust</string>
     <string name="safety_wot_description">Only show content from accounts within your social graph. Requires a computed social graph.</string>
     <string name="safety_wot_last_computed">Last computed %s ago</string>

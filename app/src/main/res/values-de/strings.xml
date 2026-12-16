@@ -615,7 +615,7 @@
     <string name="settings_private_key_copied_autoclear">Privater Schlüssel kopiert. Die Zwischenablage wird in 60 Sekunden geleert.</string>
     <string name="tab_filters">Filter</string>
     <string name="safety_spam_filter_title">Spam-Antworten</string>
-    <string name="safety_spam_filter_description">Nutzt ein Modell auf deinem Gerät, um wahrscheinliche Bot-Antworten von Personen, denen du nicht folgst, in Threads und Benachrichtigungen auszublenden. Das Modell läuft lokal, keine Daten verlassen dein Gerät.</string>
+    <string name="safety_spam_filter_description">Blendet in Threads und Benachrichtigungen wahrscheinliche Bot-Antworten von Personen aus, denen du nicht folgst: Wörter mit ähnlich aussehenden Buchstaben oder dieselbe Nachricht von vielen Konten. Die Prüfung läuft auf deinem Gerät.</string>
     <string name="safety_wot_title">Web of Trust</string>
     <string name="safety_wot_description">Nur Inhalte von Konten in deinem sozialen Graphen anzeigen. Dafür muss der soziale Graph berechnet sein.</string>
     <string name="safety_wot_last_computed">Zuletzt vor %s berechnet</string>

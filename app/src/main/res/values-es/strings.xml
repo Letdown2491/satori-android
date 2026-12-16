@@ -615,7 +615,7 @@
     <string name="settings_private_key_copied_autoclear">Clave privada copiada. El portapapeles se borrará en 60 segundos.</string>
     <string name="tab_filters">Filtros</string>
     <string name="safety_spam_filter_title">Respuestas spam</string>
-    <string name="safety_spam_filter_description">Usa un modelo en tu dispositivo para ocultar, en hilos y notificaciones, respuestas que probablemente sean de bots y vengan de personas que no sigues. El modelo se ejecuta localmente y ningún dato sale de tu dispositivo.</string>
+    <string name="safety_spam_filter_description">Oculta en hilos y notificaciones las respuestas que probablemente sean de bots y vengan de personas que no sigues: palabras escritas con letras parecidas o el mismo mensaje desde muchas cuentas. La comprobación se hace en tu dispositivo.</string>
     <string name="safety_wot_title">Red de confianza</string>
     <string name="safety_wot_description">Muestra solo contenido de cuentas de tu grafo social. Primero hay que calcular el grafo social.</string>
     <string name="safety_wot_last_computed">Último cálculo hace %s</string>

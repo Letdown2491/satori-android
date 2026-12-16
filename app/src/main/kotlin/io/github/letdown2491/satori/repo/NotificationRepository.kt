@@ -34,8 +34,6 @@ class NotificationRepository(
     private val muteRepo: MuteRepository? = null,
     private val eventRepo: EventRepository? = null
 ) {
-    var spamClassifier: io.github.letdown2491.satori.ml.NSpamClassifier? = null
-    var spamAuthorCache: SpamAuthorCache? = null
     var spamSignals: SpamSignals? = null
     var safetyPrefs: SafetyPreferences? = null
     var contactRepo: ContactRepository? = null
@@ -251,10 +249,7 @@ class NotificationRepository(
             }
         }
 
-        // Score reply authors for spam *before* taking the lock. Feature
-        // extraction runs several regex passes over up to ten notes per
-        // author; doing it under the lock stalls every caller — including
-        // the main thread — long enough to trip the input-dispatch ANR.
+        // Spam checks run before taking the lock, which main-thread callers wait on.
         if (event.kind == 1 || event.kind == Nip22.KIND_COMMENT) {
             val spam = spamSignals?.check(event)
             if (spam != null) {
@@ -263,7 +258,6 @@ class NotificationRepository(
                 }
                 return
             }
-            warmSpamScore(event)
         }
 
         synchronized(lock) {
@@ -616,44 +610,7 @@ class NotificationRepository(
         return mergeMention(event)
     }
 
-    /**
-     * Run the spam classifier for a reply author and cache the score.
-     * Called from addEvent before synchronized(lock) — classifier feature
-     * extraction is regex-heavy and must never run while holding the lock,
-     * or main-thread callers (markRead, getAllPostCardEventIds) block past
-     * the 5s input-dispatch deadline. SpamAuthorCache wraps LruCache, which
-     * is thread-safe; a concurrent duplicate scoring is harmless.
-     */
-    private fun warmSpamScore(event: NostrEvent) {
-        if (safetyPrefs?.spamFilterEnabled?.value != true) return
-        if (contactRepo?.isFollowing(event.pubkey) == true) return
-        if (safetyPrefs?.isSpamSafelisted(event.pubkey) == true) return
-        // Only replies are spam-scored (see mergeReply); skip quotes/mentions
-        if (event.tags.any { it.size >= 2 && it[0] == "q" }) return
-        if (Nip10.getReplyTargetWithHint(event) == null) return
-        val classifier = spamClassifier ?: return
-        val cache = spamAuthorCache ?: return
-        val repo = eventRepo ?: return
-        val notes = repo.getCachedEventsByAuthor(event.pubkey, 1, 10)
-        if (notes.isEmpty()) return
-        if (cache.get(event.pubkey, notes.size) != null) return
-        val inputs = notes.map { e ->
-            io.github.letdown2491.satori.ml.NoteInput(e.content, e.tags, e.created_at)
-        }
-        val score = classifier.score(inputs)
-        if (score != null) cache.put(event.pubkey, score, inputs.size)
-    }
-
     private fun mergeReply(event: NostrEvent, replyTarget: String, replyTargetHint: String?): Boolean {
-        if (safetyPrefs?.spamFilterEnabled?.value == true &&
-            contactRepo?.isFollowing(event.pubkey) != true &&
-            safetyPrefs?.isSpamSafelisted(event.pubkey) != true
-        ) {
-            // Score was computed off-lock in warmSpamScore; only consult the cache here
-            val noteCount = eventRepo?.getCachedEventsByAuthor(event.pubkey, 1, 10)?.size ?: 0
-            val cached = spamAuthorCache?.get(event.pubkey, noteCount)
-            if (cached != null && cached >= 0.7f) return false
-        }
         val key = "reply:${event.id}"
         val hints = listOfNotNull(replyTargetHint)
         groupMap[key] = NotificationGroup.ReplyNotification(

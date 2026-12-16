@@ -326,41 +326,20 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         accountStorage, contactRepo, muteRepo, relayListRepo, relayPool, subManager, relayScoreBoard, pubkeyHex, socialGraphDb
     )
     val safetyPrefs = SafetyPreferences(app, pubkeyHex)
-    val spamAuthorCache = io.github.letdown2491.satori.repo.SpamAuthorCache()
     val spamSignals = io.github.letdown2491.satori.repo.SpamSignals(safetyPrefs, contactRepo) { eventRepo.currentUserPubkey }
-    @Volatile
-    var nspamClassifier: io.github.letdown2491.satori.ml.NSpamClassifier? = null
-        private set
 
     init {
         eventRepo.safetyPrefs = safetyPrefs
         eventRepo.extendedNetworkRepo = extendedNetworkRepo
-        notifRepo.spamAuthorCache = spamAuthorCache
         notifRepo.spamSignals = spamSignals
         notifRepo.safetyPrefs = safetyPrefs
         notifRepo.contactRepo = contactRepo
         notifRepo.extendedNetworkRepo = extendedNetworkRepo
-        viewModelScope.launch(Dispatchers.Default) {
-            nspamClassifier = try {
-                val weights = io.github.letdown2491.satori.ml.NSpamWeights.loadFromAssets(app)
-                io.github.letdown2491.satori.ml.NSpamClassifier(weights)
-            } catch (e: Exception) {
-                Log.e("FeedVM", "Failed to load nspam weights", e)
-                null
-            }
-            notifRepo.spamClassifier = nspamClassifier
-            // The classifier changes which replies count as likely spam.
-            eventRepo.invalidateReplyCounts()
-        }
         // Reply counts leave out muted and likely spam replies, by the same rules as threads (#38).
-        val replyRules = io.github.letdown2491.satori.repo.ReplyRules(
-            safetyPrefs, contactRepo, spamSignals, { nspamClassifier }, spamAuthorCache,
-            { pk -> eventRepo.getCachedEventsByAuthor(pk, 1, 10).size },
-            { eventRepo.currentUserPubkey }
-        )
+        val replyRules = io.github.letdown2491.satori.repo.ReplyRules(spamSignals)
         eventRepo.replyVisible = { reply ->
             !muteRepo.isBlocked(reply.pubkey) && !muteRepo.isEventMuted(reply) &&
-                replyRules.likelySpam(reply) != io.github.letdown2491.satori.repo.ReplyRules.Spam.YES
+                !replyRules.likelySpam(reply)
         }
         viewModelScope.launch {
             kotlinx.coroutines.flow.merge(

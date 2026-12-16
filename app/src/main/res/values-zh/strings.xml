@@ -614,7 +614,7 @@
     <string name="settings_private_key_copied_autoclear">私钥已复制。剪贴板将在 60 秒后清空。</string>
     <string name="tab_filters">筛选</string>
     <string name="safety_spam_filter_title">垃圾回复</string>
-    <string name="safety_spam_filter_description">使用设备上的模型，在讨论串和通知中隐藏你未关注的人发出的疑似机器人回复。模型在本地运行，数据不会离开你的设备。</string>
+    <string name="safety_spam_filter_description">在讨论串和通知中隐藏你未关注的人发出的疑似机器人回复：用形近字母拼写的词，或来自许多账号的相同消息。检查在你的设备上进行。</string>
     <string name="safety_wot_title">信任网络</string>
     <string name="safety_wot_description">仅显示你社交图谱中账号的内容。需要先计算社交图谱。</string>
     <string name="safety_wot_last_computed">上次计算：%s前</string>

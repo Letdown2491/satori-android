@@ -12,8 +12,6 @@ import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.relay.OutboxRouter
 import io.github.letdown2491.satori.relay.RelayPool
 import io.github.letdown2491.satori.relay.SubscriptionManager
-import io.github.letdown2491.satori.ml.NSpamClassifier
-import io.github.letdown2491.satori.ml.NoteInput
 import io.github.letdown2491.satori.repo.ContactRepository
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.MetadataFetcher
@@ -21,7 +19,6 @@ import io.github.letdown2491.satori.repo.MuteRepository
 import io.github.letdown2491.satori.repo.RelayHintStore
 import io.github.letdown2491.satori.repo.RelayListRepository
 import io.github.letdown2491.satori.repo.SafetyPreferences
-import io.github.letdown2491.satori.repo.SpamAuthorCache
 import io.github.letdown2491.satori.repo.SpamSignals
 import io.github.letdown2491.satori.viewmodel.thread.ThreadFlattener
 import io.github.letdown2491.satori.viewmodel.thread.ThreadItem
@@ -72,13 +69,10 @@ class ThreadViewModel : ViewModel() {
     private var currentUserPubkey: String? = null
 
     // Spam filter
-    private var spamClassifier: NSpamClassifier? = null
-    private var spamAuthorCache: SpamAuthorCache? = null
     private var spamSignals: SpamSignals? = null
     private var safetyPrefs: SafetyPreferences? = null
     private var contactRepo: ContactRepository? = null
     private var eventRepoRef: EventRepository? = null
-    private val spamScoringPubkeys = mutableSetOf<String>()
 
     // Jobs for cleanup
     private var collectorJob: Job? = null
@@ -136,8 +130,6 @@ class ThreadViewModel : ViewModel() {
         topRelayUrls: List<String> = emptyList(),
         relayListRepo: RelayListRepository? = null,
         relayHintStore: RelayHintStore? = null,
-        spamClassifier: NSpamClassifier? = null,
-        spamAuthorCache: SpamAuthorCache? = null,
         safetyPrefs: SafetyPreferences? = null,
         contactRepo: ContactRepository? = null,
         spamSignals: SpamSignals? = null
@@ -145,8 +137,6 @@ class ThreadViewModel : ViewModel() {
         seedEventId = eventId
         this.spamSignals = spamSignals
         this.muteRepo = muteRepo
-        this.spamClassifier = spamClassifier
-        this.spamAuthorCache = spamAuthorCache
         this.safetyPrefs = safetyPrefs
         this.contactRepo = contactRepo
         this.eventRepoRef = eventRepo
@@ -437,28 +427,6 @@ class ThreadViewModel : ViewModel() {
         }
     }
 
-    private fun scoreAuthorsAsync(pubkeys: Set<String>) {
-        val classifier = spamClassifier ?: return
-        val cache = spamAuthorCache ?: return
-        val repo = eventRepoRef ?: return
-        viewModelScope.launch(Dispatchers.Default) {
-            var changed = false
-            for (pubkey in pubkeys) {
-                val notes = repo.getCachedEventsByAuthor(pubkey, 1, 10)
-                if (notes.isEmpty()) continue
-                val inputs = notes.map { e -> NoteInput(e.content, e.tags, e.created_at) }
-                val score = classifier.score(inputs) ?: continue
-                cache.put(pubkey, score, inputs.size)
-                if (score >= ReplyRules.SPAM_SCORE) changed = true
-            }
-            if (changed) {
-                // Reply counts under posts use these scores too.
-                repo.invalidateReplyCounts()
-                withContext(Dispatchers.Main) { scheduleRebuild() }
-            }
-        }
-    }
-
     override fun onCleared() {
         collectorJob?.cancel()
         loadJob?.cancel()
@@ -475,17 +443,12 @@ class ThreadViewModel : ViewModel() {
     }
 
     /** Built when needed, because the repositories are set after construction. */
-    private fun replyRules() = ReplyRules(
-        safetyPrefs, contactRepo, spamSignals, { spamClassifier }, spamAuthorCache,
-        { pk -> eventRepoRef?.getCachedEventsByAuthor(pk, 1, 10)?.size ?: 0 },
-        { currentUserPubkey }
-    )
+    private fun replyRules() = ReplyRules(spamSignals)
 
     private fun rebuildTree() {
         val parentToChildren = mutableMapOf<String, MutableList<NostrEvent>>()
         val replyRules = replyRules()
         val spamEvents = mutableListOf<NostrEvent>()
-        val pubkeysToScore = mutableSetOf<String>()
 
         val deletedRepo = eventRepoRef?.deletedEventsRepo
         for (event in threadEvents.values) {
@@ -495,13 +458,9 @@ class ThreadViewModel : ViewModel() {
             if (Nip10.isStandaloneQuote(event)) continue
 
             // The same rule the reply counts under posts use.
-            when (replyRules.likelySpam(event)) {
-                ReplyRules.Spam.YES -> {
-                    spamEvents.add(event)
-                    continue
-                }
-                ReplyRules.Spam.UNSCORED -> if (event.pubkey !in spamScoringPubkeys) pubkeysToScore.add(event.pubkey)
-                ReplyRules.Spam.NO -> {}
+            if (replyRules.likelySpam(event)) {
+                spamEvents.add(event)
+                continue
             }
 
             var parentId = Nip10.getReplyTarget(event) ?: rootId
@@ -513,11 +472,6 @@ class ThreadViewModel : ViewModel() {
 
         spamEvents.sortBy { it.created_at }
         _spamThread.value = spamEvents.map { it to 0 }
-
-        if (pubkeysToScore.isNotEmpty()) {
-            spamScoringPubkeys.addAll(pubkeysToScore)
-            scoreAuthorsAsync(pubkeysToScore)
-        }
 
         for (children in parentToChildren.values) {
             children.sortBy { it.created_at }
