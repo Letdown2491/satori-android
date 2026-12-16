@@ -860,6 +860,7 @@
     <string name="media_play_audio">音声を再生</string>
     <string name="media_tap_to_play_audio">タップして音声を再生</string>
     <string name="media_load_image">画像を読み込む</string>
+    <string name="media_tall_image_hidden">縦長の画像、%1$d%% が非表示。タップすると全体を表示します。</string>
     <string name="media_copy_url">URLをコピー</string>
     <string name="media_download">ダウンロード</string>
     <string name="media_load_video">動画を読み込む</string>

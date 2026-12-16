@@ -861,6 +861,7 @@
     <string name="media_play_audio">播放音频</string>
     <string name="media_tap_to_play_audio">点按播放音频</string>
     <string name="media_load_image">加载图片</string>
+    <string name="media_tall_image_hidden">长图，已隐藏 %1$d%%。点按查看完整图片。</string>
     <string name="media_copy_url">复制网址</string>
     <string name="media_download">下载</string>
     <string name="media_load_video">加载视频</string>

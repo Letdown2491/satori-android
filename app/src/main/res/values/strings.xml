@@ -902,6 +902,7 @@
     <string name="media_play_audio">Play audio</string>
     <string name="media_tap_to_play_audio">Tap to play audio</string>
     <string name="media_load_image">Load image</string>
+    <string name="media_tall_image_hidden">Tall image, %1$d%% hidden. Tap to see all of it.</string>
     <string name="media_copy_url">Copy URL</string>
     <string name="media_download">Download</string>
     <string name="media_load_video">Load video</string>

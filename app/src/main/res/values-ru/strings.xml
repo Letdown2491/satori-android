@@ -860,6 +860,7 @@
     <string name="media_play_audio">Воспроизвести аудио</string>
     <string name="media_tap_to_play_audio">Нажмите, чтобы воспроизвести аудио</string>
     <string name="media_load_image">Загрузить изображение</string>
+    <string name="media_tall_image_hidden">Высокое изображение, скрыто %1$d%%. Нажмите, чтобы увидеть целиком.</string>
     <string name="media_copy_url">Копировать URL</string>
     <string name="media_download">Скачать</string>
     <string name="media_load_video">Загрузить видео</string>

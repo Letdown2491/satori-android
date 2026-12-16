@@ -513,7 +513,12 @@ fun GalleryCard(
         } else if (event.kind == 20 && imageEntries.isNotEmpty()) {
             // Picture event — always use pager for swipe support
             val firstDim = imageEntries.firstOrNull()?.dim
-            val aspectRatio = (parseAspectRatio(firstDim) ?: (4f / 3f)).coerceIn(0.5f, 2.5f)
+            val shape = parseAspectRatio(firstDim) ?: (4f / 3f)
+            // Feeds cut a tall picture at a 3:4 portrait (#71); the opened post shows it whole,
+            // up to the old 1:2 cap so a strip of pictures still fits the screen.
+            val whole = LocalWholeMedia.current
+            val tallCut = TallImage.isCut(shape, whole)
+            val aspectRatio = TallImage.boxRatio(shape, whole).coerceIn(0.5f, 2.5f)
             val pagerState = rememberPagerState(pageCount = { imageEntries.size })
             Column {
                 HorizontalPager(
@@ -532,10 +537,13 @@ fun GalleryCard(
                             .fillMaxSize()
                             .clickable { fullScreenInitialPage = page }
                     ) {
+                        val pageShape = parseAspectRatio(entry.dim) ?: shape
+                        val pageCut = tallCut && pageShape < TallImage.LIMIT
                         AsyncImage(
                             model = entry.url,
                             contentDescription = entry.alt ?: title,
                             contentScale = ContentScale.Crop,
+                            alignment = if (pageCut) Alignment.TopCenter else Alignment.Center,
                             placeholder = blurPainter,
                             error = blurPainter,
                             onLoading = { isLoading = true },
@@ -543,6 +551,12 @@ fun GalleryCard(
                             onError = { isLoading = false },
                             modifier = Modifier.fillMaxSize()
                         )
+                        if (pageCut) {
+                            TallImageFade(
+                                hiddenPercent = TallImage.hiddenPercent(pageShape),
+                                modifier = Modifier.align(Alignment.BottomCenter)
+                            )
+                        }
                         if (!entry.alt.isNullOrBlank()) {
                             AltBadgeWithSheet(
                                 alt = entry.alt,

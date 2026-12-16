@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.ui.component.LocalWholeMedia
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -525,13 +527,16 @@ private fun ArticleNostrEmbed(
     noteActions: NoteActions?,
     onProfileClick: (String) -> Unit
 ) {
-    RichContent(
-        content = block.content,
-        eventRepo = eventRepo,
-        onProfileClick = { onProfileClick(it) },
-        noteActions = noteActions,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-    )
+    // Articles show pictures whole (#71).
+    CompositionLocalProvider(LocalWholeMedia provides true) {
+        RichContent(
+            content = block.content,
+            eventRepo = eventRepo,
+            onProfileClick = { onProfileClick(it) },
+            noteActions = noteActions,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+        )
+    }
 }
 
 // -- Inline formatting --

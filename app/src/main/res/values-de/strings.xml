@@ -874,6 +874,7 @@
     <string name="media_play_audio">Audio abspielen</string>
     <string name="media_tap_to_play_audio">Tippen, um Audio abzuspielen</string>
     <string name="media_load_image">Bild laden</string>
+    <string name="media_tall_image_hidden">Hohes Bild, %1$d %% ausgeblendet. Tippe, um es ganz zu sehen.</string>
     <string name="media_copy_url">URL kopieren</string>
     <string name="media_download">Herunterladen</string>
     <string name="media_load_video">Video laden</string>

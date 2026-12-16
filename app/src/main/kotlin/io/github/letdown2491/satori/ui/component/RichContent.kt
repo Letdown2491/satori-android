@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.component
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.pluralStringResource
 import io.github.letdown2491.satori.ui.util.appLocale
 import io.github.letdown2491.satori.ui.util.compactAge
@@ -2160,7 +2161,12 @@ private fun ImageWithContextMenu(meta: MediaMeta, onFullScreen: () -> Unit) {
         return
     }
 
-    val ratio = remember(meta.dimension) { parseAspectRatio(meta.dimension) }
+    // The shape from imeta, or from the picture once it arrives when the post doesn't say.
+    val tagged = remember(meta.dimension) { parseAspectRatio(meta.dimension) }
+    var measured by remember(url) { mutableStateOf<Float?>(null) }
+    val ratio = tagged ?: measured
+    val whole = LocalWholeMedia.current
+    val cut = ratio != null && TallImage.isCut(ratio, whole)
     val blurPainter = rememberMediaPlaceholderPainter(meta.thumbhash, meta.blurhash, meta.dimension)
 
     Box {
@@ -2168,14 +2174,23 @@ private fun ImageWithContextMenu(meta: MediaMeta, onFullScreen: () -> Unit) {
             model = url,
             contentDescription = meta.alt ?: stringResource(R.string.cd_image),
             contentScale = ContentScale.FillWidth,
+            // A cut picture shows its top, as desktop's does.
+            alignment = if (cut) Alignment.TopCenter else Alignment.Center,
             blurPainter = blurPainter,
             onClick = onFullScreen,
             onLongClick = { showMenu = true },
+            onShape = if (tagged == null) { r -> measured = r } else null,
             modifier = Modifier
                 .fillMaxWidth()
-                .let { if (ratio != null) it.aspectRatio(ratio) else it }
+                .let { if (ratio != null) it.aspectRatio(TallImage.boxRatio(ratio, whole)) else it }
                 .clip(RoundedCornerShape(12.dp)),
         )
+        if (cut && ratio != null) {
+            TallImageFade(
+                hiddenPercent = TallImage.hiddenPercent(ratio),
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
         // Sibling of the image tap target (never nested) so assistive tech
         // gets two clean focus stops: the described image, then the badge.
         if (!meta.alt.isNullOrBlank()) {
@@ -2872,6 +2887,33 @@ private fun InlineVideoPlayer(url: String, modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * The bottom of a picture a feed cut (#71): a fade into the page and a line saying how much is
+ * hidden. Tapping the picture shows all of it, as before.
+ */
+@Composable
+internal fun TallImageFade(hiddenPercent: Int, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .background(
+                Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.85f to MaterialTheme.colorScheme.background
+                )
+            )
+            .padding(bottom = 8.dp),
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        Text(
+            text = stringResource(R.string.media_tall_image_hidden, hiddenPercent),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
 private fun parseAspectRatio(dim: String?): Float? {
     if (dim == null) return null
     val parts = dim.split('x')
@@ -3212,9 +3254,11 @@ private fun LoadingAsyncImage(
     contentDescription: String?,
     contentScale: ContentScale,
     modifier: Modifier = Modifier,
+    alignment: Alignment = Alignment.Center,
     blurPainter: BitmapPainter? = null,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
+    onShape: ((Float) -> Unit)? = null,
 ) {
     var isLoading by remember { mutableStateOf(true) }
 
@@ -3223,9 +3267,14 @@ private fun LoadingAsyncImage(
             model = model,
             contentDescription = contentDescription,
             contentScale = contentScale,
+            alignment = alignment,
             placeholder = blurPainter,
             onLoading = { isLoading = true },
-            onSuccess = { isLoading = false },
+            onSuccess = { state ->
+                isLoading = false
+                val size = state.painter.intrinsicSize
+                if (onShape != null && size.width > 0f && size.height > 0f) onShape(size.width / size.height)
+            },
             onError = { isLoading = false },
             modifier = Modifier
                 .fillMaxSize()

@@ -873,6 +873,7 @@
     <string name="media_play_audio">Audio afspelen</string>
     <string name="media_tap_to_play_audio">Tik om audio af te spelen</string>
     <string name="media_load_image">Afbeelding laden</string>
+    <string name="media_tall_image_hidden">Hoge afbeelding, %1$d%% verborgen. Tik om alles te zien.</string>
     <string name="media_copy_url">URL kopiëren</string>
     <string name="media_download">Downloaden</string>
     <string name="media_load_video">Video laden</string>

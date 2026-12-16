@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.ui.component.LocalWholeMedia
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.graphics.Color
 import io.github.letdown2491.satori.ui.component.BackButton
@@ -306,6 +308,8 @@ fun ThreadScreen(
                                         dashedTop = item.connectorStartsMidAir
                                     )
                             ) {
+                                // The opened post shows its pictures whole (#71).
+                                CompositionLocalProvider(LocalWholeMedia provides (event.id == focalEvent?.id)) {
                                 if (isGalleryEvent(event)) {
                                     GalleryCard(
                                         event = event,
@@ -409,6 +413,7 @@ fun ThreadScreen(
                                     )
                                 }
                             }
+}
                         }
                     }
 

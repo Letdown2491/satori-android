@@ -888,6 +888,7 @@
     <string name="media_play_audio">Reproduzir áudio</string>
     <string name="media_tap_to_play_audio">Toque para reproduzir o áudio</string>
     <string name="media_load_image">Carregar imagem</string>
+    <string name="media_tall_image_hidden">Imagem alta, %1$d%% oculto. Toque para ver inteira.</string>
     <string name="media_copy_url">Copiar URL</string>
     <string name="media_download">Baixar</string>
     <string name="media_load_video">Carregar vídeo</string>
