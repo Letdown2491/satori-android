@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.CustomNip
+import io.github.letdown2491.satori.nostr.ConversationGatherer
+import io.github.letdown2491.satori.nostr.ConversationScope
 import io.github.letdown2491.satori.nostr.Filter
 import io.github.letdown2491.satori.nostr.Nip10
 import io.github.letdown2491.satori.nostr.Nip22
@@ -124,33 +126,36 @@ class ArticleViewModel : ViewModel() {
         val commentSubId = "article-comments"
         activeSubIds.add(commentSubId)
 
-        // Also subscribe via e-tag if we have the article event ID — many clients
-        // reply with e-tags pointing to the article event, not a-tags
-        val eTagSubId = "article-comments-etag"
-        if (articleEventId != null) {
-            activeSubIds.add(eTagSubId)
-        }
+        // The whole conversation (#75), as for any post: by address and by id, upper and lower
+        // case, then a walk down by parent for apps that leave the uppercase tags out.
+        val walkSubId = "article-comments-walk"
+        activeSubIds.add(walkSubId)
+        val scope = ConversationScope(articleEventId, coordinate)
+        val gatherer = ConversationGatherer(scope)
 
         // Collect comment events from both subscriptions
         collectorJob?.cancel()
         collectorJob = viewModelScope.launch {
             relayPool.relayEvents.collect { (event, relayUrl, subId) ->
-                if (subId == commentSubId || subId == eTagSubId) {
+                if (subId == commentSubId || subId == walkSubId) {
                     if (event.kind != 1 && event.kind != Nip22.KIND_COMMENT) return@collect
-                    val isNew = event.id !in commentEvents
-                    if (isNew) {
-                        commentEvents[event.id] = event
-                        eventRepo.cacheEvent(event)
-                        eventRepo.addEventRelay(event.id, relayUrl)
-                        if (eventRepo.getProfileData(event.pubkey) == null) {
-                            metadataFetcher.addToPendingProfiles(event.pubkey)
+                    if (eventRepo.deletedEventsRepo?.isDeleted(event.id) == true) return@collect
+                    eventRepo.addEventRelay(event.id, relayUrl)
+                    // Some relays ignore the filters, so what belongs is checked here.
+                    val joined = gatherer.offer(event)
+                    if (joined.isEmpty()) return@collect
+                    for (e in joined) {
+                        commentEvents[e.id] = e
+                        eventRepo.cacheEvent(e)
+                        if (eventRepo.getProfileData(e.pubkey) == null) {
+                            metadataFetcher.addToPendingProfiles(e.pubkey)
                         }
                         // Track for incremental engagement subscriptions
                         synchronized(pendingMetadataIds) {
-                            pendingMetadataIds.add(event.id)
+                            pendingMetadataIds.add(e.id)
                         }
-                        scheduleRebuild(articleEventId)
                     }
+                    scheduleRebuild(articleEventId)
                 }
             }
         }
@@ -175,30 +180,27 @@ class ArticleViewModel : ViewModel() {
 
         // Two-phase loading matching ThreadViewModel pattern
         loadJob = viewModelScope.launch {
-            // Phase 1a: Subscribe for comments via `a` tag on author's read relays + top relays
-            val commentFilter = Filter(kinds = listOf(1, Nip22.KIND_COMMENT), aTags = listOf(coordinate))
-            outboxRouter.subscribeToUserReadRelays(commentSubId, author, commentFilter)
-            val aTagMsg = ClientMessage.req(commentSubId, commentFilter)
-            for (url in topRelayUrls) {
-                relayPool.sendToRelayOrEphemeral(url, aTagMsg)
+            // Phase 1a: by the article, on the author's read relays + top relays
+            fun send(subId: String, filters: List<Filter>) {
+                outboxRouter.subscribeToUserReadRelays(subId, author, filters)
+                val msg = ClientMessage.req(subId, filters)
+                for (url in topRelayUrls) relayPool.sendToRelayOrEphemeral(url, msg)
             }
-
-            // Phase 1b: Also subscribe via e-tag — many clients reply with e-tags
-            if (articleEventId != null) {
-                val eTagFilter = Filter(kinds = listOf(1, Nip22.KIND_COMMENT), eTags = listOf(articleEventId))
-                outboxRouter.subscribeToUserReadRelays(eTagSubId, author, eTagFilter)
-                val eTagMsg = ClientMessage.req(eTagSubId, eTagFilter)
-                for (url in topRelayUrls) {
-                    relayPool.sendToRelayOrEphemeral(url, eTagMsg)
-                }
-            }
-
-            // Wait for EOSE from both subscriptions
+            send(commentSubId, scope.filters())
             subManager.awaitEoseWithTimeout(commentSubId, 5_000)
-            if (articleEventId != null) {
-                subManager.awaitEoseWithTimeout(eTagSubId, 3_000)
-            }
             _isCommentsLoading.value = false
+
+            // Phase 1b: by parent, a level a round
+            val asked = HashSet<String>()
+            for (round in 1..ConversationScope.MAX_ROUNDS) {
+                val frontier = commentEvents.keys.filter { it !in asked }
+                if (frontier.isEmpty() || commentEvents.size >= MAX_ARTICLE_COMMENTS) break
+                asked += frontier
+                send(walkSubId, frontier.chunked(OutboxRouter.MAX_ETAGS_PER_FILTER).map { ids ->
+                    Filter(kinds = listOf(1, Nip22.KIND_COMMENT), eTags = ids, limit = ConversationScope.PAGE_LIMIT)
+                })
+                subManager.awaitEoseWithTimeout(walkSubId, 4_000)
+            }
             metadataFetcher.sweepMissingProfiles()
 
             // Phase 2: Seed reply counts from loaded comments + subscribe engagement
@@ -329,7 +331,7 @@ class ArticleViewModel : ViewModel() {
         val parentToChildren = mutableMapOf<String, MutableList<NostrEvent>>()
 
         for (event in commentEvents.values) {
-            val replyTarget = Nip10.getReplyTarget(event)
+            val replyTarget = ConversationScope.parentOf(event)
             val parentId = when {
                 replyTarget != null && replyTarget in commentEvents -> replyTarget
                 replyTarget != null && replyTarget == articleEventId -> "root"
@@ -386,3 +388,6 @@ class ArticleViewModel : ViewModel() {
         activeSubIds.clear()
     }
 }
+
+/** Comments one article stops walking for more at, as threads do (#75). */
+private const val MAX_ARTICLE_COMMENTS = 2000

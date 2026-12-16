@@ -61,11 +61,12 @@ class Nip22Test {
     }
 
     @Test
-    fun referencesRootAcceptsLowercaseEAndUppercaseE() {
-        assertTrue(Nip22.referencesRoot(topLevelComment, rootId))
-        // Nested reply has NO lowercase e pointing at the root — only E.
-        assertTrue(Nip22.referencesRoot(nestedReply, rootId))
-        assertFalse(Nip22.referencesRoot(nestedReply, "deadbeef"))
+    fun conversationAcceptsLowercaseEAndUppercaseE() {
+        val scope = ConversationScope(rootId, null)
+        assertTrue(scope.namedBy(topLevelComment))
+        // Nested reply has NO lowercase e pointing at the root, only E.
+        assertTrue(scope.namedBy(nestedReply))
+        assertFalse(ConversationScope("deadbeef", null).namedBy(nestedReply))
     }
 
     @Test
@@ -79,10 +80,12 @@ class Nip22Test {
     fun filterSerializesUppercaseE() {
         val filter = Filter(
             kinds = listOf(Nip22.KIND_COMMENT),
-            bigETags = listOf(rootId)
+            bigETags = listOf(rootId),
+            bigATags = listOf("20:$rootAuthor:d")
         )
         val json = filter.toJsonObject().toString()
         assertTrue(json.contains("\"#E\""))
+        assertTrue(json.contains("\"#A\""))
         assertTrue(json.contains(rootId))
     }
 
@@ -93,6 +96,57 @@ class Nip22Test {
             tags = listOf(listOf("e", rootId, "", "reply"))
         )
         assertEquals(null, Nip22.getRootScopeId(note))
-        assertTrue(Nip22.referencesRoot(note, rootId))
+        assertTrue(ConversationScope(rootId, null).namedBy(note))
+    }
+
+    // Replies to anything but a note are comments (#75), with desktop's tags.
+
+    @Test
+    fun aReplyToANoteIsANoteAndToAnythingElseAComment() {
+        assertFalse(Nip22.answersWithComment(event(kind = 1, tags = emptyList())))
+        assertTrue(Nip22.answersWithComment(event(kind = 20, tags = emptyList())))
+        assertTrue(Nip22.answersWithComment(topLevelComment))
+    }
+
+    @Test
+    fun aCommentOnAPostNamesItAsRootAndParent() {
+        val photo = event(kind = 20, tags = emptyList())
+        val tags = Nip22.buildCommentTags(photo)
+        assertEquals(
+            listOf(
+                listOf("E", "test-id", "", "test-pubkey"), listOf("e", "test-id", "", "test-pubkey"),
+                listOf("K", "20"), listOf("k", "20"),
+                listOf("P", "test-pubkey"), listOf("p", "test-pubkey")
+            ),
+            tags
+        )
+    }
+
+    @Test
+    fun aCommentOnAnEditablePostNamesItsAddress() {
+        val photo = event(kind = 20, tags = listOf(listOf("d", "beach")))
+        val tags = Nip22.buildCommentTags(photo, relayHint = "wss://r.example")
+        val address = "20:test-pubkey:beach"
+        assertTrue(listOf("A", address, "wss://r.example") in tags)
+        assertTrue(listOf("a", address, "wss://r.example") in tags)
+        // The version at hand too, for apps that look by id.
+        assertTrue(listOf("e", "test-id", "wss://r.example", "test-pubkey") in tags)
+        assertTrue(ConversationScope.of(photo).namedBy(event(Nip22.KIND_COMMENT, tags)))
+    }
+
+    @Test
+    fun aReplyToACommentKeepsTheRootAndNamesTheComment() {
+        val top = topLevelComment.copy(id = topCommentId, pubkey = topCommentAuthor)
+        val tags = Nip22.buildCommentTags(top)
+        assertTrue(listOf("E", rootId, "", rootAuthor) in tags)
+        assertTrue(listOf("K", "1") in tags)
+        assertTrue(listOf("P", rootAuthor) in tags)
+        assertTrue(listOf("e", topCommentId, "", topCommentAuthor) in tags)
+        assertTrue(listOf("k", "1111") in tags)
+        assertTrue(listOf("p", topCommentAuthor) in tags)
+        assertFalse(tags.any { it[0] == "e" && it[1] == rootId })
+        val reply = event(Nip22.KIND_COMMENT, tags)
+        assertEquals(rootId, ConversationScope.rootIdOf(reply))
+        assertEquals(topCommentId, ConversationScope.parentOf(reply))
     }
 }

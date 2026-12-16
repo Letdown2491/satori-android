@@ -21,6 +21,7 @@ import com.madebyevan.thumbhash.ThumbHash
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Keys
 import io.github.letdown2491.satori.nostr.Nip10
+import io.github.letdown2491.satori.nostr.Nip22
 import io.github.letdown2491.satori.nostr.Nip30
 import io.github.letdown2491.satori.nostr.Nip18
 import io.github.letdown2491.satori.nostr.Nip19
@@ -666,9 +667,13 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         if (post.explicit) {
             tags.add(listOf("content-warning", ""))
         }
+        // A reply to anything but a note is a NIP-22 comment, so it stays in that conversation
+        // for every app (#75). Private replies keep NIP-10 tags inside their wrap.
+        val asComment = replyTo != null && !post.isPrivateReply && !post.galleryMode &&
+            !post.pollEnabled && Nip22.answersWithComment(replyTo)
         if (replyTo != null) {
             val hint = outboxRouter?.getRelayHint(replyTo.pubkey) ?: ""
-            tags.addAll(Nip10.buildReplyTags(replyTo, hint))
+            tags.addAll(if (asComment) Nip22.buildCommentTags(replyTo, hint) else Nip10.buildReplyTags(replyTo, hint))
         }
 
         val (mentionedPubkeys, _) = extractNostrRefs(content)
@@ -760,7 +765,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                 eventKind = Nip88.KIND_POLL
             }
         } else {
-            eventKind = 1
+            eventKind = if (asComment) Nip22.KIND_COMMENT else 1
         }
 
         if (!post.galleryMode) {

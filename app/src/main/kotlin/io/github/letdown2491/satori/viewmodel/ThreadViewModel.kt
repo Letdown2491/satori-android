@@ -4,6 +4,8 @@ import io.github.letdown2491.satori.repo.ReplyRules
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.letdown2491.satori.nostr.ClientMessage
+import io.github.letdown2491.satori.nostr.ConversationGatherer
+import io.github.letdown2491.satori.nostr.ConversationScope
 import io.github.letdown2491.satori.nostr.Filter
 import io.github.letdown2491.satori.nostr.Nip09
 import io.github.letdown2491.satori.nostr.Nip10
@@ -50,6 +52,8 @@ class ThreadViewModel : ViewModel() {
     val spamExpanded: StateFlow<Boolean> = _spamExpanded
 
     private val threadEvents = mutableMapOf<String, NostrEvent>()
+    /** What belongs under the post; its address is known once the post is (#75). */
+    private var gatherer = ConversationGatherer(ConversationScope("", null))
     private var rootId: String = ""
     private var scrollTargetId: String? = null
     /**
@@ -63,6 +67,9 @@ class ThreadViewModel : ViewModel() {
     private var muteRepo: MuteRepository? = null
     private val activeMetadataSubs = mutableListOf<String>()
     private var relayPoolRef: RelayPool? = null
+    private var outboxRouterRef: OutboxRouter? = null
+    private var subManagerRef: SubscriptionManager? = null
+    private var metadataFetcherRef: MetadataFetcher? = null
     private var topRelayUrls: List<String> = emptyList()
     private var relayListRepoRef: RelayListRepository? = null
     private var relayHintStoreRef: RelayHintStore? = null
@@ -148,6 +155,9 @@ class ThreadViewModel : ViewModel() {
             }
         }
         this.relayPoolRef = relayPool
+        this.outboxRouterRef = outboxRouter
+        this.subManagerRef = subManager
+        this.metadataFetcherRef = metadataFetcher
         this.topRelayUrls = topRelayUrls
         this.relayListRepoRef = relayListRepo
         this.relayHintStoreRef = relayHintStore
@@ -158,8 +168,9 @@ class ThreadViewModel : ViewModel() {
         if (cached != null) {
             // An addressable event's `e` tags are references, not a thread: an attestation
             // opens as its own root, not as its subject's thread (#81).
+            // A nested comment names the post by its uppercase E; its lowercase e is its parent (#75).
             val resolvedRoot = if (cached.kind in 30000..39999) eventId
-                else Nip10.getRootId(cached) ?: Nip10.getReplyTarget(cached) ?: eventId
+                else ConversationScope.rootIdOf(cached) ?: eventId
             rootId = resolvedRoot
             scrollTargetId = if (resolvedRoot != eventId) eventId else null
             threadEvents[cached.id] = cached
@@ -183,6 +194,10 @@ class ThreadViewModel : ViewModel() {
             threadEvents[event.id] = event
             if (event.id == rootId) _rootEvent.value = event
         }
+        gatherer = ConversationGatherer(
+            _rootEvent.value?.takeIf { it.id == rootId }?.let { ConversationScope.of(it) } ?: ConversationScope(rootId, null)
+        )
+        threadEvents.keys.forEach(gatherer::markKnown)
         rebuildTree()
         if (cachedEvents.size > 1) {
             _isLoading.value = false
@@ -205,7 +220,7 @@ class ThreadViewModel : ViewModel() {
         // Direct RelayPool collection — no dependency on FeedViewModel
         collectorJob = viewModelScope.launch {
             relayPool.relayEvents.collect { (event, relayUrl, subscriptionId) ->
-                if (subscriptionId != "thread-root" && subscriptionId != "thread-replies") return@collect
+                if (subscriptionId != "thread-root" && subscriptionId != "thread-replies" && subscriptionId != "thread-walk") return@collect
 
                 // Route kind 5 deletions through EventRepository so they mark the target deleted
                 // and fire removedEvents; the observer above will prune threadEvents.
@@ -227,29 +242,18 @@ class ThreadViewModel : ViewModel() {
 
                 if (Nip10.isStandaloneQuote(event)) return@collect
 
-                // Validate: event must reference the thread root (some relays ignore eTags filter).
-                // NIP-22 replies-to-comments point at the root only via uppercase E
-                // scope — lowercase e names the parent comment — so accept either.
-                if (event.id != rootId && !Nip22.referencesRoot(event, rootId)) {
+                if (event.id == rootId) {
+                    val isNew = event.id !in threadEvents
+                    threadEvents[event.id] = event
+                    _rootEvent.value = event
+                    gatherer.scope = ConversationScope.of(event)
+                    if (isNew) scheduleRebuild()
                     return@collect
                 }
-
-                val isNew = event.id !in threadEvents
-                threadEvents[event.id] = event
-                if (event.id == rootId) {
-                    _rootEvent.value = event
-                }
-                if (isNew) {
-                    // Queue profile fetch for new authors
-                    if (eventRepo.getProfileData(event.pubkey) == null) {
-                        metadataFetcher.addToPendingProfiles(event.pubkey)
-                    }
-                    // Track for incremental metadata subscriptions
-                    synchronized(pendingMetadataIds) {
-                        pendingMetadataIds.add(event.id)
-                    }
-                    scheduleRebuild()
-                }
+                // It belongs if it names the post, or answers a reply that does (#75). One whose
+                // parent hasn't arrived waits for it. Some relays ignore the filters, so this is
+                // checked here.
+                admit(event)
             }
         }
 
@@ -279,42 +283,75 @@ class ThreadViewModel : ViewModel() {
                 subManager.awaitEoseWithTimeout("thread-root", 5_000)
             }
 
-            // Phase 2: Now we (hopefully) have the root — use outbox routing for replies
+            // Phase 2: Now we (hopefully) have the root — use outbox routing for replies.
+            // By root (#75): lowercase #e for notes and top-level comments, uppercase #E for
+            // comments however deep, and #A and #a by address for a post that can be edited.
+            // Separate filters, since one object would AND the conditions.
             val rootEvent = _rootEvent.value
-            // Include kind 5 so deletions of the root (or any event tagging the root) come through.
-            // Two ORed filters: lowercase #e catches direct replies (kind 1 and
-            // top-level 1111s); uppercase #E catches nested NIP-22 comment replies
-            // whose lowercase e points at the parent comment, not the root.
-            // They must be separate filters — one object would AND the conditions.
-            val repliesFilters = listOf(
-                Filter(kinds = listOf(1, 5, Nip22.KIND_COMMENT), eTags = listOf(rootId)),
-                Filter(kinds = listOf(Nip22.KIND_COMMENT), bigETags = listOf(rootId))
-            )
-            if (rootEvent != null) {
-                outboxRouter.subscribeToUserReadRelays(
-                    "thread-replies", rootEvent.pubkey, repliesFilters
-                )
-            } else {
-                // Root still not found — query all relays as fallback
-                relayPool.sendToAll(
-                    ClientMessage.req("thread-replies", repliesFilters)
-                )
-            }
-            // Also query top scored relays as safety net
-            for (url in topRelayUrls) {
-                relayPool.sendToRelayOrEphemeral(url,
-                    ClientMessage.req("thread-replies", repliesFilters))
-            }
-
-            // Wait for replies EOSE, then hide spinner
+            val conversation = rootEvent?.let { ConversationScope.of(it) } ?: ConversationScope(rootId, null)
+            gatherer.scope = conversation
+            sendThreadReq("thread-replies", conversation.filters(), rootEvent?.pubkey)
             subManager.awaitEoseWithTimeout("thread-replies", 5_000)
             _isLoading.value = false
+
+            // By parent (#75): apps that leave the uppercase tags out are found through the reply
+            // they answer. Walk down from what's known, a level a round.
+            walkReplies(rootEvent?.pubkey)
 
             // Baseline metadata subscription for all events known at this point
             subscribeThreadMetadata(relayPool, eventRepo, subManager)
 
             // Start incremental metadata batching for late arrivals
             startMetadataBatching(relayPool)
+        }
+    }
+
+    /**
+     * Adds [event] if it belongs to the conversation: it names the post, or answers a reply
+     * already here. Then adds the replies that were waiting for it, however deep.
+     */
+    private fun admit(event: NostrEvent) {
+        val joined = gatherer.offer(event)
+        if (joined.isEmpty()) return
+        for (e in joined) {
+            threadEvents[e.id] = e
+            if (eventRepoRef?.getProfileData(e.pubkey) == null) metadataFetcherRef?.addToPendingProfiles(e.pubkey)
+            synchronized(pendingMetadataIds) { pendingMetadataIds.add(e.id) }
+        }
+        scheduleRebuild()
+    }
+
+    /** Sends [filters] as [subId] to the post author's read relays (or all) and the top relays. */
+    private fun sendThreadReq(subId: String, filters: List<Filter>, authorPubkey: String?) {
+        val relayPool = relayPoolRef ?: return
+        val outboxRouter = outboxRouterRef ?: return
+        if (authorPubkey != null) {
+            outboxRouter.subscribeToUserReadRelays(subId, authorPubkey, filters)
+        } else {
+            relayPool.sendToAll(ClientMessage.req(subId, filters))
+        }
+        for (url in topRelayUrls) {
+            relayPool.sendToRelayOrEphemeral(url, ClientMessage.req(subId, filters))
+        }
+    }
+
+    /**
+     * Asks for the answers to every reply not asked about yet, a level a round, until nothing new
+     * comes back, [ConversationScope.MAX_ROUNDS] rounds, or [MAX_THREAD_EVENTS] events.
+     */
+    private suspend fun walkReplies(authorPubkey: String?) {
+        val subManager = subManagerRef ?: return
+        val asked = hashSetOf(rootId)
+        repeat(ConversationScope.MAX_ROUNDS) {
+            if (threadEvents.size >= MAX_THREAD_EVENTS) return
+            val frontier = threadEvents.keys.filter { it !in asked }
+            if (frontier.isEmpty()) return
+            asked += frontier
+            val filters = frontier.chunked(OutboxRouter.MAX_ETAGS_PER_FILTER).map { ids ->
+                Filter(kinds = listOf(1, Nip22.KIND_COMMENT), eTags = ids, limit = ConversationScope.PAGE_LIMIT)
+            }
+            sendThreadReq("thread-walk", filters, authorPubkey)
+            subManager.awaitEoseWithTimeout("thread-walk", 4_000)
         }
     }
 
@@ -437,6 +474,7 @@ class ThreadViewModel : ViewModel() {
         relayPoolRef?.let { pool ->
             pool.closeOnAllRelays("thread-root")
             pool.closeOnAllRelays("thread-replies")
+            pool.closeOnAllRelays("thread-walk")
             for (subId in activeMetadataSubs) pool.closeOnAllRelays(subId)
         }
         activeMetadataSubs.clear()
@@ -463,7 +501,7 @@ class ThreadViewModel : ViewModel() {
                 continue
             }
 
-            var parentId = Nip10.getReplyTarget(event) ?: rootId
+            var parentId = ConversationScope.parentOf(event) ?: rootId
             if (parentId != rootId && parentId !in threadEvents) {
                 parentId = rootId
             }
@@ -498,3 +536,6 @@ class ThreadViewModel : ViewModel() {
         }
     }
 }
+
+/** Replies one thread stops walking for more at, as desktop's MAX_REPLIES (#75). */
+private const val MAX_THREAD_EVENTS = 2000
