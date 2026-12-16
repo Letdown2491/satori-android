@@ -204,8 +204,11 @@ internal fun AttestationSection(
             }
         }
         is Attestation.Target.Address -> {
-            if (isQuote || eventRepo == null) {
-                val found = eventRepo?.findAddressableEvent(target.kind, target.author, target.d)
+            if (eventRepo == null) {
+                AttestedLink(enabled = false) {}
+            } else if (isQuote) {
+                // Observed, so the link works once the post arrives.
+                val found = rememberAddressableEvent(eventRepo, target.kind, target.author, target.d)
                 AttestedLink(enabled = found != null) { found?.let { onNoteClick?.invoke(it.id) } }
             } else {
                 QuotedAddressableNote(

@@ -1763,6 +1763,7 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
             if (event.kind != 1 && event.kind != 20 && event.kind != 21 && event.kind != 22 && event.kind != 1068 && event.kind != 6969 && event.kind != 30023 && event.kind != Attestation.KIND) continue
             if (event.created_at < sinceTimestamp) continue
             if (event.created_at > System.currentTimeMillis() / 1000 + 30) continue  // skip future-dated (scheduled) notes
+            if (event.kind == Attestation.KIND && Attestation.isExpired(event)) continue  // NIP-40 (#81)
             if (muteRepo?.isEventMuted(event) == true) continue
             if (muteRepo?.isBlocked(event.pubkey) == true) continue
             if (deletedEventsRepo?.isDeleted(event.id) == true) continue
@@ -1865,6 +1866,8 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
                 relayFeedBinaryInsert(event)
             }
             30023, Attestation.KIND -> {
+                // NIP-40: an expired attestation stays out (#81).
+                if (event.kind == Attestation.KIND && Attestation.isExpired(event)) return
                 eventCache[event.id] = event
                 relayHintStore?.extractHintsFromTags(event)
                 relayFeedBinaryInsert(event)
