@@ -8,7 +8,7 @@ kotlinx-serialization = "1.13.0"
 # 1.0.2 alongside the GrapheneOS perf regression. See docs/grapheneos-perf-investigation.md
 # before re-bumping.
 secp256k1-kmp = "0.16.0"
-coil = "3.6.3"
+coil = "3.7.0"
 security-crypto = "1.1.0"
 bouncycastle = "1.87"
 media3 = "1.11.1"
