@@ -36,7 +36,7 @@ The code is in `app/src/main/kotlin/io/github/letdown2491/satori/`.
 | `nostr/` | Nostr events, NIPs and signers |
 | `relay/` | Relay connections, relay selection and Tor |
 | `db/` | Data saved with ObjectBox |
-| `ml/` | On-device spam filter |
+| `ml/` | Spam checks: lookalike letters and repeated messages |
 | `util/` | Shared helpers |
 
 ## Code rules

@@ -71,7 +71,7 @@ Choose how to sign in:
 | 11, 42, 65 | Relay details, relay sign-in and choosing relays |
 | 13 | Proof of work |
 | 17, 44 | Private messages and encryption |
-| 22 | Reading comments (replies are posted as kind 1) |
+| 22 | Comments on photos, videos, articles and other posts |
 | 23 | Reading articles |
 | 29 | Group chats |
 | 30 | Custom emoji |
@@ -85,6 +85,7 @@ Choose how to sign in:
 | 78 | Encrypted wallet connection backup |
 | 88 | Polls |
 | A3 | Payment addresses |
+| B7 | Finding pictures on other Blossom servers |
 
 Attestations (kind 31871) follow Attestr's draft Attestation NIP. Satori writes only vouches for a person.
 

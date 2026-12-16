@@ -4,7 +4,7 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 
 ## [Unreleased]
 
-Satori now shows attestations: what people on Nostr claim about a post or a person, always as their claim, never as Satori's (#81).
+Satori now shows attestations, loads whole conversations under photos, videos and articles, and finds pictures whose Blossom server is gone. It targets Android 17 and uses less memory in long sessions.
 
 ### Added
 - Attestations (kind 31871, as Attestr and others publish them) show as cards: the status in words and a shield (Valid, Invalid, Revoked or Verifying), "Bob's claim. Satori hasn't checked it." with where Bob sits in your network (nothing for people you follow), the dates it's valid between, the post it's about, and Bob's reason. Satori checks nothing itself, and the card says so.
@@ -12,9 +12,21 @@ Satori now shows attestations: what people on Nostr claim about a post or a pers
 - Settings, Interface can also use Attestr's relay, which collects attestations from public relays: profiles look there too and your vouches go there as well. It's off by default, since each profile you open would tell that relay whose attestations you're looking at.
 - A profile shows what people say about that person, under the header: "2 people in your network vouch for Alice", up to three of their attestations, and the rest behind "3 more from others". It counts people, not attestations, and only appears when someone has said something. It finds attestations about the person, their profile and their recent posts, and newer versions of each, so a withdrawal that names nothing still replaces what it withdraws. It asks the relays the profile already uses.
 - Attestr links and `nostr:` links to an attestation open in Satori, and Satori never opens the website. Satori keeps at most 300 attestations on your phone.
+- A picture whose Blossom server is down, or has dropped the file, is looked for on the poster's other media servers (NIP-B7, #82). Satori checks that each copy is the same file before showing it, and tries at most five servers.
+
+### Changed
+- Threads under photos, videos, articles and other posts now load the whole conversation, as desktop does: comments that name the post by address, and replies that only name the comment they answer (#75). Opening a reply to a comment now shows the post it's about.
+- A reply to a photo, video, article or comment is now a comment (NIP-22), as on desktop, so every app shows it in the same conversation. Replies to notes are unchanged (#75).
+- Feeds show at most a 3:4 portrait of a very tall picture: its top, a fade, and how much is hidden. Tap it to see all of it. The opened post and articles show pictures whole (#71).
+- Spam replies are now caught from the reply itself, as on desktop: words spelled with lookalike letters, and the same message from many accounts. The on-device spam model is gone, which makes the app about 2 MB smaller and starts it faster, and new bot accounts are caught on their first reply (#63).
+- Satori now targets Android 17. On Android 17, a local relay on another device asks for permission to reach your local network, and the Local tab says so if it's refused (#73).
+- Satori keeps at most 15,000 posts in memory, and live stream and group chats keep their newest 500 messages, so long sessions use less memory. Your own posts and what your feed shows always stay (#41).
 
 ### Fixed
 - An article or attestation that names a post no longer says "Replying to", and opening one shows it rather than the thread of the post it names.
+- Coming back to a live stream, from a profile or after turning the phone, now shows its chat again and keeps it updating. Before, the chat stayed empty.
+- Two group messages arriving at once no longer lose one of them.
+- Article comments are now checked against the article, so a relay that ignores the search can't slip in unrelated posts.
 
 ## [1.7.0] - 2026-12-11
 
