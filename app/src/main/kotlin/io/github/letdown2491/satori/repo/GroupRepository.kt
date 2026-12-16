@@ -161,11 +161,16 @@ class GroupRepository(private val context: Context, pubkeyHex: String? = null) {
         emit()
     }
 
+    // Relay threads add messages and reactions at once; each reads the room and writes it back.
+    @Synchronized
     fun addMessage(relayUrl: String, groupId: String, message: GroupMessage) {
         if (!seenMessages.add(message.id)) return
         val key = roomKey(relayUrl, groupId)
         val existing = rooms[key] ?: return
-        val updated = (existing.messages + message).sortedBy { it.createdAt }
+        // In order by time and at most ChatLog.MAX_MESSAGES in memory (#41); all are saved.
+        val updated = existing.messages.toMutableList()
+        val dropped = ChatLog.insert(updated, message) { it.createdAt }
+        dropped.forEach { if (it !== message) seenMessages.remove(it.id) }
         val updatedRoom = existing.copy(
             messages = updated,
             lastMessageAt = maxOf(existing.lastMessageAt, message.createdAt)
@@ -182,6 +187,8 @@ class GroupRepository(private val context: Context, pubkeyHex: String? = null) {
         emit()
     }
 
+    // Relay threads add messages and reactions at once; each reads the room and writes it back.
+    @Synchronized
     fun addReaction(relayUrl: String, groupId: String, messageId: String, reactorPubkey: String, emoji: String, emojiUrl: String? = null) {
         val key = roomKey(relayUrl, groupId)
         var existing = rooms[key] ?: return

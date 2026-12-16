@@ -28,8 +28,10 @@ data class LiveStream(
 
 class LiveStreamRepository {
     private val streams = ConcurrentHashMap<String, LiveStream>()
+    // Chat is kept only for the stream that's open (#41): its subscriptions close when you leave
+    // it, and opening it again fetches the chat again.
     private val seenChatIds = ConcurrentHashMap.newKeySet<String>()
-    private var currentStreamKey: String? = null
+    @Volatile private var currentStreamKey: String? = null
 
     private val _liveStreams = MutableStateFlow<Map<String, LiveStream>>(emptyMap())
     val liveStreams: StateFlow<Map<String, LiveStream>> = _liveStreams
@@ -101,9 +103,8 @@ class LiveStreamRepository {
      * Used by the dedicated per-stream subscription.
      */
     fun addChatMessage(event: NostrEvent) {
-        if (!seenChatIds.add(event.id)) return
-        val aTagValue = Nip53.getChatActivityRef(event)
-        if (aTagValue == null) return
+        val aTagValue = Nip53.getChatActivityRef(event) ?: return
+        if (aTagValue == currentStreamKey && !seenChatIds.add(event.id)) return
         val replyToId = event.tags.firstOrNull {
             it.size >= 2 && it[0] == "e" && (it.size < 4 || it[3] == "reply")
         }?.get(1)
@@ -127,17 +128,10 @@ class LiveStreamRepository {
             emitStreams()
         }
 
-        // Add to chat messages for the stream
-        val msgs = chatMessages.getOrPut(aTagValue) { mutableListOf() }
-        synchronized(msgs) {
-            msgs.add(msg)
-            msgs.sortBy { it.createdAt }
-        }
-
-        // Update current view if this is the active stream
-        if (aTagValue == currentStreamKey) {
-            emitCurrentChat()
-        }
+        // A late message for a stream you've left isn't kept.
+        if (aTagValue != currentStreamKey) return
+        addToChat(aTagValue, msg)
+        emitCurrentChat()
     }
 
     fun addReaction(aTagValue: String, messageId: String, reactorPubkey: String, emoji: String) {
@@ -160,6 +154,7 @@ class LiveStreamRepository {
      * Inserts a zap announcement message into the chat list.
      */
     fun addStreamZap(event: NostrEvent, aTagValue: String) {
+        if (aTagValue != currentStreamKey) return
         if (!seenChatIds.add("zap-${event.id}")) return
         val sats = Nip57.getZapAmountSats(event)
         if (sats <= 0) return
@@ -175,19 +170,16 @@ class LiveStreamRepository {
             zapAmountSats = sats
         )
 
-        val msgs = chatMessages.getOrPut(aTagValue) { mutableListOf() }
-        synchronized(msgs) {
-            msgs.add(msg)
-            msgs.sortBy { it.createdAt }
-        }
-
-        if (aTagValue == currentStreamKey) {
-            _streamZapTotal.value += sats
-            emitCurrentChat()
-        }
+        if (addToChat(aTagValue, msg)) _streamZapTotal.value += sats
+        emitCurrentChat()
     }
 
     fun setCurrentStream(aTagValue: String?) {
+        if (aTagValue != currentStreamKey) {
+            // The chat of a stream you've left is no longer needed.
+            chatMessages.clear()
+            seenChatIds.clear()
+        }
         currentStreamKey = aTagValue
         if (aTagValue != null) {
             // Recalculate stream zap total from existing messages
@@ -206,6 +198,17 @@ class LiveStreamRepository {
 
     fun getChatRelayHint(aTagValue: String): String? =
         streams[aTagValue]?.activity?.relayHints?.firstOrNull()
+
+    /**
+     * Puts [msg] in the stream's chat by time, keeping the newest [ChatLog.MAX_MESSAGES]. False
+     * when it was older than all of a full chat and so left out.
+     */
+    private fun addToChat(aTagValue: String, msg: LiveChatMessage): Boolean {
+        val msgs = chatMessages.getOrPut(aTagValue) { mutableListOf() }
+        val dropped = synchronized(msgs) { ChatLog.insert(msgs, msg) { it.createdAt } }
+        dropped.forEach { if (it !== msg) seenChatIds.remove(it.id) }
+        return dropped.none { it === msg }
+    }
 
     private fun emitStreams() {
         _liveStreams.value = streams.toMap()

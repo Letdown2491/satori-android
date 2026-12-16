@@ -19,6 +19,10 @@ import io.github.letdown2491.satori.repo.LiveChatMessage
 import io.github.letdown2491.satori.repo.LiveStreamRepository
 import io.github.letdown2491.satori.repo.RelayListRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -35,6 +39,8 @@ class LiveStreamViewModel(app: Application) : AndroidViewModel(app) {
     private var aTagValue: String = ""
     var chatRelays: List<String> = emptyList()
         private set
+
+    private var streamScope: CoroutineScope? = null
 
     private val _activity = MutableStateFlow<Nip53.LiveActivity?>(null)
     val activity: StateFlow<Nip53.LiveActivity?> = _activity
@@ -65,7 +71,12 @@ class LiveStreamViewModel(app: Application) : AndroidViewModel(app) {
         contactRepo: ContactRepository,
         naddrRelayHints: List<String> = emptyList()
     ) {
-        if (this.hostPubkey == hostPubkey && this.dTag == dTag) return
+        if (this.hostPubkey == hostPubkey && this.dTag == dTag && streamScope != null) return
+        // Everything this stream's screen runs, so leaving it stops all of it and coming back
+        // (from a profile, or after a rotation) starts it again, chat subscription included.
+        streamScope?.cancel()
+        val scope = CoroutineScope(viewModelScope.coroutineContext + SupervisorJob(viewModelScope.coroutineContext[Job]))
+        streamScope = scope
         this.hostPubkey = hostPubkey
         this.dTag = dTag
         this.liveStreamRepo = liveStreamRepo
@@ -80,21 +91,21 @@ class LiveStreamViewModel(app: Application) : AndroidViewModel(app) {
         _activity.value = liveStreamRepo.getActivity(aTagValue)
 
         // Collect messages
-        viewModelScope.launch {
+        scope.launch {
             liveStreamRepo.currentChatMessages.collect { msgs ->
                 _messages.value = msgs
             }
         }
 
         // Collect stream zap total
-        viewModelScope.launch {
+        scope.launch {
             liveStreamRepo.streamZapTotal.collect { total ->
                 _streamZapTotal.value = total
             }
         }
 
         // Also collect live activity updates
-        viewModelScope.launch {
+        scope.launch {
             liveStreamRepo.liveStreams.collect { streams ->
                 val stream = streams[aTagValue]
                 if (stream != null) _activity.value = stream.activity
@@ -102,7 +113,7 @@ class LiveStreamViewModel(app: Application) : AndroidViewModel(app) {
         }
 
         // Fetch host's relay list if not cached, then subscribe to chat
-        viewModelScope.launch(Dispatchers.Default) {
+        scope.launch(Dispatchers.Default) {
             if (!relayListRepo.hasRelayList(hostPubkey)) {
                 val rlSubId = "live-rl-${hostPubkey.take(8)}"
                 val rlFilter = Filter(kinds = listOf(10002), authors = listOf(hostPubkey), limit = 1)
@@ -245,5 +256,7 @@ class LiveStreamViewModel(app: Application) : AndroidViewModel(app) {
         }
         // Release auto-reconnect so ephemeral relays can be evicted naturally
         relayPool.releaseEphemeralRelays(chatRelays)
+        streamScope?.cancel()
+        streamScope = null
     }
 }

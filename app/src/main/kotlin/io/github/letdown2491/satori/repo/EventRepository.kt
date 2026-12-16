@@ -32,6 +32,7 @@ import io.github.letdown2491.satori.db.EventPersistence
 import java.util.concurrent.ConcurrentHashMap
 
 private const val ADDRESS_INDEX_CAPACITY = 512
+private const val EVENT_CACHE_CAPACITY = 15_000
 
 data class ZapDetail(
     val pubkey: String,
@@ -51,7 +52,14 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
     var extendedNetworkRepo: ExtendedNetworkRepository? = null
     /** Late-bound for DIP-03 private zap decryption (recipient + self-attribution). */
     var keyRepo: KeyRepository? = null
-    private val eventCache = IndexedEventCache()
+    // At most EVENT_CACHE_CAPACITY events (#41), as the per-event maps below are capped. Your
+    // own events and those the feed shows stay. A dropped event leaves seenEventIds too, so a
+    // relay sending it again brings it back instead of being deduplicated.
+    private val eventCache = IndexedEventCache(
+        capacity = EVENT_CACHE_CAPACITY,
+        keep = { it.pubkey == currentUserPubkey || it.id in feedIds },
+        onEvict = { seenEventIds.remove(it.id) }
+    )
     // Insertion-ordered (not access-ordered, so reads never mutate) and capped: live-stream/
     // emoji-pack spam (kinds 10k/30k) would otherwise grow this forever on long sessions.
     // Evicted addresses still resolve via the eventCache fallback in addressSnapshot().
@@ -124,7 +132,9 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
     }
 
     private val feedList = mutableListOf<NostrEvent>()
-    private val feedIds = HashSet<String>()  // O(1) dedup that doesn't evict like LruCache
+    // O(1) dedup. Changed under synchronized(feedList); concurrent so the event cache can ask
+    // whether the feed shows an event without taking that lock.
+    private val feedIds: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     // Filtered view of feedList with the active author/kind filter applied, maintained
     // incrementally so publishing the feed never re-filters the whole master list per insert.
@@ -1712,7 +1722,7 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
 
     fun searchNotes(query: String, limit: Int = 50): List<NostrEvent> {
         if (query.isBlank()) return emptyList()
-        // Search LRU cache first
+        // Search the in-memory cache first
         val cacheResults = eventCache.values
             .asSequence()
             .filter { it.kind == 1 && it.content.contains(query, ignoreCase = true) }
