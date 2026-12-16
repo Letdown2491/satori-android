@@ -541,6 +541,8 @@
     <string name="local_relay_my_relay">Mon relais local</string>
     <string name="local_relay_url_hint">ws://localhost:7777</string>
     <string name="local_relay_remove">Supprimer le relais local</string>
+    <string name="local_relay_network_permission">Votre relais est sur un autre appareil. Satori a besoin de l\'autorisation d\'accéder aux appareils de votre réseau local.</string>
+    <string name="local_relay_network_allow">Autoriser</string>
     <string name="local_relay_write_policy">Politique d\'écriture</string>
     <string name="local_relay_own_notes">Mes notes</string>
     <string name="local_relay_tagged">Mes notes et notes où je suis mentionné</string>

@@ -539,6 +539,8 @@
     <string name="local_relay_my_relay">Mijn lokale relay</string>
     <string name="local_relay_url_hint">ws://localhost:7777</string>
     <string name="local_relay_remove">Lokale relay verwijderen</string>
+    <string name="local_relay_network_permission">Je relay staat op een ander apparaat. Satori heeft toestemming nodig om apparaten op je lokale netwerk te bereiken.</string>
+    <string name="local_relay_network_allow">Toestaan</string>
     <string name="local_relay_write_policy">Schrijfbeleid</string>
     <string name="local_relay_own_notes">Mijn notities</string>
     <string name="local_relay_tagged">Mijn notities en notities waarin ik ben getagd</string>

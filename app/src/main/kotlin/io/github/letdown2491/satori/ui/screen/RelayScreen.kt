@@ -1,5 +1,14 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.relay.LocalNetwork
+import androidx.core.content.ContextCompat
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.TextButton
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.os.Build
+import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -253,11 +262,45 @@ private fun GeneralRelayList(relays: List<RelayConfig>, viewModel: RelayViewMode
     }
 }
 
+/**
+ * Android 17 asks before Satori reaches another device on the network (#73). While a local relay
+ * on another device can't be reached for that reason, say so and offer to ask. Asked once, as
+ * soon as the relay is added; the notice covers a refusal and relays added before the update.
+ */
+@Composable
+private fun LocalNetworkNotice(url: String) {
+    if (Build.VERSION.SDK_INT < LocalNetwork.ASKS_FROM_SDK || !LocalNetwork.needsPermission(url)) return
+    val context = LocalContext.current
+    fun granted() = ContextCompat.checkSelfPermission(context, LocalNetwork.PERMISSION) ==
+        PackageManager.PERMISSION_GRANTED
+    var allowed by remember { mutableStateOf(granted()) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it }
+    var asked by rememberSaveable(url) { mutableStateOf(false) }
+    LaunchedEffect(url) {
+        if (!allowed && !asked) {
+            asked = true
+            ask.launch(LocalNetwork.PERMISSION)
+        }
+    }
+    if (allowed) return
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        Text(
+            text = stringResource(R.string.local_relay_network_permission),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        TextButton(onClick = { ask.launch(LocalNetwork.PERMISSION) }) {
+            Text(stringResource(R.string.local_relay_network_allow))
+        }
+    }
+}
+
 @Composable
 private fun LocalRelayTab(config: LocalRelayConfig?, viewModel: RelayViewModel) {
     if (config == null) return
 
     Column {
+        LocalNetworkNotice(config.url)
         // URL + enabled toggle
         Row(
             verticalAlignment = Alignment.CenterVertically,

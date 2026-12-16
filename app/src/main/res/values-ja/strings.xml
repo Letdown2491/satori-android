@@ -538,6 +538,8 @@
     <string name="local_relay_my_relay">マイローカルリレー</string>
     <string name="local_relay_url_hint">ws://localhost:7777</string>
     <string name="local_relay_remove">ローカルリレーを削除</string>
+    <string name="local_relay_network_permission">リレーは別のデバイス上にあります。Satori がローカルネットワーク上のデバイスに接続するには許可が必要です。</string>
+    <string name="local_relay_network_allow">許可</string>
     <string name="local_relay_write_policy">書き込みポリシー</string>
     <string name="local_relay_own_notes">自分のノート</string>
     <string name="local_relay_tagged">自分のノートとタグ付けされたノート</string>

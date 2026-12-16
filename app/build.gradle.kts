@@ -27,7 +27,7 @@ android {
     defaultConfig {
         applicationId = baseApplicationId
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 19
         versionName = "1.8.0"
         resValue("string", "app_name", "Satori")

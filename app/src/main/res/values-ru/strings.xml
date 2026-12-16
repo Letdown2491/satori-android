@@ -502,6 +502,8 @@
     <string name="local_relay_my_relay">Моё локальное реле</string>
     <string name="local_relay_url_hint">ws://localhost:7777</string>
     <string name="local_relay_remove">Удалить локальное реле</string>
+    <string name="local_relay_network_permission">Ваш релей находится на другом устройстве. Satori нужно разрешение на доступ к устройствам в вашей локальной сети.</string>
+    <string name="local_relay_network_allow">Разрешить</string>
     <string name="local_relay_write_policy">Политика записи</string>
     <string name="local_relay_own_notes">Мои заметки</string>
     <string name="local_relay_tagged">Мои заметки и заметки с моим упоминанием</string>

@@ -540,6 +540,8 @@
     <string name="local_relay_my_relay">Mein lokales Relay</string>
     <string name="local_relay_url_hint">ws://localhost:7777</string>
     <string name="local_relay_remove">Lokales Relay entfernen</string>
+    <string name="local_relay_network_permission">Dein Relay läuft auf einem anderen Gerät. Satori braucht die Berechtigung, Geräte in deinem lokalen Netzwerk zu erreichen.</string>
+    <string name="local_relay_network_allow">Erlauben</string>
     <string name="local_relay_write_policy">Schreibrichtlinie</string>
     <string name="local_relay_own_notes">Meine Notizen</string>
     <string name="local_relay_tagged">Meine Notizen und Notizen, in denen ich markiert bin</string>

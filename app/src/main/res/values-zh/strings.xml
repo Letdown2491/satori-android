@@ -539,6 +539,8 @@
     <string name="local_relay_my_relay">我的本地中继</string>
     <string name="local_relay_url_hint">ws://localhost:7777</string>
     <string name="local_relay_remove">移除本地中继</string>
+    <string name="local_relay_network_permission">你的中继在另一台设备上。Satori 需要权限才能访问你本地网络中的设备。</string>
+    <string name="local_relay_network_allow">允许</string>
     <string name="local_relay_write_policy">写入策略</string>
     <string name="local_relay_own_notes">我的笔记</string>
     <string name="local_relay_tagged">我的笔记和提及我的笔记</string>
