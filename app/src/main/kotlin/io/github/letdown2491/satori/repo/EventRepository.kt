@@ -524,6 +524,13 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
         return trustOf(pubkey) == Trust.OUTSIDE
     }
 
+    /** Emits when what [startsFolded] answers may have changed: the setting or the graph. */
+    fun foldChanges(): kotlinx.coroutines.flow.Flow<Any>? {
+        val prefs = safetyPrefs ?: return null
+        val graph = extendedNetworkRepo?.trustGraph ?: return null
+        return kotlinx.coroutines.flow.combine(prefs.foldStrangers, graph.version) { on, v -> on to v }
+    }
+
     /** Whether an attestation may show: not blocked, muted, deleted or expired. */
     fun isAttestationShown(event: NostrEvent): Boolean =
         muteRepo?.isBlocked(event.pubkey) != true &&

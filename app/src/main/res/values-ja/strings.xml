@@ -1410,7 +1410,7 @@
     <string name="settings_attestr_relay_description">プロフィールはrelay.attestr.xyzでも証明を探します。このリレーは公開リレーから証明を集めており、あなたの保証もそこに送られます。自分で選んだリレーではないため、プロフィールを開くたびに、誰の証明を見ているかがこのリレーに伝わります。</string>
     <string name="vouch_not_confirmed">保証を確認したリレーがありません。接続を確認して、もう一度お試しください。</string>
     <string name="safety_fold_strangers_title">ネットワーク外からの返信を折りたたむ</string>
-    <string name="safety_fold_strangers_description">スレッドでは、あなたのネットワークの誰もフォローしていない人の返信は折りたたまれ、ほかの返信の下に表示されます。タップすると読めます。ネットワークは、フォローしている人たちのフォローリストから割り出します。</string>
+    <string name="safety_fold_strangers_description">スレッドでは、あなたがフォローしている人のうち、その返信の投稿者もフォローしている人が10人未満の場合、返信は折りたたまれ、ほかの返信の下に表示されます。タップすると読めます。これは、フォローしている人たちのフォローリストから割り出します。</string>
     <plurals name="thread_outside_network">
         <item quantity="other">ネットワーク外から%1$d件</item>
     </plurals>

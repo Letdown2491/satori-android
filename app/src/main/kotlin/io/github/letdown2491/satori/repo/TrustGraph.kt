@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.core.content.edit
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -18,8 +20,18 @@ enum class Trust { SELF, FOLLOW, NETWORK, OUTSIDE, UNKNOWN }
  * does: someone followed by at least [THRESHOLD] of your follows is in your network. It's built
  * for everyone in the background, apart from the Extended network feed's own discovery, so
  * threads can fold replies from strangers (#63). Only the qualified set is kept, per account.
+ *
+ * One difference from desktop: desktop keeps every count, so someone followed by 1 to 9 of your
+ * follows is outside even on a thin graph. Android keeps only who qualified, so on a thin graph
+ * everyone else is [Trust.UNKNOWN] and nothing folds. A thin graph is built again on the next
+ * launch, so this only lasts until enough lists arrive.
  */
-class TrustGraph(private val context: Context, pubkeyHex: String?) {
+class TrustGraph(
+    private val context: Context,
+    pubkeyHex: String?,
+    /** Runs the saved graph's load. A thread by default, since the set can be large. */
+    private val loader: (Runnable) -> Unit = { Thread(it, "trust-graph-load").start() }
+) {
 
     /** One build: who qualified, and how much of the graph was known when it was built. */
     @Serializable
@@ -42,10 +54,22 @@ class TrustGraph(private val context: Context, pubkeyHex: String?) {
     }
 
     private val json = Json { ignoreUnknownKeys = true }
-    private var prefs: SharedPreferences = prefsFor(pubkeyHex)
+    @Volatile private var prefs: SharedPreferences = prefsFor(pubkeyHex)
 
-    @Volatile var built: Built? = load()
+    /** Null until the saved graph has loaded, or if there is none yet. */
+    @Volatile var built: Built? = null
         private set
+
+    /** Bumps whenever [built] changes, so open threads can fold again. */
+    private val _version = MutableStateFlow(0)
+    val version: StateFlow<Int> = _version
+
+    /** Which load a finishing load belongs to; a save or reload makes older ones stale. */
+    private var generation = 0
+
+    init {
+        loadSaved()
+    }
 
     /** Where [pubkey] sits, for someone who isn't you or a follow (the caller checks those). */
     fun placeOf(pubkey: String): Trust {
@@ -58,17 +82,26 @@ class TrustGraph(private val context: Context, pubkeyHex: String?) {
         }
     }
 
-    /** Whether it's time to build again: never built, a week old, or your follows changed. */
+    /**
+     * Whether it's time to build again: never built, a week old, your follows changed, or too
+     * few lists were found to judge anyone (then on the next launch, as desktop retries).
+     */
     fun needsBuilding(follows: Set<String>, nowSecs: Long): Boolean {
         val graph = built ?: return follows.isNotEmpty()
-        if (nowSecs - graph.builtAt >= REBUILD_AFTER_SECS) return true
+        val age = nowSecs - graph.builtAt
+        if (age >= REBUILD_AFTER_SECS) return true
+        if (!graph.decisive && !graph.overCap && age >= RETRY_THIN_AFTER_SECS) return true
         if (follows.isEmpty()) return false
         val changed = (follows - graph.follows).size + (graph.follows - follows).size
         return changed > graph.follows.size.coerceAtLeast(1) * FOLLOWS_CHANGED_RATIO
     }
 
     fun save(graph: Built) {
-        built = graph
+        synchronized(this) {
+            generation++
+            built = graph
+            _version.value++
+        }
         try {
             prefs.edit { putString(KEY, json.encodeToString(Built.serializer(), graph)) }
         } catch (e: Exception) {
@@ -78,11 +111,27 @@ class TrustGraph(private val context: Context, pubkeyHex: String?) {
 
     /** Point at another account's graph. */
     fun reload(pubkeyHex: String?) {
-        prefs = prefsFor(pubkeyHex)
-        built = load()
+        synchronized(this) {
+            prefs = prefsFor(pubkeyHex)
+            built = null
+            _version.value++
+        }
+        loadSaved()
     }
 
-    private fun load(): Built? = try {
+    private fun loadSaved() {
+        val (mine, from) = synchronized(this) { ++generation to prefs }
+        loader(Runnable {
+            val saved = load(from) ?: return@Runnable
+            synchronized(this) {
+                if (mine != generation) return@Runnable
+                built = saved
+                _version.value++
+            }
+        })
+    }
+
+    private fun load(prefs: SharedPreferences): Built? = try {
         prefs.getString(KEY, null)?.let { json.decodeFromString(Built.serializer(), it) }
     } catch (e: Exception) {
         Log.e(TAG, "Couldn't read the trust graph", e)
@@ -109,6 +158,8 @@ class TrustGraph(private val context: Context, pubkeyHex: String?) {
         const val DECISIVE_MIN_LISTS = THRESHOLD
         /** Build again after a week (desktop STALE_SECS). */
         const val REBUILD_AFTER_SECS = 7L * 24 * 60 * 60
+        /** A graph too thin to judge anyone is tried again after this long. */
+        const val RETRY_THIN_AFTER_SECS = 10L * 60
         /** Or when more than this share of your follows changed. */
         const val FOLLOWS_CHANGED_RATIO = 0.10
 
@@ -120,7 +171,7 @@ class TrustGraph(private val context: Context, pubkeyHex: String?) {
         fun build(
             me: String,
             follows: Set<String>,
-            lists: Map<String, List<String>>,
+            lists: Map<String, Sequence<String>>,
             isMuted: (String) -> Boolean,
             nowSecs: Long
         ): Built {
@@ -132,7 +183,7 @@ class TrustGraph(private val context: Context, pubkeyHex: String?) {
             for ((follower, followed) in lists) {
                 if (follower !in follows) continue
                 found++
-                for (target in followed.asSequence().take(MAX_FOLLOWS_PER_LIST).toSet()) {
+                for (target in followed.take(MAX_FOLLOWS_PER_LIST).toSet()) {
                     if (target == me || target in follows) continue
                     counts[target] = (counts[target] ?: 0) + 1
                 }

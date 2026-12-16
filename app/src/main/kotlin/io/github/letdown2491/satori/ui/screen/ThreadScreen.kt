@@ -211,6 +211,12 @@ fun ThreadScreen(
         }
         viewModel.expandBranch(anchorId)
     }
+    val openFold: (String) -> Unit = { anchorId ->
+        listState.layoutInfo.visibleItemsInfo.firstOrNull()?.let { first ->
+            restoreAnchor = first.key to listState.firstVisibleItemScrollOffset
+        }
+        viewModel.openFold(anchorId)
+    }
 
     val focalEvent = (flatThread.firstOrNull() as? ThreadItem.Post)?.event
     Scaffold(
@@ -261,7 +267,7 @@ fun ThreadScreen(
                             } else if (item is ThreadItem.OutsideReplies) {
                                 OutsideRepliesRow(
                                     item = item,
-                                    onExpand = { viewModel.openFold(item.anchor.id) },
+                                    onExpand = { openFold(item.anchor.id) },
                                     modifier = Modifier.animateItem()
                                 )
                             }

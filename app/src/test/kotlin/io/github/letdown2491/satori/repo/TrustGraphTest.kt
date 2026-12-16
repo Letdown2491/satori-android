@@ -14,6 +14,9 @@ class TrustGraphTest {
             files.getOrPut(name) { MemoryPreferences() }
     }
 
+    /** Loads the saved graph straight away, so tests needn't wait for a thread. */
+    private fun graph() = TrustGraph(context, "me") { it.run() }
+
     private val follows = (1..12).map { "f$it" }.toSet()
 
     /** Every follow follows "popular"; three follow "niche". */
@@ -22,11 +25,11 @@ class TrustGraphTest {
     }
 
     private fun build(lists: Map<String, List<String>> = this.lists, isMuted: (String) -> Boolean = { false }) =
-        TrustGraph.build("me", follows, lists, isMuted, nowSecs = 1_000)
+        TrustGraph.build("me", follows, lists.mapValues { it.value.asSequence() }, isMuted, nowSecs = 1_000)
 
     @Test
     fun `ten shared follows put someone in your network`() {
-        val graph = TrustGraph(context, "me").apply { save(build()) }
+        val graph = graph().apply { save(build()) }
         assertEquals(Trust.NETWORK, graph.placeOf("popular"))
         assertEquals(Trust.OUTSIDE, graph.placeOf("niche"))
         assertEquals(Trust.OUTSIDE, graph.placeOf("a-fresh-bot-key"))
@@ -41,14 +44,14 @@ class TrustGraphTest {
 
     @Test
     fun `too few lists found says nothing about strangers`() {
-        val graph = TrustGraph(context, "me").apply { save(build(lists.entries.take(5).associate { it.toPair() })) }
+        val graph = graph().apply { save(build(lists.entries.take(5).associate { it.toPair() })) }
         assertFalse(graph.built!!.decisive)
         assertEquals(Trust.UNKNOWN, graph.placeOf("a-fresh-bot-key"))
     }
 
     @Test
     fun `no graph says nothing`() {
-        assertEquals(Trust.UNKNOWN, TrustGraph(context, "me").placeOf("anyone"))
+        assertEquals(Trust.UNKNOWN, graph().placeOf("anyone"))
     }
 
     @Test
@@ -65,14 +68,22 @@ class TrustGraphTest {
     @Test
     fun `too many follows turns the graph off`() {
         val many = (1..TrustGraph.MAX_FOLLOWS + 1).map { "f$it" }.toSet()
-        val built = TrustGraph.build("me", many, emptyMap(), { false }, 1_000)
-        val graph = TrustGraph(context, "me").apply { save(built) }
+        val built = TrustGraph.build("me", many, emptyMap<String, Sequence<String>>(), { false }, 1_000)
+        val graph = graph().apply { save(built) }
         assertEquals(Trust.UNKNOWN, graph.placeOf("anyone"))
     }
 
     @Test
+    fun `a save bumps the version, so open threads fold again`() {
+        val graph = graph()
+        val before = graph.version.value
+        graph.save(build())
+        assertTrue(graph.version.value > before)
+    }
+
+    @Test
     fun `it builds again after a week or when follows change`() {
-        val graph = TrustGraph(context, "me").apply { save(build()) }
+        val graph = graph().apply { save(build()) }
         assertFalse(graph.needsBuilding(follows, 1_000 + 60))
         assertTrue(graph.needsBuilding(follows, 1_000 + TrustGraph.REBUILD_AFTER_SECS))
         assertTrue(graph.needsBuilding(follows - "f1" - "f2", 1_000 + 60))
@@ -80,10 +91,18 @@ class TrustGraphTest {
 
     @Test
     fun `it is kept per account`() {
-        TrustGraph(context, "me").save(build())
-        val reopened = TrustGraph(context, "me")
+        graph().save(build())
+        val reopened = graph()
         assertEquals(Trust.NETWORK, reopened.placeOf("popular"))
         reopened.reload("someone-else")
         assertEquals(Trust.UNKNOWN, reopened.placeOf("popular"))
+    }
+
+    @Test
+    fun `a graph too thin to judge anyone is tried again soon`() {
+        val thin = build(lists.entries.take(5).associate { it.toPair() })
+        val graph = graph().apply { save(thin) }
+        assertFalse(graph.needsBuilding(follows, 1_000 + 60))
+        assertTrue(graph.needsBuilding(follows, 1_000 + TrustGraph.RETRY_THIN_AFTER_SECS))
     }
 }

@@ -21,6 +21,7 @@ import io.github.letdown2491.satori.repo.RelayListRepository
 import io.github.letdown2491.satori.viewmodel.thread.ThreadFlattener
 import io.github.letdown2491.satori.viewmodel.thread.foldedReplies
 import io.github.letdown2491.satori.viewmodel.thread.ThreadItem
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,6 +68,7 @@ class ArticleViewModel : ViewModel() {
     private var collectorJob: Job? = null
     private var engagementCollectorJob: Job? = null
     private var rebuildJob: Job? = null
+    private var foldObserverJob: Job? = null
     private var loadJob: Job? = null
     private var metadataBatchJob: Job? = null
     private var relayPoolRef: RelayPool? = null
@@ -121,6 +123,11 @@ class ArticleViewModel : ViewModel() {
     ) {
         this.relayPoolRef = relayPool
         this.eventRepoRef = eventRepo
+        // Fold again when the setting changes or the trust graph finishes (#63).
+        foldObserverJob?.cancel()
+        foldObserverJob = eventRepo.foldChanges()?.let { changes ->
+            viewModelScope.launch { changes.drop(1).collect { scheduleRebuild(currentArticleEventId) } }
+        }
         this.topRelayUrls = topRelayUrls
         this.relayListRepoRef = relayListRepo
         this.relayHintStoreRef = relayHintStore
@@ -391,6 +398,7 @@ class ArticleViewModel : ViewModel() {
         collectorJob?.cancel()
         engagementCollectorJob?.cancel()
         rebuildJob?.cancel()
+        foldObserverJob?.cancel()
         loadJob?.cancel()
         metadataBatchJob?.cancel()
         relayPoolRef?.let { pool ->

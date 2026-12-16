@@ -1498,7 +1498,7 @@
     <string name="settings_attestr_relay_description">I profili cercano le attestazioni anche su relay.attestr.xyz, che le raccoglie dai relay pubblici, e anche le tue garanzie vanno lì. Non hai scelto tu questo relay: ogni profilo che apri gli dice di chi stai guardando le attestazioni.</string>
     <string name="vouch_not_confirmed">Nessun relay ha confermato la tua garanzia. Controlla la connessione e riprova.</string>
     <string name="safety_fold_strangers_title">Comprimi le risposte da fuori della tua rete</string>
-    <string name="safety_fold_strangers_description">Nelle conversazioni, la risposta di qualcuno che nessuno nella tua rete segue appare compressa, sotto le altre. Toccala per leggerla. Satori ricava la tua rete dagli elenchi dei seguiti delle persone che segui.</string>
+    <string name="safety_fold_strangers_description">Nelle conversazioni, una risposta appare compressa, sotto le altre, quando meno di 10 delle persone che segui seguono anche il suo autore. Toccala per leggerla. Satori lo ricava dagli elenchi dei seguiti delle persone che segui.</string>
     <plurals name="thread_outside_network">
         <item quantity="one">%1$d da fuori della tua rete</item>
         <item quantity="other">%1$d da fuori della tua rete</item>

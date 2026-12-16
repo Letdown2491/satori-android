@@ -81,7 +81,8 @@ class ExtendedNetworkRepository(
 
     // Temporary storage for kind 3 events received during discovery
     private val pendingFollowLists = java.util.concurrent.ConcurrentHashMap<String, NostrEvent>()
-    @Volatile private var discoveryTotal = 0
+    /** The trust graph's own build, apart from discovery, so neither blocks the other. */
+    @Volatile private var trustBuildInProgress = false
     @Volatile private var discoveryInProgress = false
 
 
@@ -105,18 +106,6 @@ class ExtendedNetworkRepository(
 
     init {
         loadFromPrefs()
-    }
-
-    fun processFollowListEvent(event: NostrEvent) {
-        if (event.kind != 3) return
-        pendingFollowLists[event.pubkey] = event
-        val total = discoveryTotal
-        if (total > 0) {
-            _discoveryState.value = DiscoveryState.FetchingFollowLists(
-                fetched = pendingFollowLists.size,
-                total = total
-            )
-        }
     }
 
     fun resetDiscoveryState() {
@@ -160,14 +149,12 @@ class ExtendedNetworkRepository(
 
             val firstDegreeSet = firstDegree.toSet()
             pendingFollowLists.clear()
-            discoveryTotal = firstDegree.size
 
             // Step 1: Fetch kind 3 events for all follows.
             _discoveryState.value = DiscoveryState.FetchingFollowLists(0, firstDegree.size)
-            pendingFollowLists.putAll(fetchFollowLists(firstDegree, "extnet-k3") { fetched ->
+            pendingFollowLists.putAll(fetchFollowLists(firstDegree, "extnet-k3", FetchPace.WATCHED) { fetched ->
                 _discoveryState.value = DiscoveryState.FetchingFollowLists(fetched, firstDegree.size)
             })
-            discoveryTotal = 0
 
             Log.d(TAG, "Fetched ${pendingFollowLists.size} follow lists from ${firstDegree.size} follows")
             saveTrustGraph(myPubkey, firstDegreeSet, pendingFollowLists)
@@ -348,19 +335,18 @@ class ExtendedNetworkRepository(
     /**
      * Builds [trustGraph] in the background when it's missing, a week old, or your follows
      * changed. Fetches only your follows' follow lists, unlike [discoverNetwork], and changes
-     * nothing the Extended network feed uses. Skipped while discovery runs, since that updates
-     * the graph too.
+     * nothing the Extended network feed uses. Discovery updates the graph too.
      */
     suspend fun buildTrustGraphIfDue() {
         val myPubkey = pubkeyHex ?: return
         val follows = contactRepo.getFollowList().map { it.pubkey }
         val nowSecs = System.currentTimeMillis() / 1000
         if (!trustGraph.needsBuilding(follows.toSet(), nowSecs)) return
-        if (discoveryInProgress) return
-        discoveryInProgress = true
+        if (trustBuildInProgress) return
+        trustBuildInProgress = true
         try {
             val lists = if (follows.size > TrustGraph.MAX_FOLLOWS) emptyMap()
-            else fetchFollowLists(follows, "trust-k3") {}
+            else fetchFollowLists(follows, "trust-k3", FetchPace.BACKGROUND) {}
             // An account switch may have happened while the lists were coming in.
             if (pubkeyHex != myPubkey) return
             saveTrustGraph(myPubkey, follows.toSet(), lists)
@@ -370,7 +356,7 @@ class ExtendedNetworkRepository(
         } catch (e: Exception) {
             Log.e(TAG, "Trust graph build failed", e)
         } finally {
-            discoveryInProgress = false
+            trustBuildInProgress = false
         }
     }
 
@@ -379,7 +365,9 @@ class ExtendedNetworkRepository(
             TrustGraph.build(
                 me = me,
                 follows = follows,
-                lists = lists.mapValues { (_, event) -> Nip02.parseFollowList(event).map { it.pubkey } },
+                lists = lists.mapValues { (_, event) ->
+                    event.tags.asSequence().filter { it.size >= 2 && it[0] == "p" }.map { it[1] }
+                },
                 isMuted = { muteRepo.isBlocked(it) },
                 nowSecs = System.currentTimeMillis() / 1000
             )
@@ -388,13 +376,32 @@ class ExtendedNetworkRepository(
     }
 
     /**
+     * How long a follow-list fetch waits. Follow lists are large, so relays can take half a
+     * minute to send a few hundred.
+     */
+    private enum class FetchPace(
+        val timeoutMs: Long,
+        /** Stop once this share of the lists has arrived. */
+        val enough: Double,
+        /** Stop once nothing new came for this long. */
+        val quietMs: Long
+    ) {
+        /** Someone is watching the Extended network's progress: good enough, quickly. */
+        WATCHED(FOLLOW_LIST_TIMEOUT_MS, 0.7, 1_500),
+        /** The trust graph, built in the background: wait for every relay, since a thin
+         *  graph can't tell strangers from anyone. */
+        BACKGROUND(45_000, 1.0, 10_000)
+    }
+
+    /**
      * Fetches the newest follow list of each of [authors] from the top relays, under [subId].
-     * Returns once 70% have arrived, every relay has finished, nothing new came for 1.5
-     * seconds, or [FOLLOW_LIST_TIMEOUT_MS] passed.
+     * Returns once enough have arrived, every relay has finished, nothing new came for a while,
+     * or the time is up, as [pace] says.
      */
     private suspend fun fetchFollowLists(
         authors: List<String>,
         subId: String,
+        pace: FetchPace,
         onProgress: (Int) -> Unit
     ): Map<String, NostrEvent> {
         val found = java.util.concurrent.ConcurrentHashMap<String, NostrEvent>()
@@ -409,7 +416,7 @@ class ExtendedNetworkRepository(
         // event processing pipeline. The main pipeline processes events sequentially
         // and gets congested with feed events (kind 1/6), causing discovery events
         // to trickle through slowly. This dedicated collector runs in parallel.
-        val coverageTarget = (authors.size * 0.7).toInt()
+        val coverageTarget = (authors.size * pace.enough).toInt()
         try {
             coroutineScope {
                 val collectorJob = launch {
@@ -427,11 +434,11 @@ class ExtendedNetworkRepository(
 
                 val sentCount = relayPool.sendToTopRelays(msg, maxRelays = 15)
                 val eoseDeferred = async {
-                    subManager.awaitEoseCount(subId, sentCount, FOLLOW_LIST_TIMEOUT_MS)
+                    subManager.awaitEoseCount(subId, sentCount, pace.timeoutMs)
                 }
                 var lastFetched = 0
                 var lastChangeTime = System.currentTimeMillis()
-                val deadline = System.currentTimeMillis() + FOLLOW_LIST_TIMEOUT_MS
+                val deadline = System.currentTimeMillis() + pace.timeoutMs
                 while (System.currentTimeMillis() < deadline) {
                     val fetched = found.size
                     if (fetched != lastFetched) {
@@ -446,8 +453,8 @@ class ExtendedNetworkRepository(
                         Log.d(TAG, "All EOSE received, $fetched follow lists collected")
                         break
                     }
-                    // Stall detection: no new events for 1.5s means relays are done
-                    if (fetched > 0 && System.currentTimeMillis() - lastChangeTime > 1_500) {
+                    // Stall detection: nothing new for a while means relays are done
+                    if (fetched > 0 && System.currentTimeMillis() - lastChangeTime > pace.quietMs) {
                         Log.d(TAG, "Follow list fetch stalled at $fetched/${authors.size}, proceeding")
                         break
                     }
@@ -576,7 +583,6 @@ class ExtendedNetworkRepository(
         _cachedNetwork.value = null
         _discoveryState.value = DiscoveryState.Idle
         pendingFollowLists.clear()
-        discoveryTotal = 0
     }
 
     fun reload(pubkeyHex: String?) {

@@ -1498,7 +1498,7 @@
     <string name="settings_attestr_relay_description">Os perfis também procuram atestados em relay.attestr.xyz, que os reúne de relays públicos, e suas garantias também vão para lá. Você não escolheu esse relay: cada perfil que você abre conta a ele de quem são os atestados que você está vendo.</string>
     <string name="vouch_not_confirmed">Nenhum relay confirmou sua garantia. Verifique sua conexão e tente de novo.</string>
     <string name="safety_fold_strangers_title">Recolher respostas de fora da sua rede</string>
-    <string name="safety_fold_strangers_description">Nas conversas, a resposta de alguém que ninguém da sua rede segue aparece recolhida, abaixo das outras. Toque nela para ler. O Satori descobre sua rede pelas listas de quem as pessoas que você segue seguem.</string>
+    <string name="safety_fold_strangers_description">Nas conversas, uma resposta aparece recolhida, abaixo das outras, quando menos de 10 das pessoas que você segue também seguem o autor dela. Toque nela para ler. O Satori calcula isso pelas listas de quem as pessoas que você segue seguem.</string>
     <plurals name="thread_outside_network">
         <item quantity="one">%1$d de fora da sua rede</item>
         <item quantity="other">%1$d de fora da sua rede</item>

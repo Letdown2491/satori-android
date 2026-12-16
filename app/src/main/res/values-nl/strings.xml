@@ -1453,7 +1453,7 @@
     <string name="settings_attestr_relay_description">Profielen zoeken ook attestaties op relay.attestr.xyz, dat ze verzamelt van openbare relays, en je instemmingen gaan daar ook heen. Je hebt deze relay niet zelf gekozen: elk profiel dat je opent, vertelt hem wiens attestaties je bekijkt.</string>
     <string name="vouch_not_confirmed">Geen relay heeft je instemming bevestigd. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="safety_fold_strangers_title">Reacties van buiten je netwerk invouwen</string>
-    <string name="safety_fold_strangers_description">In gesprekken is een reactie van iemand die niemand in je netwerk volgt eerst ingevouwen en staat die onder de andere. Tik erop om hem te lezen. Satori bepaalt je netwerk aan de hand van de volglijsten van de mensen die je volgt.</string>
+    <string name="safety_fold_strangers_description">In gesprekken is een reactie eerst ingevouwen en staat die onder de andere als minder dan 10 van de mensen die je volgt ook de schrijver volgen. Tik erop om hem te lezen. Satori bepaalt dit aan de hand van de volglijsten van de mensen die je volgt.</string>
     <plurals name="thread_outside_network">
         <item quantity="one">%1$d van buiten je netwerk</item>
         <item quantity="other">%1$d van buiten je netwerk</item>

@@ -25,6 +25,7 @@ import io.github.letdown2491.satori.repo.SpamSignals
 import io.github.letdown2491.satori.viewmodel.thread.ThreadFlattener
 import io.github.letdown2491.satori.viewmodel.thread.foldedReplies
 import io.github.letdown2491.satori.viewmodel.thread.ThreadItem
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -90,6 +91,7 @@ class ThreadViewModel : ViewModel() {
     private var rebuildJob: Job? = null
     private var metadataBatchJob: Job? = null
     private var muteObserverJob: Job? = null
+    private var foldObserverJob: Job? = null
     private var deletionObserverJob: Job? = null
 
     // Incremental metadata tracking
@@ -161,6 +163,11 @@ class ThreadViewModel : ViewModel() {
             viewModelScope.launch {
                 repo.blockedPubkeys.collect { scheduleRebuild() }
             }
+        }
+        // Fold again when the setting changes or the trust graph finishes (#63).
+        foldObserverJob?.cancel()
+        foldObserverJob = eventRepo.foldChanges()?.let { changes ->
+            viewModelScope.launch { changes.drop(1).collect { scheduleRebuild() } }
         }
         this.relayPoolRef = relayPool
         this.outboxRouterRef = outboxRouter
@@ -475,6 +482,7 @@ class ThreadViewModel : ViewModel() {
         rebuildJob?.cancel()
         metadataBatchJob?.cancel()
         muteObserverJob?.cancel()
+        foldObserverJob?.cancel()
         deletionObserverJob?.cancel()
         relayPoolRef?.let { pool ->
             pool.closeOnAllRelays("thread-root")
@@ -516,6 +524,14 @@ class ThreadViewModel : ViewModel() {
         spamEvents.sortBy { it.created_at }
         _spamThread.value = spamEvents.map { it to 0 }
 
+        // The reply you opened, and what it answers, never fold: you came to read them.
+        // Walked on every rebuild, since what it answers may arrive later.
+        val path = HashSet<String>()
+        var pinned = seedEventId
+        while (pinned != null && path.add(pinned)) {
+            openedFolds.add(pinned)
+            pinned = threadEvents[pinned]?.let { ConversationScope.parentOf(it) }
+        }
         val folded = foldedReplies(threadEvents.values, eventRepoRef, openedFolds)
         // Folded replies sink below the others, as on desktop (D114).
         for (children in parentToChildren.values) {
