@@ -1414,7 +1414,6 @@
         <item quantity="other">%d qualificados</item>
     </plurals>
     <!-- Attestations (#81) -->
-    <string name="feed_filter_attestations">Atestados</string>
     <string name="attestation_status">Atestado: %1$s</string>
     <string name="attestation_status_valid">Válido</string>
     <string name="attestation_status_invalid">Inválido</string>

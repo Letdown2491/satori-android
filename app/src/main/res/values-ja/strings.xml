@@ -1338,7 +1338,6 @@
         <item quantity="other">条件を満たす人 %d 人</item>
     </plurals>
     <!-- Attestations (#81) -->
-    <string name="feed_filter_attestations">証明</string>
     <string name="attestation_status">証明: %1$s</string>
     <string name="attestation_status_valid">有効</string>
     <string name="attestation_status_invalid">無効</string>

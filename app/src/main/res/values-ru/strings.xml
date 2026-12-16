@@ -1410,7 +1410,6 @@
         <item quantity="other">%d подходят</item>
     </plurals>
     <!-- Attestations (#81) -->
-    <string name="feed_filter_attestations">Свидетельства</string>
     <string name="attestation_status">Свидетельство: %1$s</string>
     <string name="attestation_status_valid">Действительно</string>
     <string name="attestation_status_invalid">Недействительно</string>

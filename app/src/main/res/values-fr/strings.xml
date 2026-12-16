@@ -1413,7 +1413,6 @@
         <item quantity="other">%d retenus</item>
     </plurals>
     <!-- Attestations (#81) -->
-    <string name="feed_filter_attestations">Attestations</string>
     <string name="attestation_status">Attestation : %1$s</string>
     <string name="attestation_status_valid">Valide</string>
     <string name="attestation_status_invalid">Non valide</string>

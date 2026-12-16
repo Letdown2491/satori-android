@@ -1341,7 +1341,6 @@
         <item quantity="other">조건 충족 %d명</item>
     </plurals>
     <!-- Attestations (#81) -->
-    <string name="feed_filter_attestations">증명</string>
     <string name="attestation_status">증명: %1$s</string>
     <string name="attestation_status_valid">유효</string>
     <string name="attestation_status_invalid">유효하지 않음</string>

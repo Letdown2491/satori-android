@@ -1414,7 +1414,6 @@
         <item quantity="other">%d idonei</item>
     </plurals>
     <!-- Attestations (#81) -->
-    <string name="feed_filter_attestations">Attestazioni</string>
     <string name="attestation_status">Attestazione: %1$s</string>
     <string name="attestation_status_valid">Valida</string>
     <string name="attestation_status_invalid">Non valida</string>

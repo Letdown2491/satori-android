@@ -61,7 +61,6 @@ import androidx.compose.material.icons.outlined.CurrencyBitcoin
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.HowToVote
-import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material.icons.outlined.Videocam
@@ -2918,7 +2917,6 @@ private val FeedContentFilter.labelRes: Int
         FeedContentFilter.PHOTOS_ONLY -> R.string.feed_filter_photos
         FeedContentFilter.VIDEOS_ONLY -> R.string.feed_filter_videos
         FeedContentFilter.POLLS_ONLY -> R.string.feed_filter_polls
-        FeedContentFilter.ATTESTATIONS_ONLY -> R.string.feed_filter_attestations
     }
 
 private val FeedContentFilter.icon: androidx.compose.ui.graphics.vector.ImageVector
@@ -2929,7 +2927,6 @@ private val FeedContentFilter.icon: androidx.compose.ui.graphics.vector.ImageVec
         FeedContentFilter.PHOTOS_ONLY -> Icons.Outlined.Photo
         FeedContentFilter.VIDEOS_ONLY -> Icons.Outlined.Videocam
         FeedContentFilter.POLLS_ONLY -> Icons.Outlined.HowToVote
-        FeedContentFilter.ATTESTATIONS_ONLY -> Icons.Outlined.Shield
     }
 
 /** Chooses which kinds of posts Home shows. The button turns the accent color when filtering. */

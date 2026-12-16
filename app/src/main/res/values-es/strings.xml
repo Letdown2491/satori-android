@@ -1414,7 +1414,6 @@
         <item quantity="other">%d califican</item>
     </plurals>
     <!-- Attestations (#81) -->
-    <string name="feed_filter_attestations">Atestaciones</string>
     <string name="attestation_status">Atestación: %1$s</string>
     <string name="attestation_status_valid">Válida</string>
     <string name="attestation_status_invalid">No válida</string>

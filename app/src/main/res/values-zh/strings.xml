@@ -1339,7 +1339,6 @@
         <item quantity="other">%d 人符合条件</item>
     </plurals>
     <!-- Attestations (#81) -->
-    <string name="feed_filter_attestations">证明</string>
     <string name="attestation_status">证明：%1$s</string>
     <string name="attestation_status_valid">有效</string>
     <string name="attestation_status_invalid">无效</string>

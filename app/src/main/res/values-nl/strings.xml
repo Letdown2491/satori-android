@@ -1375,7 +1375,6 @@
         <item quantity="other">%d gekwalificeerd</item>
     </plurals>
     <!-- Attestations (#81) -->
-    <string name="feed_filter_attestations">Attestaties</string>
     <string name="attestation_status">Attestatie: %1$s</string>
     <string name="attestation_status_valid">Geldig</string>
     <string name="attestation_status_invalid">Ongeldig</string>

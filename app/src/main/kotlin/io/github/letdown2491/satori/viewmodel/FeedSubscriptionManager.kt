@@ -48,9 +48,7 @@ enum class FeedContentFilter(val kinds: Set<Int>?) {
     ARTICLES_ONLY(setOf(30023)),
     PHOTOS_ONLY(setOf(Nip68.KIND_PICTURE)),
     VIDEOS_ONLY(setOf(Nip71.KIND_VIDEO_HORIZONTAL, Nip71.KIND_VIDEO_VERTICAL)),
-    POLLS_ONLY(setOf(Nip88.KIND_POLL, Nip69.KIND_ZAP_POLL)),
-    /** Kind 31871: what people claim about a post or a person (#81). */
-    ATTESTATIONS_ONLY(setOf(Attestation.KIND));
+    POLLS_ONLY(setOf(Nip88.KIND_POLL, Nip69.KIND_ZAP_POLL));
 
     /** Each filter has its own, so posts that arrive after a switch still belong to the right one. */
     val loadSubId: String get() = if (this == ALL) "loadmore" else "loadmore-$name"
