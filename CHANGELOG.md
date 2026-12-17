@@ -2,7 +2,9 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
-## [Unreleased]
+## [1.8.1] - 2026-12-17
+
+Satori no longer lets spam from strangers fill your notifications.
 
 ### Fixed
 - Replies, mentions, quotes, likes and reposts from people outside your network no longer fill Notifications. They wait behind one "from outside your network" row, without an unread dot or a sound, as desktop holds them back. Tap the row to see them. Zaps and group chats always show, and the Settings, Safety switch that folds these replies in threads covers this too (#63).
