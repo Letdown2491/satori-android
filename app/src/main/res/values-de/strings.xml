@@ -1454,7 +1454,7 @@
     <string name="settings_attestr_relay_description">Profile suchen Bestätigungen auch auf relay.attestr.xyz, das sie von öffentlichen Relays sammelt, und deine Bürgschaften gehen auch dorthin. Du hast dieses Relay nicht gewählt: Jedes Profil, das du öffnest, verrät ihm, wessen Bestätigungen du ansiehst.</string>
     <string name="vouch_not_confirmed">Kein Relay hat deine Bürgschaft bestätigt. Prüfe deine Verbindung und versuche es noch einmal.</string>
     <string name="safety_fold_strangers_title">Antworten von außerhalb deines Netzwerks einklappen</string>
-    <string name="safety_fold_strangers_description">In Threads ist eine Antwort zuerst eingeklappt und steht unter den anderen, wenn weniger als 10 der Personen, denen du folgst, auch ihrem Autor folgen. Tippe darauf, um sie zu lesen. Satori ermittelt das aus den Folgelisten der Personen, denen du folgst.</string>
+    <string name="safety_fold_strangers_description">In Threads ist eine Antwort zuerst eingeklappt und steht unter den anderen, wenn weniger als 10 der Personen, denen du folgst, auch ihrem Autor folgen. Tippe darauf, um sie zu lesen. Satori ermittelt das aus den Folgelisten der Personen, denen du folgst. In den Benachrichtigungen stehen sie hinter einer einzigen Zeile.</string>
     <plurals name="thread_outside_network">
         <item quantity="one">%1$d von außerhalb deines Netzwerks</item>
         <item quantity="other">%1$d von außerhalb deines Netzwerks</item>

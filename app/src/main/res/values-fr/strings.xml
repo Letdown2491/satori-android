@@ -1497,7 +1497,7 @@
     <string name="settings_attestr_relay_description">Les profils cherchent aussi les attestations sur relay.attestr.xyz, qui les recueille sur les relais publics, et tes garanties y sont aussi publiées. Tu n\'as pas choisi ce relais : chaque profil que tu ouvres lui dit de qui tu regardes les attestations.</string>
     <string name="vouch_not_confirmed">Aucun relais n\'a confirmé ta garantie. Vérifie ta connexion et réessaie.</string>
     <string name="safety_fold_strangers_title">Replier les réponses venant de hors de votre réseau</string>
-    <string name="safety_fold_strangers_description">Dans les fils, une réponse est repliée et placée sous les autres quand moins de 10 des personnes que vous suivez suivent aussi son auteur. Touchez-la pour la lire. Satori le détermine à partir des listes d\'abonnements des personnes que vous suivez.</string>
+    <string name="safety_fold_strangers_description">Dans les fils, une réponse est repliée et placée sous les autres quand moins de 10 des personnes que vous suivez suivent aussi son auteur. Touchez-la pour la lire. Satori le détermine à partir des listes d\'abonnements des personnes que vous suivez. Dans les notifications, elles sont regroupées derrière une seule ligne.</string>
     <plurals name="thread_outside_network">
         <item quantity="one">%1$d hors de votre réseau</item>
         <item quantity="other">%1$d hors de votre réseau</item>

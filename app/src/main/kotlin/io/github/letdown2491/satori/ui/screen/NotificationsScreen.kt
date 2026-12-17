@@ -121,6 +121,7 @@ import io.github.letdown2491.satori.ui.component.EmojiReactionPopup
 import io.github.letdown2491.satori.ui.component.EmojiShortcodePopup
 import io.github.letdown2491.satori.ui.component.GalleryCard
 import io.github.letdown2491.satori.ui.component.LightningAnimation
+import io.github.letdown2491.satori.ui.component.OutsideNotificationsRow
 import io.github.letdown2491.satori.ui.component.PostCard
 import io.github.letdown2491.satori.ui.component.ProfilePicture
 import io.github.letdown2491.satori.ui.component.QuoteBlock
@@ -193,6 +194,12 @@ fun NotificationsScreen(
     isEmojiSetAdded: ((String, String) -> Boolean)? = null,
 ) {
     val notifications by viewModel.filteredFlatNotifications.collectAsState()
+    val outside by viewModel.filteredOutsideNotifications.collectAsState()
+    var outsideOpen by rememberSaveable { mutableStateOf(false) }
+    // Opened, the folded ones sit right under their row, above the others.
+    val rows = remember(notifications, outside, outsideOpen) {
+        if (outsideOpen) outside + notifications else notifications
+    }
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val enabledTypes by viewModel.enabledTypes.collectAsState()
     val chatRoomsEnabled by viewModel.chatRoomsEnabled.collectAsState()
@@ -365,7 +372,7 @@ fun NotificationsScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-        if (notifications.isEmpty()) {
+        if (notifications.isEmpty() && outside.isEmpty()) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -397,9 +404,20 @@ fun NotificationsScreen(
                         }
                     )
                 }
-                itemsIndexed(items = notifications, key = { _, it -> it.id }, contentType = { _, _ -> "notification" }) { index, item ->
+                if (outside.isNotEmpty()) {
+                    item(key = "outside_network", contentType = "outside") {
+                        OutsideNotificationsRow(
+                            count = outside.size,
+                            open = outsideOpen,
+                            onToggle = { outsideOpen = !outsideOpen },
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+                    }
+                }
+                val headerRows = if (outside.isEmpty()) 1 else 2
+                itemsIndexed(items = rows, key = { _, it -> it.id }, contentType = { _, _ -> "notification" }) { index, item ->
                     val isExpanded = viewModel.isRowExpanded(item, feedStyle, collapsedIds, expandedId)
-                    val itemIndex = index + 1 // +1 for summary header
+                    val itemIndex = index + headerRows
                     val coroutineScope = rememberCoroutineScope()
                     ZenNotificationRow(
                         item = item,

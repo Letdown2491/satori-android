@@ -25,7 +25,7 @@ Satori is a calm, open-source [Nostr](https://nostr.com) app for Android. Like a
 - **Attestations:** what people claim about a post or a person, as Attestr publishes them, shown as their claim with where they sit in your network. A profile says who in your network vouches for someone, and you can vouch for people yourself, withdraw it, or say their key was compromised.
 - **Messages:** private messages (NIP-17) and group chats (NIP-29).
 - **Zaps:** connect your own Lightning wallet with Nostr Wallet Connect (NWC). Satori doesn't include a wallet.
-- **Filtering:** mute people and words, block relays, and filter spam on your phone. Replies from outside your network start folded, and you can also limit what you see to your wider social network.
+- **Filtering:** mute people and words, block relays, and filter spam on your phone. Replies and notifications from outside your network start folded, and you can also limit what you see to your wider social network.
 - **Media:** upload to the Blossom servers you choose.
 - **Accounts:** switch between several accounts, or post from a temporary anonymous one.
 - **Appearance:** light and dark colors, and a choice of themes. Satori is available in 11 languages.

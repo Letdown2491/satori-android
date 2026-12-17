@@ -344,11 +344,21 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         notifRepo.safetyPrefs = safetyPrefs
         notifRepo.contactRepo = contactRepo
         notifRepo.extendedNetworkRepo = extendedNetworkRepo
-        // Reply counts leave out muted and likely spam replies, by the same rules as threads (#38).
+        // Reply counts leave out muted, likely spam and folded replies, by the same rules as
+        // threads (#38) and as desktop's counts do (#63).
         val replyRules = io.github.letdown2491.satori.repo.ReplyRules(spamSignals)
         eventRepo.replyVisible = { reply ->
             !muteRepo.isBlocked(reply.pubkey) && !muteRepo.isEventMuted(reply) &&
-                !replyRules.likelySpam(reply)
+                !replyRules.likelySpam(reply) && !eventRepo.startsFolded(reply.pubkey)
+        }
+        viewModelScope.launch {
+            kotlinx.coroutines.flow.merge(
+                eventRepo.foldChanges() ?: kotlinx.coroutines.flow.emptyFlow(),
+                safetyPrefs.spamSafelist, contactRepo.followList
+            ).collect {
+                eventRepo.invalidateReplyCounts()
+                notifRepo.onFoldRulesChanged()
+            }
         }
         viewModelScope.launch {
             kotlinx.coroutines.flow.merge(

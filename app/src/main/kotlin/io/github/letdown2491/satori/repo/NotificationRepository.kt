@@ -73,6 +73,10 @@ class NotificationRepository(
     private val _flatNotifications = MutableStateFlow<List<FlatNotificationItem>>(emptyList())
     val flatNotifications: StateFlow<List<FlatNotificationItem>> = _flatNotifications
 
+    private val _outsideNotifications = MutableStateFlow<List<FlatNotificationItem>>(emptyList())
+    /** Notifications from outside your network, which the screen folds into one row (#63). */
+    val outsideNotifications: StateFlow<List<FlatNotificationItem>> = _outsideNotifications
+
     private val _summary24h = MutableStateFlow(NotificationSummary())
     val summary24h: StateFlow<NotificationSummary> = _summary24h
 
@@ -260,6 +264,11 @@ class NotificationRepository(
             }
         }
 
+        // Someone outside your network waits behind a row, so they don't light the dot or
+        // make a sound either. Zaps and group chats always do, as in NotificationListBuilder.
+        val quiet = event.kind in FOLDABLE_KINDS && event.tags.none { it.size >= 2 && it[0] == "h" } &&
+            isOutsideNetwork(event.pubkey)
+
         synchronized(lock) {
             // Atomic check-then-put inside lock to prevent race when the same
             // event arrives from multiple relays concurrently (e.g. user-engage
@@ -305,7 +314,7 @@ class NotificationRepository(
                 }
             }
 
-            if (event.created_at > lastReadTimestamp) {
+            if (!quiet && event.created_at > lastReadTimestamp) {
                 if (isViewing) {
                     lastReadTimestamp = event.created_at
                     prefs.edit { putLong(KEY_LAST_READ, event.created_at) }
@@ -349,6 +358,7 @@ class NotificationRepository(
             flatItemIds.clear()
             _notifications.value = emptyList()
             _flatNotifications.value = emptyList()
+            _outsideNotifications.value = emptyList()
             _summary24h.value = NotificationSummary()
             _hasUnread.value = false
             soundEligibleAfter = System.currentTimeMillis() / 1000
@@ -420,6 +430,24 @@ class NotificationRepository(
 
     fun refreshSplits() = rebuildSortedList()
 
+    private fun isOutsideNetwork(pubkey: String): Boolean = eventRepo?.startsFolded(pubkey) == true
+
+    /**
+     * Who starts folded may have changed: the trust graph finished, or the setting, your follows
+     * or the people marked as not spam did. Sorts the list again, and puts the dot out if it was
+     * only lit for people who are folded now.
+     */
+    fun onFoldRulesChanged() {
+        synchronized(lock) {
+            if (_hasUnread.value && flatItems.none {
+                    it.timestamp > lastReadTimestamp &&
+                        !NotificationListBuilder.startsFolded(it, ::isOutsideNetwork)
+                }
+            ) _hasUnread.value = false
+        }
+        scheduleRebuildSortedList()
+    }
+
     private fun scheduleRebuildSortedList() {
         rebuildSignals.trySend(Unit)
     }
@@ -439,7 +467,9 @@ class NotificationRepository(
             groups = groupMap.values.toList()
             flat = flatItems.toList()
         }
-        val built = NotificationListBuilder.build(groups, flat, System.currentTimeMillis() / 1000) {
+        val built = NotificationListBuilder.build(
+            groups, flat, System.currentTimeMillis() / 1000, isOutside = ::isOutsideNetwork
+        ) {
             muteRepo?.isBlocked(it) == true
         }
         synchronized(lock) {
@@ -447,6 +477,7 @@ class NotificationRepository(
             publishedSeq = seq
             _notifications.value = built.groups
             _flatNotifications.value = built.flat
+            _outsideNotifications.value = built.outside
             _summary24h.value = built.summary
         }
     }
@@ -834,6 +865,8 @@ class NotificationRepository(
     fun getSeenEventsSize(): Int = seenEvents.size()
 
     companion object {
+        /** Notes, reposts, reactions and comments: what folds from outside your network. */
+        private val FOLDABLE_KINDS = setOf(1, 6, 7, Nip22.KIND_COMMENT)
         private const val KEY_LAST_READ = "last_read_timestamp"
         private const val KEY_LATEST_NOTIF_TS = "latest_notif_ts"
         private const val REBUILD_MIN_INTERVAL_MS = 250L

@@ -1498,7 +1498,7 @@
     <string name="settings_attestr_relay_description">Los perfiles también buscan atestaciones en relay.attestr.xyz, que las recoge de relays públicos, y tus avales también van allí. No elegiste este relay: cada perfil que abres le dice de quién miras las atestaciones.</string>
     <string name="vouch_not_confirmed">Ningún relay confirmó tu aval. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="safety_fold_strangers_title">Plegar respuestas de fuera de tu red</string>
-    <string name="safety_fold_strangers_description">En los hilos, una respuesta aparece plegada, debajo de las demás, cuando menos de 10 de las personas que sigues siguen también a su autor. Tócala para leerla. Satori lo calcula a partir de las listas de seguidos de las personas que sigues.</string>
+    <string name="safety_fold_strangers_description">En los hilos, una respuesta aparece plegada, debajo de las demás, cuando menos de 10 de las personas que sigues siguen también a su autor. Tócala para leerla. Satori lo calcula a partir de las listas de seguidos de las personas que sigues. En las notificaciones quedan tras una sola fila.</string>
     <plurals name="thread_outside_network">
         <item quantity="one">%1$d de fuera de tu red</item>
         <item quantity="other">%1$d de fuera de tu red</item>

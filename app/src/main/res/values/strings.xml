@@ -1482,7 +1482,7 @@
     <string name="settings_attestr_relay_description">Profiles also look for attestations on relay.attestr.xyz, which collects them from public relays, and your vouches go there too. It\'s a relay you didn\'t choose: each profile you open tells it whose attestations you\'re looking at.</string>
     <string name="vouch_not_confirmed">No relay confirmed your vouch. Check your connection and try again.</string>
     <string name="safety_fold_strangers_title">Fold replies from outside your network</string>
-    <string name="safety_fold_strangers_description">In threads, a reply starts folded, below the others, when fewer than 10 of the people you follow also follow its author. Tap it to read it. Satori works this out from your follows\' follow lists.</string>
+    <string name="safety_fold_strangers_description">In threads, a reply starts folded, below the others, when fewer than 10 of the people you follow also follow its author. Tap it to read it. Satori works this out from your follows\' follow lists. In Notifications, they wait behind one row.</string>
     <plurals name="thread_outside_network">
         <item quantity="one">%1$d from outside your network</item>
         <item quantity="other">%1$d from outside your network</item>

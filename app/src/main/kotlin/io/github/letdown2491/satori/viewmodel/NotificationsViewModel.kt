@@ -93,6 +93,9 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
     val flatNotifications: StateFlow<List<FlatNotificationItem>>
         get() = notifRepo?.flatNotifications ?: MutableStateFlow(emptyList())
 
+    private val outsideNotifications: StateFlow<List<FlatNotificationItem>>
+        get() = notifRepo?.outsideNotifications ?: MutableStateFlow(emptyList())
+
     val eventRepository: EventRepository?
         get() = eventRepo
 
@@ -116,6 +119,10 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _filteredFlatNotifications = MutableStateFlow<List<FlatNotificationItem>>(emptyList())
     val filteredFlatNotifications: StateFlow<List<FlatNotificationItem>> = _filteredFlatNotifications
+
+    private val _filteredOutsideNotifications = MutableStateFlow<List<FlatNotificationItem>>(emptyList())
+    /** Notifications from outside your network, with the type filters applied (#63). */
+    val filteredOutsideNotifications: StateFlow<List<FlatNotificationItem>> = _filteredOutsideNotifications
 
     private var notifRepo: NotificationRepository? = null
     private var eventRepo: EventRepository? = null
@@ -337,6 +344,11 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                         .sortedByDescending { it.timestamp }
                 )
             }.collect { filtered -> _filteredFlatNotifications.value = filtered }
+        }
+        viewModelScope.launch {
+            combine(outsideNotifications, _enabledTypes, _chatRoomsEnabled) { items, enabled, chatEnabled ->
+                items.filter { isItemEnabled(it, enabled, chatEnabled) }
+            }.collect { _filteredOutsideNotifications.value = it }
         }
         // Re-filter when chat rooms toggle changes
         viewModelScope.launch {

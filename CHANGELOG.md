@@ -4,6 +4,12 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 
 ## [Unreleased]
 
+### Fixed
+- Replies, mentions, quotes, likes and reposts from people outside your network no longer fill Notifications. They wait behind one "from outside your network" row, without an unread dot or a sound, as desktop holds them back. Tap the row to see them. Zaps and group chats always show, and the Settings, Safety switch that folds these replies in threads covers this too (#63).
+- The reply count under a post leaves out replies that start folded, so it matches the open thread, as on desktop (#63).
+
+## [1.8.0] - 2026-12-16
+
 Satori now shows attestations, loads whole conversations under photos, videos and articles, and finds pictures whose Blossom server is gone. It targets Android 17 and uses less memory in long sessions.
 
 ### Added

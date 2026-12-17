@@ -3,6 +3,7 @@ package io.github.letdown2491.satori.repo
 import io.github.letdown2491.satori.nostr.FlatNotificationItem
 import io.github.letdown2491.satori.nostr.NotificationGroup
 import io.github.letdown2491.satori.nostr.NotificationSummary
+import io.github.letdown2491.satori.nostr.NotificationType
 
 /**
  * Builds the notification lists shown on screen from a snapshot of the saved groups. It has no
@@ -18,15 +19,33 @@ internal object NotificationListBuilder {
     class Result(
         val groups: List<NotificationGroup>,
         val flat: List<FlatNotificationItem>,
-        val summary: NotificationSummary
+        val summary: NotificationSummary,
+        /** Items from outside your network, kept apart so the screen can fold them (#63). */
+        val outside: List<FlatNotificationItem> = emptyList()
+    )
+
+    /**
+     * Whether [item] waits behind the "outside your network" row, as desktop's notifications tier
+     * does. Zaps are paid for, and a group chat is one you joined, so those always show.
+     */
+    fun startsFolded(item: FlatNotificationItem, isOutside: (String) -> Boolean): Boolean =
+        item.type in FOLDABLE && item.groupChatId == null && isOutside(item.actorPubkey)
+
+    private val FOLDABLE = setOf(
+        NotificationType.REPLY, NotificationType.QUOTE, NotificationType.MENTION,
+        NotificationType.REACTION, NotificationType.REPOST
     )
 
     fun build(
-        groups: Collection<NotificationGroup>,
+        allGroups: Collection<NotificationGroup>,
         flat: List<FlatNotificationItem>,
         nowSeconds: Long,
+        isOutside: (String) -> Boolean = { false },
         isBlocked: (String) -> Boolean
     ): Result {
+        val (outside, shown) = flat.filter { !isBlocked(it.actorPubkey) }
+            .partition { startsFolded(it, isOutside) }
+        val groups = withoutFolded(allGroups, outside)
         val recentCutoff = nowSeconds - RECENT_WINDOW_SECONDS
         val result = mutableListOf<NotificationGroup>()
 
@@ -88,11 +107,33 @@ internal object NotificationListBuilder {
         }
 
         val sorted = result.sortedByDescending { it.latestTimestamp }.take(MAX_GROUPS)
-        val sortedFlat = flat.filter { !isBlocked(it.actorPubkey) }
-            .sortedByDescending { it.timestamp }
-            .take(MAX_FLAT_ITEMS)
+        return Result(
+            sorted, newest(shown), summary(groups, nowSeconds - SUMMARY_WINDOW_SECONDS, isBlocked), newest(outside)
+        )
+    }
 
-        return Result(sorted, sortedFlat, summary(groups, nowSeconds - SUMMARY_WINDOW_SECONDS, isBlocked))
+    private fun newest(items: List<FlatNotificationItem>) =
+        items.sortedByDescending { it.timestamp }.take(MAX_FLAT_ITEMS)
+
+    /** [groups] without what [folded] holds, so the 24-hour counts match the rows on screen. */
+    private fun withoutFolded(
+        groups: Collection<NotificationGroup>,
+        folded: List<FlatNotificationItem>
+    ): Collection<NotificationGroup> {
+        if (folded.isEmpty()) return groups
+        // A reply, quote or mention has the same id as its group.
+        val ids = folded.mapTo(HashSet()) { it.id }
+        val reactions = folded
+            .filter { it.type == NotificationType.REACTION || it.type == NotificationType.REPOST }
+            .mapTo(HashSet()) { Triple(it.referencedEventId, it.actorPubkey, it.emoji ?: NotificationGroup.REPOST_EMOJI) }
+        return groups.mapNotNull { group ->
+            if (group !is NotificationGroup.ReactionGroup) return@mapNotNull group.takeIf { it.groupId !in ids }
+            group.copy(
+                reactions = group.reactions.mapValues { (emoji, pubkeys) ->
+                    pubkeys.filter { Triple(group.referencedEventId, it, emoji) !in reactions }
+                }.filterValues { it.isNotEmpty() }
+            )
+        }
     }
 
     /** Counts for the last 24 hours, from the groups before they're split. */

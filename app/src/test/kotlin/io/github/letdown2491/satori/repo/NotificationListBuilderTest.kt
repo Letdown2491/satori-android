@@ -21,7 +21,7 @@ class NotificationListBuilderTest {
     @Test fun `groups and items are sorted newest first`() {
         val groups = listOf(reply("a", "alice", now - 30), reply("b", "bob", now - 10), reply("c", "carol", now - 20))
         val items = listOf(flat("a", "alice", now - 30), flat("b", "bob", now - 10))
-        val built = NotificationListBuilder.build(groups, items, now, nobodyBlocked)
+        val built = NotificationListBuilder.build(groups, items, now, isBlocked = nobodyBlocked)
         assertEquals(listOf("reply:b", "reply:c", "reply:a"), built.groups.map { it.groupId })
         assertEquals(listOf("b", "a"), built.flat.map { it.id })
     }
@@ -29,7 +29,7 @@ class NotificationListBuilderTest {
     @Test fun `lists keep only the newest up to their limits`() {
         val groups = (1..250).map { reply("$it", "p$it", now - it) }
         val items = (1..600).map { flat("$it", "p$it", now - it) }
-        val built = NotificationListBuilder.build(groups, items, now, nobodyBlocked)
+        val built = NotificationListBuilder.build(groups, items, now, isBlocked = nobodyBlocked)
         assertEquals(NotificationListBuilder.MAX_GROUPS, built.groups.size)
         assertEquals("reply:1", built.groups.first().groupId)
         assertEquals(NotificationListBuilder.MAX_FLAT_ITEMS, built.flat.size)
@@ -59,6 +59,47 @@ class NotificationListBuilderTest {
         assertEquals(0, built.summary.replyCount)
     }
 
+    @Test fun `people outside your network are kept apart, and out of the summary`() {
+        val reactions = NotificationGroup.ReactionGroup(
+            groupId = "reactions:post",
+            referencedEventId = "post",
+            reactions = mapOf(
+                "+" to listOf("alice", "stranger"),
+                NotificationGroup.REPOST_EMOJI to listOf("stranger"),
+                NotificationGroup.ZAP_EMOJI to listOf("stranger")
+            ),
+            reactionTimestamps = mapOf("alice" to now - 5, "stranger" to now - 5),
+            zapEntries = listOf(ZapEntry("stranger", 100, "", now - 5)),
+            latestTimestamp = now - 5
+        )
+        fun item(id: String, type: NotificationType, from: String, emoji: String? = null, group: String? = null) =
+            FlatNotificationItem(id, type, from, "post", now - 5, emoji = emoji, groupChatId = group)
+        val groups = listOf(reactions, reply("s", "stranger", now - 1), reply("a", "alice", now - 2), reply("g", "stranger", now - 3))
+        val items = listOf(
+            item("reply:s", NotificationType.REPLY, "stranger"),
+            item("reply:a", NotificationType.REPLY, "alice"),
+            item("reply:g", NotificationType.REPLY, "stranger", group = "room"),
+            item("r1", NotificationType.REACTION, "stranger", emoji = "+"),
+            item("r2", NotificationType.REPOST, "stranger"),
+            item("z", NotificationType.ZAP, "stranger")
+        )
+        val built = NotificationListBuilder.build(groups, items, now, isOutside = { it == "stranger" }, isBlocked = nobodyBlocked)
+
+        assertEquals(setOf("reply:s", "r1", "r2"), built.outside.map { it.id }.toSet())
+        assertEquals(setOf("reply:a", "reply:g", "z"), built.flat.map { it.id }.toSet())
+        assertEquals(2, built.summary.replyCount)
+        assertEquals(1, built.summary.reactionCount)
+        assertEquals(0, built.summary.repostCount)
+        assertEquals(1, built.summary.zapCount)
+    }
+
+    @Test fun `muted people outside your network aren't in the folded row either`() {
+        val items = listOf(flat("m", "mallory", now - 1))
+        val built = NotificationListBuilder.build(emptyList(), items, now, isOutside = { true }) { it == "mallory" }
+        assertTrue(built.outside.isEmpty())
+        assertTrue(built.flat.isEmpty())
+    }
+
     @Test fun `reactions are split into recent and older groups`() {
         val group = NotificationGroup.ReactionGroup(
             groupId = "react:post",
@@ -67,14 +108,14 @@ class NotificationListBuilderTest {
             reactionTimestamps = mapOf("new" to now - 60, "old" to now - 3600),
             latestTimestamp = now - 60
         )
-        val built = NotificationListBuilder.build(listOf(group), emptyList(), now, nobodyBlocked)
+        val built = NotificationListBuilder.build(listOf(group), emptyList(), now, isBlocked = nobodyBlocked)
         assertEquals(listOf("react:post:recent", "react:post"), built.groups.map { it.groupId })
         assertEquals(listOf(now - 60, now - 3600), built.groups.map { it.latestTimestamp })
     }
 
     @Test fun `the summary only counts the last 24 hours`() {
         val groups = listOf(reply("new", "alice", now - 60), reply("old", "bob", now - 2 * 86400))
-        val built = NotificationListBuilder.build(groups, emptyList(), now, nobodyBlocked)
+        val built = NotificationListBuilder.build(groups, emptyList(), now, isBlocked = nobodyBlocked)
         assertEquals(1, built.summary.replyCount)
         assertEquals(2, built.groups.size)
     }

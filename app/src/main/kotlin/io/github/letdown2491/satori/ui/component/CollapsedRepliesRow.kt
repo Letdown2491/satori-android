@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,12 +56,28 @@ fun OutsideRepliesRow(
     modifier = modifier
 )
 
+/** Notifications from outside your network behind one row: tap to show or hide them (#63). */
+@Composable
+fun OutsideNotificationsRow(
+    count: Int,
+    open: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier
+) = FoldRow(
+    depth = 0,
+    text = pluralStringResource(R.plurals.thread_outside_network, count, count),
+    onExpand = onToggle,
+    modifier = modifier,
+    open = open
+)
+
 @Composable
 private fun FoldRow(
     depth: Int,
     text: String,
     onExpand: () -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
+    open: Boolean = false
 ) {
     val indent = threadIndentDp(depth)
     val lineColor = MaterialTheme.colorScheme.outlineVariant
@@ -73,7 +90,7 @@ private fun FoldRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = Icons.Filled.KeyboardArrowDown,
+            imageVector = if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
             contentDescription = null,
             modifier = Modifier.size(16.dp),
             tint = MaterialTheme.colorScheme.primary
