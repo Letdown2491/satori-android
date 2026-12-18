@@ -17,6 +17,13 @@ class BlossomHealerTest {
     private val keep: suspend (String, ByteArray) -> String? = { name, bytes -> kept[name] = bytes; "file:///copies/$name" }
     private val dead = "https://dead.example/$hash.jpg"
 
+    private fun healer(
+        serversOf: suspend (String) -> List<String>,
+        download: suspend (String) -> ByteArray?,
+        keep: suspend (String, ByteArray) -> String?,
+        stillKept: (String) -> Boolean = { true },
+    ) = BlossomHealer(serversOf, CheckedCopies(download, keep, stillKept))
+
     @Test fun `only a link whose last part is a hash is a Blossom address`() {
         assertEquals(hash to ".jpg", BlossomAddress.target(dead))
         assertEquals(hash to "", BlossomAddress.target("https://cdn.example/media/$hash"))
@@ -45,7 +52,7 @@ class BlossomHealerTest {
 
     @Test fun `a copy counts only when it hashes to the address, and those bytes are shown`() = runBlocking {
         val tried = mutableListOf<String>()
-        val healer = BlossomHealer(
+        val healer = healer(
             serversOf = { listOf("https://liar.example", "https://good.example") },
             download = { url -> tried += url; if ("good" in url) picture else "another picture".toByteArray() },
             keep = keep
@@ -60,14 +67,14 @@ class BlossomHealerTest {
 
     @Test fun `a link that isn't a hash isn't looked for`() = runBlocking {
         var asked = false
-        val healer = BlossomHealer(serversOf = { asked = true; listOf("https://a.example") }, download = { picture }, keep = keep)
+        val healer = healer(serversOf = { asked = true; listOf("https://a.example") }, download = { picture }, keep = keep)
         assertNull(healer.heal("https://x.example/photo.jpg", "author"))
         assertTrue(!asked)
     }
 
     @Test fun `a miss isn't tried again for a while`() = runBlocking {
         var lookups = 0
-        val healer = BlossomHealer(serversOf = { lookups++; listOf("https://a.example") }, download = { null }, keep = keep)
+        val healer = healer(serversOf = { lookups++; listOf("https://a.example") }, download = { null }, keep = keep)
         assertNull(healer.heal(dead, "author"))
         assertNull(healer.heal(dead, "author"))
         assertEquals(1, lookups)
@@ -76,7 +83,7 @@ class BlossomHealerTest {
     @Test fun `the same picture failing twice at once is looked for once`() = runBlocking {
         var downloads = 0
         val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
-        val healer = BlossomHealer(
+        val healer = healer(
             serversOf = { listOf("https://good.example") },
             download = { downloads++; gate.await(); picture },
             keep = keep
@@ -93,7 +100,7 @@ class BlossomHealerTest {
     @Test fun `a copy Android cleared away is looked for again`() = runBlocking {
         var downloads = 0
         var there = true
-        val healer = BlossomHealer(
+        val healer = healer(
             serversOf = { listOf("https://good.example") },
             download = { downloads++; picture },
             keep = keep,
@@ -108,7 +115,7 @@ class BlossomHealerTest {
     @Test fun `when the one searching is cancelled, the others look again`() = runBlocking {
         val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
         var downloads = 0
-        val healer = BlossomHealer(
+        val healer = healer(
             serversOf = { listOf("https://good.example") },
             download = { downloads++; if (downloads == 1) gate.await(); picture },
             keep = keep

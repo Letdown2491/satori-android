@@ -19,9 +19,11 @@ import io.github.letdown2491.satori.db.SatoriObjectBox
 import io.github.letdown2491.satori.nostr.BlossomUri
 import io.github.letdown2491.satori.relay.HttpClientFactory
 import io.github.letdown2491.satori.relay.TorManager
-import io.github.letdown2491.satori.repo.BlossomRepository
+import io.github.letdown2491.satori.repo.BlossomDownloader
 import io.github.letdown2491.satori.repo.BlossomHealer
+import io.github.letdown2491.satori.repo.BlossomRepository
 import io.github.letdown2491.satori.repo.BlossomUriResolver
+import io.github.letdown2491.satori.repo.CheckedCopies
 import io.github.letdown2491.satori.repo.MediaServers
 import io.github.letdown2491.satori.repo.DiagnosticLogger
 import io.github.letdown2491.satori.repo.KeyRepository
@@ -85,28 +87,22 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
         // request. One KeyRepository, read per resolution, so the account
         // switcher is picked up without rebuilding the loader.
         val keyRepo = KeyRepository(context)
+        // One download path, size cap and download limit for both `blossom:` links (#83) and
+        // pictures found on the poster's other servers (#82): the bytes a picture is checked
+        // against are the bytes it is shown from.
+        val downloader = BlossomDownloader()
+        val copies = CheckedCopies(
+            download = { url -> downloader.download(url) },
+            keep = { name, bytes -> keepCheckedCopy(context, name, bytes) },
+            stillKept = { kept -> java.io.File(kept.removePrefix("file://")).exists() },
+        )
         val resolver = BlossomUriResolver(
-            // GET-and-verify downloads whole blobs (hash-checked before use),
-            // so the per-attempt budget has room for a multi-MB image on a
-            // slow server; the factory keeps Tor routing current per fetch.
-            httpClient = {
-                HttpClientFactory.getImageClient().newBuilder()
-                    .connectTimeout(6, TimeUnit.SECONDS)
-                    .callTimeout(20, TimeUnit.SECONDS)
-                    .build()
-            },
+            copies = copies,
             accountServers = {
                 BlossomRepository.readServersFromPrefs(context, keyRepo.getPubkeyHex())
             },
         )
-        // NIP-B7 (#82): a picture whose Blossom server is down is looked for on its poster's
-        // other servers. Each copy is downloaded and hash-checked before it's used.
-        val healer = BlossomHealer(
-            serversOf = { pubkey -> MediaServers.of(pubkey) },
-            download = { url -> resolver.download(url) },
-            keep = { name, bytes -> keepCheckedCopy(context, name, bytes) },
-            stillKept = { kept -> java.io.File(kept.removePrefix("file://")).exists() },
-        )
+        val healer = BlossomHealer(serversOf = { pubkey -> MediaServers.of(pubkey) }, copies = copies)
         return ImageLoader.Builder(context)
             .components {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -133,7 +129,7 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
     }
 
     /**
-     * Stores a picture copy whose hash was checked (#82), so the bytes shown are the bytes checked.
+     * Stores a picture copy whose hash was checked (#82, #83), so the bytes shown are the bytes checked.
      * [name] is its hash and extension. At most [CHECKED_COPIES_KEPT] are kept, in the cache
      * folder Android may clear.
      */
@@ -160,7 +156,7 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
         }
 
     /**
-     * Rewrites `blossom:` model strings to their resolved https URL. Any other picture that fails
+     * Rewrites `blossom:` model strings to a checked copy of the picture (#83). Any other picture that fails
      * is looked for on its poster's media servers when its link is a Blossom address (#82).
      */
     private class BlossomUriInterceptor(

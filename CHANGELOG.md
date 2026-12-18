@@ -2,6 +2,11 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
+## [Unreleased]
+
+### Fixed
+- A `blossom:` picture now shows the copy Satori checked, as pictures found on other servers already did. Before, Satori checked one download and then showed a second one it hadn't checked, so a server could send a different picture to the screen. Each picture is also downloaded once instead of twice, and `blossom:` pictures now have the same 20 MB limit as other checked pictures (#83).
+
 ## [1.8.1] - 2026-12-17
 
 Satori no longer lets spam from strangers fill your notifications.
