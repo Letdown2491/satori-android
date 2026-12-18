@@ -280,10 +280,8 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun startPeriodicRefresh() {
         viewModelScope.launch {
-            while (true) {
-                delay(60_000L)
-                notifRepo?.refreshSplits()
-            }
+            // Only re-sorts what's on screen, so not in the background (#43).
+            io.github.letdown2491.satori.util.Foreground.app.everyWhileInFront(60_000L) { notifRepo?.refreshSplits() }
         }
     }
 

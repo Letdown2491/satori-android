@@ -48,6 +48,7 @@ import io.github.letdown2491.satori.repo.TorPreferences
 import io.github.letdown2491.satori.repo.ZapPreferences
 import io.github.letdown2491.satori.nostr.NostrSigner
 import kotlinx.coroutines.CoroutineScope
+import io.github.letdown2491.satori.util.Foreground
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
@@ -213,10 +214,8 @@ class StartupCoordinator(
             metadataFetcher.sweepMissingProfiles()
             delay(7_000)
             metadataFetcher.sweepMissingProfiles()
-            while (true) {
-                delay(120_000)
-                metadataFetcher.sweepMissingProfiles()
-            }
+            // Only while the app is in front: nobody sees a profile in the background (#43).
+            Foreground.app.everyWhileInFront(120_000) { metadataFetcher.sweepMissingProfiles() }
         }
 
         // Periodic ephemeral relay cleanup
@@ -453,10 +452,8 @@ class StartupCoordinator(
             delay(7_000)  // t=15s
             metadataFetcher.sweepMissingProfiles()
             // Relax — by now profiles should be loaded
-            while (true) {
-                delay(120_000)
-                metadataFetcher.sweepMissingProfiles()
-            }
+            // Only while the app is in front: nobody sees a profile in the background (#43).
+            Foreground.app.everyWhileInFront(120_000) { metadataFetcher.sweepMissingProfiles() }
         }
 
         // Periodic ephemeral relay cleanup + seen event trimming
@@ -497,8 +494,8 @@ class StartupCoordinator(
         // when the cache has gone stale (> FRESHNESS_MS). New follows are fetched immediately
         // via the followWatcher below, so the background loop is purely for staleness.
         relayListRefreshJob = scope.launch {
-            while (true) {
-                delay(30 * 60 * 1000L)
+            // Only while the app is in front (#43): a long return fetches relay lists anyway.
+            Foreground.app.everyWhileInFront(30 * 60 * 1000L) {
                 val authors = contactRepo.getFollowList().map { it.pubkey }
                 if (authors.isNotEmpty() && !relayListRepo.isSyncFresh()) {
                     outboxRouter.requestAllRelayLists(authors)
@@ -1080,22 +1077,6 @@ class StartupCoordinator(
                 feedSub.resubscribeFeed()
             }
         }
-    }
-
-    /** Called by Activity lifecycle — delegates to RelayLifecycleManager. */
-    fun onAppPause() {
-        Log.d("RLC", "[Startup] onAppPause — feedType=${feedSub.feedType.value} connectedCount=${relayPool.connectedCount.value}")
-        notifRepo.appIsActive = false
-        dmRepo.appIsActive = false
-        lifecycleManager.onAppPause()
-    }
-
-    /** Called by Activity lifecycle — delegates to RelayLifecycleManager. */
-    fun onAppResume(pausedMs: Long) {
-        Log.d("RLC", "[Startup] onAppResume — paused ${pausedMs/1000}s, feedType=${feedSub.feedType.value} connectedCount=${relayPool.connectedCount.value}")
-        notifRepo.appIsActive = true
-        dmRepo.appIsActive = true
-        lifecycleManager.onAppResume(pausedMs)
     }
 
     fun refreshDmsAndNotifications() {

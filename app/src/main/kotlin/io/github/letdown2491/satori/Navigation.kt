@@ -8,7 +8,6 @@ import io.github.letdown2491.satori.repo.TorPreferences
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.asString
 import io.github.letdown2491.satori.viewmodel.TorSetup
-import androidx.activity.compose.LocalActivity
 import io.github.letdown2491.satori.ui.util.rememberTextClipboard
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.core.content.edit
@@ -25,7 +24,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import io.github.letdown2491.satori.ui.screen.BroadcastStatusBar
-import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -39,8 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -582,31 +578,7 @@ fun SatoriNavHost(
         }
     }
 
-    // App lifecycle observer — handles relay pause/resume regardless of which screen is active.
-    // Previously lived in FeedScreen's DisposableEffect, which meant pauses/resumes on
-    // Notifications, DMs, or any other screen were silently ignored.
-    val activity = LocalActivity.current as ComponentActivity
-    DisposableEffect(activity) {
-        var pausedAt = 0L
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_PAUSE -> {
-                    pausedAt = System.currentTimeMillis()
-                    feedViewModel.onAppPause()
-                }
-                Lifecycle.Event.ON_RESUME -> {
-                    if (pausedAt > 0L) {
-                        val pausedMs = System.currentTimeMillis() - pausedAt
-                        pausedAt = 0L
-                        feedViewModel.onAppResume(pausedMs)
-                    }
-                }
-                else -> {}
-            }
-        }
-        activity.lifecycle.addObserver(observer)
-        onDispose { activity.lifecycle.removeObserver(observer) }
-    }
+    // Pausing and resuming the relays follows Foreground.app, which MainActivity sets (#43).
 
     // Initialize compose viewmodel with shared repos
     LaunchedEffect(Unit) {

@@ -56,10 +56,8 @@ class CommunityViewModel(app: Application) : AndroidViewModel(app) {
 
         refresh()
         autoRefreshJob = viewModelScope.launch {
-            while (true) {
-                delay(45_000)
-                refresh()
-            }
+            // Not in the background, where it would ask relays for posts nobody sees (#43).
+            io.github.letdown2491.satori.util.Foreground.app.everyWhileInFront(45_000) { refresh() }
         }
     }
 

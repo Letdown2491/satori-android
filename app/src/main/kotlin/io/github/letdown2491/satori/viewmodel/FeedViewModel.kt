@@ -304,7 +304,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     val outboxRouter = OutboxRouter(relayPool, relayListRepo, relayHintStore, relayScoreBoard)
     val subManager = SubscriptionManager(relayPool)
     val lifecycleManager = RelayLifecycleManager(
-        context = app,
+        connectivity = { io.github.letdown2491.satori.relay.ConnectivityFlow.observe(app) },
         relayPool = relayPool,
         scope = viewModelScope,
         onReconnected = { force ->
@@ -630,8 +630,6 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun awaitAccountSwitch() { pendingSwitchJob?.join() }
     /** Called after relay reconnect to re-subscribe notified group channels. */
     var onGroupReconnect: (() -> Unit)? = null
-    fun onAppPause() = startup.onAppPause()
-    fun onAppResume(pausedMs: Long) = startup.onAppResume(pausedMs)
     fun refreshRelays() = startup.refreshRelays()
     fun refreshDmsAndNotifications() = startup.refreshDmsAndNotifications()
     fun integrateExtendedNetwork() = startup.integrateExtendedNetwork()

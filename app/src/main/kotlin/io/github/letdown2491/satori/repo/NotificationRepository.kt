@@ -86,7 +86,8 @@ class NotificationRepository(
     private val _zapReceived = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val zapReceived: SharedFlow<Unit> = _zapReceived
 
-    @Volatile var appIsActive: Boolean = true
+    /** In-app sounds only play while the app is in front (#43). */
+    private val appIsActive: Boolean get() = io.github.letdown2491.satori.util.Foreground.app.inFront.value
 
     /** Only play sounds for events created after this timestamp (app start time). */
     @Volatile var soundEligibleAfter: Long = System.currentTimeMillis() / 1000

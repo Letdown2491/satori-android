@@ -10,7 +10,6 @@ import io.github.letdown2491.satori.relay.RelayScoreBoard
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.RelayInfoRepository
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -85,10 +84,9 @@ class RelayHealthViewModel : ViewModel() {
         }
 
         viewModelScope.launch {
-            while (true) {
-                refresh()
-                delay(2000)
-            }
+            refresh()
+            // Only updates what's on screen, so not in the background (#43).
+            io.github.letdown2491.satori.util.Foreground.app.everyWhileInFront(2000) { refresh() }
         }
     }
 

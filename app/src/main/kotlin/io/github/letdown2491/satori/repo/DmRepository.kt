@@ -82,7 +82,8 @@ class DmRepository(
     /** Only play sounds for DMs created after this timestamp (set at subscription time). */
     @Volatile var soundEligibleAfter: Long = System.currentTimeMillis() / 1000
 
-    @Volatile var appIsActive: Boolean = true
+    /** In-app sounds only play while the app is in front (#43). */
+    private val appIsActive: Boolean get() = io.github.letdown2491.satori.util.Foreground.app.inFront.value
 
     private val _dmReceived = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val dmReceived: SharedFlow<Unit> = _dmReceived

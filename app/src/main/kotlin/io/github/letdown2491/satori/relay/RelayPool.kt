@@ -130,6 +130,9 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
         internal fun isAllowedEphemeralUrl(url: String, localRelayUrl: String?): Boolean =
             RelayConfig.isValidUrl(url) || (url == localRelayUrl && RelayConfig.isLocalRelayUrl(url))
 
+        /** DMs, notifications and group chats: kept through a reconnect and in the background. */
+        private val LONG_LIVED_SUBS = listOf("dms", "notif", "grp-")
+
         const val MAX_PERSISTENT = 30
         const val MAX_DM_RELAYS = 10
         const val MAX_EPHEMERAL = 50
@@ -1258,9 +1261,8 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
         relayCooldowns.clear()
         // Only keep long-lived subscriptions that won't be re-established by onReconnected.
         // Feed, engagement, loadmore, etc. are transient and will be resent fresh.
-        val keepPrefixes = listOf("dms", "notif", "grp-")
         for (relayMap in activeSubscriptions.values) {
-            relayMap.keys.retainAll { subId -> keepPrefixes.any { subId.startsWith(it) } }
+            relayMap.keys.retainAll(::isLongLived)
         }
         // Always tear down and reconnect — we cannot trust isConnected after
         // an OS sleep; the socket may be dead even though the flag says true.
@@ -1308,6 +1310,46 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
         updateConnectedCount()
         return total
     }
+
+    /**
+     * The app went to the background (#43). Temporary relays are closed, and so is every
+     * subscription but DMs, notifications and group chats, so the relays that stay open don't
+     * keep sending feeds, threads and profiles that nobody sees. Those are sent again on return,
+     * as after any reconnect.
+     */
+    fun quietForBackground() {
+        if (torSwitchInProgress) return
+        var closedRelays = 0
+        for ((url, relay) in ephemeralRelays) {
+            relay.reconnectEnabled = false // Suppress onFailure errors from disconnect()
+            relay.disconnect()
+            relayIndex.remove(url)
+            cancelRelayJobs(url)
+            activeSubscriptions.remove(url)
+            subscriptionTracker.untrackRelay(url)
+            authenticatedRelays.remove(url)
+            closedRelays++
+        }
+        ephemeralRelays.clear()
+        ephemeralLastUsed.clear()
+        var closedSubs = 0
+        for ((url, subs) in activeSubscriptions) {
+            val relay = relayIndex[url]
+            for (subId in subs.keys.filterNot(::isLongLived)) {
+                subs.remove(subId)
+                subscriptionTracker.untrack(url, subId)
+                // A relay that isn't connected has no subscription to close, and a queued
+                // CLOSE would only be sent on a later reconnect.
+                if (relay?.isConnected == true) relay.send(ClientMessage.close(subId))
+                closedSubs++
+            }
+        }
+        updateConnectedCount()
+        Log.d("RLC", "[Pool] quietForBackground — closed $closedRelays temporary relays and $closedSubs subscriptions")
+    }
+
+    /** Subscriptions kept through a reconnect or the background: DMs, notifications, groups. */
+    private fun isLongLived(subId: String): Boolean = LONG_LIVED_SUBS.any { subId.startsWith(it) }
 
     /**
      * Force-reconnects ALL relays by tearing down every WebSocket (even "connected" ones)

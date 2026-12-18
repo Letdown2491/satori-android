@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import io.github.letdown2491.satori.util.Foreground
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -175,6 +176,9 @@ object AudioPlayerController {
         if (pollJob?.isActive == true) return
         pollJob = scope.launch(Dispatchers.Main) {
             while (true) {
+                // The position is only shown on screen: in the background, wait for the
+                // return instead of waking the main thread four times a second (#43).
+                if (!Foreground.app.inFront.value) Foreground.app.awaitInFront()
                 updateStateFromPlayer()
                 val p = player ?: break
                 if (!p.isPlaying) break

@@ -24,6 +24,7 @@ import io.github.letdown2491.satori.ui.component.LocalMediaSettings
 import io.github.letdown2491.satori.ui.component.MediaSettings
 import io.github.letdown2491.satori.ui.component.PipController
 import io.github.letdown2491.satori.ui.theme.SatoriTheme
+import io.github.letdown2491.satori.util.Foreground
 
 class MainActivity : FragmentActivity() {
     var deepLinkUri = mutableStateOf<String?>(null)
@@ -107,6 +108,17 @@ class MainActivity : FragmentActivity() {
     }
 
     /** singleTask sends links and launches here while Satori is open, so only one copy runs. */
+    override fun onResume() {
+        super.onResume()
+        Foreground.app.entered()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // Recreated for a theme or language change: it comes straight back, so it never left.
+        if (!isChangingConfigurations) Foreground.app.left()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
