@@ -5,7 +5,7 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 ## [Unreleased]
 
 ### Changed
-- Satori does less in the background, which matters when Tor or audio keeps it running (#43). It closes temporary relays and stops feeds, threads and profiles from loading, keeping only DMs, notifications and group chats up to date. Looking for missing profiles, checking relay lists, refreshing the Community and Relay health screens, and updating the audio player's position all wait until you're back. If the network changes while Satori is in the background, it reconnects when you return, not straight away.
+- Satori does less in the background, which matters when Tor or audio keeps it running (#43). It closes idle temporary relays and stops feeds, threads and profiles from loading, keeping only DMs, notifications and group chats up to date. Looking for missing profiles, checking relay lists, refreshing the Community and Relay health screens, and updating the audio player's position all wait until you're back. If the network changes while Satori is in the background, it reconnects when you return, not straight away.
 
 ### Fixed
 - Satori now knows it's in the background even when it was started with the phone locked. Before, it could keep acting as if it were on screen, playing in-app sounds and keeping every relay busy (#43).

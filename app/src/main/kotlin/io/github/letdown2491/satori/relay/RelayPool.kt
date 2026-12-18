@@ -1312,15 +1312,20 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
     }
 
     /**
-     * The app went to the background (#43). Temporary relays are closed, and so is every
+     * The app went to the background (#43). Idle temporary relays are closed, and so is every
      * subscription but DMs, notifications and group chats, so the relays that stay open don't
      * keep sending feeds, threads and profiles that nobody sees. Those are sent again on return,
-     * as after any reconnect.
+     * as after any reconnect. A temporary relay used in the last [EPHEMERAL_MIN_IDLE_MS] stays:
+     * a reply published just before leaving may still be on its way to it. The regular cleanup
+     * closes it later.
      */
-    fun quietForBackground() {
+    fun quietForBackground(now: Long = System.currentTimeMillis()) {
         if (torSwitchInProgress) return
         var closedRelays = 0
         for ((url, relay) in ephemeralRelays) {
+            if (now - (ephemeralLastUsed[url] ?: 0L) < EPHEMERAL_MIN_IDLE_MS) continue
+            ephemeralRelays.remove(url)
+            ephemeralLastUsed.remove(url)
             relay.reconnectEnabled = false // Suppress onFailure errors from disconnect()
             relay.disconnect()
             relayIndex.remove(url)
@@ -1330,8 +1335,6 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
             authenticatedRelays.remove(url)
             closedRelays++
         }
-        ephemeralRelays.clear()
-        ephemeralLastUsed.clear()
         var closedSubs = 0
         for ((url, subs) in activeSubscriptions) {
             val relay = relayIndex[url]

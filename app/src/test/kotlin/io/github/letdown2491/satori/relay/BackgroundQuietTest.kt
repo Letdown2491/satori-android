@@ -24,13 +24,22 @@ class BackgroundQuietTest {
         assertEquals(listOf(url), pool.getRelayUrls())
     }
 
-    @Test fun `temporary relays are closed`() {
+    @Test fun `idle temporary relays are closed`() {
         pool.preConnectEphemeral("wss://other.invalid")
         assertEquals(1, pool.getEphemeralCount())
 
-        pool.quietForBackground()
+        pool.quietForBackground(now = System.currentTimeMillis() + RelayPool.EPHEMERAL_MIN_IDLE_MS)
 
         assertEquals(0, pool.getEphemeralCount())
         assertEquals(false, pool.isOpen("wss://other.invalid"))
+    }
+
+    @Test fun `a temporary relay just used stays, for a reply still on its way`() {
+        pool.preConnectEphemeral("wss://other.invalid")
+
+        pool.quietForBackground()
+
+        assertEquals(1, pool.getEphemeralCount())
+        assertEquals(true, pool.isOpen("wss://other.invalid"))
     }
 }
