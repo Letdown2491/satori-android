@@ -13,6 +13,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first for build commands, code layout an
 
 - **Data:** most state is in memory. ObjectBox saves selected events, decrypted DMs and group data. Settings use SharedPreferences. Private keys, bunker connections and NWC connections use EncryptedSharedPreferences.
 - **Relays:** `RelayPool` manages connections and has separate limits for regular, DM and temporary relays. `OutboxRouter` chooses relays using NIP-65. `RelayScoreBoard` compares relays by author coverage.
+- **Background:** `Foreground.app`, set by `MainActivity`, says whether the app is in front. `RelayLifecycleManager` follows it: in the background the pool keeps only DM, notification and group subscriptions, and reconnects on return. Timed work that only matters on screen should use `Foreground.app.everyWhileInFront()`.
 - **Events:** `EventRouter` handles incoming events. Don't make it wait for a signer, because the user may take a while to respond.
 - **Signing:** `LocalSigner` uses a key saved on the phone. `RemoteSigner` uses a NIP-55 app, first in the background through ContentResolver, then by opening the app through `SignerIntentBridge`. `BunkerSigner` uses a NIP-46 remote signer. Check every signer reply before using it.
 - **Bunkers:** `BunkerClient` matches replies to requests, and `BunkerRelays` manages its own relay connections, separate from `RelayPool`. They only use the connection's own key. Never save or log the link's secret. See `.claude/nips/46-remote-signing.md`.
