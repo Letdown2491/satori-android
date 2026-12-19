@@ -15,7 +15,6 @@ import io.matthewnelson.kmp.tor.runtime.core.TorEvent
 import io.matthewnelson.kmp.tor.runtime.core.config.TorOption
 import io.matthewnelson.kmp.tor.runtime.service.TorServiceConfig
 import io.matthewnelson.kmp.tor.runtime.service.TorServiceUI
-import io.matthewnelson.kmp.tor.runtime.service.ui.KmpTorServiceUI
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,25 +51,14 @@ object TorManager {
     fun init() {
         if (runtime != null) return
 
-        val uiFactory = KmpTorServiceUI.Factory(
-            iconReady = R.drawable.ic_onion,
-            iconNotReady = R.drawable.ic_onion,
-            info = TorServiceUI.NotificationInfo(
+        val uiFactory = TorNotification.Factory(
+            TorServiceUI.NotificationInfo(
                 notificationId = 4242.toShort(),
                 channelId = "satori_tor",
                 channelName = R.string.tor_channel_name,
                 channelDescription = R.string.tor_channel_description,
                 channelShowBadge = false,
-            ),
-            block = {
-                // No notification actions: the in-app toggle is the single control
-                // point, so HttpClientFactory's proxy state can never drift from
-                // the daemon state.
-                defaultConfig {
-                    enableActionRestart = false
-                    enableActionStop = false
-                }
-            },
+            )
         )
 
         val serviceConfig = TorServiceConfig.Foreground.Builder(uiFactory) {

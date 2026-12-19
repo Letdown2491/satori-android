@@ -553,6 +553,7 @@
     <string name="local_relay_add_kind">Typ hinzufügen</string>
     <string name="drawer_set_up_wallet">Wallet einrichten</string>
     <string name="tor_status_connecting">Verbindung wird hergestellt: %1$d%%</string>
+    <string name="tor_status_connected">Verbunden</string>
     <string name="tor_status_error">Fehler: zum Wiederholen tippen</string>
     <string name="cd_tor_toggle">Tor ein- oder ausschalten</string>
     <string name="tor_channel_description">Status der integrierten Tor-Verbindung</string>

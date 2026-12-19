@@ -553,6 +553,7 @@
     <string name="local_relay_add_kind">Adicionar tipo</string>
     <string name="drawer_set_up_wallet">Configurar carteira</string>
     <string name="tor_status_connecting">Conectando: %1$d%%</string>
+    <string name="tor_status_connected">Conectado</string>
     <string name="tor_status_error">Erro: toque para tentar novamente</string>
     <string name="cd_tor_toggle">Ativar ou desativar o Tor</string>
     <string name="tor_channel_description">Status da conexão Tor integrada</string>

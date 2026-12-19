@@ -554,6 +554,7 @@
     <string name="btn_undo_repost">Annulla repost</string>
     <string name="drawer_set_up_wallet">Configura wallet</string>
     <string name="tor_status_connecting">Connessione: %1$d%%</string>
+    <string name="tor_status_connected">Connesso</string>
     <string name="tor_status_error">Errore: tocca per riprovare</string>
     <string name="cd_tor_toggle">Attiva o disattiva Tor</string>
     <string name="tor_channel_description">Stato della connessione Tor integrata</string>

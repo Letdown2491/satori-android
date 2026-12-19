@@ -146,7 +146,7 @@ dependencies {
     implementation(libs.objectbox.android)
     implementation(libs.objectbox.kotlin)
     implementation(libs.kmp.tor.runtime)
-    implementation(libs.kmp.tor.runtime.service.ui)
+    implementation(libs.kmp.tor.runtime.service)
     implementation(libs.kmp.tor.resource.exec)
     implementation(libs.camerax.core)
     implementation(libs.camerax.camera2)

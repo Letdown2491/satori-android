@@ -20,6 +20,15 @@ class ForegroundTest {
         assertEquals(1_000L, fg.leftAtMs)
     }
 
+    @Test fun `catching up starts from when the app left, unless the newest is older`() {
+        val fg = Foreground(now = { 500_000L })
+        assertEquals(900L, fg.catchUpSince(900L)) // never left
+        fg.entered()
+        fg.left()
+        assertEquals(500L, fg.catchUpSince(900L))
+        assertEquals(400L, fg.catchUpSince(400L))
+    }
+
     @Test fun `timed work runs only while in front`() = runBlocking {
         val fg = Foreground().apply { entered() }
         var runs = 0

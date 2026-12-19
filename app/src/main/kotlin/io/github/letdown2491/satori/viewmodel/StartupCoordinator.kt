@@ -914,6 +914,16 @@ class StartupCoordinator(
             relayPool.sendToDmRelays(ClientMessage.req("notif", dmZapFilter))
         }
 
+        // In the background only DMs and notifications are renewed (#43). The rest is for the
+        // screen, and asking for it again every 3 minutes reopened what quietForBackground had
+        // closed. The return runs this again in full.
+        if (!Foreground.app.inFront.value) {
+            scope.launch {
+                if (subManager.awaitEoseWithTimeout("notif")) notifSyncedAt = myPubkey to now
+            }
+            return
+        }
+
         // Fetch the user's own recent notes upfront so notification referenced events
         // (reactions, zaps, reposts all point at our events) are in cache before
         // engagement subscriptions start.
@@ -932,6 +942,8 @@ class StartupCoordinator(
             // Wait for self-notes to arrive before engagement so referenced events are cached
             subManager.awaitEoseWithTimeout("self-notes", timeoutMs = 5_000)
             subManager.closeSubscription("self-notes")
+            // The app may have left while this waited.
+            if (!Foreground.app.inFront.value) return@launch
 
             refreshNotifRepliesEtag(myPubkey)
 
@@ -977,7 +989,7 @@ class StartupCoordinator(
         eventRouter.myOwnEventIds = myEventIdSet
         notifRepo.myOwnEventIds = myEventIdSet
 
-        val since = notifRepo.getLatestNotifTimestamp()?.let { it - 5 * 60 }
+        val since = notifRepo.getLatestNotifTimestamp()?.let { Foreground.app.catchUpSince(it) - 5 * 60 }
         val filters = myEventIds.chunked(OutboxRouter.MAX_ETAGS_PER_FILTER).map { chunk ->
             Filter(kinds = listOf(1, Nip22.KIND_COMMENT), eTags = chunk, limit = 200, since = since)
         }

@@ -553,6 +553,7 @@
     <string name="local_relay_add_kind">Añadir tipo</string>
     <string name="drawer_set_up_wallet">Configurar billetera</string>
     <string name="tor_status_connecting">Conectando: %1$d%%</string>
+    <string name="tor_status_connected">Conectado</string>
     <string name="tor_status_error">Error: toca para reintentar</string>
     <string name="cd_tor_toggle">Activar o desactivar Tor</string>
     <string name="tor_channel_description">Estado de la conexión Tor integrada</string>

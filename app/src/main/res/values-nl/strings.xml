@@ -552,6 +552,7 @@
     <string name="local_relay_add_kind">Type toevoegen</string>
     <string name="drawer_set_up_wallet">Wallet instellen</string>
     <string name="tor_status_connecting">Verbinden: %1$d%%</string>
+    <string name="tor_status_connected">Verbonden</string>
     <string name="tor_status_error">Fout: tik om opnieuw te proberen</string>
     <string name="cd_tor_toggle">Tor in- of uitschakelen</string>
     <string name="tor_channel_description">Status van de ingebouwde Tor-verbinding</string>

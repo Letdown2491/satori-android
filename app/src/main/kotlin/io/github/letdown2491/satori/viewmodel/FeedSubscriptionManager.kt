@@ -1027,7 +1027,8 @@ class FeedSubscriptionManager(
             eventsByAuthor.getOrPut(author) { mutableListOf() }.add(id)
         }
         val safetyNet = relayScoreBoard.getScoredRelays().take(5).map { it.url }
-        val since = notifRepo.getLatestNotifTimestamp()?.let { it - 5 * 60 }
+        val since = notifRepo.getLatestNotifTimestamp()
+            ?.let { io.github.letdown2491.satori.util.Foreground.app.catchUpSince(it) - 5 * 60 }
         outboxRouter.subscribeEngagementByAuthors("engage-notif", eventsByAuthor, activeEngagementSubIds, safetyNet, since)
 
         val zapSubId = "engage-notif-zap"

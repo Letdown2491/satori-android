@@ -34,6 +34,13 @@ class Foreground(private val now: () -> Long = System::currentTimeMillis) {
     /** How long ago the app last went to the background: forever if it never has. */
     fun awayMs(): Long = if (leftAtMs == 0L) Long.MAX_VALUE else now() - leftAtMs
 
+    /**
+     * Where to catch up from after a return, in seconds: [newest], or when the app last left if
+     * that was earlier. Notifications that arrive in the background move [newest] on, but replies
+     * and counts aren't asked for there, so starting from [newest] alone would miss some.
+     */
+    fun catchUpSince(newest: Long): Long = if (leftAtMs == 0L) newest else minOf(newest, leftAtMs / 1000)
+
     /** Returns once the app is in front. */
     suspend fun awaitInFront() {
         inFront.first { it }

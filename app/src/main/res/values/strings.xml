@@ -24,6 +24,7 @@
     <string name="drawer_safety">Safety</string>
     <string name="drawer_tor" translatable="false">Tor</string>
     <string name="tor_status_connecting">Connecting %1$d%%</string>
+    <string name="tor_status_connected">Connected</string>
     <string name="tor_status_error">Error. Tap to try again</string>
     <string name="cd_tor_toggle">Toggle Tor</string>
     <string name="tor_channel_name" translatable="false">Tor</string>

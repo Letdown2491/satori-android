@@ -515,6 +515,7 @@
     <string name="local_relay_add_kind">Добавить тип</string>
     <string name="drawer_set_up_wallet">Настроить кошелёк</string>
     <string name="tor_status_connecting">Подключение: %1$d%%</string>
+    <string name="tor_status_connected">Подключено</string>
     <string name="tor_status_error">Ошибка: нажмите, чтобы повторить</string>
     <string name="cd_tor_toggle">Включить или выключить Tor</string>
     <string name="tor_channel_description">Состояние встроенного подключения Tor</string>

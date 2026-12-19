@@ -551,6 +551,7 @@
     <string name="local_relay_add_kind">種類を追加</string>
     <string name="drawer_set_up_wallet">ウォレットを設定</string>
     <string name="tor_status_connecting">接続中：%1$d%%</string>
+    <string name="tor_status_connected">接続済み</string>
     <string name="tor_status_error">エラー：タップして再試行</string>
     <string name="cd_tor_toggle">Torのオン/オフを切り替え</string>
     <string name="tor_channel_description">内蔵Tor接続の状態</string>

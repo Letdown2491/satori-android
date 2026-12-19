@@ -552,6 +552,7 @@
     <string name="local_relay_add_kind">添加类型</string>
     <string name="drawer_set_up_wallet">设置钱包</string>
     <string name="tor_status_connecting">正在连接：%1$d%%</string>
+    <string name="tor_status_connected">已连接</string>
     <string name="tor_status_error">出错了：点按重试</string>
     <string name="cd_tor_toggle">开启或关闭 Tor</string>
     <string name="tor_channel_description">内置 Tor 连接的状态</string>

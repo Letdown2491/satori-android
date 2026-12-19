@@ -36,9 +36,17 @@ info() {
     echo "Record by hand: account size, whether Tor is on, and whether audio is playing."
 }
 
+# Bytes the app has received and sent on all networks, as "rx tx" in KB, since Android began counting.
+traffic() {
+    sh_ "dumpsys netstats --poll >/dev/null; dumpsys netstats detail" | awk -v u="$1" '
+        /uid=/ { mine = ($0 ~ "uid=" u " " && $0 ~ /tag=0x0/) }
+        mine && /rb=/ { for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "rb") r += a[2]; if (a[1] == "tb") t += a[2] } }
+        END { printf "%d %d", r / 1024, t / 1024 }'
+}
+
 # CPU time in seconds (user + system), threads, open TCP sockets, and whether Android froze it.
 sample() {
-    local p u ticks hz threads tcp frozen
+    local p u ticks hz threads tcp frozen rx tx
     p=$(pid)
     if [ -z "$p" ]; then printf '%s  not running\n' "$(date +%T)"; return; fi
     u=$(uid)
@@ -48,13 +56,16 @@ sample() {
     # Column 8 of /proc/net/tcp* is the owning uid; state 01 is established.
     tcp=$(sh_ cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | awk -v u="$u" '$8 == u && $4 == "01"' | wc -l)
     frozen=$(sh_ dumpsys activity processes "$PKG" 2>/dev/null | grep -cE 'isFrozen=true|frozen=true')
-    printf '%s  cpu %6.1f s  threads %4s  tcp %3s  frozen %s\n' \
-        "$(date +%T)" "$(echo "$ticks $hz" | awk '{print $1 / $2}')" "$threads" "$tcp" "$([ "$frozen" -gt 0 ] && echo yes || echo no)"
+    read -r rx tx <<<"$(traffic "$u")"
+    printf '%s  cpu %6.1f s  threads %4s  tcp %3s  rx %7s KB  tx %7s KB  frozen %s\n' \
+        "$(date +%T)" "$(echo "$ticks $hz" | awk '{print $1 / $2}')" "$threads" "$tcp" "$rx" "$tx" "$([ "$frozen" -gt 0 ] && echo yes || echo no)"
 }
 
-# Network and CPU use for the app since the battery stats were reset.
+# Network and CPU use for the app alone since the battery stats were reset. Tor runs as its own
+# process, so it has its own CPU line here and isn't in the samples above.
 battery_report() {
-    sh_ dumpsys batterystats "$PKG" | grep -iE 'cpu:|network|wifi|mobile|wake lock|foreground service|Total cpu' | head -40
+    sh_ dumpsys batterystats "$PKG" | awk '/^  u0a[0-9]+:/ { f = 1 } /^Per process state/ { f = 0 } f' |
+        grep -iE 'cpu|network:|wake lock|foreground service|Proc ' | head -40
 }
 
 background() {
