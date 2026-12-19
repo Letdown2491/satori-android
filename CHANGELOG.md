@@ -2,7 +2,9 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
-## [Unreleased]
+## [1.9.0] - 2026-12-19
+
+Satori puts Home's post types in tabs you can swipe between, and does much less in the background.
 
 ### Changed
 - Home's post types are now tabs under the header: All, Posts, Articles, Photos, Videos and Polls. They replace the small filter button, so you can see which type you're reading and switch with one tap, or by swiping the timeline left or right. Swiping left on Polls goes round to All, and on All, swiping right still opens the side menu. The tabs scroll away as you read and come back when you scroll up. Relay feeds can't be filtered yet, so they have no tabs.
