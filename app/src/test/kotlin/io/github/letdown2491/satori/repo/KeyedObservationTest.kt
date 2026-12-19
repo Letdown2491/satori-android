@@ -18,6 +18,11 @@ class KeyedObservationTest {
         withTimeout(2_000) { while (!obs.hasCollectors(key)) delay(10) }
     }
 
+    /** Only the newest value waits for a collector, so a publish before this would replace the first. */
+    private suspend fun awaitValues(seen: List<Int>, count: Int) {
+        withTimeout(10_000) { while (seen.size < count) delay(10) }
+    }
+
     @Test
     fun collectorReceivesSnapshotThenPublishesAndCleansUp() = runBlocking {
         val store = mutableMapOf<String, Int>()
@@ -26,9 +31,10 @@ class KeyedObservationTest {
         val job = launch(Dispatchers.Default) { obs.observe("a").toList(seen) }
         awaitCollector(obs, "a")
         assertTrue(obs.hasCollectors("a"))
+        awaitValues(seen, 1)
         synchronized(lock) { store["a"] = 7 }
         obs.publish("a")
-        withTimeout(2_000) { while (seen.size < 2) delay(10) }
+        awaitValues(seen, 2)
         assertEquals(listOf(-1, 7), seen)
         job.cancelAndJoin()
         assertEquals(0, obs.collectorCount())
@@ -62,11 +68,11 @@ class KeyedObservationTest {
             launch(Dispatchers.Default) { obs.observe("a").toList(seenA) },
             launch(Dispatchers.Default) { obs.observe("b").toList(seenB) }
         )
-        awaitCollector(obs, "a")
-        awaitCollector(obs, "b")
+        awaitValues(seenA, 1)
+        awaitValues(seenB, 1)
         synchronized(lock) { store["b"] = 5 }
         obs.publish("b")
-        withTimeout(2_000) { while (seenB.size < 2) delay(10) }
+        awaitValues(seenB, 2)
         assertEquals(listOf(0), seenA)
         assertEquals(listOf(0, 5), seenB)
         obs.close()
