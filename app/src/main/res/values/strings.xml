@@ -761,12 +761,11 @@
     <string name="save_unconfirmed">No relay confirmed the change. Check it before trying again.</string>
     <string name="save_failed">Not saved. Something went wrong.</string>
     <string name="btn_read_article">Read</string>
-    <string name="feed_filter_all">Everything</string>
+    <string name="feed_filter_all">All</string>
     <string name="feed_filter_articles">Articles</string>
     <string name="feed_filter_polls">Polls</string>
     <string name="feed_filter_loading">Looking for posts…</string>
     <string name="feed_filter_empty">Nothing to show yet</string>
-    <string name="cd_feed_filter">Showing: %1$s</string>
     <string name="zap_off_title">Zaps are off</string>
     <string name="zap_off_anonymous">You can\'t pay from your wallet in anonymous mode, because your wallet service could see the payment.</string>
     <string name="auth_npub_or_bunker">npub or bunker link</string>

@@ -5,6 +5,7 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 ## [Unreleased]
 
 ### Changed
+- Home's post types are now tabs under the header: All, Posts, Articles, Photos, Videos and Polls. They replace the small filter button, so you can see which type you're reading and switch with one tap, or by swiping the timeline left or right. Swiping left on Polls goes round to All, and on All, swiping right still opens the side menu. The tabs scroll away as you read and come back when you scroll up. Relay feeds can't be filtered yet, so they have no tabs.
 - Satori does less in the background, which matters when Tor or audio keeps it running (#43). It closes idle temporary relays and stops feeds, threads and profiles from loading, keeping only DMs, notifications and group chats up to date. Looking for missing profiles, checking relay lists, refreshing the Community and Relay health screens, and updating the audio player's position all wait until you're back. If the network changes while Satori is in the background, it reconnects when you return, not straight away.
 - The Tor notification now shows only Tor's status, not live traffic. It used to update about 35 times a minute in the background, and each update kept the phone awake (#43).
 

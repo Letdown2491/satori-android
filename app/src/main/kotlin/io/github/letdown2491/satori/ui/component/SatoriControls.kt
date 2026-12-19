@@ -3,8 +3,11 @@ package io.github.letdown2491.satori.ui.component
 import androidx.compose.ui.unit.em
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -21,8 +24,11 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
@@ -126,6 +132,7 @@ fun ScrollableTabRow(
     modifier: Modifier = Modifier,
     edgePadding: Dp = 16.dp,
     divider: @Composable () -> Unit = { HorizontalDivider() },
+    minTabWidth: Dp = TabRowDefaults.ScrollableTabRowMinTabWidth,
     tabs: @Composable () -> Unit
 ) {
     androidx.compose.material3.SecondaryScrollableTabRow(
@@ -135,6 +142,7 @@ fun ScrollableTabRow(
         contentColor = MaterialTheme.colorScheme.onBackground,
         edgePadding = edgePadding,
         divider = divider,
+        minTabWidth = minTabWidth,
         tabs = tabs
     )
 }
@@ -263,4 +271,19 @@ fun Tab(selected: Boolean, onClick: () -> Unit, text: @Composable () -> Unit) {
         selectedContentColor = MaterialTheme.colorScheme.onBackground,
         unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
     )
+}
+
+/** A [Tab] only as wide as its label needs, so a row of short ones fits a phone. */
+@Composable
+fun CompactTab(selected: Boolean, onClick: () -> Unit, label: String) {
+    androidx.compose.material3.Tab(
+        selected = selected,
+        onClick = onClick,
+        selectedContentColor = MaterialTheme.colorScheme.onBackground,
+        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+    ) {
+        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+        }
+    }
 }

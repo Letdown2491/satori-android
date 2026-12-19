@@ -53,6 +53,13 @@ enum class FeedContentFilter(val kinds: Set<Int>?) {
     /** Each filter has its own, so posts that arrive after a switch still belong to the right one. */
     val loadSubId: String get() = if (this == ALL) "loadmore" else "loadmore-$name"
 
+    /**
+     * The type a swipe goes to: the next one (1), going round from the last to the first, or the
+     * previous one (-1). Nothing comes before the first, where that swipe opens the side menu.
+     */
+    fun neighbor(step: Int): FeedContentFilter? =
+        if (step > 0) entries[(ordinal + 1) % entries.size] else entries.getOrNull(ordinal - 1)
+
     companion object {
         fun fromLoadSubId(subId: String): FeedContentFilter? = entries.find { it.loadSubId == subId }
     }

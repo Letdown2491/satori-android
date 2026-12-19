@@ -2,9 +2,6 @@ package io.github.letdown2491.satori.ui.screen
 
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.ui.graphics.Color
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,8 +44,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Article
-import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -59,11 +54,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.CurrencyBitcoin
 import androidx.compose.material.icons.outlined.Dashboard
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.HowToVote
 import androidx.compose.material.icons.outlined.Hub
-import androidx.compose.material.icons.outlined.Photo
-import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -82,6 +73,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import kotlin.math.roundToInt
+import io.github.letdown2491.satori.ui.component.ScrollableTabRow
+import io.github.letdown2491.satori.ui.component.swipeBetween
+import io.github.letdown2491.satori.ui.component.CompactTab
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.runtime.SideEffect
+import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -394,6 +395,26 @@ fun FeedScreen(
         }
     }
 
+
+    // The type tabs scroll away with the posts, and come back when scrolling up, changing feed, or
+    // reaching the top. Relay feeds can't be filtered yet, so they have no tabs.
+    val showTypeTabs = feedType != FeedType.RELAY
+    val typeTabsScroll = TopAppBarDefaults.enterAlwaysScrollBehavior(
+        canScroll = { viewModel.feedType.value != FeedType.RELAY }
+    )
+    LaunchedEffect(contentFilter, feedType, feed.isEmpty()) { typeTabsScroll.state.heightOffset = 0f }
+    LaunchedEffect(listState) {
+        snapshotFlow { isAtTop }.collect { if (it) typeTabsScroll.state.heightOffset = 0f }
+    }
+    // A new type starts at its newest post. Asked for before the new list is laid out, or the list
+    // would first move to wherever the old top post is in it.
+    val shownFilter = remember { arrayOf(contentFilter) }
+    SideEffect {
+        if (shownFilter[0] != contentFilter) {
+            shownFilter[0] = contentFilter
+            listState.requestScrollToItem(0)
+        }
+    }
 
     val initialLoadDone by viewModel.initialLoadDone.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
@@ -720,15 +741,8 @@ fun FeedScreen(
                         .height(48.dp),
                     windowInsets = WindowInsets(0),
                     title = {
-                        // What you're reading, kept together: the type filter, then the source.
+                        // What you're reading: the source. The type is in the tabs below.
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                // Relay feeds can't be filtered yet, so the filter is greyed out
-                                // there rather than hidden, which keeps the header from shifting.
-                                FeedFilterMenu(
-                                    contentFilter,
-                                    onSelect = viewModel::setFeedContentFilter,
-                                    enabled = feedType != FeedType.RELAY
-                                )
                                 Box {
                                     Surface(
                                         onClick = { showFeedTypeDropdown = true },
@@ -913,7 +927,11 @@ fun FeedScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
+                    .nestedScroll(typeTabsScroll.nestedScrollConnection)
             ) {
+            if (showTypeTabs) {
+                FeedTypeTabs(contentFilter, viewModel::setFeedContentFilter, typeTabsScroll.state)
+            }
             // Relay feed header bar
             if (feedType == FeedType.RELAY && selectedRelay != null) {
                 RelayFeedBar(
@@ -935,7 +953,12 @@ fun FeedScreen(
                 )
             }
             Box(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxSize()
+                    .swipeBetween(
+                        canStep = { showTypeTabs && contentFilter.neighbor(it) != null },
+                        onStep = { step -> contentFilter.neighbor(step)?.let(viewModel::setFeedContentFilter) }
+                    )
             ) {
                 if (feed.isEmpty()) {
                     Box(
@@ -2919,60 +2942,36 @@ private val FeedContentFilter.labelRes: Int
         FeedContentFilter.POLLS_ONLY -> R.string.feed_filter_polls
     }
 
-private val FeedContentFilter.icon: androidx.compose.ui.graphics.vector.ImageVector
-    get() = when (this) {
-        FeedContentFilter.ALL -> Icons.Outlined.GridView
-        FeedContentFilter.NOTES_ONLY -> Icons.AutoMirrored.Outlined.Notes
-        FeedContentFilter.ARTICLES_ONLY -> Icons.AutoMirrored.Outlined.Article
-        FeedContentFilter.PHOTOS_ONLY -> Icons.Outlined.Photo
-        FeedContentFilter.VIDEOS_ONLY -> Icons.Outlined.Videocam
-        FeedContentFilter.POLLS_ONLY -> Icons.Outlined.HowToVote
-    }
-
-/** Chooses which kinds of posts Home shows. The button turns the accent color when filtering. */
+/**
+ * Chooses which kinds of posts Home shows, as on desktop and the web. [scroll] holds how much of
+ * the row is scrolled away: the row gives up that height, so the posts follow the finger.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FeedFilterMenu(
+private fun FeedTypeTabs(
     selected: FeedContentFilter,
     onSelect: (FeedContentFilter) -> Unit,
-    enabled: Boolean = true
+    scroll: TopAppBarState
 ) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { open = true }, enabled = enabled, modifier = Modifier.size(48.dp)) {
-            Icon(
-                selected.icon,
-                contentDescription = stringResource(R.string.cd_feed_filter, stringResource(selected.labelRes)),
-                tint = when {
-                    !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-                    selected == FeedContentFilter.ALL -> MaterialTheme.colorScheme.onSurfaceVariant
-                    else -> MaterialTheme.colorScheme.primary
-                },
-                modifier = Modifier.size(22.dp)
-            )
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            FeedContentFilter.entries.forEach { filter ->
-                val isSelected = filter == selected
-                DropdownMenuItem(
-                    text = { Text(stringResource(filter.labelRes)) },
-                    leadingIcon = { Icon(filter.icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                    trailingIcon = if (isSelected) {
-                        {
-                            Icon(
-                                Icons.Outlined.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    } else null,
-                    onClick = {
-                        open = false
-                        if (!isSelected) onSelect(filter)
-                    },
-                    modifier = Modifier.semantics { this.selected = isSelected }
-                )
+    ScrollableTabRow(
+        selectedTabIndex = selected.ordinal,
+        edgePadding = 4.dp,
+        minTabWidth = 0.dp,
+        modifier = Modifier
+            .clipToBounds()
+            .layout { measurable, constraints ->
+                val row = measurable.measure(constraints)
+                val hidden = -scroll.heightOffset.roundToInt().coerceIn(-row.height, 0)
+                layout(row.width, row.height - hidden) { row.place(0, -hidden) }
             }
+            .onSizeChanged { scroll.heightOffsetLimit = -it.height.toFloat() }
+    ) {
+        FeedContentFilter.entries.forEach { filter ->
+            CompactTab(
+                selected = filter == selected,
+                onClick = { if (filter != selected) onSelect(filter) },
+                label = stringResource(filter.labelRes)
+            )
         }
     }
 }
