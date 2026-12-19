@@ -219,14 +219,7 @@ class StartupCoordinator(
         }
 
         // Periodic ephemeral relay cleanup
-        ephemeralCleanupJob = scope.launch {
-            while (true) {
-                delay(60_000)
-                relayPool.cleanupEphemeralRelays()
-                eventRepo.trimSeenEvents()
-                relayHintStore.flush()
-            }
-        }
+        ephemeralCleanupJob = startPeriodicCleanup()
 
         // Periodic health snapshot
         healthSnapshotJob = scope.launch(processingContext) {
@@ -457,14 +450,7 @@ class StartupCoordinator(
         }
 
         // Periodic ephemeral relay cleanup + seen event trimming
-        ephemeralCleanupJob = scope.launch {
-            while (true) {
-                delay(60_000)
-                relayPool.cleanupEphemeralRelays()
-                eventRepo.trimSeenEvents()
-                relayHintStore.flush()
-            }
-        }
+        ephemeralCleanupJob = startPeriodicCleanup()
 
         // Periodic health snapshot (every 60s when diagnostics enabled)
         healthSnapshotJob = scope.launch(processingContext) {
@@ -857,6 +843,17 @@ class StartupCoordinator(
 
         // DMs and notifications are not feed-blocking — fire and forget
         subscribeDmsAndNotifications(myPubkey)
+    }
+
+    private fun startPeriodicCleanup(): Job = scope.launch {
+        while (true) {
+            delay(60_000)
+            relayPool.cleanupEphemeralRelays()
+            // Startup may still have been opening feeds when the app left: close those too (#43).
+            if (!Foreground.app.inFront.value) relayPool.quietForBackground()
+            eventRepo.trimSeenEvents()
+            relayHintStore.flush()
+        }
     }
 
     /**

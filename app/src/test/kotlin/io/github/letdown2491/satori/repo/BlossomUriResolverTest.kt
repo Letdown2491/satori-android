@@ -74,6 +74,13 @@ class BlossomUriResolverTest {
         assertEquals(listOf("https://mine.example/$hash"), tried)
     }
 
+    @Test fun `a link naming many servers only has the first few tried`() = runBlocking {
+        val tried = mutableListOf<String>()
+        val r = resolver(servers = listOf("https://mine.example"), fetch = { url -> tried += url; null })
+        assertNull(r.resolve("blossom:$hash?" + (1..50).joinToString("&") { "xs=s$it.example" }))
+        assertEquals((1..5).map { "https://s$it.example/$hash" } + "https://mine.example/$hash", tried)
+    }
+
     @Test fun `the same link asked for twice at once is downloaded once`() = runBlocking {
         var fetches = 0
         val gate = CompletableDeferred<Unit>()

@@ -4,7 +4,6 @@ import okhttp3.ResponseBody
 import okio.Buffer
 import java.io.IOException
 import java.io.OutputStream
-import java.security.MessageDigest
 
 /**
  * Reads response bodies with a size limit, checked while reading, so a server can't make Satori
@@ -40,13 +39,6 @@ internal object LimitedBody {
 
     fun copyTo(body: ResponseBody, output: OutputStream, limit: Long) {
         read(body, limit) { chunk -> output.write(chunk) }
-    }
-
-    /** SHA-256 of the whole body in hex, without keeping it in memory. */
-    fun sha256Hex(body: ResponseBody, limit: Long): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        read(body, limit) { chunk -> digest.update(chunk) }
-        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private inline fun read(body: ResponseBody, limit: Long, onChunk: (ByteArray) -> Unit) {

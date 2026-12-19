@@ -24,6 +24,14 @@ class BackgroundQuietTest {
         assertEquals(listOf(url), pool.getRelayUrls())
     }
 
+    @Test fun `an edit under way and the account's own lists still finish`() {
+        for (id in listOf("query-1a2b", "self-data", "feed")) pool.sendToRelay(url, req(id))
+
+        pool.quietForBackground()
+
+        assertEquals(2, pool.subscriptionTracker.getCount(url))
+    }
+
     @Test fun `idle temporary relays are closed`() {
         pool.preConnectEphemeral("wss://other.invalid")
         assertEquals(1, pool.getEphemeralCount())

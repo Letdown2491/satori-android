@@ -50,12 +50,4 @@ class LimitedBodyTest {
         val text = "a".repeat(100_000)
         assertEquals(32 * 1024, LimitedBody.prefix(text.toResponseBody(), 32 * 1024L).length)
     }
-
-    @Test
-    fun `hashes without a size problem below the limit`() {
-        assertEquals(
-            "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
-            LimitedBody.sha256Hex("hello".toResponseBody(), 1024)
-        )
-    }
 }

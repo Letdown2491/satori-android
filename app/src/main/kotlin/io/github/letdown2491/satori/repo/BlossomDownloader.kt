@@ -3,7 +3,10 @@ package io.github.letdown2491.satori.repo
 import io.github.letdown2491.satori.relay.HttpClientFactory
 import io.github.letdown2491.satori.relay.LimitedBody
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
@@ -17,18 +20,29 @@ import java.util.concurrent.TimeUnit
  * downloaded before its hash is checked.
  */
 class BlossomDownloader(
+    private val client: () -> OkHttpClient = HttpClientFactory::getImageClient,
     private val maxBytes: Long = MAX_PICTURE_BYTES,
 ) {
+    /** Cancelling closes the connection, so a picture scrolled past stops and frees its place. */
     suspend fun download(url: String): ByteArray? = withContext(Dispatchers.IO) {
-        runCatching {
-            val client = HttpClientFactory.getImageClient().newBuilder()
+        val call = runCatching {
+            client().newBuilder()
                 .connectTimeout(6, TimeUnit.SECONDS)
                 .callTimeout(20, TimeUnit.SECONDS)
                 .build()
-            client.newCall(Request.Builder().url(url).get().build()).execute().use { response ->
-                if (response.isSuccessful) LimitedBody.bytes(response.body, maxBytes) else null
-            }
-        }.getOrNull()
+                .newCall(Request.Builder().url(url).get().build())
+        }.getOrNull() ?: return@withContext null
+        // The read below blocks its thread, so something else has to notice the cancellation.
+        val watcher = launch { try { awaitCancellation() } finally { call.cancel() } }
+        try {
+            runCatching {
+                call.execute().use { response ->
+                    if (response.isSuccessful) LimitedBody.bytes(response.body, maxBytes) else null
+                }
+            }.getOrNull()
+        } finally {
+            watcher.cancel()
+        }
     }
 
     companion object {

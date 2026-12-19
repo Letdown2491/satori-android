@@ -107,7 +107,6 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    /** singleTask sends links and launches here while Satori is open, so only one copy runs. */
     override fun onResume() {
         super.onResume()
         Foreground.app.entered()
@@ -119,6 +118,7 @@ class MainActivity : FragmentActivity() {
         if (!isChangingConfigurations) Foreground.app.left()
     }
 
+    /** singleTask sends links and launches here while Satori is open, so only one copy runs. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)

@@ -24,6 +24,7 @@ import io.github.letdown2491.satori.repo.BlossomHealer
 import io.github.letdown2491.satori.repo.BlossomRepository
 import io.github.letdown2491.satori.repo.BlossomUriResolver
 import io.github.letdown2491.satori.repo.CheckedCopies
+import io.github.letdown2491.satori.repo.CheckedCopyFolder
 import io.github.letdown2491.satori.repo.MediaServers
 import io.github.letdown2491.satori.repo.DiagnosticLogger
 import io.github.letdown2491.satori.repo.KeyRepository
@@ -91,11 +92,8 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
         // pictures found on the poster's other servers (#82): the bytes a picture is checked
         // against are the bytes it is shown from.
         val downloader = BlossomDownloader()
-        val copies = CheckedCopies(
-            download = { url -> downloader.download(url) },
-            keep = { name, bytes -> keepCheckedCopy(context, name, bytes) },
-            stillKept = { kept -> java.io.File(kept.removePrefix("file://")).exists() },
-        )
+        val folder = CheckedCopyFolder(java.io.File(context.cacheDir, "blossom-copies"))
+        val copies = CheckedCopies(downloader::download, folder::keep, folder::has)
         val resolver = BlossomUriResolver(
             copies = copies,
             accountServers = {
@@ -129,33 +127,6 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
     }
 
     /**
-     * Stores a picture copy whose hash was checked (#82, #83), so the bytes shown are the bytes checked.
-     * [name] is its hash and extension. At most [CHECKED_COPIES_KEPT] are kept, in the cache
-     * folder Android may clear.
-     */
-    private suspend fun keepCheckedCopy(context: android.content.Context, name: String, bytes: ByteArray): String? =
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching {
-                val dir = java.io.File(context.cacheDir, "blossom-copies").apply { mkdirs() }
-                val file = java.io.File(dir, name)
-                if (file.parentFile != dir) return@runCatching null
-                if (file.exists()) {
-                    file.setLastModified(System.currentTimeMillis()) // used again: keep it longest
-                } else {
-                    // Its own temporary file, so two heals of one picture can't mix their writes.
-                    val tmp = java.io.File.createTempFile(name, ".part", dir)
-                    tmp.writeBytes(bytes)
-                    if (!tmp.renameTo(file)) tmp.delete()
-                    if (!file.exists()) return@runCatching null
-                    dir.listFiles()?.filter { !it.name.endsWith(".part") }
-                        ?.sortedByDescending { it.lastModified() }
-                        ?.drop(CHECKED_COPIES_KEPT)?.forEach { it.delete() }
-                }
-                "file://${file.absolutePath}"
-            }.getOrNull()
-        }
-
-    /**
      * Rewrites `blossom:` model strings to a checked copy of the picture (#83). Any other picture that fails
      * is looked for on its poster's media servers when its link is a Blossom address (#82).
      */
@@ -179,6 +150,3 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
         }
     }
 }
-
-/** Checked picture copies kept on disk (#82). */
-private const val CHECKED_COPIES_KEPT = 100

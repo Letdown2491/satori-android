@@ -133,6 +133,12 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
         /** DMs, notifications and group chats: kept through a reconnect and in the background. */
         private val LONG_LIVED_SUBS = listOf("dms", "notif", "grp-")
 
+        /**
+         * Short lookups the background lets finish, since each closes itself: an edit checking the
+         * newest version before it saves, and the account's own follows, mutes and lists.
+         */
+        private val FINISHING_SUBS = listOf(QUERY_SUB_PREFIX, "self-data")
+
         const val MAX_PERSISTENT = 30
         const val MAX_DM_RELAYS = 10
         const val MAX_EPHEMERAL = 50
@@ -1313,8 +1319,8 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
 
     /**
      * The app went to the background (#43). Idle temporary relays are closed, and so is every
-     * subscription but DMs, notifications and group chats, so the relays that stay open don't
-     * keep sending feeds, threads and profiles that nobody sees. Those are sent again on return,
+     * subscription but DMs, notifications, group chats and [FINISHING_SUBS], so the relays that
+     * stay open don't keep sending feeds, threads and profiles that nobody sees. Those are sent again on return,
      * as after any reconnect. A temporary relay used in the last [EPHEMERAL_MIN_IDLE_MS] stays:
      * a reply published just before leaving may still be on its way to it. The regular cleanup
      * closes it later.
@@ -1338,7 +1344,7 @@ class RelayPool(private var prefs: SharedPreferences? = null) {
         var closedSubs = 0
         for ((url, subs) in activeSubscriptions) {
             val relay = relayIndex[url]
-            for (subId in subs.keys.filterNot(::isLongLived)) {
+            for (subId in subs.keys.filterNot { id -> isLongLived(id) || FINISHING_SUBS.any(id::startsWith) }) {
                 subs.remove(subId)
                 subscriptionTracker.untrack(url, subId)
                 // A relay that isn't connected has no subscription to close, and a queued

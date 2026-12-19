@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.repo
 
+import io.github.letdown2491.satori.nostr.BlossomAddress
 import io.github.letdown2491.satori.nostr.BlossomUri
 
 /**
@@ -18,7 +19,12 @@ class BlossomUriResolver(
         val uri = BlossomUri.parse(rawUri) ?: return null
         val name = uri.sha256 + (uri.ext?.let { ".$it" } ?: "")
         return copies.find(rawUri, uri.sha256, name) {
-            (uri.serverHints + accountServers()).distinct().map(uri::candidateUrls)
+            (uri.serverHints.distinct().take(MAX_HINTS) + accountServers()).map(uri::candidateUrls).distinct()
         }
+    }
+
+    companion object {
+        /** The most of a link's own servers tried: whoever wrote the post chose them. */
+        const val MAX_HINTS = BlossomAddress.MAX_ALTERNATES
     }
 }
