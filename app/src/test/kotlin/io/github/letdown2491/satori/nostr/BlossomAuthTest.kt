@@ -29,16 +29,19 @@ class BlossomAuthTest {
     }
 
     @Test
-    fun headerIsUrlSafeBase64WithoutPadding() {
+    fun headersAreStandardThenUrlSafeBase64() {
         // Different lengths cover every padding case, and the text needs URL-safe characters
         for (content in listOf("???>>>", "???>>>a", "???>>>ab", "\u00ff\u00fe\u07ff")) {
             val event = NostrEvent("a".repeat(64), "b".repeat(64), 1, Blossom.KIND_AUTH, emptyList(), content, "c".repeat(128))
-            val header = Blossom.encodeAuthHeader(event)
+            val headers = Blossom.authHeaders(event)
 
-            assertTrue(header.startsWith("Nostr "))
-            val token = header.removePrefix("Nostr ")
-            assertTrue(token.matches(Regex("[A-Za-z0-9_-]+")))
-            assertEquals(event.toJson(), String(java.util.Base64.getUrlDecoder().decode(token), Charsets.UTF_8))
+            assertEquals(2, headers.size)
+            assertTrue(headers.all { it.startsWith("Nostr ") })
+            val (standard, urlSafe) = headers.map { it.removePrefix("Nostr ") }
+            assertTrue(urlSafe.matches(Regex("[A-Za-z0-9_-]+")))
+            assertEquals(event.toJson(), String(java.util.Base64.getDecoder().decode(standard), Charsets.UTF_8))
+            assertEquals(0, standard.length % 4)
+            assertEquals(event.toJson(), String(java.util.Base64.getUrlDecoder().decode(urlSafe), Charsets.UTF_8))
         }
     }
 

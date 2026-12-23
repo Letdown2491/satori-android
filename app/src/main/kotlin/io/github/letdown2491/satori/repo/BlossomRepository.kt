@@ -7,7 +7,7 @@ import io.github.letdown2491.satori.nostr.Blossom
 import io.github.letdown2491.satori.nostr.EncryptedMedia
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrSigner
-import io.github.letdown2491.satori.relay.LimitedBody
+import io.github.letdown2491.satori.relay.HttpClientFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,7 +16,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 class BlossomRepository(private val context: Context, pubkeyHex: String? = null) {
@@ -38,9 +37,8 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
         prefs.registerOnSharedPreferenceChangeListener(prefsListener)
     }
 
-    // Per-access getter, so a Tor change picks up the new client
-    private val httpClient
-        get() = io.github.letdown2491.satori.relay.HttpClientFactory.getUploadClient()
+    // Asks for the client each time, so a Tor change picks up the new client
+    private val uploader = BlossomUploader({ HttpClientFactory.getUploadClient() })
 
     fun updateFromEvent(event: NostrEvent) {
         if (event.kind != Blossom.KIND_SERVER_LIST) return
@@ -85,37 +83,34 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
         signer: NostrSigner? = null
     ): String = withContext(Dispatchers.IO) {
         val sha256Hex = Blossom.sha256Hex(fileBytes)
-        val mediaAuthHeader = if (signer != null) {
+        val mediaAuth = if (signer != null) {
             Blossom.createMediaAuth(signer, sha256Hex)
         } else {
             val keypair = keyRepo.identity.keypair ?: throw IllegalStateException("Not logged in")
             Blossom.createMediaAuth(keypair.privkey, keypair.pubkey, sha256Hex)
         }
-        var uploadAuthHeader: String? = null
-        suspend fun getUploadAuthHeader(): String {
-            uploadAuthHeader?.let { return it }
-            val header = if (signer != null) {
+        var uploadAuth: List<String>? = null
+        suspend fun getUploadAuth(): List<String> {
+            uploadAuth?.let { return it }
+            val headers = if (signer != null) {
                 Blossom.createUploadAuth(signer, sha256Hex)
             } else {
                 val keypair = keyRepo.identity.keypair ?: throw IllegalStateException("Not logged in")
                 Blossom.createUploadAuth(keypair.privkey, keypair.pubkey, sha256Hex)
             }
-            uploadAuthHeader = header
-            return header
+            uploadAuth = headers
+            return headers
         }
         val mediaType = mimeType.toMediaType()
         val body = fileBytes.toRequestBody(mediaType)
 
-        // Build ordered server list with Primal as final fallback
-        val candidates = (keyRepo.identity.accountOnly(loadServers()) + Blossom.DEFAULT_SERVER).distinct()
+        val candidates = uploadServers()
 
         val failures = mutableListOf<String>()
         var lastException: Exception? = null
         for (server in candidates) {
             try {
-                return@withContext uploadToServer(
-                    server, body, mediaAuthHeader, sha256Hex, mimeType, ::getUploadAuthHeader
-                )
+                return@withContext uploader.uploadMedia(server, body, sha256Hex, mediaAuth, ::getUploadAuth)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -124,64 +119,6 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
             }
         }
         throw Exception(failures.joinToString("\n"), lastException)
-    }
-
-    private suspend fun uploadToServer(
-        server: String,
-        body: okhttp3.RequestBody,
-        mediaAuthHeader: String,
-        sha256Hex: String,
-        mimeType: String,
-        getUploadAuthHeader: suspend () -> String
-    ): String {
-        // /media lets the server remove photo metadata, which can include location. Only use
-        // /upload, with its own token, if the server has no /media, never after a 401.
-        val mediaUrl = server.trimEnd('/') + "/media"
-        val mediaResult = uploadToEndpoint(
-            mediaUrl,
-            body,
-            mediaAuthHeader,
-            sha256Hex,
-            mimeType,
-            unsupportedStatusCodes = setOf(404, 405, 501)
-        )
-        if (mediaResult != null) return mediaResult
-
-        val uploadUrl = server.trimEnd('/') + "/upload"
-        return uploadToEndpoint(uploadUrl, body, getUploadAuthHeader(), sha256Hex, mimeType)
-            ?: throw Exception("unsupported /upload endpoint")
-    }
-
-    private fun uploadToEndpoint(
-        url: String,
-        body: okhttp3.RequestBody,
-        authHeader: String,
-        sha256Hex: String,
-        mimeType: String,
-        unsupportedStatusCodes: Set<Int> = emptySet()
-    ): String? {
-        val request = Request.Builder()
-            .url(url)
-            .put(body)
-            .header("Authorization", authHeader)
-            .header("Content-Type", mimeType)
-            .header("X-SHA-256", sha256Hex)
-            .build()
-
-        return httpClient.newCall(request).execute().use { response ->
-            when {
-                response.isSuccessful -> {
-                    val responseBody = LimitedBody.string(response.body, 64 * LimitedBody.KB)
-                    val responseJson = json.parseToJsonElement(responseBody)
-                    (responseJson as? kotlinx.serialization.json.JsonObject)
-                        ?.get("url")
-                        ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
-                        ?: throw Exception("No url in response")
-                }
-                response.code in unsupportedStatusCodes -> null
-                else -> throw Exception("${response.code} ${response.message}".trim())
-            }
-        }
     }
 
     data class EncryptedUploadResult(
@@ -204,7 +141,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
     ): EncryptedUploadResult = withContext(Dispatchers.IO) {
         val encrypted = EncryptedMedia.encryptFile(fileBytes)
         val sha256Hex = encrypted.encryptedSha256Hex
-        val authHeader = if (signer != null) {
+        val auth = if (signer != null) {
             Blossom.createUploadAuth(signer, sha256Hex)
         } else {
             val keypair = keyRepo.identity.keypair ?: throw IllegalStateException("Not logged in")
@@ -212,13 +149,13 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
         }
         val body = encrypted.encryptedBytes.toRequestBody("application/octet-stream".toMediaType())
 
-        val candidates = (keyRepo.identity.accountOnly(loadServers()) + Blossom.DEFAULT_SERVER).distinct()
+        val candidates = uploadServers()
 
         val failures = mutableListOf<String>()
         var lastException: Exception? = null
         for (server in candidates) {
             try {
-                val url = uploadToServerRaw(server, body, authHeader, sha256Hex)
+                val url = uploader.upload(server, body, sha256Hex, auth)
                 return@withContext EncryptedUploadResult(
                     url = url,
                     keyHex = encrypted.keyHex,
@@ -238,34 +175,11 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
     }
 
     /**
-     * Upload directly to /upload endpoint only (no /media fallback).
-     * Used for encrypted blobs where media processing would corrupt the data.
+     * The user's own servers, in order. The default is only for people who haven't chosen any, so
+     * a file never goes to a server they didn't pick. An anonymous session can't use the account's.
      */
-    private fun uploadToServerRaw(
-        server: String,
-        body: okhttp3.RequestBody,
-        authHeader: String,
-        sha256Hex: String
-    ): String {
-        val url = server.trimEnd('/') + "/upload"
-        val request = Request.Builder()
-            .url(url)
-            .put(body)
-            .header("Authorization", authHeader)
-            .header("Content-Type", "application/octet-stream")
-            .header("X-SHA-256", sha256Hex)
-            .build()
-
-        httpClient.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw Exception("${response.code} ${response.message}".trim())
-            val responseBody = LimitedBody.string(response.body, 64 * LimitedBody.KB)
-            val responseJson = json.parseToJsonElement(responseBody)
-            return (responseJson as? kotlinx.serialization.json.JsonObject)
-                ?.get("url")
-                ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
-                ?: throw Exception("No url in response")
-        }
-    }
+    private fun uploadServers(): List<String> =
+        keyRepo.identity.accountOnly(loadServers()).ifEmpty { listOf(Blossom.DEFAULT_SERVER) }.distinct()
 
     companion object {
         private fun prefsName(pubkeyHex: String?): String =
