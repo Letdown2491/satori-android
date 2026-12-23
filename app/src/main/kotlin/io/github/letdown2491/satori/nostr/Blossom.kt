@@ -33,20 +33,20 @@ object Blossom {
         privkey: ByteArray,
         pubkey: ByteArray,
         sha256Hex: String
-    ): String = createAuthHeader(privkey, pubkey, sha256Hex, AuthAction.UPLOAD)
+    ): List<String> = createAuthHeaders(privkey, pubkey, sha256Hex, AuthAction.UPLOAD)
 
     fun createMediaAuth(
         privkey: ByteArray,
         pubkey: ByteArray,
         sha256Hex: String
-    ): String = createAuthHeader(privkey, pubkey, sha256Hex, AuthAction.MEDIA)
+    ): List<String> = createAuthHeaders(privkey, pubkey, sha256Hex, AuthAction.MEDIA)
 
-    private fun createAuthHeader(
+    private fun createAuthHeaders(
         privkey: ByteArray,
         pubkey: ByteArray,
         sha256Hex: String,
         action: AuthAction
-    ): String {
+    ): List<String> {
         val event = NostrEvent.create(
             privkey = privkey,
             pubkey = pubkey,
@@ -55,31 +55,31 @@ object Blossom {
             tags = authTags(sha256Hex, action),
             createdAt = authCreatedAt()
         )
-        return encodeAuthHeader(event)
+        return authHeaders(event)
     }
 
     suspend fun createUploadAuth(
         signer: NostrSigner,
         sha256Hex: String
-    ): String = createAuthHeader(signer, sha256Hex, AuthAction.UPLOAD)
+    ): List<String> = createAuthHeaders(signer, sha256Hex, AuthAction.UPLOAD)
 
     suspend fun createMediaAuth(
         signer: NostrSigner,
         sha256Hex: String
-    ): String = createAuthHeader(signer, sha256Hex, AuthAction.MEDIA)
+    ): List<String> = createAuthHeaders(signer, sha256Hex, AuthAction.MEDIA)
 
-    private suspend fun createAuthHeader(
+    private suspend fun createAuthHeaders(
         signer: NostrSigner,
         sha256Hex: String,
         action: AuthAction
-    ): String {
+    ): List<String> {
         val event = signer.signEvent(
             kind = KIND_AUTH,
             content = "Upload",
             tags = authTags(sha256Hex, action),
             createdAt = authCreatedAt()
         )
-        return encodeAuthHeader(event)
+        return authHeaders(event)
     }
 
     internal fun authTags(sha256Hex: String, action: AuthAction): List<List<String>> {
@@ -94,11 +94,15 @@ object Blossom {
     /** BUD-11 requires a time in the past, so allow for small clock differences. */
     internal fun authCreatedAt(): Long = System.currentTimeMillis() / 1000 - 10
 
-    /** BUD-11 requires URL-safe base64 without padding. */
-    internal fun encodeAuthHeader(event: NostrEvent): String {
-        val json = event.toJson()
-        val base64 = Base64.getUrlEncoder().withoutPadding()
-            .encodeToString(json.toByteArray(Charsets.UTF_8))
-        return "Nostr $base64"
+    /**
+     * The same signed token in both encodings, in the order to try them. BUD-11 requires URL-safe
+     * base64 without padding, but many servers, such as Primal and those built on khatru, only
+     * read standard base64, and every server we tested reads that.
+     */
+    internal fun authHeaders(event: NostrEvent): List<String> {
+        val json = event.toJson().toByteArray(Charsets.UTF_8)
+        return listOf(Base64.getEncoder(), Base64.getUrlEncoder().withoutPadding())
+            .map { "Nostr " + it.encodeToString(json) }
+            .distinct()
     }
 }

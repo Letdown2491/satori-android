@@ -2,6 +2,15 @@
 
 Notable changes to Satori for Android. Versions 1.2.5 and earlier were released as Dark Wisp.
 
+## [Unreleased]
+
+### Changed
+- If you've chosen media servers, uploads only go to those. Before, a file that all of them refused was sent to Primal's server. Primal is now only used when you haven't chosen any, or in anonymous mode.
+
+### Fixed
+- Uploads work again on media servers that can't read the sign-in format the Blossom rules ask for, such as Hanami. Satori now sends the older format most servers read, and tries the other one if it's refused. Pictures still can't be uploaded to Primal's server, which refuses them for another reason.
+- When an upload fails, the error includes the reason the server gave.
+
 ## [1.9.0] - 2026-12-19
 
 Satori puts Home's post types in tabs you can swipe between, and does much less in the background.
