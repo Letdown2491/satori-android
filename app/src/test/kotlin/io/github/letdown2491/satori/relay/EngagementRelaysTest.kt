@@ -44,4 +44,18 @@ class EngagementRelaysTest {
         assertEquals(setOf("wss://big"), chosen.keys)
         assertEquals(100, chosen.getValue("wss://big").size)
     }
+
+    @Test fun `a feed connects to a chosen relay, and finds another way to those it can't reach`() {
+        val routed = mapOf("open" to setOf("a"), "new" to setOf("b", "c"), "down" to setOf("c", "d"))
+        val (chosen, unreached) = OutboxRouter.pickFeedRelays(routed, { it == "open" }, { it != "down" })
+        assertEquals(mapOf("open" to setOf("a"), "new" to setOf("b", "c")), chosen)
+        assertEquals(setOf("d"), unreached)
+    }
+
+    @Test fun `a feed opens few relays, the ones with the most people first`() {
+        val routed = (1..20).associate { "relay$it" to (1..it).map { n -> "$it-$n" }.toSet() }
+        val (chosen, unreached) = OutboxRouter.pickFeedRelays(routed, { false }, { true }, maxNew = 2)
+        assertEquals(setOf("relay20", "relay19"), chosen.keys)
+        assertEquals((1..18).sum(), unreached.size)
+    }
 }
