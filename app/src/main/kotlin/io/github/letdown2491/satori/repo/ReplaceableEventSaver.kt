@@ -32,9 +32,12 @@ class ReplaceableEventSaver(
     /** Runs account work that stops when the account changes. It won't start during a switch. */
     fun launch(work: suspend CoroutineScope.() -> Unit) = scope.launch(block = work)
 
-    /** Runs another signed action, such as a deletion, and reports it if signing fails. */
-    fun withSigner(action: suspend (NostrSigner) -> Unit) {
-        val signer = getSigner() ?: return readOnly()
+    /**
+     * Runs another signed action, such as a deletion, and reports it if signing fails. [onDone] runs
+     * last, whatever happened.
+     */
+    fun withSigner(onDone: () -> Unit = {}, action: suspend (NostrSigner) -> Unit) {
+        val signer = getSigner() ?: return readOnly().also { onDone() }
         scope.launch {
             try {
                 action(signer)
@@ -47,7 +50,7 @@ class ReplaceableEventSaver(
             } catch (e: Exception) {
                 report(EditResult.Failed(e))
             }
-        }
+        }.invokeOnCompletion { onDone() }
     }
 
     /**

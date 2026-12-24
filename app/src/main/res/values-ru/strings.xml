@@ -726,6 +726,7 @@
     <string name="upload_failed_reason">Не удалось загрузить файл: %1$s</string>
     <string name="upload_unclean_picture">Satori не удалось убрать из этого изображения место съёмки и другие личные данные, поэтому оно не загружено. Попробуйте сохранить его заново в JPEG или PNG.</string>
     <string name="upload_unclean_video">Satori не удалось убрать из этого видео место съёмки и другие личные данные, поэтому оно не загружено. Попробуйте сохранить его заново в MP4.</string>
+    <string name="upload_too_large">Файл слишком большой, чтобы загрузить его с этого телефона.</string>
     <string name="picker_placeholder">Имя, npub или адрес</string>
     <string name="picker_hint_no_follows">Найдите человека по имени или вставьте его npub или адрес NIP-05.</string>
     <string name="picker_searching">Поиск…</string>

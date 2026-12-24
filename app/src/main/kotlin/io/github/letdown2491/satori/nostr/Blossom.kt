@@ -83,7 +83,9 @@ object Blossom {
     }
 
     internal fun authTags(sha256Hex: String, action: AuthAction): List<List<String>> {
-        val expiration = (System.currentTimeMillis() / 1000 + 300).toString()
+        // Long enough for a big video on a slow connection to more than one server. The token is
+        // only good for this file.
+        val expiration = (System.currentTimeMillis() / 1000 + 30 * 60).toString()
         return listOf(
             listOf("t", action.tagValue),
             listOf("x", sha256Hex),

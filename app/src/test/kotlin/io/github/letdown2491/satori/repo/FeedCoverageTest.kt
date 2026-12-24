@@ -62,4 +62,17 @@ class FeedCoverageTest {
         file.writeBytes(file.readBytes().copyOf(20))
         assertNull(FeedCoverage(file).since("new", alice))
     }
+
+    @Test fun `a time from when the clock was ahead isn't believed`() {
+        val coverage = FeedCoverage(null)
+        coverage.load(90_000, "relay" to listOf(alice), answered = listOf("relay"))
+        coverage.startLoad("feed-2", 2_000)
+        assertNull(coverage.since("relay", alice))
+    }
+
+    @Test fun `forgetting asks for everything again, whatever was saved`() {
+        FeedCoverage(file).run { load(1_000, "relay" to listOf(alice), answered = listOf("relay")); save(1_000) }
+        val again = FeedCoverage(file).apply { clear() }
+        assertNull(again.since("relay", alice))
+    }
 }

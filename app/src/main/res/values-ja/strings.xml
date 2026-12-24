@@ -759,6 +759,7 @@
     <string name="upload_failed_reason">ファイルをアップロードできませんでした: %1$s</string>
     <string name="upload_unclean_picture">この画像から位置情報などの個人的な情報を削除できなかったため、アップロードしませんでした。JPEGまたはPNGで保存し直してみてください。</string>
     <string name="upload_unclean_video">この動画から位置情報などの個人的な情報を削除できなかったため、アップロードしませんでした。MP4で保存し直してみてください。</string>
+    <string name="upload_too_large">ファイルが大きすぎるため、この端末からアップロードできません。</string>
     <string name="picker_placeholder">名前、npub、またはアドレス</string>
     <string name="picker_hint_no_follows">名前で検索するか、npub または NIP-05 アドレスを貼り付けてください。</string>
     <string name="picker_searching">検索中…</string>

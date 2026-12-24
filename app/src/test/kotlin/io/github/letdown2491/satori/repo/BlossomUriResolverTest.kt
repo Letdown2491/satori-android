@@ -162,4 +162,33 @@ class BlossomUriResolverTest {
         assertNull(r.resolve("blossom:not-a-hash"))
         assertEquals(0, fetches)
     }
+
+    @Test fun `a server that stops working is passed over`() = runBlocking {
+        val r = resolver(servers = listOf("https://one.example", "https://two.example"), plays = { true })
+        val link = "blossom:$hash.mp4"
+        val first = r.stream(link)!!
+        assertEquals("https://one.example/$hash", first)
+        r.failed(link, first)
+        assertEquals("https://two.example/$hash", r.stream(link))
+        r.failed(link, "https://two.example/$hash")
+        assertNull(r.stream(link))
+    }
+
+    @Test fun `two players asking for one link search once`() = runBlocking {
+        var asked = 0
+        val gate = CompletableDeferred<Unit>()
+        val r = resolver(plays = { asked++; gate.await(); true })
+        val both = listOf(async { r.stream("blossom:$hash.mp4") }, async { r.stream("blossom:$hash.mp4") })
+        yield()
+        gate.complete(Unit)
+        assertEquals(listOf("https://one.example/$hash"), both.map { it.await() }.distinct())
+        assertEquals(1, asked)
+    }
+
+    @Test fun `servers that keep sending something else can't use up a data plan`() = runBlocking {
+        var fetches = 0
+        val r = resolver(fetch = { if ("s1." in it) null else { fetches++; BlossomDownloader.TOO_LARGE } })
+        assertNull(r.resolve("blossom:$hash?" + (1..5).joinToString("&") { "xs=s$it.example" }))
+        assertEquals(3, fetches)
+    }
 }

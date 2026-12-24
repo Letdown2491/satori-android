@@ -39,6 +39,8 @@ import io.github.letdown2491.satori.repo.RelayListRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import io.github.letdown2491.satori.nostr.NostrEvent
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.delay
@@ -142,7 +144,8 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
     /** Puts [text] back to try again, or says so if the user has left the conversation. */
     private suspend fun sendFailed(text: String?, reason: UiText) {
         if (viewModelScope.isActive) {
-            if (text != null) _messageText.value = text
+            // In front of anything typed since.
+            if (text != null) _messageText.update { if (it.isBlank()) text else "$text\n$it" }
             _sendError.value = reason
         } else withContext(Dispatchers.Main) {
             Toast.makeText(getApplication(), reason.asString(getApplication<Application>()), Toast.LENGTH_LONG).show()
@@ -781,7 +784,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                     )
                     dmRepo?.addMessage(dmMsg.senderPubkey, dmMsg, conversationKey)
                     dmRepo?.markGiftWrapSeen(dmMsg.senderPubkey, selfWrap.id, dmMsg.id)
-                    clearReply()
+                    if (_replyingToMessage.value == replyingTo) clearReply()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: SignerCancelledException) {
@@ -899,7 +902,7 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                 )
                 dmRepo?.addMessage(dmMsg.senderPubkey, dmMsg, conversationKey)
                 dmRepo?.markGiftWrapSeen(dmMsg.senderPubkey, selfWrap.id, dmMsg.id)
-                clearReply()
+                if (_replyingToMessage.value == replyingTo) clearReply()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -929,30 +932,26 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
                 // Optimistic local update — show the reaction immediately
                 dmRepo?.addReaction(myPubkey, conversationKey, targetRumorId, DmReaction(myPubkey, emoji, System.currentTimeMillis() / 1000))
 
-                if (signer != null) {
-                    for (recipient in participants) {
-                        val wrap = Nip17.createDmReactionRemote(signer, recipient, targetRumorId, originalSenderPubkey, emoji, emojiUrl)
-                        val relays = fetchRelaysForParticipant(recipient, relayPool)
-                            .ifEmpty { resolveRelaysForParticipant(recipient, relayPool) }
-                        relayPool.deliver(relays, wrap)
-                    }
-                    // Self-copy
-                    val selfWrap = Nip17.createDmReactionRemote(signer, signer.pubkeyHex, targetRumorId, originalSenderPubkey, emoji, emojiUrl)
-                    if (relayPool.hasDmRelays()) relayPool.sendToDmRelays(ClientMessage.event(selfWrap))
-                    else relayPool.sendToWriteRelays(ClientMessage.event(selfWrap))
-                } else {
-                    val keypair = keyRepo.identity.keypair ?: return@launch
-                    for (recipient in participants) {
-                        val wrap = Nip17.createDmReaction(keypair.privkey, keypair.pubkey, recipient.hexToByteArray(), targetRumorId, originalSenderPubkey, emoji, emojiUrl)
-                        val relays = fetchRelaysForParticipant(recipient, relayPool)
-                            .ifEmpty { resolveRelaysForParticipant(recipient, relayPool) }
-                        relayPool.deliver(relays, wrap)
-                    }
-                    // Self-copy
-                    val selfWrap = Nip17.createDmReaction(keypair.privkey, keypair.pubkey, keypair.pubkey, targetRumorId, originalSenderPubkey, emoji, emojiUrl)
-                    if (relayPool.hasDmRelays()) relayPool.sendToDmRelays(ClientMessage.event(selfWrap))
-                    else relayPool.sendToWriteRelays(ClientMessage.event(selfWrap))
+                val keypair = keyRepo.identity.keypair
+                suspend fun wrapFor(recipient: String): NostrEvent? = when {
+                    signer != null -> Nip17.createDmReactionRemote(signer, recipient, targetRumorId, originalSenderPubkey, emoji, emojiUrl)
+                    keypair != null -> Nip17.createDmReaction(keypair.privkey, keypair.pubkey, recipient.hexToByteArray(), targetRumorId, originalSenderPubkey, emoji, emojiUrl)
+                    else -> null
                 }
+                // All at once, so one person's unreachable relays don't hold up the rest.
+                coroutineScope {
+                    for (recipient in participants) {
+                        val wrap = wrapFor(recipient) ?: return@coroutineScope
+                        launch {
+                            val relays = fetchRelaysForParticipant(recipient, relayPool)
+                                .ifEmpty { resolveRelaysForParticipant(recipient, relayPool) }
+                            relayPool.deliver(relays, wrap)
+                        }
+                    }
+                }
+                val selfWrap = wrapFor(myPubkey) ?: return@launch
+                if (relayPool.hasDmRelays()) relayPool.sendToDmRelays(ClientMessage.event(selfWrap))
+                else relayPool.sendToWriteRelays(ClientMessage.event(selfWrap))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

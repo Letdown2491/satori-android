@@ -592,13 +592,15 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun sendDm(peerPubkey: String, content: String, signer: NostrSigner? = null) {
+    /** [onDone] says whether a relay accepted it. Why not is in [dmErrors]. */
+    fun sendDm(peerPubkey: String, content: String, signer: NostrSigner? = null, onDone: (sent: Boolean) -> Unit = {}) {
         val text = content.trim()
-        if (text.isBlank() || _dmSending.value) return
-        val pool = relayPool ?: return
-        val repo = dmRepo ?: return
+        val pool = relayPool
+        val repo = dmRepo
+        if (text.isBlank() || _dmSending.value || pool == null || repo == null) return onDone(false)
 
         _dmSending.value = true
+        var sent = false
 
         accountWork.launch(Dispatchers.Default) {
             try {
@@ -621,6 +623,7 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                         _dmErrors.tryEmit(uiText(R.string.dm_err_no_relay))
                         return@launch
                     }
+                    sent = true
                     currentCoroutineContext().ensureActive()
 
                     val selfWrap = Nip17.createGiftWrapRemote(
@@ -663,6 +666,7 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                         _dmErrors.tryEmit(uiText(R.string.dm_err_no_relay))
                         return@launch
                     }
+                    sent = true
                     currentCoroutineContext().ensureActive()
 
                     val selfWrap = Nip17.createGiftWrap(
@@ -698,7 +702,7 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                 Log.w("NotifVM", "DM send failed", e)
                 _dmErrors.tryEmit(uiText(R.string.dm_err_send))
             }
-        }.invokeOnCompletion { _dmSending.value = false }
+        }.invokeOnCompletion { _dmSending.value = false; onDone(sent) }
     }
 
     private suspend fun fetchRecipientDmRelays(

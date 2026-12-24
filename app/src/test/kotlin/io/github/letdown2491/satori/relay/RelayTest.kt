@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.relay
 
+import java.util.concurrent.CountDownLatch
 import io.github.letdown2491.satori.nostr.RelayMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -74,5 +75,50 @@ class RelayTest {
         assertEquals(listOf(3_000L, 6_000L, 12_000L, 24_000L), waits.take(4))
         assertEquals(waits.sorted(), waits)
         assertEquals(300_000L, waits.last())
+    }
+
+    @Test fun `a message sent while the relay hangs up waits for the next connection`() = runBlocking {
+        relay.connect()
+        eventually("connected") { relay.isConnected }
+        val first = fake.sockets.single()
+        first.listener.onClosing(first, 1000, "restarting")
+        assertFalse(relay.send(event(1)))
+        first.listener.onClosed(first, 1000, "restarting")
+        relay.connect()
+        eventually("it's sent on the next one") { fake.sockets.last().received.toList() == listOf(event(1)) }
+        assertEquals(2, fake.sockets.size)
+    }
+
+    @Test fun `a relay let go before its turn to connect never does`() = runBlocking {
+        val turn = CountDownLatch(1)
+        // As many as connect at once
+        val others = (1..4).map { Relay(RelayConfig("wss://other$it.example"), { turn.await(); fake }) }
+        others.forEach { it.connect() }
+        relay.connect()
+        relay.disconnect()
+        turn.countDown()
+        eventually("the others connect") { others.all { it.isConnected } }
+        delay(50)
+        assertTrue(fake.to(url).isEmpty())
+        others.forEach { it.disconnect() }
+    }
+
+    @Test fun `waiting for a connection isn't over because there was one before`() = runBlocking {
+        relay.connect()
+        eventually("connected") { relay.isConnected }
+        relay.disconnect()
+        assertFalse(relay.awaitConnected(100))
+    }
+
+    @Test fun `a relay that keeps hanging up is left alone for a while`() = runBlocking {
+        relay.autoReconnect = false
+        repeat(2) { n ->
+            relay.connectWhenDue()
+            eventually("connection ${n + 1}") { fake.sockets.size == n + 1 && relay.isConnected }
+            fake.sockets.last().let { it.listener.onClosed(it, 1000, "") }
+        }
+        relay.connectWhenDue()
+        delay(200)
+        assertEquals(2, fake.sockets.size)
     }
 }

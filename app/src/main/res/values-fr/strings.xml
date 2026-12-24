@@ -764,6 +764,7 @@
     <string name="upload_failed_reason">Impossible de téléverser le fichier : %1$s</string>
     <string name="upload_unclean_picture">Satori n\'a pas pu retirer la position et les autres données privées de cette image, elle n\'a donc pas été téléversée. Essayez de l\'enregistrer à nouveau en JPEG ou PNG.</string>
     <string name="upload_unclean_video">Satori n\'a pas pu retirer la position et les autres données privées de cette vidéo, elle n\'a donc pas été téléversée. Essayez de l\'enregistrer à nouveau en MP4.</string>
+    <string name="upload_too_large">Ce fichier est trop volumineux pour être téléversé depuis ce téléphone.</string>
     <string name="picker_placeholder">Nom, npub ou adresse</string>
     <string name="picker_hint_no_follows">Recherchez quelqu\'un par son nom, ou collez sa npub ou son adresse NIP-05.</string>
     <string name="picker_searching">Recherche…</string>

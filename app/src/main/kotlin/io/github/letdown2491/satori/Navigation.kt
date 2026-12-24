@@ -3158,6 +3158,7 @@ fun SatoriNavHost(
                 relayUrl = relayUrl,
                 relayInfoRepo = feedViewModel.relayInfoRepo,
                 healthTracker = feedViewModel.healthTracker,
+                isBad = remember(relayUrl) { feedViewModel.relayPool.isResting(relayUrl) },
                 consoleEntries = consoleLog,
                 operatorProfile = operatorProfile,
                 isFavorite = relayUrl in favoriteRelays,
@@ -3601,8 +3602,9 @@ fun SatoriNavHost(
                     navController.navigate("profile/$pubkey")
                 },
                 onRefresh = { feedViewModel.refreshDmsAndNotifications() },
-                onSendReply = { replyToEvent, content ->
-                    feedViewModel.saver.withSigner { signer ->
+                onSendReply = { replyToEvent, content, onDone ->
+                    var sent = false
+                    feedViewModel.saver.withSigner(onDone = { onDone(sent) }) { signer ->
                         val hint = feedViewModel.outboxRouter.getRelayHint(replyToEvent.pubkey)
                         val tags = io.github.letdown2491.satori.nostr.Nip10.buildReplyTags(replyToEvent, hint) +
                             io.github.letdown2491.satori.nostr.Nip30.buildEmojiTagsForContent(content, notifResolvedEmojis) +
@@ -3612,7 +3614,7 @@ fun SatoriNavHost(
                         // by gift-wrapping this reply too. Otherwise fall through to the public path.
                         if (feedViewModel.eventRepo.isPrivate(replyToEvent.id)) {
                             val difficulty = if (feedViewModel.powPrefs.isNotePowEnabled()) feedViewModel.powPrefs.getNoteDifficulty() else 0
-                            io.github.letdown2491.satori.repo.PrivateReplyPublisher.send(
+                            val result = io.github.letdown2491.satori.repo.PrivateReplyPublisher.send(
                                 signer = signer,
                                 relayPool = feedViewModel.relayPool,
                                 dmRepo = feedViewModel.dmRepo,
@@ -3623,6 +3625,10 @@ fun SatoriNavHost(
                                 baseTags = tags,
                                 targetDifficulty = difficulty
                             )
+                            sent = result.sentCount > 0
+                            if (!sent) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                Toast.makeText(context, R.string.dm_err_no_relay, Toast.LENGTH_LONG).show()
+                            }
                             return@withSigner
                         }
 
@@ -3644,6 +3650,7 @@ fun SatoriNavHost(
                             feedViewModel.eventRepo.cacheEvent(event)
                             feedViewModel.eventRepo.addReplyCount(replyToEvent.id, event.id, event)
                         }
+                        sent = true
                     }
                 },
                 onReply = { event ->
@@ -3695,8 +3702,8 @@ fun SatoriNavHost(
                         }
                     }
                 },
-                onSendDm = { peerPubkey, content ->
-                    notificationsViewModel.sendDm(peerPubkey, content, activeSigner)
+                onSendDm = { peerPubkey, content, onDone ->
+                    notificationsViewModel.sendDm(peerPubkey, content, activeSigner, onDone)
                 },
                 onDmReact = { peerPubkey, rumorId, senderPubkey, emoji ->
                     notificationsViewModel.sendDmReaction(peerPubkey, rumorId, senderPubkey, emoji, activeSigner)

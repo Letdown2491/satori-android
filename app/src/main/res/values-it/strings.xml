@@ -765,6 +765,7 @@
     <string name="upload_failed_reason">Impossibile caricare il file: %1$s</string>
     <string name="upload_unclean_picture">Satori non è riuscito a rimuovere la posizione e gli altri dati privati da questa immagine, quindi non è stata caricata. Prova a salvarla di nuovo come JPEG o PNG.</string>
     <string name="upload_unclean_video">Satori non è riuscito a rimuovere la posizione e gli altri dati privati da questo video, quindi non è stato caricato. Prova a salvarlo di nuovo come MP4.</string>
+    <string name="upload_too_large">Questo file è troppo grande per essere caricato da questo telefono.</string>
     <string name="picker_placeholder">Nome, npub o indirizzo</string>
     <string name="picker_hint_no_follows">Cerca qualcuno per nome, o incolla la sua npub o il suo indirizzo NIP-05.</string>
     <string name="picker_searching">Ricerca…</string>

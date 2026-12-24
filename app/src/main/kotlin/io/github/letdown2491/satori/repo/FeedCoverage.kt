@@ -29,6 +29,9 @@ class FeedCoverage(private val file: File?) {
 
     /** A new load starts at [now]. Answers to earlier ones no longer count. */
     @Synchronized fun startLoad(subId: String, now: Long) {
+        load()
+        // Loaded while the phone's clock was ahead, so it isn't known how far that really was.
+        answers.values.removeAll { it.until > now }
         asked = Triple(subId, now, HashMap())
     }
 
@@ -45,7 +48,15 @@ class FeedCoverage(private val file: File?) {
         return true
     }
 
-    @Synchronized private fun load() {
+    /** Forgets everything, so the next load goes back as far as Home does. */
+    @Synchronized fun clear() {
+        loaded = true
+        answers.clear()
+        asked = null
+    }
+
+    /** Reads the saved times. Call it off the main thread before the first load. */
+    @Synchronized fun load() {
         if (loaded) return
         loaded = true
         if (file?.exists() != true) return
@@ -65,12 +76,18 @@ class FeedCoverage(private val file: File?) {
         }
     }
 
+    private val writing = Any()
+
     /** Writes to disk, so don't call it on the main thread. */
-    @Synchronized fun save(now: Long) {
+    fun save(now: Long): Unit = synchronized(writing) {
         val file = file ?: return
-        load()
-        // Past this the feed never asks back further anyway.
-        answers.values.removeAll { now - it.until > KEPT_SECS }
+        // A copy, so nobody waits for the disk.
+        val answers = synchronized(this) {
+            load()
+            // Past this the feed never asks back further anyway.
+            answers.values.removeAll { now - it.until > KEPT_SECS }
+            HashMap(answers)
+        }
         val partial = File(file.path + ".new")
         try {
             DataOutputStream(partial.outputStream().buffered()).use { out ->

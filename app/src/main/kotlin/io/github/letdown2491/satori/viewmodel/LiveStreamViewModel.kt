@@ -250,9 +250,9 @@ class LiveStreamViewModel(app: Application) : AndroidViewModel(app) {
         val reactSubId = "live-react-$dTag"
         val zapSubId = "live-zap-$dTag"
         for (url in chatRelays) {
-            relayPool.sendToRelay(url, ClientMessage.close(chatSubId))
-            relayPool.sendToRelay(url, ClientMessage.close(reactSubId))
-            relayPool.sendToRelay(url, ClientMessage.close(zapSubId))
+            relayPool.closeOn(url, chatSubId)
+            relayPool.closeOn(url, reactSubId)
+            relayPool.closeOn(url, zapSubId)
         }
         // Release auto-reconnect so ephemeral relays can be evicted naturally
         relayPool.releaseEphemeralRelays(chatRelays)

@@ -2,9 +2,12 @@ package io.github.letdown2491.satori.repo
 
 import io.github.letdown2491.satori.nostr.BlossomAddress
 import io.github.letdown2491.satori.nostr.BlossomUri
+import io.github.letdown2491.satori.relay.BlossomStreams
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Finds the file a BUD-10 `blossom:` link names (#83, #85). It is looked for on the servers that
@@ -21,11 +24,15 @@ class BlossomUriResolver(
     private val now: () -> Long = System::currentTimeMillis,
     /** The signed-in account's configured Blossom servers, read per resolution. */
     private val accountServers: () -> List<String>,
-) {
+) : BlossomStreams {
     /** What was found to play, or null for nothing, and when. */
-    private val playing = object : LinkedHashMap<String, Pair<String?, Long>>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<String?, Long>>) = size > KEPT
-    }
+    private val playing = lru<Pair<String?, Long>>(KEPT)
+
+    /** Addresses that stopped working, and when. */
+    private val dead = lru<Long>(KEPT)
+
+    /** One search per link at a time, since two players can ask for the same one. */
+    private val searching = lru<Mutex>(KEPT)
 
     /**
      * A picture to load. The link says what the file hashes to, so only bytes that match count, and
@@ -42,15 +49,26 @@ class BlossomUriResolver(
      * that answers with one. The hash isn't checked, because that takes the whole file and videos
      * are played while they load, as with any other video link.
      */
-    suspend fun stream(rawUri: String): String? {
-        val uri = BlossomUri.parse(rawUri) ?: return null
-        synchronized(playing) { playing[rawUri] }?.let { (url, at) ->
-            if (now() - at < if (url != null) FOUND_TTL_MS else MISS_TTL_MS) return url
+    override suspend fun stream(link: String): String? {
+        val uri = BlossomUri.parse(link) ?: return null
+        val search = synchronized(searching) { searching.getOrPut(link) { Mutex() } }
+        return search.withLock {
+            synchronized(playing) { playing[link] }?.let { (url, at) ->
+                if (now() - at < if (url != null) FOUND_TTL_MS else MISS_TTL_MS) return url
+            }
+            val url = candidates(uri).firstOrNull { !isDead(it) && plays(it) }
+            synchronized(playing) { playing[link] = url to now() }
+            url
         }
-        val url = candidates(uri).firstOrNull { plays(it) }
-        synchronized(playing) { playing[rawUri] = url to now() }
-        return url
     }
+
+    override fun failed(link: String, url: String) {
+        synchronized(dead) { dead[url] = now() }
+        synchronized(playing) { if (playing[link]?.first == url) playing.remove(link) }
+    }
+
+    private fun isDead(url: String): Boolean =
+        synchronized(dead) { dead[url] }?.let { now() - it < DEAD_TTL_MS } == true
 
     private fun candidates(uri: BlossomUri): Flow<String> = flow {
         val seen = mutableSetOf<String>()
@@ -79,5 +97,6 @@ class BlossomUriResolver(
         private const val KEPT = 200
         private const val FOUND_TTL_MS = 30 * 60 * 1000L
         private const val MISS_TTL_MS = 60 * 1000L
+        private const val DEAD_TTL_MS = 5 * 60 * 1000L
     }
 }

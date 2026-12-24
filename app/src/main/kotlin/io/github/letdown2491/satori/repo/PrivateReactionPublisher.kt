@@ -5,6 +5,9 @@ import io.github.letdown2491.satori.nostr.Nip17
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.relay.RelayPool
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
@@ -50,11 +53,10 @@ object PrivateReactionPublisher {
         // That lets the relay-echoed self-copy dedup naturally via countedReactionIds.
         val rumorCreatedAt = System.currentTimeMillis() / 1000
 
-        var sentCount = 0
-        var rumorIdToReturn: String? = null
-
-        for (recipient in recipients) {
-            val recipientWrap = Nip17.createGiftWrappedReactionRemote(
+        // Signed one by one, then sent all at once, so one person's unreachable relays don't hold up
+        // the rest.
+        val wraps = recipients.associateWith { recipient ->
+            Nip17.createGiftWrappedReactionRemote(
                 signer = signer,
                 recipientPubkeyHex = recipient,
                 targetRumorId = targetEvent.id,
@@ -64,25 +66,11 @@ object PrivateReactionPublisher {
                 emojiUrl = emojiUrl,
                 createdAt = rumorCreatedAt
             )
-
-            // Recipient resolution mirrors PrivateReplyPublisher: kind-10050 DM relays
-            // first, NIP-65 read relays as fallback, fetch fresh from indexers as a
-            // last resort. Public write relays are never used — the recipient won't
-            // poll there for kind-1059 wraps and the rumor would be silently lost.
-            val recipientRelays: List<String> = run {
-                val dm = DmRelayLookup.fetch(recipient, relayPool, dmRepo)
-                if (dm.isNotEmpty()) return@run dm
-                relayListRepo.getReadRelays(recipient)?.takeIf { it.isNotEmpty() }?.let { return@run it }
-                PeerRelayListLookup.fetch(recipient, relayPool, relayListRepo)
-                relayListRepo.getReadRelays(recipient)?.takeIf { it.isNotEmpty() } ?: emptyList()
-            }
-            if (recipientRelays.isEmpty()) continue
-
-            currentCoroutineContext().ensureActive()
-            sentCount += relayPool.deliver(recipientRelays, recipientWrap).size
-            rumorIdToReturn = rumorIdToReturn ?: recipientWrap.id
         }
-
+        val sentCount = coroutineScope {
+            wraps.map { (recipient, wrap) -> async { deliver(recipient, wrap, relayPool, dmRepo, relayListRepo) } }
+                .awaitAll().sum()
+        }
         if (sentCount == 0) return Result(0, null)
 
         // Self-copy: also gift-wrap to ourselves so other devices on the same key
@@ -128,6 +116,29 @@ object PrivateReactionPublisher {
         eventRepo.markPrivate(syntheticId)
         eventRepo.addEvent(synthetic)
 
-        return Result(sentCount, rumorIdToReturn)
+        return Result(sentCount, syntheticId)
+    }
+
+    /** Sends [wrap] to [recipient] and returns how many of their relays took it. */
+    private suspend fun deliver(
+        recipient: String,
+        wrap: NostrEvent,
+        relayPool: RelayPool,
+        dmRepo: DmRepository,
+        relayListRepo: RelayListRepository
+    ): Int {
+        // Recipient resolution mirrors PrivateReplyPublisher: kind-10050 DM relays
+        // first, NIP-65 read relays as fallback, fetch fresh from indexers as a
+        // last resort. Public write relays are never used — the recipient won't
+        // poll there for kind-1059 wraps and the rumor would be silently lost.
+        val relays = DmRelayLookup.fetch(recipient, relayPool, dmRepo).ifEmpty {
+            relayListRepo.getReadRelays(recipient).orEmpty().ifEmpty {
+                PeerRelayListLookup.fetch(recipient, relayPool, relayListRepo)
+                relayListRepo.getReadRelays(recipient).orEmpty()
+            }
+        }
+        if (relays.isEmpty()) return 0
+        currentCoroutineContext().ensureActive()
+        return relayPool.deliver(relays, wrap).size
     }
 }

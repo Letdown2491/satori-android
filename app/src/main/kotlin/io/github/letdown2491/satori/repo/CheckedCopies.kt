@@ -7,7 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -36,8 +36,8 @@ class CheckedCopies(
     private val stillKept: (kept: String) -> Boolean = { true },
     private val now: () -> Long = System::currentTimeMillis,
 ) {
-    private val found = lru<String>()
-    private val misses = lru<Long>()
+    private val found = lru<String>(CACHE_SIZE)
+    private val misses = lru<Long>(CACHE_SIZE)
 
     /** Searches under way, by key. */
     private val searching = ConcurrentHashMap<String, CompletableDeferred<String?>>()
@@ -80,10 +80,13 @@ class CheckedCopies(
     }
 
     private suspend fun search(key: String, sha256: String, name: String, urls: Flow<String>): String? {
-        val kept = urls.mapNotNull { url ->
-            val bytes = downloads.withPermit { download(url) } ?: return@mapNotNull null
+        var wrong = 0
+        val kept = urls.transformWhile { url ->
+            val bytes = downloads.withPermit { download(url) } ?: return@transformWhile true
             val hash = withContext(Dispatchers.Default) { Blossom.sha256Hex(bytes) }
-            if (hash == sha256) keep(name, bytes) else null
+            if (hash == sha256) keep(name, bytes)?.let { emit(it) }
+            else wrong++
+            wrong < MAX_WRONG
         }.firstOrNull()
         if (kept != null) synchronized(found) { found[key] = kept }
         else synchronized(misses) { misses[key] = now() }
@@ -95,9 +98,7 @@ class CheckedCopies(
         const val MISS_TTL_MS = 5 * 60 * 1000L
         const val MAX_DOWNLOADS = 2
 
-        /** Access-ordered, dropping the least recently used past [CACHE_SIZE]. Guard with `synchronized`. */
-        fun <V> lru() = object : LinkedHashMap<String, V>(16, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, V>) = size > CACHE_SIZE
-        }
+        /** Whole downloads of something else before giving up, so one post can't use up a data plan. */
+        const val MAX_WRONG = 3
     }
 }

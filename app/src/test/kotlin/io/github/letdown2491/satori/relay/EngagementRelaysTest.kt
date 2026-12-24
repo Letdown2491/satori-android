@@ -47,15 +47,34 @@ class EngagementRelaysTest {
 
     @Test fun `a feed connects to a chosen relay, and finds another way to those it can't reach`() {
         val routed = mapOf("open" to setOf("a"), "new" to setOf("b", "c"), "down" to setOf("c", "d"))
-        val (chosen, unreached) = OutboxRouter.pickFeedRelays(routed, { it == "open" }, { it != "down" })
+        val (chosen, unreached) = OutboxRouter.pickFeedRelays(routed, { it == "open" }, { false }, { it != "down" })
         assertEquals(mapOf("open" to setOf("a"), "new" to setOf("b", "c")), chosen)
         assertEquals(setOf("d"), unreached)
     }
 
     @Test fun `a feed opens few relays, the ones with the most people first`() {
         val routed = (1..20).associate { "relay$it" to (1..it).map { n -> "$it-$n" }.toSet() }
-        val (chosen, unreached) = OutboxRouter.pickFeedRelays(routed, { false }, { true }, maxNew = 2)
+        val (chosen, unreached) = OutboxRouter.pickFeedRelays(routed, { false }, { false }, { true }, maxNew = 2)
         assertEquals(setOf("relay20", "relay19"), chosen.keys)
         assertEquals((1..18).sum(), unreached.size)
+    }
+
+    @Test fun `a feed leaves room for other temporary relays`() {
+        val routed = (1..60).associate { "relay$it" to setOf("$it") } + ("kept" to setOf("k"))
+        // 40 are open already, all but one temporary.
+        val (chosen, _) = OutboxRouter.pickFeedRelays(
+            routed, { it == "kept" || it.removePrefix("relay").toInt() <= 12 }, { it != "kept" }, { true }
+        )
+        assertTrue("kept" in chosen)
+        assertEquals(OutboxRouter.MAX_TEMPORARY_FEED_RELAYS + 1, chosen.size)
+        assertTrue((1..12).all { "relay$it" in chosen })
+    }
+
+    @Test fun `only the relays that are used get opened`() {
+        val opened = mutableListOf<String>()
+        OutboxRouter.pickFeedRelays((1..9).associate { "r$it" to setOf("$it") }, { false }, { false }, { opened += it; true }, maxNew = 2)
+        assertEquals(2, opened.size)
+        OutboxRouter.pickFeedRelays(mapOf("r" to setOf("a")), { false }, { false }, { opened += it; true }, maxNew = 0)
+        assertEquals(2, opened.size)
     }
 }

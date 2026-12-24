@@ -1778,8 +1778,13 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
      * Scans eventCache for kind 1 root notes, re-inserts them via binaryInsert,
      * then emits the filtered feed. The optional [sinceTimestamp] limits which
      * events are re-inserted (defaults to 24h).
+     *
+     * Reposts aren't in eventCache, so after a restart they're passed as [reposts].
      */
-    fun rebuildFeedFromCache(sinceTimestamp: Long = System.currentTimeMillis() / 1000 - 60 * 60 * 24) {
+    fun rebuildFeedFromCache(
+        sinceTimestamp: Long = System.currentTimeMillis() / 1000 - 60 * 60 * 24,
+        reposts: List<NostrEvent> = emptyList()
+    ) {
         val snapshot = eventCache
         var inserted = 0
         for ((_, event) in snapshot) {
@@ -1799,6 +1804,7 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
             binaryInsert(event, sortTime = sortTime)
             inserted++
         }
+        for (repost in reposts) if (repost.created_at >= sinceTimestamp) addEvent(repost)
         rebuildFilteredFeed()
         android.util.Log.d("RLC", "[EventRepo] rebuildFeedFromCache: $inserted events re-inserted from cache (since=$sinceTimestamp)")
     }

@@ -622,7 +622,9 @@ class StartupCoordinator(
             // Filtered to the current account's follow set so switching accounts never seeds
             // the other account's posts; all query + cache rebuild runs off the main thread.
             eventPersistence?.let { persistence ->
-                val seedAuthors = (follows.toSet() + listOfNotNull(getUserPubkey()))
+                // Everyone Home asks relays about, because those are only asked for what came since.
+                val seedAuthors = (follows.toSet() + listOfNotNull(getUserPubkey()) +
+                    extendedNetworkRepo.cachedNetwork.value?.qualifiedPubkeys.orEmpty())
                     .ifEmpty { null }
                 val cached = withContext(processingContext) {
                     persistence.seedCache(limit = 2000, authors = seedAuthors)
@@ -630,11 +632,14 @@ class StartupCoordinator(
                 if (cached.isNotEmpty()) {
                     withContext(processingContext) {
                         eventRepo.seedFromObjectBox(cached)
-                        eventRepo.rebuildFeedFromCache()
+                        eventRepo.rebuildFeedFromCache(sinceTimestamp = feedSub.homeSince(), reposts = cached.filter { it.kind == 6 })
                     }
                     Log.d("StartupCoord", "Seeded ${cached.size} events from ObjectBox into feed cache")
                 }
             }
+
+            feedSub.prepareCoverage()
+            if (eventRepo.getNewestFeedEventTimestamp() == null) feedSub.forgetCoverage()
 
             feedSub._initLoadingState.value = InitLoadingState.Subscribing
             feedSub.subscribeFeed()
@@ -665,6 +670,7 @@ class StartupCoordinator(
                     if (eventRepo.getNewestFeedEventTimestamp() == null) {
                         Log.d("StartupCoord", "Feed empty after 5s with ${follows.size} follows, resubscribing with updated routing")
                         feedSub.applyAuthorFilterForFeedType(feedSub.feedType.value)
+                        feedSub.forgetCoverage()
                         feedSub.resubscribeFeed()
                     }
                 }

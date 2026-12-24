@@ -1,5 +1,13 @@
 package io.github.letdown2491.satori.relay
 
+import org.junit.Assert.assertNotNull
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.async
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.CompletableDeferred
+import java.util.concurrent.CountDownLatch
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
@@ -149,6 +157,8 @@ class RelayPoolTest {
         health.onUnreachable(a)
         assertTrue(health.isBad(a))
         assertEquals("Couldn't connect", health.getBadRelayReason(a))
+        val since = health.getBadRelayMarkedAt(a)!!
+        assertEquals(60L, (since + 24 * 60 * 60 * 1000L - System.currentTimeMillis() + 30_000) / 60_000)
     }
 
     // Receiving DMs
@@ -267,5 +277,201 @@ class RelayPoolTest {
         eventually("we sign in") { fake.to(a).single().received.any { it.startsWith("[\"AUTH\"") } }
         delay(100)
         assertFalse(pool.isAuthenticated(a))
+    }
+
+    // Found in the 1.10.0 audit
+
+    private val signIn = NostrEvent.createUnsigned(me, 22242, "", emptyList(), 2)
+
+    @Test fun `a relay chosen while it's being opened for something else still has one connection`() = runBlocking {
+        repeat(200) { n ->
+            val url = "wss://race$n.example"
+            val start = CountDownLatch(1)
+            val jobs = listOf<() -> Unit>(
+                { pool.open(url) }, { pool.updateRelays(listOf(RelayConfig(url))) }, { pool.updateDmRelays(listOf(url)) }
+            ).map { launch(Dispatchers.IO) { start.await(); it() } }
+            start.countDown()
+            jobs.joinAll()
+            connected(url)
+            assertEquals(1, fake.to(url).size)
+            assertEquals(0, pool.getEphemeralCount())
+        }
+    }
+
+    @Test fun `a message sent while relays reconnect waits for them`() = runBlocking {
+        answering()
+        pool.updateRelays(listOf(RelayConfig(a)))
+        connected(a)
+        pool.forceReconnectAll()
+        assertEquals(setOf(a), pool.deliver(listOf(a), post))
+    }
+
+    @Test fun `a message lost with its connection is sent again on the next`() = runBlocking {
+        pool.updateRelays(listOf(RelayConfig(a)))
+        connected(a)
+        var lost = false
+        answering { socket, _ -> if (!lost) { lost = true; socket.drops(); "[]" } else null }
+        assertEquals(setOf(a), pool.deliver(listOf(a), post))
+        assertEquals(2, fake.to(a).size)
+    }
+
+    @Test fun `an unreachable relay is known at once, not after the full wait`() = runBlocking {
+        fake.refuse = { 0 }
+        assertNotNull(withTimeoutOrNull(3_000) { pool.deliver(listOf(a), post) })
+    }
+
+    @Test fun `a refused sign-in ends the wait`() = runBlocking {
+        pool.setAuthSigner { _, _ -> signIn }
+        pool.setPinnedRelays(setOf(a))
+        pool.updateRelays(listOf(RelayConfig(a)))
+        connected(a)
+        fake.onMessage = { socket, text ->
+            if (text.startsWith("[\"AUTH\"")) socket.says("""["OK","${signIn.id}",false,"restricted: members only"]""")
+            else if (text.startsWith("[\"EVENT\"")) {
+                socket.says("""["AUTH","challenge"]""")
+                socket.says("""["OK","${post.id}",false,"auth-required: sign in"]""")
+            }
+        }
+        assertEquals(emptySet<String>(), withTimeoutOrNull(3_000) { pool.deliver(listOf(a), post) })
+    }
+
+    @Test fun `the time the user takes to approve a sign-in doesn't count, and each relay gets its turn`() = runBlocking {
+        pool.setAuthSigner { _, _ -> signIn }
+        fake.onMessage = { socket, text ->
+            when {
+                text.startsWith("[\"AUTH\"") -> { socket.says("""["OK","${signIn.id}",true,""]""") }
+                text.startsWith("[\"EVENT\"") && socket.received.any { it.startsWith("[\"AUTH\"") } ->
+                    socket.says("""["OK","${post.id}",true,""]""")
+                text.startsWith("[\"EVENT\"") -> {
+                    socket.says("""["AUTH","challenge"]""")
+                    socket.says("""["OK","${post.id}",false,"auth-required: sign in"]""")
+                }
+            }
+        }
+        val delivery = async(Dispatchers.Default) { pool.deliver(listOf(a, b), post, timeoutMs = 500) }
+        eventually("the user is asked") { pool.pendingAuthRequest.value != null }
+        delay(800)
+        val first = pool.pendingAuthRequest.value!!
+        pool.approveAuth(first)
+        eventually("then about the other") { pool.pendingAuthRequest.value?.relayUrl.let { it != null && it != first.relayUrl } }
+        pool.approveAuth(pool.pendingAuthRequest.value!!)
+        assertEquals(setOf(a, b), delivery.await())
+    }
+
+    @Test fun `nothing before the sign-in doesn't mean there are no DMs`() = runBlocking {
+        pool.setAuthSigner { _, _ -> signIn }
+        pool.updateDmRelays(listOf(a))
+        connected(a)
+        val signingIn = CompletableDeferred<Unit>()
+        pool.setAuthSigner { _, _ -> signingIn.await(); signIn }
+        val socket = fake.to(a).single()
+        val answers = CopyOnWriteArrayList<RelayEose>()
+        val reader = launch(Dispatchers.Default, CoroutineStart.UNDISPATCHED) { pool.relayEoses.collect { answers += it } }
+        socket.says("""["AUTH","challenge"]""")
+        pool.requestDms(myDms)
+        socket.says("""["EOSE","dms"]""")
+        eventually("answered") { answers.size == 1 }
+        assertFalse(answers.single().complete)
+        pool.requestDms(myDms)
+        assertTrue(socket.requests("dms").none { "since" in it })
+
+        fake.onMessage = { s, text -> if (text.startsWith("[\"AUTH\"")) s.says("""["OK","${signIn.id}",true,""]""") }
+        signingIn.complete(Unit)
+        eventually("asked again, for everything") { socket.requests("dms").size == 3 }
+        assertTrue(socket.requests("dms").none { "since" in it })
+        reader.cancel()
+    }
+
+    @Test fun `a request to a relay that isn't connected yet is sent once it is`() = runBlocking {
+        val refused = CountDownLatch(1)
+        fake.refuse = { refused.countDown(); 0 }
+        pool.updateRelays(listOf(RelayConfig(a)))
+        withContext(Dispatchers.IO) { refused.await() }
+        pool.sendToWriteRelays("""["REQ","drafts",{}]""")
+        pool.sendToAllRelays("""["REQ","votes",{}]""")
+        fake.refuse = { null }
+        // As when the network returns
+        pool.reconnectAll()
+        connected(a)
+        eventually("both are sent") { fake.to(a).last().run { requests("drafts").size == 1 && requests("votes").size == 1 } }
+    }
+
+    @Test fun `a closed subscription doesn't come back with the next connection`() = runBlocking {
+        pool.updateRelays(listOf(RelayConfig(a)))
+        connected(a)
+        pool.sendToAll("""["REQ","x",{}]""")
+        pool.sendToAll("""["CLOSE","x"]""")
+        pool.sendToAll("""["REQ","dms",{}]""")
+        fake.to(a).single().let { it.listener.onClosed(it, 1000, "") }
+        withTimeoutOrNull(5_000) { while (fake.to(a).size < 2) delay(20) } // It retries after three
+        eventually("the open one is asked for again") { fake.to(a).size == 2 && fake.to(a).last().requests("dms").size == 1 }
+        assertTrue(fake.to(a).last().requests("x").isEmpty())
+    }
+
+    @Test fun `a relay that was let go forgets its requests`() = runBlocking {
+        pool.updateRelays(listOf(RelayConfig(a)))
+        connected(a)
+        pool.sendToRelay(a, """["REQ","feed-1",{}]""")
+        pool.updateRelays(emptyList())
+        pool.open(a)
+        connected(a)
+        delay(50)
+        assertTrue(fake.to(a).last().received.isEmpty())
+    }
+
+    @Test fun `only a relay the user didn't choose is dropped for what it doesn't support`() = runBlocking {
+        pool.setPinnedRelays(setOf(a))
+        pool.updateRelays(listOf(RelayConfig(a), RelayConfig(b)))
+        connected(a, b)
+        for (url in listOf(a, b)) repeat(3) { fake.to(url).single().says("""["NOTICE","unsupported message"]""") }
+        eventually("the other is dropped") { !pool.isOpen(b) }
+        delay(50)
+        assertTrue(pool.isRelayConnected(a))
+    }
+
+    @Test fun `looking at a relay's feed never drops a DM relay`() = runBlocking {
+        pool.updateDmRelays(listOf(a))
+        connected(a)
+        pool.disconnectTemporary(a)
+        assertTrue(pool.isRelayConnected(a))
+    }
+
+    @Test fun `once there are DM relays the others stop getting DMs, until there are none again`() = runBlocking {
+        pool.updateRelays(listOf(RelayConfig(a)))
+        connected(a)
+        pool.requestDms(myDms)
+        pool.updateDmRelays(listOf(b))
+        val general = fake.to(a).single()
+        assertTrue("""["CLOSE","dms"]""" in general.received)
+        pool.updateDmRelays(emptyList())
+        assertEquals(2, general.requests("dms").size)
+    }
+
+    @Test fun `a temporary relay that brings new posts to Home is connected again`() = runBlocking {
+        pool.sendToRelayOrEphemeral(a, """["REQ","feed-1",{}]""")
+        pool.sendToRelayOrEphemeral(b, """["REQ","x",{}]""")
+        eventually("both are asked") { fake.to(a).single().requests("feed-1").size == 1 && fake.to(b).single().requests("x").size == 1 }
+        for (url in listOf(a, b)) fake.to(url).single().let { it.listener.onClosed(it, 1000, "") }
+        withTimeoutOrNull(5_000) { while (fake.to(a).size < 2) delay(20) }
+        eventually("asked again") { fake.to(a).size == 2 && fake.to(a).last().requests("feed-1").size == 1 }
+        assertEquals(1, fake.to(b).size)
+    }
+
+    @Test fun `a page waits for half the relays, not just the quickest`() = runBlocking {
+        val subs = SubscriptionManager(pool)
+        val urls = (1..4).map { "wss://r$it.example" }
+        pool.updateRelays(urls.map { RelayConfig(it) })
+        connected(*urls.toTypedArray())
+        fun answers(url: String) = fake.to(url).single().says("""["EOSE","more"]""")
+        val page = launch(Dispatchers.Default, CoroutineStart.UNDISPATCHED) { subs.awaitHalf("more", asked = 4) }
+        answers(urls[0])
+        delay(200)
+        assertTrue(page.isActive)
+        answers(urls[1])
+        assertNotNull(withTimeoutOrNull(1_000) { page.join() })
+        // The rest get a little time, not the whole wait.
+        val slow = launch(Dispatchers.Default, CoroutineStart.UNDISPATCHED) { subs.awaitHalf("more", asked = 4, graceMs = 100) }
+        answers(urls[0])
+        assertNotNull(withTimeoutOrNull(1_000) { slow.join() })
     }
 }

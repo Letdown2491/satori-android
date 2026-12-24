@@ -9,6 +9,7 @@ import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Filter
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.relay.ConsoleLogType
+import io.github.letdown2491.satori.relay.FeedPages
 import io.github.letdown2491.satori.relay.OutboxRouter
 import io.github.letdown2491.satori.relay.RelayConfig
 import io.github.letdown2491.satori.relay.RelayHealthTracker
@@ -32,6 +33,7 @@ import io.github.letdown2491.satori.nostr.Nip88
 import io.github.letdown2491.satori.nostr.RelaySet
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiText
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineStart
@@ -92,7 +94,9 @@ class FeedSubscriptionManager(
     private val processingContext: CoroutineContext,
     initialPubkeyHex: String?,
     private val prefs: SharedPreferences,
-    private val coverageDir: java.io.File
+    private val coverageDir: java.io.File,
+    /** Returns once every post received so far is saved. */
+    private val savePosts: suspend () -> Unit
 ) {
     companion object {
         val FEED_KINDS = listOf(1, 6, 1068, 6969, 30023, 20, 21, 22, Attestation.KIND)
@@ -107,6 +111,11 @@ class FeedSubscriptionManager(
         private const val KEY_LAST_LIST_PUBKEY = "last_list_pubkey"
         private const val KEY_LAST_LIST_DTAG = "last_list_dtag"
         private const val EVERYONE_FEED_LIMIT = 200
+        /** Asked for by name, so relays with a lower default send as much as they allow. */
+        private const val FEED_PAGE_LIMIT = 500
+        /** What came before a long answer, see [FeedPages]. EventRouter treats it like the feed itself. */
+        const val BACKFILL_SUB = "feed-backfill"
+        private const val COVERAGE_SAVE_DELAY_MS = 5_000L
 
         internal fun feedAuthors(
             user: String?,
@@ -138,15 +147,69 @@ class FeedSubscriptionManager(
         pubkeyHex?.takeUnless { keyRepo.identity.isAnonymous }?.let { FeedCoverage.fileFor(coverageDir, it) }
     ).also { coverage = it }
 
-    /** Records which relays answer this load, including the ones slower than Home waits for. */
-    private fun followCoverage(coverage: FeedCoverage, subId: String) {
-        coverageJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            relayPool.relayEoses.filter { it.subscriptionId == subId }.collect { eose ->
-                if (coverage.onAnswered(eose.relayUrl, subId)) {
-                    withContext(Dispatchers.IO) { coverage.save(System.currentTimeMillis() / 1000) }
+    /** Reads how far Home was loaded, before the first load needs it. */
+    suspend fun prepareCoverage() {
+        val coverage = accountCoverage()
+        withContext(Dispatchers.IO) { coverage.load() }
+    }
+
+    /** Call when the posts it stands for aren't there, so the next load asks for them again. */
+    fun forgetCoverage() = accountCoverage().clear()
+
+    /**
+     * Records which relays answer this load, including the ones slower than Home waits for, and
+     * asks a relay that cut its answer short for the rest.
+     */
+    private fun followCoverage(coverage: FeedCoverage, pages: FeedPages, subId: String) {
+        relayPool.watch(subId, pages::onEvent)
+        relayPool.watch(BACKFILL_SUB, pages::onEvent)
+        coverageJob = scope.launch(processingContext, CoroutineStart.UNDISPATCHED) {
+            relayPool.relayEoses.filter { it.subscriptionId == subId || it.subscriptionId == BACKFILL_SUB }.collect { eose ->
+                if (!eose.complete) return@collect
+                val older = pages.next(eose.relayUrl)
+                if (older != null) {
+                    relayPool.sendToRelay(eose.relayUrl, ClientMessage.req(BACKFILL_SUB, older))
+                    return@collect
                 }
+                if (eose.subscriptionId == BACKFILL_SUB) relayPool.closeOn(eose.relayUrl, BACKFILL_SUB)
+                if (coverage.onAnswered(eose.relayUrl, subId)) saveCoverageSoon(coverage)
             }
         }
+    }
+
+    private var coverageSaveJob: Job? = null
+
+    /** Once for many answers, and only after the posts: the times say that those are here. */
+    @Synchronized private fun saveCoverageSoon(coverage: FeedCoverage) {
+        if (coverageSaveJob?.isActive == true) return
+        coverageSaveJob = scope.launch(Dispatchers.IO) {
+            delay(COVERAGE_SAVE_DELAY_MS)
+            try {
+                savePosts()
+                coverage.save(System.currentTimeMillis() / 1000)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("RLC", "[FeedSub] posts weren't saved, so neither is how far they go", e)
+            }
+        }
+    }
+
+    /**
+     * How far back Home goes. Sparse feeds need a wider window to surface enough content, while
+     * dense feeds should stay narrow to avoid fetching too much.
+     */
+    fun homeSince(): Long {
+        val followCount = contactRepo.getFollowList().size
+        val window = when {
+            followCount <= 10  -> 7 * 24 * 3600L
+            followCount <= 30  -> 5 * 24 * 3600L
+            followCount <= 75  -> 3 * 24 * 3600L
+            followCount <= 150 -> 2 * 24 * 3600L
+            followCount <= 300 -> 36 * 3600L
+            else               -> 24 * 3600L
+        }
+        return System.currentTimeMillis() / 1000 - window
     }
 
     init {
@@ -278,7 +341,7 @@ class FeedSubscriptionManager(
                 if (prev == FeedType.LIST) {
                     Log.d("RLC", "[FeedSub] switching from $prev to $type — rebuilding feed from cache and resubscribing")
                     eventRepo.resetFeedDisplay()
-                    eventRepo.rebuildFeedFromCache()
+                    eventRepo.rebuildFeedFromCache(sinceTimestamp = homeSince())
                     resubscribeFeed()
                 } else {
                     // Switching from RELAY or between FOLLOWS/EXTENDED — main feed still running
@@ -368,6 +431,7 @@ class FeedSubscriptionManager(
         feedSubId = "feed-$feedGeneration"
         Log.d("RLC", "[FeedSub] feed generation $feedGeneration: $oldSubId → $feedSubId")
         relayPool.closeOnAllRelays(oldSubId)
+        relayPool.closeOnAllRelays(BACKFILL_SUB)
         invalidateDisplayedFeed()
         eventRepo.countNewNotes = false
         feedEoseJob?.cancel()
@@ -375,23 +439,12 @@ class FeedSubscriptionManager(
         // Each relay is asked for what came since it last answered, at most this window back. That
         // avoids downloading thousands of events on every start without missing what a slow relay
         // didn't send in time, see FeedCoverage. Lists and relay feeds use their own windows.
-        // Scale the default since-window by follow count: sparse feeds need a wider window to
-        // surface enough content, while dense feeds should stay narrow to avoid fetching too much.
-        val followCount = contactRepo.getFollowList().size
-        val defaultWindowSeconds = when {
-            followCount <= 10  -> 7 * 24 * 3600L
-            followCount <= 30  -> 5 * 24 * 3600L
-            followCount <= 75  -> 3 * 24 * 3600L
-            followCount <= 150 -> 2 * 24 * 3600L
-            followCount <= 300 -> 36 * 3600L
-            else               -> 24 * 3600L
-        }
         val nowSeconds = System.currentTimeMillis() / 1000
-        val sinceTimestamp = nowSeconds - defaultWindowSeconds
+        val sinceTimestamp = homeSince()
         coverageJob?.cancel()
         // Times kept by older versions, one for all relays
         pubkeyHex?.let { prefs.edit { remove("latest_follows_feed_ts_$it") } }
-        Log.d("RLC", "[FeedSub] resubscribeFeed: since=$sinceTimestamp (followCount=$followCount, windowDays=${defaultWindowSeconds/86400})")
+        Log.d("RLC", "[FeedSub] resubscribeFeed: since=$sinceTimestamp")
         val indexerRelays = getIndexerRelays()
         val excludedUrls = getExcludedRelayUrls()
         val targetedRelays: Set<String> = when (_feedType.value) {
@@ -413,12 +466,16 @@ class FeedSubscriptionManager(
                 } else {
                     val coverage = accountCoverage()
                     coverage.startLoad(feedSubId, nowSeconds)
-                    followCoverage(coverage, feedSubId)
+                    val pages = FeedPages()
+                    followCoverage(coverage, pages, feedSubId)
                     outboxRouter.subscribeByAuthors(
-                        feedSubId, allAuthors, notesFilter,
+                        feedSubId, allAuthors, notesFilter.copy(limit = FEED_PAGE_LIMIT),
                         indexerRelays = indexerRelays, blockedUrls = excludedUrls,
                         sinceFor = { relay, author -> coverage.since(relay, author)?.coerceAtLeast(sinceTimestamp) },
-                        onAsked = coverage::onAsked
+                        onAsked = { relay, authors, filters ->
+                            coverage.onAsked(relay, authors)
+                            pages.onAsked(relay, filters)
+                        }
                     )
                 }
             }
@@ -525,6 +582,8 @@ class FeedSubscriptionManager(
         val excludedUrls = getExcludedRelayUrls()
         val kinds = _feedContentFilter.value.kinds?.toList() ?: FEED_KINDS
         val subId = _feedContentFilter.value.loadSubId
+        // No new connections for this: the page would be over before they're ready.
+        var asked = 1
         when (_feedType.value) {
             FeedType.FOLLOWS, FeedType.EXTENDED_FOLLOWS -> {
                 val oldest = before ?: eventRepo.getOldestTimestamp() ?: run { isLoadingMore = false; return }
@@ -536,10 +595,11 @@ class FeedSubscriptionManager(
                 val templateFilter = Filter(kinds = kinds, until = oldest - 1, limit = 50)
                 if (showsEveryone(_feedType.value, firstDegree)) {
                     relayPool.sendToReadRelays(ClientMessage.req(subId, templateFilter))
+                    asked = relayPool.getReadRelayUrls().size
                 } else outboxRouter.subscribeByAuthors(
                     subId, allAuthors, templateFilter,
-                    indexerRelays = indexerRelays, blockedUrls = excludedUrls
-                )
+                    indexerRelays = indexerRelays, blockedUrls = excludedUrls, maxNew = 0
+                ).also { asked = it.size }
             }
             FeedType.RELAY -> {
                 val oldest = eventRepo.getOldestRelayFeedTimestamp() ?: run { isLoadingMore = false; return }
@@ -547,6 +607,7 @@ class FeedSubscriptionManager(
                 if (relaySet != null) {
                     val filter = Filter(kinds = FEED_KINDS, until = oldest - 1, limit = 50)
                     val msg = ClientMessage.req("relay-loadmore", filter)
+                    asked = relaySet.relays.size
                     for (setUrl in relaySet.relays) {
                         relayPool.sendToRelayOrEphemeral(setUrl, msg, skipBadCheck = true)
                     }
@@ -573,12 +634,12 @@ class FeedSubscriptionManager(
                         subManager.awaitEoseCount(prefetchSubId, prefetchTarget, timeoutMs = 5000)
                         subManager.closeSubscription(prefetchSubId)
                         val templateFilter = Filter(kinds = kinds, until = oldest - 1, limit = 50)
-                        outboxRouter.subscribeByAuthors(
+                        val targeted = outboxRouter.subscribeByAuthors(
                             subId, authors, templateFilter,
-                            indexerRelays = indexerRelays, blockedUrls = excludedUrls
+                            indexerRelays = indexerRelays, blockedUrls = excludedUrls, maxNew = 0
                         )
                         val feedBefore = eventRepo.feed.value.toList()
-                        subManager.awaitEoseWithTimeout(subId)
+                        subManager.awaitHalf(subId, targeted.size)
                         subManager.closeSubscription(subId)
                         eventRepo.showPostsFromOtherFilters()
                         if (eventRepo.feed.value.size > feedBefore.size) {
@@ -596,8 +657,8 @@ class FeedSubscriptionManager(
                 val templateFilter = Filter(kinds = kinds, until = oldest - 1, limit = 50)
                 outboxRouter.subscribeByAuthors(
                     subId, authors, templateFilter,
-                    indexerRelays = indexerRelays, blockedUrls = excludedUrls
-                )
+                    indexerRelays = indexerRelays, blockedUrls = excludedUrls, maxNew = 0
+                ).also { asked = it.size }
             }
         }
 
@@ -609,7 +670,7 @@ class FeedSubscriptionManager(
                 eventRepo.feed.value.toList()
             }
             val sizeBefore = feedBefore.size
-            subManager.awaitEoseWithTimeout(loadMoreSubId)
+            subManager.awaitHalf(loadMoreSubId, asked)
             subManager.closeSubscription(loadMoreSubId)
             eventRepo.showPostsFromOtherFilters()
 
@@ -744,7 +805,7 @@ class FeedSubscriptionManager(
             return
         }
 
-        if (healthTracker.isBad(url)) {
+        if (relayPool.isResting(url)) {
             _relayFeedStatus.value = RelayFeedStatus.BadRelay(uiText(R.string.relayfeed_bad))
             return
         }
@@ -807,21 +868,19 @@ class FeedSubscriptionManager(
                 // Phase 1 — Connection timeout
                 delay(10_000)
                 if (_relayFeedStatus.value is RelayFeedStatus.Connecting) {
-                    val isPersistent = relayPool.getRelayUrls().contains(url)
-                    Log.d("RLC", "[FeedSub] relay feed CONNECTION TIMEOUT for $url (persistent=$isPersistent) — closing sub")
+                    Log.d("RLC", "[FeedSub] relay feed CONNECTION TIMEOUT for $url — closing sub")
                     _relayFeedStatus.value = RelayFeedStatus.ConnectionFailed(uiText(R.string.wallet_err_timeout))
                     relayPool.closeOnAllRelays(relayFeedSubId)
-                    if (!isPersistent) relayPool.disconnectRelay(url)
+                    relayPool.disconnectTemporary(url)
                     return@launch
                 }
                 // Phase 2 — Data timeout (15s after connection phase)
                 delay(15_000)
                 if (_relayFeedStatus.value is RelayFeedStatus.Subscribing) {
-                    val isPersistent = relayPool.getRelayUrls().contains(url)
-                    Log.d("RLC", "[FeedSub] relay feed DATA TIMEOUT for $url (persistent=$isPersistent) — closing sub")
+                    Log.d("RLC", "[FeedSub] relay feed DATA TIMEOUT for $url — closing sub")
                     _relayFeedStatus.value = RelayFeedStatus.TimedOut
                     relayPool.closeOnAllRelays(relayFeedSubId)
-                    if (!isPersistent) relayPool.disconnectRelay(url)
+                    relayPool.disconnectTemporary(url)
                 }
             }
         }

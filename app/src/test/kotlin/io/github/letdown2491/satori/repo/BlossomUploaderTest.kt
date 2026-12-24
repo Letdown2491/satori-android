@@ -1,5 +1,15 @@
 package io.github.letdown2491.satori.repo
 
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNotNull
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import java.net.ServerSocket
+import java.net.InetAddress
 import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -70,9 +80,35 @@ class BlossomUploaderTest {
     }
 
     @Test fun `encrypted files only use upload, with both encodings`() {
-        val url = uploader { _, token -> (if (token == "u-url") 200 else 400) to null }
-            .upload("https://one.example", body, "hash", listOf("u-std", "u-url"))
+        val url = runBlocking {
+            uploader { _, token -> (if (token == "u-url") 200 else 400) to null }
+                .upload("https://one.example", body, "hash", listOf("u-std", "u-url"))
+        }
         assertEquals("https://one.example/upload", url)
         assertEquals(listOf("/upload u-std", "/upload u-url"), sent)
+    }
+
+    @Test fun `a file refused for what it is isn't sent twice`() {
+        assertEquals("400 file type not allowed", failure { media(uploader { _, _ -> 400 to "file type not allowed" }) })
+        assertEquals(listOf("/media m-std"), sent)
+        sent.clear()
+        media(uploader { _, token -> if (token == "m-url") 200 to null else 400 to "invalid base64" })
+        assertEquals(listOf("/media m-std", "/media m-url"), sent)
+    }
+
+    @Test fun `cancelling stops an upload the server is stalling`() = runBlocking {
+        ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
+            val client = OkHttpClient()
+            var failure: Throwable? = null
+            val job = launch(Dispatchers.Default) {
+                try {
+                    BlossomUploader({ client }).upload("http://127.0.0.1:${server.localPort}", body, "hash", listOf("a", "b"))
+                } catch (e: Throwable) { failure = e }
+            }
+            withContext(Dispatchers.IO) { server.accept() }.use {
+                assertNotNull(withTimeoutOrNull(2_000) { job.cancelAndJoin() })
+            }
+            assertTrue(failure is CancellationException)
+        }
     }
 }

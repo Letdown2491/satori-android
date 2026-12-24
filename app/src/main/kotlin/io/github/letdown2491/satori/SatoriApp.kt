@@ -56,7 +56,7 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
         }
         SatoriObjectBox.init(this)
         ZapSender.init(this)
-        HttpClientFactory.blossomStream = { link -> blossomLinks.stream(link) }
+        HttpClientFactory.blossomStreams = blossomLinks
         reportBaselineProfileStatus()
     }
 
@@ -102,7 +102,10 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
             copies = copies,
             serversOf = MediaServers::of,
             plays = BlossomDownloader(HttpClientFactory::getMediaClient)::plays,
-            accountServers = { BlossomRepository.readServersFromPrefs(this, keyRepo.getPubkeyHex()) },
+            // An anonymous session must not show up at the account's own servers.
+            accountServers = {
+                keyRepo.identity.accountOnly(BlossomRepository.readServersFromPrefs(this, keyRepo.getPubkeyHex()))
+            },
         )
     }
 
