@@ -759,6 +759,8 @@
     <string name="feed_filter_videos">Video\'s</string>
     <string name="upload_failed">Het bestand kon niet worden geüpload.</string>
     <string name="upload_failed_reason">Het bestand kon niet worden geüpload: %1$s</string>
+    <string name="upload_unclean_picture">Satori kon de locatie en andere privégegevens niet uit deze afbeelding verwijderen, dus is die niet geüpload. Probeer de afbeelding opnieuw op te slaan als JPEG of PNG.</string>
+    <string name="upload_unclean_video">Satori kon de locatie en andere privégegevens niet uit deze video verwijderen, dus is die niet geüpload. Probeer de video opnieuw op te slaan als MP4.</string>
     <string name="picker_placeholder">Naam, npub of adres</string>
     <string name="picker_hint_no_follows">Zoek iemand op naam, of plak een npub of NIP-05-adres.</string>
     <string name="picker_searching">Zoeken…</string>

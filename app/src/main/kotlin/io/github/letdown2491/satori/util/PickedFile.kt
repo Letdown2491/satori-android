@@ -16,12 +16,11 @@ class PickedFile(val bytes: ByteArray, val mime: String, val ext: String) {
          */
         suspend fun read(
             resolver: ContentResolver,
-            uri: Uri,
-            defaultMime: String = "application/octet-stream"
+            uri: Uri
         ): PickedFile = withContext(Dispatchers.IO) {
             val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
                 ?: throw IOException("Cannot read file")
-            val mime = resolver.getType(uri) ?: defaultMime
+            val mime = resolver.getType(uri) ?: "application/octet-stream"
             PickedFile(bytes, mime, extensionFor(mime))
         }
 

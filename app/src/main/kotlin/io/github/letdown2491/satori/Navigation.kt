@@ -148,6 +148,9 @@ import io.github.letdown2491.satori.viewmodel.OnboardingViewModel
 import io.github.letdown2491.satori.viewmodel.PowStatus
 import io.github.letdown2491.satori.viewmodel.LiveStreamViewModel
 import io.github.letdown2491.satori.viewmodel.WalletViewModel
+import io.github.letdown2491.satori.util.uploadFailure
+import io.github.letdown2491.satori.util.PickedFile
+import io.github.letdown2491.satori.util.CleanMedia
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -212,23 +215,17 @@ private suspend fun uploadPicked(
     feedViewModel: FeedViewModel,
     uri: android.net.Uri,
     signer: io.github.letdown2491.satori.nostr.NostrSigner?,
-    defaultMime: String = "application/octet-stream"
+    use: CleanMedia.Use = CleanMedia.Use.POST
 ): String? {
     val account = feedViewModel.getUserPubkey()
     return try {
-        val file = io.github.letdown2491.satori.util.PickedFile.read(context.contentResolver, uri, defaultMime)
-        val url = feedViewModel.blossomRepo.uploadMedia(file.bytes, file.mime, file.ext, signer)
+        val file = CleanMedia.of(PickedFile.read(context.contentResolver, uri), use, context)
+        val url = feedViewModel.blossomRepo.uploadMedia(file, signer)
         url.takeIf { feedViewModel.getUserPubkey() == account }
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
     } catch (e: Exception) {
-        val reason = e.message
-        android.widget.Toast.makeText(
-            context,
-            if (reason.isNullOrBlank()) context.getString(R.string.upload_failed)
-            else context.getString(R.string.upload_failed_reason, reason),
-            android.widget.Toast.LENGTH_LONG
-        ).show()
+        android.widget.Toast.makeText(context, uploadFailure(e).asString(context), android.widget.Toast.LENGTH_LONG).show()
         null
     }
 }
@@ -2100,7 +2097,7 @@ fun SatoriNavHost(
                 pendingPictureCallback = null
                 uri ?: run { callback(""); return@rememberLauncherForActivityResult }
                 groupPictureUploadScope.launch {
-                    callback(uploadPicked(groupDetailContext, feedViewModel, uri, activeSigner, defaultMime = "image/jpeg") ?: "")
+                    callback(uploadPicked(groupDetailContext, feedViewModel, uri, activeSigner, CleanMedia.Use.KEEP_FORMAT) ?: "")
                 }
             }
             io.github.letdown2491.satori.ui.screen.GroupDetailScreen(
@@ -3081,7 +3078,7 @@ fun SatoriNavHost(
                 onRemoveSet = { pubkey, dTag -> feedViewModel.removeSetFromEmojiList(pubkey, dTag) },
                 onUploadEmoji = { _, uri, onResult ->
                     emojiUploadScope.launch {
-                        onResult(uploadPicked(emojiContext, feedViewModel, uri, feedViewModel.signer, defaultMime = "image/png") ?: "")
+                        onResult(uploadPicked(emojiContext, feedViewModel, uri, feedViewModel.signer, CleanMedia.Use.KEEP_FORMAT) ?: "")
                     }
                 }
             )

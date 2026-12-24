@@ -5,7 +5,9 @@ import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiPlural
 import io.github.letdown2491.satori.ui.util.uiText
 import io.github.letdown2491.satori.ui.util.uiTextOr
+import io.github.letdown2491.satori.util.CleanMedia
 import io.github.letdown2491.satori.util.PickedFile
+import io.github.letdown2491.satori.util.uploadFailure
 import android.app.Application
 import android.content.ContentResolver
 import android.graphics.Bitmap
@@ -47,8 +49,6 @@ import io.github.letdown2491.satori.repo.InterfacePreferences
 import io.github.letdown2491.satori.repo.ProfileRepository
 import io.github.letdown2491.satori.repo.RelayListRepository
 import io.github.letdown2491.satori.R
-import io.github.letdown2491.satori.ui.util.GifToMp4Converter
-import io.github.letdown2491.satori.ui.util.MediaCompressor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -340,16 +340,12 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                 }
                 try {
                     _uploadProgress.value = if (total > 1) uiText(R.string.compose_uploading_n, index + 1, total) else uiText(R.string.compose_uploading)
-                    val (rawBytes, rawMime, rawExt) = readFileFromUri(contentResolver, uri)
-                    val (bytes, mime, ext) = when {
-                        rawMime == "image/gif" -> GifToMp4Converter.convert(rawBytes, getApplication())
-                        rawMime.startsWith("image/") -> MediaCompressor.compressForContent(rawBytes, rawMime).asTriple()
-                        else -> Triple(rawBytes, rawMime, rawExt)
-                    }
+                    val file = CleanMedia.of(PickedFile.read(contentResolver, uri), CleanMedia.Use.POST, getApplication())
+                    val mime = file.mime
                     // Re-extract dimensions from post-pipeline bytes so dim tags match what's uploaded.
-                    val dims = extractDimensionsFromBytes(bytes, mime)
-                    val thumbhash = if (mime.startsWith("image/")) createThumbhash(bytes) else null
-                    val url = blossomRepo.uploadMedia(bytes, mime, ext, signer)
+                    val dims = extractDimensionsFromBytes(file.bytes, mime)
+                    val thumbhash = if (mime.startsWith("image/")) createThumbhash(file.bytes) else null
+                    val url = blossomRepo.uploadMedia(file, signer)
                     // Don't add it to a post started during the upload
                     if (post !== publisher.current) return@launch
                     _uploadedUrls.value = _uploadedUrls.value + url
@@ -373,7 +369,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
                     throw e
                 } catch (e: Exception) {
                     if (post !== publisher.current) return@launch
-                    publisher.showError(uiText(R.string.upload_failed_reason, e.message.orEmpty()))
+                    publisher.showError(uploadFailure(e))
                     break
                 }
             }
@@ -946,12 +942,6 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         }
         return pubkeys to eventIds
     }
-
-    private suspend fun readFileFromUri(
-        contentResolver: ContentResolver,
-        uri: Uri
-    ): Triple<ByteArray, String, String> =
-        PickedFile.read(contentResolver, uri).let { Triple(it.bytes, it.mime, it.ext) }
 
     private fun extractDimensionsFromBytes(bytes: ByteArray, mime: String): Pair<Int, Int>? {
         return try {

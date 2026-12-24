@@ -4,7 +4,9 @@ import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiText
 import kotlinx.coroutines.CancellationException
+import io.github.letdown2491.satori.util.CleanMedia
 import io.github.letdown2491.satori.util.PickedFile
+import io.github.letdown2491.satori.util.uploadFailure
 import android.app.Application
 import android.content.ContentResolver
 import android.net.Uri
@@ -112,15 +114,15 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 _uploading.value = true
-                val file = PickedFile.read(contentResolver, uri)
-                val url = blossomRepo.uploadMedia(file.bytes, file.mime, file.ext, signer)
+                val file = CleanMedia.of(PickedFile.read(contentResolver, uri), CleanMedia.Use.KEEP_FORMAT, getApplication())
+                val url = blossomRepo.uploadMedia(file, signer)
                 _picture.value = url
                 _uploading.value = false
             } catch (e: CancellationException) {
                 _uploading.value = false
                 throw e
             } catch (e: Exception) {
-                _error.value = uiText(R.string.upload_failed_reason, e.message.orEmpty())
+                _error.value = uploadFailure(e)
                 _uploading.value = false
             }
         }
