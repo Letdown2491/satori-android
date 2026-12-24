@@ -23,6 +23,12 @@ import java.security.DigestInputStream
 import java.security.MessageDigest
 
 object MediaDownloader {
+    /** The server refused, or sent something else. */
+    internal class ServerFailure(message: String) : IOException(message)
+
+    /** The phone couldn't save it, so another server won't help. */
+    internal class StorageFailure(message: String?, cause: Throwable? = null) : Exception(message, cause)
+
     private const val BLOSSOM_TRIES = 3
 
     private val mimeTypes = mapOf(
@@ -50,16 +56,19 @@ object MediaDownloader {
                 // The link says what the file hashes to, so a server can't send something else.
                 val streams = HttpClientFactory.blossomStreams
                 var last: Exception? = null
+                val tried = mutableSetOf<String>()
                 repeat(BLOSSOM_TRIES) {
-                    val url = streams?.stream(link) ?: throw last ?: IOException("No server has this file")
+                    val url = streams?.stream(link, tried) ?: throw last ?: IOException("No server has this file")
                     try {
                         save(context, url, blossom.sha256 + (blossom.ext?.let { ".$it" } ?: ""), blossom.sha256)
                         return@withContext
                     } catch (e: CancellationException) {
                         throw e
-                    } catch (e: Exception) {
+                    } catch (e: IOException) {
+                        // A lost connection isn't the server's fault. A phone that can't save isn't an IOException here.
+                        if (e is ServerFailure) streams.failed(link, url)
+                        tried += url
                         last = e
-                        streams.failed(link, url)
                     }
                 }
                 throw last ?: IOException("No server has this file")
@@ -80,7 +89,7 @@ object MediaDownloader {
     /** Downloads [url] into the phone's downloads, and leaves nothing there if that fails. */
     private suspend fun save(context: Context, url: String, name: String, sha256: String? = null) {
         httpClient.newCall(Request.Builder().url(url).build()).answer { response ->
-            if (!response.isSuccessful) throw IOException("${response.code}")
+            if (!response.isSuccessful) throw ServerFailure("${response.code}")
             val responseMimeType = response.header("Content-Type")?.substringBefore(';')?.trim()
             val rawName = name.ifEmpty { "download" }
             val ext = rawName.substringAfterLast('.', "").lowercase()
@@ -100,10 +109,10 @@ object MediaDownloader {
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
                 val uri = context.contentResolver.insert(collection, values)
-                    ?: throw IOException("Failed to create MediaStore entry")
+                    ?: throw StorageFailure("Failed to create MediaStore entry")
                 try {
                     context.contentResolver.openOutputStream(uri)?.use { copyChecked(input, it, sha256) }
-                        ?: throw IOException("Failed to open output stream")
+                        ?: throw StorageFailure("Failed to open output stream")
                     values.clear()
                     values.put(MediaStore.MediaColumns.IS_PENDING, 0)
                     context.contentResolver.update(uri, values, null, null)
@@ -119,7 +128,7 @@ object MediaDownloader {
                 val partial = File(dir, "$fileName.part")
                 try {
                     FileOutputStream(partial).use { copyChecked(input, it, sha256) }
-                    if (!partial.renameTo(file)) throw IOException("Could not save the download")
+                    if (!partial.renameTo(file)) throw StorageFailure("Could not save the download")
                 } finally {
                     partial.delete()
                 }
@@ -130,9 +139,19 @@ object MediaDownloader {
     /** Copies all of [input], and throws at the end if it isn't what [sha256] says. */
     internal fun copyChecked(input: InputStream, output: OutputStream, sha256: String?) {
         val digest = MessageDigest.getInstance("SHA-256")
-        DigestInputStream(input, digest).copyTo(output)
+        val source = DigestInputStream(input, digest)
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val count = source.read(buffer)
+            if (count < 0) break
+            try {
+                output.write(buffer, 0, count)
+            } catch (e: IOException) {
+                throw StorageFailure(e.message, e) // a full disk, most likely
+            }
+        }
         val hash = digest.digest().joinToString("") { "%02x".format(it) }
-        if (sha256 != null && hash != sha256) throw IOException("The server sent a different file")
+        if (sha256 != null && hash != sha256) throw ServerFailure("The server sent a different file")
     }
 
     suspend fun saveImageBytes(context: Context, bytes: ByteArray, format: String) {

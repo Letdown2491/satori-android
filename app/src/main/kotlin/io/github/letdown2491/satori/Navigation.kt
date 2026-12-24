@@ -613,6 +613,7 @@ fun SatoriNavHost(
         if (accountGeneration == 0L) return@LaunchedEffect
         composeViewModel.clear()
         draftsViewModel.reset()
+        notificationsViewModel.clearDrafts()
         feedViewModel.awaitAccountSwitch()
         searchViewModel.reloadForAccount()
     }
@@ -3633,6 +3634,7 @@ fun SatoriNavHost(
                         }
 
                         if (feedViewModel.powPrefs.isNotePowEnabled()) {
+                            val finished = kotlinx.coroutines.CompletableDeferred<Boolean>()
                             feedViewModel.powManager.submitNote(
                                 signer = signer,
                                 content = content,
@@ -3641,16 +3643,25 @@ fun SatoriNavHost(
                                 replyToPubkey = replyToEvent.pubkey,
                                 onPublished = { mined ->
                                     feedViewModel.eventRepo.addReplyCount(replyToEvent.id, mined.id, mined)
-                                }
+                                },
+                                onFinished = { finished.complete(it) }
                             )
+                            sent = finished.await()
                         } else {
                             val event = signer.signEvent(kind = 1, content = content, tags = tags)
                             val msg = io.github.letdown2491.satori.nostr.ClientMessage.event(event)
-                            feedViewModel.outboxRouter.publishToInbox(msg, replyToEvent.pubkey)
+                            // Checked first: with no relay it would be queued, and go out after the user sent it again.
+                            sent = feedViewModel.relayPool.ensureWriteRelaysConnected() > 0 &&
+                                feedViewModel.outboxRouter.publishToInbox(msg, replyToEvent.pubkey) > 0
+                            if (!sent) {
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                    Toast.makeText(context, R.string.error_no_relays_connected, Toast.LENGTH_LONG).show()
+                                }
+                                return@withSigner
+                            }
                             feedViewModel.eventRepo.cacheEvent(event)
                             feedViewModel.eventRepo.addReplyCount(replyToEvent.id, event.id, event)
                         }
-                        sent = true
                     }
                 },
                 onReply = { event ->

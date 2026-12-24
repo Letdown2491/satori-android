@@ -229,4 +229,11 @@ class VideoCleanerTest {
         assertEquals("fileany", out.toString())
         assertThrows(java.io.IOException::class.java) { MediaDownloader.copyChecked("else".bytes().inputStream(), out, hash) }
     }
+
+    @Test fun `an index made to fill the memory is refused`() {
+        val chunks = 1_000_001
+        val stbl = box("stbl", stsd(), table("stsc", 1, 1, 1, 1), box("stsz", u32(0), u32(1), u32(chunks.toLong())), box("stco", u32(0), u32(chunks.toLong()), ByteArray(chunks * 4)))
+        val moov = box("moov", box("trak", box("tkhd", ByteArray(12), u32(1)), box("mdia", hdlr("vide"), box("minf", stbl))))
+        assertNull(clean(moov + box("mdat", "p".bytes())))
+    }
 }

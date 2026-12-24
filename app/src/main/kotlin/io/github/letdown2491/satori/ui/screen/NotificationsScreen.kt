@@ -46,7 +46,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
@@ -141,6 +140,8 @@ import io.github.letdown2491.satori.ui.util.compactAge
 import io.github.letdown2491.satori.viewmodel.NotificationFilter
 import io.github.letdown2491.satori.viewmodel.NotificationsViewModel
 import kotlinx.coroutines.flow.SharedFlow
+import androidx.lifecycle.viewModelScope
+import io.github.letdown2491.satori.viewmodel.ReplyDraft
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -217,7 +218,8 @@ fun NotificationsScreen(
     val expandedId by viewModel.expandedItemId.collectAsState()
 
     // Track inline replies sent by user: replyEventId -> list of sent content strings
-    val sendScope = rememberCoroutineScope()
+    // Outlives the screen: the draft waits for the result wherever the user goes.
+    val sendScope = viewModel.viewModelScope
     var inlineReplies by remember { mutableStateOf(mapOf<String, List<String>>()) }
 
     // Track inline DM replies sent by user: peerPubkey -> list of sent content strings
@@ -439,6 +441,7 @@ fun NotificationsScreen(
                             }
                         },
                         onProfileClick = onProfileClick,
+                        draftFor = viewModel::draft,
                         // Only shown as sent once it was.
                         onSendReply = { replyToEvent, content, onDone ->
                             val key = item.replyEventId ?: ""
@@ -639,6 +642,7 @@ private fun ZenNotificationRow(
     resolvedEmojis: Map<String, String> = emptyMap(),
     onClick: () -> Unit,
     onProfileClick: (String) -> Unit,
+    draftFor: (String) -> ReplyDraft,
     onSendReply: (NostrEvent, String, onDone: (sent: Boolean) -> Unit) -> Unit = { _, _, _ -> },
     onSendDm: (String, String, onDone: (sent: Boolean) -> Unit) -> Unit = { _, _, _ -> },
     onDmReact: (String, String, String, String) -> Unit = { _, _, _, _ -> },
@@ -790,6 +794,7 @@ private fun ZenNotificationRow(
                     eventRepo = eventRepo,
                     inlineDmReplies = inlineDmReplies,
                     userPubkey = userPubkey,
+                    draftFor = draftFor,
                     onSendDm = onSendDm,
                     onUploadMedia = onUploadMedia,
                     onProfileClick = onProfileClick,
@@ -850,6 +855,7 @@ private fun ZenNotificationRow(
                     userPubkey = userPubkey,
                     postCardParams = postCardParams,
                     onProfileClick = onProfileClick,
+                    draftFor = draftFor,
                     onSendReply = onSendReply,
                     onUploadMedia = onUploadMedia,
                     onReplyFocused = onReplyFocused,
@@ -1157,6 +1163,7 @@ private fun DmExpansion(
     eventRepo: EventRepository? = null,
     inlineDmReplies: List<String> = emptyList(),
     userPubkey: String? = null,
+    draftFor: (String) -> ReplyDraft,
     onSendDm: (String, String, onDone: (sent: Boolean) -> Unit) -> Unit = { _, _, _ -> },
     onUploadMedia: (List<Uri>, onUrl: (String) -> Unit) -> Unit = { _, _ -> },
     onProfileClick: (String) -> Unit = {},
@@ -1273,6 +1280,7 @@ private fun DmExpansion(
 
         // Inline DM composer — with media upload and GIF keyboard support
         InlineReplyComposer(
+            draft = draftFor(peerPubkey),
             onSend = { content, onDone -> onSendDm(peerPubkey, content, onDone) },
             onUploadMedia = onUploadMedia,
             onFocused = onFocused,
@@ -1313,6 +1321,7 @@ private fun ReplyExpansion(
     userPubkey: String?,
     postCardParams: NotifPostCardParams?,
     onProfileClick: (String) -> Unit,
+    draftFor: (String) -> ReplyDraft,
     onSendReply: (NostrEvent, String, onDone: (sent: Boolean) -> Unit) -> Unit,
     onUploadMedia: (List<Uri>, onUrl: (String) -> Unit) -> Unit = { _, _ -> },
     onReplyFocused: () -> Unit = {},
@@ -1395,6 +1404,7 @@ private fun ReplyExpansion(
         // Inline reply composer
         if (replyEvent != null) {
             InlineReplyComposer(
+                draft = draftFor(replyEvent.id),
                 onSend = { content, onDone -> onSendReply(replyEvent, content, onDone) },
                 onUploadMedia = onUploadMedia,
                 onFocused = onReplyFocused,
@@ -1753,6 +1763,7 @@ private fun SentNoteCard(
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun InlineReplyComposer(
+    draft: ReplyDraft,
     onSend: (String, onDone: (sent: Boolean) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
     onUploadMedia: ((List<Uri>, onUrl: (String) -> Unit) -> Unit)? = null,
@@ -1766,8 +1777,8 @@ private fun InlineReplyComposer(
     onMentionClear: (() -> Unit)? = null,
     resolveDisplayName: ((String) -> String?)? = null,
 ) {
-    val textFieldState = remember { TextFieldState() }
-    var sending by remember { mutableStateOf(false) }
+    val textFieldState = draft.text
+    val sending = draft.sending
 
     // TextFieldValue mirror for cursor-aware emoji/mention autocomplete
     var replyTfv by remember { mutableStateOf(TextFieldValue()) }
@@ -1942,14 +1953,10 @@ private fun InlineReplyComposer(
             onClick = {
                 val trimmed = textFieldState.text.toString().trim()
                 if (trimmed.isNotEmpty()) {
-                    sending = true
+                    draft.onSending()
                     onSend(trimmed) { sent ->
-                        sending = false
-                        // It stays to try again, and so does anything typed meanwhile.
-                        if (sent && textFieldState.text.toString().trim() == trimmed) {
-                            textFieldState.edit { replace(0, length, "") }
-                            onMentionClear?.invoke()
-                        }
+                        draft.onDone(trimmed, sent)
+                        if (sent) onMentionClear?.invoke()
                     }
                 }
             }

@@ -23,7 +23,7 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 - Uploads work again on media servers that can't read the sign-in format the Blossom rules ask for, such as Hanami. Satori now sends the older format most servers read, and tries the other one if it's refused. Pictures still can't be uploaded to Primal's server, which refuses them for another reason.
 - When an upload fails, the error includes the reason the server gave. A file too large for the phone to handle gets its own message instead of closing the app.
 - An upload that's called off, for example by switching accounts, now stops straight away. A big video on a slow connection has half an hour to finish instead of five minutes.
-- **Replies from Notifications:** what you typed stays until the message is sent, so you can try again if it fails.
+- **Replies from Notifications:** what you typed stays until the message is sent, even if you leave the screen, so you can try again if it fails.
 - **Anonymous mode:** looking for a `blossom:` file no longer asks your account's own media servers.
 
 ## [1.9.0] - 2026-12-19

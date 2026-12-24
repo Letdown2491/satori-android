@@ -49,15 +49,16 @@ class BlossomUriResolver(
      * that answers with one. The hash isn't checked, because that takes the whole file and videos
      * are played while they load, as with any other video link.
      */
-    override suspend fun stream(link: String): String? {
+    override suspend fun stream(link: String, except: Set<String>): String? {
         val uri = BlossomUri.parse(link) ?: return null
         val search = synchronized(searching) { searching.getOrPut(link) { Mutex() } }
         return search.withLock {
             synchronized(playing) { playing[link] }?.let { (url, at) ->
-                if (now() - at < if (url != null) FOUND_TTL_MS else MISS_TTL_MS) return url
+                val fresh = now() - at < if (url != null) FOUND_TTL_MS else MISS_TTL_MS
+                if (fresh && url !in except) return url
             }
-            val url = candidates(uri).firstOrNull { !isDead(it) && plays(it) }
-            synchronized(playing) { playing[link] = url to now() }
+            val url = candidates(uri).firstOrNull { it !in except && !isDead(it) && plays(it) }
+            if (url != null || except.isEmpty()) synchronized(playing) { playing[link] = url to now() }
             url
         }
     }

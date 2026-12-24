@@ -121,4 +121,42 @@ class RelayTest {
         delay(200)
         assertEquals(2, fake.sockets.size)
     }
+
+    @Test fun `letting go of a relay doesn't wait for a connection being set up`() = runBlocking {
+        val slow = CountDownLatch(1)
+        val busy = CountDownLatch(1)
+        val relay = Relay(RelayConfig("wss://slow.example"), { busy.countDown(); slow.await(); fake })
+        relay.connect()
+        busy.await()
+        val start = System.nanoTime()
+        relay.disconnect()
+        assertTrue(System.nanoTime() - start < 500_000_000)
+        slow.countDown()
+        eventually("the connection nobody wants is closed") { fake.to("wss://slow.example").singleOrNull()?.open == false }
+        delay(50)
+        assertFalse(relay.isConnected)
+    }
+
+    @Test fun `a relay closed for good can't be connected again`() = runBlocking {
+        relay.close()
+        relay.connect()
+        relay.connectWhenDue()
+        delay(100)
+        assertTrue(fake.sockets.isEmpty())
+    }
+
+    @Test fun `what a replaced connection still brings is ignored`() = runBlocking {
+        relay.connect()
+        eventually("connected") { relay.isConnected }
+        val old = fake.sockets.single()
+        relay.disconnect()
+        relay.connect()
+        eventually("connected again") { relay.isConnected && fake.sockets.size == 2 }
+        val got = java.util.concurrent.CopyOnWriteArrayList<RelayMessage>()
+        val reader = launch(kotlinx.coroutines.Dispatchers.Default, kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { relay.messages.collect { got += it } }
+        old.says("""["EOSE","old"]""")
+        fake.sockets.last().says("""["EOSE","new"]""")
+        eventually("only the new one's") { got.filterIsInstance<RelayMessage.Eose>().map { it.subscriptionId } == listOf("new") }
+        reader.cancel()
+    }
 }

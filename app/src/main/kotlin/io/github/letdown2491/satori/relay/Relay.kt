@@ -44,6 +44,9 @@ class Relay(
     @Volatile var openRequests: () -> Collection<String> = { emptyList() }
 
     @Volatile private var webSocket: WebSocket? = null
+
+    /** The connection being opened or in use. Guarded by [connectLock]. */
+    private var attempt: Any? = null
     private val connectLock = Any()
     @Volatile var isConnected = false
         private set
@@ -63,6 +66,9 @@ class Relay(
 
     /** Whether this relay should be connected. Off after [disconnect], so nothing under way can connect it again. */
     @Volatile private var wanted = false
+
+    /** Let go for good, see [close]. */
+    private var closed = false
 
     /** Before this, [connectWhenDue] waits: the relay keeps hanging up. */
     @Volatile private var retryAt = 0L
@@ -129,13 +135,17 @@ class Relay(
     var onOk: ((RelayMessage.Ok) -> Unit)? = null
 
     fun connect() {
-        wanted = true
-        connectSoon()
+        if (want()) connectSoon()
+    }
+
+    private fun want(): Boolean = synchronized(connectLock) {
+        if (!closed) wanted = true
+        !closed
     }
 
     /** Like [connect], but a relay that keeps hanging up is left alone for a while first. */
     fun connectWhenDue() {
-        wanted = true
+        if (!want()) return
         val wait = retryAt - System.currentTimeMillis()
         if (wait <= 0) connectSoon()
         else synchronized(connectLock) { if (pendingReconnectJob?.isActive != true) connectAfter(wait) }
@@ -146,8 +156,9 @@ class Relay(
     }
 
     private fun connectBlocking() {
-        synchronized(connectLock) {
-            if (!wanted || isConnected || webSocket != null) return
+        val thisAttempt = Any()
+        val request = synchronized(connectLock) {
+            if (!wanted || attempt != null) return
 
             // Check if we're in a cooldown period
             val now = System.currentTimeMillis()
@@ -156,7 +167,7 @@ class Relay(
                 return
             }
 
-            val request = try {
+            try {
                 Request.Builder()
                     .url(config.url)
                     .header("User-Agent", "Satori/1.0 (Android; Nostr)")
@@ -164,18 +175,22 @@ class Relay(
             } catch (e: IllegalArgumentException) {
                 Log.w("Relay", "Invalid relay URL: ${config.url}")
                 return
-            }
-            val socketId = System.nanoTime()
-            Log.d("RLC", "[Relay] connect() creating ws#$socketId for ${config.url}")
-            webSocket = clientProvider().newWebSocket(request, object : WebSocketListener() {
+            }.also { attempt = thisAttempt }
+        }
+        val socketId = System.nanoTime()
+        Log.d("RLC", "[Relay] connect() creating ws#$socketId for ${config.url}")
+        // Not under the lock: it can take seconds, and disconnect() is called on the main thread.
+        val socket = try {
+            clientProvider().newWebSocket(request, object : WebSocketListener() {
                 override fun onOpen(webSocket: WebSocket, response: Response) {
                     Log.d("RLC", "[Relay] ws#$socketId onOpen ${config.url} | isConnected was=$isConnected")
                     synchronized(connectLock) {
                         // Replaced or disconnected while it was opening.
-                        if (this@Relay.webSocket !== webSocket) {
+                        if (attempt !== thisAttempt) {
                             webSocket.cancel()
                             return
                         }
+                        this@Relay.webSocket = webSocket
                         connectedAt = System.currentTimeMillis()
                         lastChallenge = null
                         connectionId++
@@ -187,9 +202,12 @@ class Relay(
                         }
                     }
                     _connectionState.tryEmit(true)
+                    pass(RelayMessage.Connected)
                 }
 
                 override fun onMessage(webSocket: WebSocket, text: String) {
+                    // What a replaced connection still brings isn't an answer to the new one's requests.
+                    if (this@Relay.webSocket !== webSocket) return
                     onBytesReceived?.invoke(config.url, text.length)
                     val msg = RelayMessage.parse(text) ?: return
                     if (msg is RelayMessage.Auth) {
@@ -200,8 +218,12 @@ class Relay(
                         return
                     }
                     if (msg is RelayMessage.Ok) onOk?.invoke(msg)
-                    // The buffer is full. Waiting here stops reading from this relay until
-                    // there's room, so it sends more slowly and nothing is lost.
+                    pass(msg)
+                }
+
+                // Waiting when the buffer is full stops reading from this relay until there's room,
+                // so it sends more slowly and nothing is lost.
+                private fun pass(msg: RelayMessage) {
                     if (!_messages.tryEmit(msg)) runBlocking { _messages.emit(msg) }
                 }
 
@@ -214,7 +236,7 @@ class Relay(
                 override fun onClosed(webSocket: WebSocket, code: Int, reason: String) = closed(webSocket, code, reason)
 
                 private fun closed(webSocket: WebSocket, code: Int, reason: String) {
-                    if (!isGone(webSocket)) return
+                    if (!isGone()) return
                     Log.d("RLC", "[Relay] ws#$socketId closed ${config.url} code=$code reason=$reason")
                     _connectionState.tryEmit(false)
                     if (code != 1000 && reconnectEnabled) {
@@ -230,7 +252,7 @@ class Relay(
                 }
 
                 override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                    val current = isGone(webSocket)
+                    val current = isGone()
                     Log.e("RLC", "[Relay] ws#$socketId onFailure ${config.url}: ${t.javaClass.simpleName}: ${t.message} | httpCode=${response?.code} | isCurrent=$current")
                     if (!current) return
                     _connectionState.tryEmit(false)
@@ -247,14 +269,22 @@ class Relay(
                     reconnect()
                 }
 
-                /** Forgets [webSocket]. False if it was already replaced, and then its news doesn't matter. */
-                private fun isGone(webSocket: WebSocket): Boolean = synchronized(connectLock) {
-                    if (this@Relay.webSocket !== webSocket) return false
+                /** Forgets this connection. False if it was already replaced, and then its news doesn't matter. */
+                private fun isGone(): Boolean = synchronized(connectLock) {
+                    if (attempt !== thisAttempt) return false
+                    attempt = null
                     isConnected = false
                     this@Relay.webSocket = null
                     true
                 }
             })
+        } catch (e: Exception) {
+            synchronized(connectLock) { if (attempt === thisAttempt) attempt = null }
+            throw e
+        }
+        synchronized(connectLock) {
+            if (attempt === thisAttempt) webSocket = socket
+            else if (webSocket !== socket) socket.cancel() // let go meanwhile
         }
     }
 
@@ -346,6 +376,7 @@ class Relay(
             Log.d("RLC", "[Relay] disconnect() ${config.url} | wasConnected=$wasConnected hasSocket=${ws != null}")
             wanted = false
             isConnected = false
+            attempt = null
             webSocket = null
             pendingReconnect?.cancel(false)
             pendingReconnect = null
@@ -358,6 +389,12 @@ class Relay(
                 synchronized(sendLock) { ws.cancel() }
             }
         }
+    }
+
+    /** [disconnect]s for good: a reconnect already under way in another thread can't bring it back. */
+    fun close() {
+        synchronized(connectLock) { closed = true }
+        disconnect()
     }
 
     /** Reset backoff state — call when user explicitly reconnects */

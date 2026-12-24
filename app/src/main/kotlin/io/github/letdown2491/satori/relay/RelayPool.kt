@@ -149,7 +149,7 @@ class RelayPool(
     private fun drop(relay: Relay) {
         val url = relay.config.url
         relay.reconnectEnabled = false // Suppress onFailure errors from disconnect()
-        relay.disconnect()
+        relay.close()
         if (relayIndex.remove(url, relay)) {
             cancelRelayJobs(url)
             forgetRequests(url)
@@ -353,6 +353,7 @@ class RelayPool(
         synchronized(authLock) {
             authSessions.clear()
             authenticatedRelays.clear()
+            askedSignedIn.clear()
             waitingForUser.clear()
             showNextRequest()
         }
@@ -362,6 +363,7 @@ class RelayPool(
         synchronized(authLock) {
             authSessions.remove(url)
             authenticatedRelays.remove(url)
+            askedSignedIn.remove(url)
             waitingForUser.removeAll { it.relayUrl == url }
             showNextRequest()
         }
@@ -411,6 +413,10 @@ class RelayPool(
 
     /** Subscriptions each relay refused, or answered with nothing, because we weren't signed in. */
     private val refusedSubs = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
+
+    /** Subscriptions each relay was asked for after the sign-in, so an empty answer really is one. */
+    private val askedSignedIn = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
+
     private fun refused(url: String) = refusedSubs.getOrPut(url) { java.util.concurrent.ConcurrentHashMap.newKeySet() }
 
     /** Told about every event of a subscription and the relay it came from, also ones another relay already sent. */
@@ -494,13 +500,17 @@ class RelayPool(
     /** Waits for a connection to [url]. Null if a relay we don't keep can't be reached. */
     private suspend fun connectionTo(url: String): Relay? {
         relayCooldowns.remove(url) // the user is waiting, so an earlier failure doesn't count
+        val generation = reconnectGeneration
         val relay = relayFor(url, skipBadCheck = true) ?: return null
         if (!relay.isConnected) {
             relay.resetBackoff()
             relay.connect()
         }
         while (!relay.isConnected) {
-            if (relayIndex[url] !== relay) return null
+            if (relayIndex[url] !== relay) {
+                // Closed because the network changed, not because it can't be reached.
+                return if (reconnectGeneration != generation) connectionTo(url) else null
+            }
             delay(POLL_MS)
         }
         return relay
@@ -794,6 +804,8 @@ class RelayPool(
             val withEvents = HashSet<String>()
             relay.messages.collect { msg ->
                 when (msg) {
+                    // Whatever the last connection was still answering, this one starts again.
+                    RelayMessage.Connected -> withEvents.clear()
                     is RelayMessage.EventMsg -> {
                         // Validate independently of delivery dedup, including bypass subscriptions.
                         // Awaiting admission/results also preserves EVENT-before-EOSE ordering.
@@ -862,9 +874,16 @@ class RelayPool(
                         val elapsed = subStartTimes[msg.subscriptionId]?.let { System.currentTimeMillis() - it } ?: -1L
                         Log.d("SUBLOG", "EOSE sub=${msg.subscriptionId} relay=${relay.config.url}: $count events in ${elapsed}ms")
                         // Some relays answer with nothing, instead of refusing, until we sign in.
-                        val wantsSignIn = !withEvents.remove(msg.subscriptionId) &&
-                            relay.lastChallenge != null && !isAuthenticated(relay.config.url)
-                        if (wantsSignIn) refused(relay.config.url).add(msg.subscriptionId)
+                        val url = relay.config.url
+                        val wantsSignIn = !withEvents.remove(msg.subscriptionId) && relay.lastChallenge != null &&
+                            msg.subscriptionId !in askedSignedIn[url].orEmpty()
+                        if (wantsSignIn) {
+                            val firstTime = refused(url).add(msg.subscriptionId)
+                            // Answered just before the sign-in was accepted: ask once more now.
+                            if (firstTime && isAuthenticated(url)) {
+                                activeSubscriptions[url]?.get(msg.subscriptionId)?.let { request(relay, msg.subscriptionId, it) }
+                            }
+                        }
                         else if (msg.subscriptionId == DM_SUB) {
                             dmsAskedAt[relay.config.url]?.let { dmsAnsweredAt[relay.config.url] = it }
                         }
@@ -1067,11 +1086,14 @@ class RelayPool(
 
     private fun request(relay: Relay, subId: String, message: String): Boolean {
         val url = relay.config.url
+        val signedIn = isAuthenticated(url)
+        askedSignedIn[url]?.remove(subId)
         val sent = relay.request(message) {
             unsent.add(url to subId)
             activeSubscriptions.getOrPut(url) { java.util.concurrent.ConcurrentHashMap() }[subId] = message
         }
         if (sent) unsent.remove(url to subId)
+        if (sent && signedIn) askedSignedIn.getOrPut(url) { java.util.concurrent.ConcurrentHashMap.newKeySet() }.add(subId)
         return sent
     }
 
@@ -1342,6 +1364,7 @@ class RelayPool(
 
     private fun forget(url: String, subId: String) {
         activeSubscriptions[url]?.remove(subId)
+        askedSignedIn[url]?.remove(subId)
         unsent.remove(url to subId)
         subscriptionTracker.untrack(url, subId)
     }
@@ -1824,19 +1847,19 @@ class RelayPool(
 
     fun disconnectAll(): Unit = synchronized(connections) {
         clearAuthSessions()
-        relays.forEach { it.disconnect() }
+        relays.forEach { it.close() }
         relays.clear()
-        dmRelays.forEach { it.disconnect() }
+        dmRelays.forEach { it.close() }
         dmRelays.clear()
-        groupRelays.values.forEach { it.disconnect() }
+        groupRelays.values.forEach { it.close() }
         groupRelays.clear()
-        ephemeralRelays.values.forEach { it.disconnect() }
+        ephemeralRelays.values.forEach { it.close() }
         ephemeralRelays.clear()
         ephemeralLastUsed.clear()
         relayCooldowns.clear()
         refusedSubs.clear()
         clearDmTimes()
-        localRelay?.disconnect()
+        localRelay?.close()
         localRelay = null
         localRelayConfig = null
         relayIndex.clear()

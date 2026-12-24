@@ -74,6 +74,7 @@ class SubscriptionManager(private val relayPool: RelayPool) {
      * one quick relay with nothing to say doesn't end it for the others.
      */
     suspend fun awaitHalf(targetSubId: String, asked: Int, timeoutMs: Long = 15_000, graceMs: Long = 2_000) {
+        if (asked == 0) return
         val generation = relayPool.reconnectGeneration
         val first = CompletableDeferred<Unit>()
         val half = CompletableDeferred<Unit>()

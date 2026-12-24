@@ -50,12 +50,15 @@ class PowManager(
         kind: Int = 1,
         replyToPubkey: String? = null,
         inboxPubkeys: Collection<String> = replyToPubkey?.let { listOf(it) } ?: emptyList(),
-        onPublished: ((NostrEvent) -> Unit)? = null
+        onPublished: ((NostrEvent) -> Unit)? = null,
+        /** Runs last, whether or not it went out. */
+        onFinished: (sent: Boolean) -> Unit = {}
     ) {
         val difficulty = powPrefs.getNoteDifficulty()
         val createdAt = System.currentTimeMillis() / 1000
 
         posts.add {
+            var sent = false
             try {
                 _status.value = PowStatus.Mining(kind, 0, difficulty)
 
@@ -82,21 +85,15 @@ class PowManager(
 
                 currentCoroutineContext().ensureActive()
                 val msg = ClientMessage.event(event)
-                var sentCount = if (inboxPubkeys.isNotEmpty()) {
+                // Without this it would wait in a queue, and go out on its own after the user was told it failed.
+                if (relayPool.getWriteRelayUrls().isNotEmpty() && relayPool.ensureWriteRelaysConnected() == 0) {
+                    showBriefly(PowStatus.Failed(uiText(R.string.pow_no_relays)))
+                    return@add
+                }
+                val sentCount = if (inboxPubkeys.isNotEmpty()) {
                     outboxRouter.publishToInbox(msg, inboxPubkeys)
                 } else {
                     relayPool.sendToWriteRelays(msg)
-                }
-
-                if (sentCount == 0) {
-                    val reconnected = relayPool.ensureWriteRelaysConnected()
-                    if (reconnected > 0) {
-                        sentCount = if (inboxPubkeys.isNotEmpty()) {
-                            outboxRouter.publishToInbox(msg, inboxPubkeys)
-                        } else {
-                            relayPool.sendToWriteRelays(msg)
-                        }
-                    }
                 }
 
                 if (sentCount == 0) {
@@ -104,6 +101,7 @@ class PowManager(
                     return@add
                 }
 
+                sent = true
                 relayPool.trackPublish(event.id, sentCount)
                 eventRepo.addEvent(event)
                 onPublished?.invoke(event)
@@ -114,6 +112,8 @@ class PowManager(
                 throw e
             } catch (e: Exception) {
                 showBriefly(PowStatus.Failed(uiTextOr(e.message, R.string.pow_failed)))
+            } finally {
+                onFinished(sent)
             }
         }
     }

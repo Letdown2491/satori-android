@@ -7,6 +7,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 sealed class RelayMessage {
+    /** Not from the relay: a new connection starts here, and everything before it came from the last one. */
+    data object Connected : RelayMessage()
     data class EventMsg(val subscriptionId: String, val event: NostrEvent) : RelayMessage()
     data class Eose(val subscriptionId: String) : RelayMessage()
     data class Ok(val eventId: String, val accepted: Boolean, val message: String) : RelayMessage()

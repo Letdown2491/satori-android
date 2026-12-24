@@ -191,4 +191,13 @@ class BlossomUriResolverTest {
         assertNull(r.resolve("blossom:$hash?" + (1..5).joinToString("&") { "xs=s$it.example" }))
         assertEquals(3, fetches)
     }
+
+    @Test fun `a server passed over for one try is used again next time`() = runBlocking {
+        val r = resolver(servers = listOf("https://one.example", "https://two.example"), plays = { true })
+        val link = "blossom:$hash.mp4"
+        assertEquals("https://two.example/$hash", r.stream(link, except = setOf("https://one.example/$hash")))
+        val only = resolver(servers = listOf("https://one.example"), plays = { true })
+        assertNull(only.stream(link, except = setOf("https://one.example/$hash")))
+        assertEquals("https://one.example/$hash", only.stream(link))
+    }
 }
