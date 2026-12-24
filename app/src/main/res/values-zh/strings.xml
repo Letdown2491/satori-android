@@ -760,6 +760,7 @@
     <string name="upload_failed_reason">无法上传文件：%1$s</string>
     <string name="upload_unclean_picture">Satori 无法移除这张图片中的位置等隐私信息，因此没有上传。请尝试重新保存为 JPEG 或 PNG。</string>
     <string name="upload_unclean_video">Satori 无法移除这个视频中的位置等隐私信息，因此没有上传。请尝试重新保存为 MP4。</string>
+    <string name="upload_too_large">文件太大，无法从这部手机上传。</string>
     <string name="picker_placeholder">名称、npub 或地址</string>
     <string name="picker_hint_no_follows">按名称搜索，或粘贴对方的 npub 或 NIP-05 地址。</string>
     <string name="picker_searching">正在搜索…</string>

@@ -7,19 +7,23 @@ package io.github.letdown2491.satori.util
  *
  * These files are boxes inside boxes, and their index holds file positions, so nothing may move. A
  * box that isn't needed for playback is renamed `free`, which players skip, and zeroed. Nothing is
- * re-encoded. WebM and MKV go unchanged, and anything else is refused.
+ * re-encoded, so notes a camera writes into the picture data itself stay. WebM and MKV go
+ * unchanged, and anything else is refused.
  */
 object VideoCleaner {
 
     /** Cleans [bytes] in place and returns them, or a shorter copy. Null when it can't be done. */
     fun clean(bytes: ByteArray): ByteArray? {
-        if (EBML.indices.all { it < bytes.size && bytes[it] == EBML[it] }) return bytes
+        if (isWebm(bytes)) return bytes
         return try {
             Mp4(bytes).clean()
         } catch (_: Unreadable) {
             null
         }
     }
+
+    /** WebM and MKV start the same. */
+    fun isWebm(bytes: ByteArray): Boolean = EBML.indices.all { it < bytes.size && bytes[it] == EBML[it] }
 
     private val EBML = byteArrayOf(0x1a, 0x45, 0xdf.toByte(), 0xa3.toByte())
 }
@@ -50,6 +54,7 @@ private class Mp4(private val b: ByteArray) {
         var length = b.size
         val media = mutableListOf<Span>()
         val inFragments = mutableListOf<Long>()
+        val defaults = HashMap<Long, Long>()
         var at = 0
         while (at < b.size) {
             val box = try {
@@ -65,6 +70,10 @@ private class Mp4(private val b: ByteArray) {
                     // An index without tracks may be a compressed one, which can't be cleaned.
                     child(box, "trak") ?: refuse()
                     index = true
+                    child(box, "mvex")?.let { mvex ->
+                        // How long a track's samples are when a fragment doesn't say.
+                        forEachBox(mvex) { _, trex -> if (trex.kind == "trex") defaults[u32(trex.body + 4)] = u32(trex.body + 16) }
+                    }
                     cleanIndex(box)
                 }
                 "mdat" -> {
@@ -72,11 +81,7 @@ private class Mp4(private val b: ByteArray) {
                     media += Span(box.body.toLong(), box.end.toLong())
                 }
                 "moof" -> {
-                    forEachBox(box) { _, part ->
-                        if (part.kind == "traf") {
-                            inFragments += u32((child(part, "tfhd") ?: refuse()).body + 4)
-                        }
-                    }
+                    inFragments += readFragment(at, box, defaults)
                     cleanBoxes(box)
                 }
                 "ftyp", "styp", "mfra", "sidx", "ssix" -> {}
@@ -85,8 +90,7 @@ private class Mp4(private val b: ByteArray) {
             at = box.end
         }
         if (!index) refuse()
-        // The index only says where everything is when nothing is in fragments.
-        if (inFragments.isEmpty()) forgetStrays(b, media, kept ?: refuse(), privateSpans)
+        forgetStrays(b, media, kept ?: refuse(), privateSpans)
         // A data track that goes on in fragments isn't followed there.
         if (inFragments.any { it in privateIds }) refuse()
         // More than the file holds means the index points at the same bytes over and over.
@@ -134,6 +138,53 @@ private class Mp4(private val b: ByteArray) {
         }
         cleanBoxes(index)
     }
+
+    /** Adds where a fragment's samples are to [kept], and returns the tracks it's about. [from]: where it starts. */
+    private fun readFragment(from: Int, moof: Box, defaults: Map<Long, Long>): List<Long> {
+        val tracks = mutableListOf<Long>()
+        var end = from.toLong()
+        forEachBox(moof) { _, traf ->
+            if (traf.kind != "traf") return@forEachBox
+            val head = child(traf, "tfhd") ?: refuse()
+            val track = u32(head.body + 4)
+            // Which numbers follow, in this order, going by the flags.
+            val flags = u32(head.body)
+            var next = head.body + 8
+            var base = if (flags has 0x20000 || tracks.isEmpty()) from.toLong() else end
+            if (flags has 0x1) { base = u64(next); next += 8 }
+            if (flags has 0x2) next += 4
+            if (flags has 0x8) next += 4
+            val size = if (flags has 0x10) u32(next) else defaults[track]
+            tracks += track
+            end = base
+            forEachBox(traf) { _, run -> if (run.kind == "trun") end = readRun(run, base, end, size) }
+        }
+        return tracks
+    }
+
+    /** Adds one run of samples to [kept] and returns where it ends. [after]: where the last one ended. */
+    private fun readRun(run: Box, base: Long, after: Long, sameSize: Long?): Long {
+        val flags = u32(run.body)
+        val count = u32(run.body + 4)
+        var next = run.body + 8
+        var start = after
+        if (flags has 0x1) { start = base + u32(next).toInt(); next += 4 }
+        if (flags has 0x4) next += 4
+        val row = 4 * listOf(0x100, 0x200, 0x400, 0x800).count { flags has it }
+        if (count * row > run.end - next) refuse()
+        var length = 0L
+        if (flags has 0x200) {
+            val at = next + if (flags has 0x100) 4 else 0
+            for (n in 0 until count.toInt()) length += u32(at + n * row)
+        } else {
+            length = (sameSize ?: refuse()) * count
+        }
+        if (start < 0 || length < 0 || start > Long.MAX_VALUE - length) refuse()
+        kept?.add(Span(start, start + length))
+        return start + length
+    }
+
+    private infix fun Long.has(flag: Int) = this and flag.toLong() != 0L
 
     /** Each picture format names what encoded it, which cameras fill with their own name. */
     private fun forgetEncoder(stsd: Box) {
@@ -199,7 +250,9 @@ private class Mp4(private val b: ByteArray) {
             }
             val box = boxAt(at, parent.end)
             when (val path = "${parent.kind}/${box.kind}") {
-                "moov/trak", "trak/mdia", "mdia/minf", "moof/traf" -> cleanBoxes(box)
+                "moov/trak", "trak/mdia", "mdia/minf", "moof/traf",
+                "minf/stbl", "minf/dinf", "minf/gmhd", "moov/mvex" -> cleanBoxes(box)
+                "dinf/dref" -> forgetPaths(box)
                 // The kind of track stays. Its name can be the camera's.
                 "mdia/hdlr", "minf/hdlr" -> b.fill(0, minOf(box.body + 24, box.end), box.end)
                 // When it was made and changed: zero means not known.
@@ -211,6 +264,16 @@ private class Mp4(private val b: ByteArray) {
                 else -> if (path !in PLAYS) blank(at, box)
             }
             at = box.end
+        }
+    }
+
+    /** Everything is in the file itself, so where it once was, a path on someone's computer, isn't needed. */
+    private fun forgetPaths(dref: Box) {
+        var at = dref.body + 8
+        while (dref.end - at >= 8) {
+            val entry = boxAt(at, dref.end)
+            if (entry.body + 4 < entry.end) b.fill(0, entry.body + 4, entry.end)
+            at = entry.end
         }
     }
 
@@ -277,12 +340,18 @@ private class Mp4(private val b: ByteArray) {
 
         /** What playback needs, as parent/box. */
         val PLAYS = buildSet {
-            for (kind in listOf("mvex", "iods", "ctab")) add("moov/$kind")
+            for (kind in listOf("iods", "ctab")) add("moov/$kind")
+            for (kind in listOf("mehd", "trex")) add("mvex/$kind")
             for (kind in listOf("edts", "tref", "tapt", "load", "clip", "matt")) add("trak/$kind")
             add("mdia/elng")
             add("moof/mfhd")
             for (kind in listOf("tfhd", "tfdt", "trun", "sbgp", "sgpd", "subs", "saiz", "saio", "senc")) add("traf/$kind")
-            for (kind in listOf("vmhd", "smhd", "hmhd", "nmhd", "sthd", "gmhd", "dinf", "stbl")) add("minf/$kind")
+            for (kind in listOf("vmhd", "smhd", "hmhd", "nmhd", "sthd")) add("minf/$kind")
+            add("gmhd/gmin")
+            for (kind in listOf(
+                "stsd", "stts", "ctts", "cslg", "stsc", "stsz", "stz2", "stco", "co64", "stss", "stps", "stsh",
+                "sdtp", "stdp", "padb", "sbgp", "sgpd", "subs", "saiz", "saio"
+            )) add("stbl/$kind")
         }
     }
 }

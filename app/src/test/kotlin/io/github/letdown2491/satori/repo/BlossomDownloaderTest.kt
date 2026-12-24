@@ -13,6 +13,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.InetAddress
@@ -31,7 +32,7 @@ class BlossomDownloaderTest {
 
     @Test fun `only a successful answer within the limit is kept`() = runBlocking {
         assertArrayEquals(ByteArray(10), download(200, 10))
-        assertNull(download(200, 11))
+        assertSame(BlossomDownloader.TOO_LARGE, download(200, 11))
         assertNull(download(404, 5))
     }
 

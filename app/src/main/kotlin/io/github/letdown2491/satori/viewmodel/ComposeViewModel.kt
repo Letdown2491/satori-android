@@ -900,7 +900,7 @@ class ComposeViewModel(app: Application, private val savedStateHandle: SavedStat
         }
 
         if (result.sentCount == 0) {
-            return uiText(R.string.error_no_relays_connected)
+            return uiText(R.string.dm_err_no_relay)
         }
 
         return null

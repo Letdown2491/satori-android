@@ -191,7 +191,7 @@ internal class BunkerRelays(
         private fun reconnect() {
             listening.value = false
             signedIn.value = false
-            relay.forceDisconnect()
+            relay.disconnect()
             relay.connect()
         }
 

@@ -155,7 +155,7 @@ fun NotificationsScreen(
     onNoteClick: (String) -> Unit,
     onProfileClick: (String) -> Unit,
     onRefresh: () -> Unit = {},
-    onSendReply: (NostrEvent, String) -> Unit = { _, _ -> },
+    onSendReply: (NostrEvent, String, onDone: (sent: Boolean) -> Unit) -> Unit = { _, _, _ -> },
     onReply: (NostrEvent) -> Unit = {},
     onReact: (NostrEvent, String) -> Unit = { _, _ -> },
     onRepost: (NostrEvent) -> Unit = {},
@@ -177,7 +177,7 @@ fun NotificationsScreen(
     onPollVote: (String, List<String>) -> Unit = { _, _ -> },
     onZapPollVote: (String, Int) -> Unit = { _, _ -> },
     onUploadMedia: (List<Uri>, onUrl: (String) -> Unit) -> Unit = { _, _ -> },
-    onSendDm: (peerPubkey: String, content: String) -> Unit = { _, _ -> },
+    onSendDm: (peerPubkey: String, content: String, onDone: (sent: Boolean) -> Unit) -> Unit = { _, _, _ -> },
     onDmReact: (peerPubkey: String, rumorId: String, senderPubkey: String, emoji: String) -> Unit = { _, _, _, _ -> },
     onDmZap: (peerPubkey: String, rumorId: String, senderPubkey: String) -> Unit = { _, _, _ -> },
     dmZapSats: (senderPubkey: String) -> Long = { 0L },
@@ -217,6 +217,7 @@ fun NotificationsScreen(
     val expandedId by viewModel.expandedItemId.collectAsState()
 
     // Track inline replies sent by user: replyEventId -> list of sent content strings
+    val sendScope = rememberCoroutineScope()
     var inlineReplies by remember { mutableStateOf(mapOf<String, List<String>>()) }
 
     // Track inline DM replies sent by user: peerPubkey -> list of sent content strings
@@ -438,16 +439,23 @@ fun NotificationsScreen(
                             }
                         },
                         onProfileClick = onProfileClick,
-                        onSendReply = { replyToEvent, content ->
+                        // Only shown as sent once it was.
+                        onSendReply = { replyToEvent, content, onDone ->
                             val key = item.replyEventId ?: ""
-                            val existing = inlineReplies[key] ?: emptyList()
-                            inlineReplies = inlineReplies + (key to (existing + content))
-                            onSendReply(replyToEvent, content)
+                            onSendReply(replyToEvent, content) { sent ->
+                                sendScope.launch {
+                                    if (sent) inlineReplies = inlineReplies + (key to (inlineReplies[key].orEmpty() + content))
+                                    onDone(sent)
+                                }
+                            }
                         },
-                        onSendDm = { peerPubkey, content ->
-                            onSendDm(peerPubkey, content)
-                            val existing = inlineDmReplies[peerPubkey] ?: emptyList()
-                            inlineDmReplies = inlineDmReplies + (peerPubkey to (existing + content))
+                        onSendDm = { peerPubkey, content, onDone ->
+                            onSendDm(peerPubkey, content) { sent ->
+                                sendScope.launch {
+                                    if (sent) inlineDmReplies = inlineDmReplies + (peerPubkey to (inlineDmReplies[peerPubkey].orEmpty() + content))
+                                    onDone(sent)
+                                }
+                            }
                         },
                         onDmReact = onDmReact,
                         onDmZap = onDmZap,
@@ -631,8 +639,8 @@ private fun ZenNotificationRow(
     resolvedEmojis: Map<String, String> = emptyMap(),
     onClick: () -> Unit,
     onProfileClick: (String) -> Unit,
-    onSendReply: (NostrEvent, String) -> Unit = { _, _ -> },
-    onSendDm: (String, String) -> Unit = { _, _ -> },
+    onSendReply: (NostrEvent, String, onDone: (sent: Boolean) -> Unit) -> Unit = { _, _, _ -> },
+    onSendDm: (String, String, onDone: (sent: Boolean) -> Unit) -> Unit = { _, _, _ -> },
     onDmReact: (String, String, String, String) -> Unit = { _, _, _, _ -> },
     onDmZap: (String, String, String) -> Unit = { _, _, _ -> },
     dmZapSats: (String) -> Long = { 0L },
@@ -1149,7 +1157,7 @@ private fun DmExpansion(
     eventRepo: EventRepository? = null,
     inlineDmReplies: List<String> = emptyList(),
     userPubkey: String? = null,
-    onSendDm: (String, String) -> Unit = { _, _ -> },
+    onSendDm: (String, String, onDone: (sent: Boolean) -> Unit) -> Unit = { _, _, _ -> },
     onUploadMedia: (List<Uri>, onUrl: (String) -> Unit) -> Unit = { _, _ -> },
     onProfileClick: (String) -> Unit = {},
     onFocused: () -> Unit = {},
@@ -1265,7 +1273,7 @@ private fun DmExpansion(
 
         // Inline DM composer — with media upload and GIF keyboard support
         InlineReplyComposer(
-            onSend = { content -> onSendDm(peerPubkey, content) },
+            onSend = { content, onDone -> onSendDm(peerPubkey, content, onDone) },
             onUploadMedia = onUploadMedia,
             onFocused = onFocused,
             placeholder = stringResource(R.string.placeholder_message),
@@ -1305,7 +1313,7 @@ private fun ReplyExpansion(
     userPubkey: String?,
     postCardParams: NotifPostCardParams?,
     onProfileClick: (String) -> Unit,
-    onSendReply: (NostrEvent, String) -> Unit,
+    onSendReply: (NostrEvent, String, onDone: (sent: Boolean) -> Unit) -> Unit,
     onUploadMedia: (List<Uri>, onUrl: (String) -> Unit) -> Unit = { _, _ -> },
     onReplyFocused: () -> Unit = {},
     resolvedEmojis: Map<String, String> = emptyMap(),
@@ -1387,7 +1395,7 @@ private fun ReplyExpansion(
         // Inline reply composer
         if (replyEvent != null) {
             InlineReplyComposer(
-                onSend = { content -> onSendReply(replyEvent, content) },
+                onSend = { content, onDone -> onSendReply(replyEvent, content, onDone) },
                 onUploadMedia = onUploadMedia,
                 onFocused = onReplyFocused,
                 placeholder = stringResource(R.string.reply_placeholder),
@@ -1745,7 +1753,7 @@ private fun SentNoteCard(
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun InlineReplyComposer(
-    onSend: (String) -> Unit,
+    onSend: (String, onDone: (sent: Boolean) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
     onUploadMedia: ((List<Uri>, onUrl: (String) -> Unit) -> Unit)? = null,
     onFocused: () -> Unit = {},
@@ -1759,6 +1767,7 @@ private fun InlineReplyComposer(
     resolveDisplayName: ((String) -> String?)? = null,
 ) {
     val textFieldState = remember { TextFieldState() }
+    var sending by remember { mutableStateOf(false) }
 
     // TextFieldValue mirror for cursor-aware emoji/mention autocomplete
     var replyTfv by remember { mutableStateOf(TextFieldValue()) }
@@ -1929,12 +1938,19 @@ private fun InlineReplyComposer(
             }
         )
         IconButton(
+            enabled = !sending,
             onClick = {
                 val trimmed = textFieldState.text.toString().trim()
                 if (trimmed.isNotEmpty()) {
-                    onSend(trimmed)
-                    textFieldState.edit { replace(0, length, "") }
-                    onMentionClear?.invoke()
+                    sending = true
+                    onSend(trimmed) { sent ->
+                        sending = false
+                        // It stays to try again, and so does anything typed meanwhile.
+                        if (sent && textFieldState.text.toString().trim() == trimmed) {
+                            textFieldState.edit { replace(0, length, "") }
+                            onMentionClear?.invoke()
+                        }
+                    }
                 }
             }
         ) {
@@ -1942,7 +1958,7 @@ private fun InlineReplyComposer(
                 Icons.AutoMirrored.Filled.Send,
                 contentDescription = stringResource(R.string.cd_send_reply),
                 modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = if (sending) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary
             )
         }
     }

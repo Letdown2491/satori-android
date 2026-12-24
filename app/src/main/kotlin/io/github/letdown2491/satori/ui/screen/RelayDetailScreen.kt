@@ -68,6 +68,8 @@ fun RelayDetailScreen(
     relayUrl: String,
     relayInfoRepo: RelayInfoRepository,
     healthTracker: RelayHealthTracker,
+    /** Whether it failed and is left alone for now. */
+    isBad: Boolean,
     consoleEntries: List<ConsoleLogEntry>,
     operatorProfile: ProfileData?,
     isFavorite: Boolean = false,
@@ -81,7 +83,6 @@ fun RelayDetailScreen(
     var relayInfo by remember { mutableStateOf(relayInfoRepo.getInfo(relayUrl)) }
     val iconUrl = remember(relayUrl) { relayInfoRepo.getIconUrl(relayUrl) }
     val stats = remember(relayUrl) { healthTracker.getStats(relayUrl) }
-    val isBad = remember(relayUrl) { healthTracker.isBad(relayUrl) }
 
     // Fetch relay info if not cached
     LaunchedEffect(relayUrl) {

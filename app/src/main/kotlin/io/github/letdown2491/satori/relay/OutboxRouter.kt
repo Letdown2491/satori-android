@@ -73,20 +73,30 @@ class OutboxRouter(
         /** At most this many relays that aren't open yet are opened for one load of a feed. */
         const val MAX_NEW_FEED_RELAYS = 10
 
+        /** A feed reads from at most this many temporary relays, so there's room left for everything else. */
+        const val MAX_TEMPORARY_FEED_RELAYS = 15
+
         /**
-         * Which of the relays in [routed] (relay to authors) a feed can really ask: the open ones,
-         * and up to [maxNew] more that [canOpen], those with the most authors first. Returns them
-         * and the authors none of them has, who need another way.
+         * Which of the relays in [routed] (relay to authors) a feed asks: the ones we keep, the
+         * temporary ones already open, and up to [maxNew] more that [open] could connect to, those
+         * with the most authors first. Returns them and the authors none of them has, who need
+         * another way.
          */
         fun pickFeedRelays(
             routed: Map<String, Set<String>>,
             isOpen: (String) -> Boolean,
-            canOpen: (String) -> Boolean,
+            isTemporary: (String) -> Boolean,
+            open: (String) -> Boolean,
             maxNew: Int = MAX_NEW_FEED_RELAYS
         ): Pair<Map<String, Set<String>>, Set<String>> {
-            val (open, closed) = routed.entries.partition { isOpen(it.key) }
-            val new = closed.filter { canOpen(it.key) }.sortedByDescending { it.value.size }.take(maxNew)
-            val chosen = (open + new).associate { it.key to it.value }
+            val byAuthors = routed.entries.sortedByDescending { it.value.size }
+            val (ready, closed) = byAuthors.partition { isOpen(it.key) }
+            val (temporary, kept) = ready.partition { isTemporary(it.key) }
+            val staying = temporary.take(MAX_TEMPORARY_FEED_RELAYS)
+            val room = minOf(maxNew, MAX_TEMPORARY_FEED_RELAYS - staying.size)
+            // One at a time, so only the ones that are used get opened.
+            val new = closed.asSequence().filter { open(it.key) }.take(room).toList()
+            val chosen = (kept + staying + new).associate { it.key to it.value }
             return chosen to (routed.values.flatten().toSet() - chosen.values.flatten().toSet())
         }
     }
@@ -165,7 +175,8 @@ class OutboxRouter(
      * with the posts only it has.
      *
      * [sinceFor] gives the time to ask a relay from about one author, instead of the filters' own.
-     * [onAsked] is told whom each relay was asked about.
+     * [onAsked] is told whom each relay is asked about, and with what. At most [maxNew] relays
+     * are connected to for this.
      *
      * Returns the set of relay URLs that received subscriptions.
      */
@@ -176,7 +187,8 @@ class OutboxRouter(
         indexerRelays: List<String> = emptyList(),
         blockedUrls: Set<String> = emptySet(),
         sinceFor: (relay: String, author: String) -> Long? = { _, _ -> null },
-        onAsked: (relay: String, authors: Collection<String>) -> Unit = { _, _ -> }
+        onAsked: (relay: String, authors: Collection<String>, filters: List<Filter>) -> Unit = { _, _, _ -> },
+        maxNew: Int = MAX_NEW_FEED_RELAYS
     ): Set<String> {
         val targetedRelays = mutableSetOf<String>()
         val templateList = templateFilters.toList()
@@ -226,7 +238,9 @@ class OutboxRouter(
             }
         }
 
-        val (reachable, unreached) = pickFeedRelays(routed, relayPool::isOpen, relayPool::canReach)
+        val (reachable, unreached) = pickFeedRelays(
+            routed, relayPool::isOpen, relayPool::isTemporary, relayPool::open, maxNew
+        )
         val relayToAuthors = reachable.mapValuesTo(mutableMapOf()) { it.value.toMutableSet() }
         trulyUnknown.addAll(unreached)
 
@@ -257,7 +271,7 @@ class OutboxRouter(
                     templateList.map { it.copy(authors = chunk, since = since ?: it.since) }
                 }
             }
-            onAsked(relayUrl, relayAuthors)
+            onAsked(relayUrl, relayAuthors, filters)
             if (relayPool.sendToRelayOrEphemeral(relayUrl, ClientMessage.req(subId, filters))) {
                 targetedRelays.add(relayUrl)
             }

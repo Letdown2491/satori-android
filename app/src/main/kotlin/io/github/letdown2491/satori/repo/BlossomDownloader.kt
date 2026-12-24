@@ -2,10 +2,8 @@ package io.github.letdown2491.satori.repo
 
 import io.github.letdown2491.satori.relay.HttpClientFactory
 import io.github.letdown2491.satori.relay.LimitedBody
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import io.github.letdown2491.satori.relay.answer
+import kotlinx.coroutines.CancellationException
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -26,7 +24,12 @@ class BlossomDownloader(
 ) {
     /** Cancelling closes the connection, so a picture scrolled past stops and frees its place. */
     suspend fun download(url: String): ByteArray? = get(url) { response ->
-        if (response.isSuccessful) LimitedBody.bytes(response.body, maxBytes) else null
+        if (!response.isSuccessful) return@get null
+        try {
+            LimitedBody.bytes(response.body, maxBytes)
+        } catch (_: LimitedBody.TooLargeException) {
+            TOO_LARGE
+        }
     }
 
     /** Whether [url] answers with a file rather than an error or a web page. Only asks for its first byte. */
@@ -35,28 +38,25 @@ class BlossomDownloader(
         response.isSuccessful && !page
     } ?: false
 
-    private suspend fun <R> get(url: String, firstByte: Boolean = false, read: (Response) -> R?): R? = withContext(Dispatchers.IO) {
-        val call = runCatching {
-            val request = Request.Builder().url(url).get()
-            if (firstByte) request.header("Range", "bytes=0-0")
-            client().newBuilder()
-                .connectTimeout(6, TimeUnit.SECONDS)
-                .callTimeout(20, TimeUnit.SECONDS)
-                .build()
-                .newCall(request.build())
-        }.getOrNull() ?: return@withContext null
-        // The read below blocks its thread, so something else has to notice the cancellation.
-        val watcher = launch { try { awaitCancellation() } finally { call.cancel() } }
-        try {
-            runCatching {
-                call.execute().use(read)
-            }.getOrNull()
-        } finally {
-            watcher.cancel()
-        }
+    private suspend fun <R> get(url: String, firstByte: Boolean = false, read: (Response) -> R?): R? = try {
+        val request = Request.Builder().url(url).get()
+        if (firstByte) request.header("Range", "bytes=0-0")
+        client().newBuilder()
+            .connectTimeout(6, TimeUnit.SECONDS)
+            .callTimeout(20, TimeUnit.SECONDS)
+            .build()
+            .newCall(request.build())
+            .answer(read)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
 
     companion object {
+        /** Stands for a file over the limit. It's nobody's picture, but it did cost a download. */
+        val TOO_LARGE = ByteArray(0)
+
         /**
          * As desktop caps a picture: the servers come from the poster's list, and shouldn't make
          * every reader download something huge.

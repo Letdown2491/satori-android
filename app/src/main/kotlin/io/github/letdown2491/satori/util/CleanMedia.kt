@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 /**
  * A file that is ready to upload: without the place, time and device a phone or camera writes into
  * it. Uploads take nothing else, and only [of] makes one, so no screen can send a file as it was.
+ * WebM and MKV videos are the exception: they go as they are, see [VideoCleaner].
  */
 class CleanMedia private constructor(val bytes: ByteArray, val mime: String, val ext: String) {
 
@@ -29,7 +30,9 @@ class CleanMedia private constructor(val bytes: ByteArray, val mime: String, val
     companion object {
         /** Throws [UncleanMediaException] when the private details can't be removed. */
         suspend fun of(file: PickedFile, use: Use, context: Context): CleanMedia = withContext(Dispatchers.Default) {
-            if (isVideo(file.bytes, file.mime)) return@withContext video(file.bytes, file.mime, file.ext)
+            videoType(file.bytes, file.mime)?.let { mime ->
+                return@withContext video(file.bytes, mime, if (mime == file.mime) file.ext else mime.substringAfter('/'))
+            }
             if (use == Use.KEEP_FORMAT) {
                 PictureCleaner.clean(file.bytes)?.let { return@withContext CleanMedia(it.bytes, it.mime, it.ext) }
             } else if (PictureCleaner.isGif(file.bytes)) {
@@ -46,10 +49,17 @@ class CleanMedia private constructor(val bytes: ByteArray, val mime: String, val
         internal fun video(bytes: ByteArray, mime: String, ext: String): CleanMedia =
             CleanMedia(VideoCleaner.clean(bytes) ?: throw UncleanMediaException(video = true), mime, ext)
 
-        /** MP4s are known by their content too, since a file's type can be missing. */
-        internal fun isVideo(bytes: ByteArray, mime: String): Boolean =
-            mime.startsWith("video/") ||
-                (!mime.startsWith("image/") && bytes.size >= 12 && String(bytes, 4, 4, Charsets.ISO_8859_1) == "ftyp")
+        /** The type of a video, or null for anything else. Known by its content when the file's type is missing. */
+        internal fun videoType(bytes: ByteArray, mime: String): String? {
+            if (mime.startsWith("video/")) return mime
+            if (mime.startsWith("image/") || bytes.size < 12) return null
+            if (VideoCleaner.isWebm(bytes)) return "video/webm"
+            fun text(at: Int) = String(bytes, at, 4, Charsets.ISO_8859_1)
+            // HEIC and AVIF pictures are the same kind of file.
+            return if (text(4) == "ftyp" && text(8) !in PICTURE_BRANDS) "video/mp4" else null
+        }
+
+        private val PICTURE_BRANDS = setOf("heic", "heix", "heim", "heis", "hevc", "hevx", "mif1", "msf1", "avif", "avis")
     }
 }
 
@@ -61,6 +71,7 @@ class UncleanMediaException(val video: Boolean) :
 fun uploadFailure(error: Exception): UiText = when {
     error is UncleanMediaException ->
         uiText(if (error.video) R.string.upload_unclean_video else R.string.upload_unclean_picture)
+    error is FileTooLargeException -> uiText(R.string.upload_too_large)
     error.message.isNullOrBlank() -> uiText(R.string.upload_failed)
     else -> uiText(R.string.upload_failed_reason, error.message.orEmpty())
 }

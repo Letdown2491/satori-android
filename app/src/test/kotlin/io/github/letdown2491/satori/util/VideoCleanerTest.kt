@@ -159,15 +159,74 @@ class VideoCleanerTest {
     }
 
     @Test fun `a video is known by its content when its type isn't`() {
-        assertTrue(CleanMedia.isVideo(video(true), "application/octet-stream"))
-        assertTrue(CleanMedia.isVideo(ByteArray(0), "video/mp4"))
-        assertFalse(CleanMedia.isVideo("a longer text file".bytes(), "text/plain"))
+        assertEquals("video/mp4", CleanMedia.videoType(video(true), "application/octet-stream"))
+        assertEquals("video/mp4", CleanMedia.videoType(ByteArray(0), "video/mp4"))
+        assertNull(CleanMedia.videoType("a longer text file".bytes(), "text/plain"))
         // HEIC photos are boxes too.
-        assertFalse(CleanMedia.isVideo(video(true), "image/heic"))
+        assertNull(CleanMedia.videoType(video(true), "image/heic"))
     }
 
     @Test fun `a video that can't be cleaned is never ready to upload`() {
         assertFalse("SECRET" in CleanMedia.video(video(true), "video/mp4", "mp4").bytes.text())
         assertThrows(UncleanMediaException::class.java) { CleanMedia.video("RIFF0000AVI LIST".bytes(), "video/x-msvideo", "avi") }
+    }
+
+    /** A picture track in fragments, as screen recorders and streams make. [inTrun]: how its samples are described. */
+    private fun fragmented(stray: ByteArray, inTrun: Boolean): ByteArray {
+        val stbl = box("stbl", stsd(), table("stsc", 0), table("stsz", 0, 0), table("stco", 0))
+        val moov = box(
+            "moov", box("trak", box("tkhd", ByteArray(12), u32(1)), box("mdia", hdlr("vide"), box("minf", stbl))),
+            box("mvex", box("trex", u32(0), u32(1), u32(1), u32(0), u32(4), u32(0)))
+        )
+        fun part(offset: Long): ByteArray {
+            // Two samples of four bytes, then the next run right after them.
+            fun run(first: Boolean) =
+                if (inTrun) box("trun", u32(if (first) 0x201 else 0x200), u32(2), if (first) u32(offset) else ByteArray(0), u32(4), u32(4))
+                else box("trun", u32(if (first) 0x1 else 0), u32(2), if (first) u32(offset) else ByteArray(0))
+            return box("moof", box("mfhd", ByteArray(8)), box("traf", box("tfhd", u32(0x20000), u32(1)), run(true), run(false)))
+        }
+        val moof = part(part(0).size + 8L + stray.size)
+        return box("ftyp", "isom".bytes()) + moov + moof + box("mdat", stray, "pppppppppppppppp".bytes(), stray)
+    }
+
+    @Test fun `what is between the samples of a fragment is zeroed, and the samples stay`() {
+        for (inTrun in listOf(true, false)) {
+            assertArrayEquals(fragmented(zeros, inTrun), clean(fragmented(secret, inTrun)))
+        }
+        val dirty = fragmented(secret, true)
+        for (cut in dirty.indices) assertFalse("SECRET" in (clean(dirty.copyOf(cut)) ?: continue).text())
+    }
+
+    @Test fun `paths and unknown boxes deep in the index go`() {
+        fun build(private: ByteArray, unknown: String): ByteArray {
+            val dinf = box("dinf", box("dref", u32(0), u32(1), box("alis", u32(1), private)))
+            val stbl = box("stbl", stsd(), table("stsc", 1, 1, 1, 1), table("stsz", 3, 1), table("stco", 1, 8), box(unknown, private))
+            val gmhd = box("gmhd", box("gmin", ByteArray(16)), box(unknown, private))
+            val mvex = box("mvex", box(unknown, private))
+            return box("mdat", "ppp".bytes()) +
+                box("moov", box("trak", box("tkhd", ByteArray(12), u32(1)), box("mdia", hdlr("vide"), box("minf", gmhd, dinf, stbl))), mvex)
+        }
+        assertArrayEquals(build(zeros, "free"), clean(build(secret, "XMP_")))
+    }
+
+    @Test fun `pictures and WebM videos without a type are told apart from MP4`() {
+        fun file(brand: String) = CleanMedia.videoType(box("ftyp", brand.bytes(), ByteArray(8)), "application/octet-stream")
+        assertEquals(listOf("video/mp4", "video/mp4", null, null), listOf("isom", "qt  ", "heic", "avif").map(::file))
+        val webm = byteArrayOf(0x1a, 0x45, 0xdf.toByte(), 0xa3.toByte()) + ByteArray(12)
+        assertEquals("video/webm", CleanMedia.videoType(webm, "application/octet-stream"))
+    }
+
+    @Test fun `a file that doesn't fit in memory is refused with a reason`() {
+        assertEquals(200_000, PickedFile.read(ByteArray(200_000).inputStream(), 200_000).size)
+        assertThrows(FileTooLargeException::class.java) { PickedFile.read(ByteArray(200_001).inputStream(), 200_000) }
+    }
+
+    @Test fun `a download is checked against its link`() {
+        val out = java.io.ByteArrayOutputStream()
+        val hash = io.github.letdown2491.satori.nostr.Blossom.sha256Hex("file".bytes())
+        MediaDownloader.copyChecked("file".bytes().inputStream(), out, hash)
+        MediaDownloader.copyChecked("any".bytes().inputStream(), out, null)
+        assertEquals("fileany", out.toString())
+        assertThrows(java.io.IOException::class.java) { MediaDownloader.copyChecked("else".bytes().inputStream(), out, hash) }
     }
 }

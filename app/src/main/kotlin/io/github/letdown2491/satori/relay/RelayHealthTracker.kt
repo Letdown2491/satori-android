@@ -191,6 +191,8 @@ class RelayHealthTracker(
 
     // -- Query --
 
+    internal fun getBadRelayMarkedAt(url: String): Long? = badRelays.markedAt(url)
+
     fun isBad(url: String): Boolean {
         val markedAt = badRelays.markedAt(url) ?: return false
         if (System.currentTimeMillis() - markedAt > BAD_RELAY_EXPIRY_MS) {

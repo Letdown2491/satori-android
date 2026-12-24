@@ -118,28 +118,9 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
         myPubkey = pubkey
         saver = eventSaver
         collectRelayEvents()
-        collectAuthCompleted()
         // Auto-subscribe to groups with notifications enabled so messages arrive in the background
         for ((relayUrl, groupId) in repository.getNotifiedGroupKeys()) {
             subscribeToGroup(relayUrl, groupId)
-        }
-    }
-
-    /** When NIP-42 AUTH completes for a relay we have groups on, re-fire the group
-     *  subscriptions — the relay likely closed them with "auth-required:" and they won't
-     *  deliver events until we re-send the REQs post-auth. */
-    private fun collectAuthCompleted() {
-        val pool = relayPool ?: return
-        accountScope.launch(Dispatchers.Default) {
-            pool.authCompleted.collect { relayUrl ->
-                val repo = groupRepo ?: return@collect
-                val groupsOnRelay = repo.getJoinedGroupKeys().filter { it.first == relayUrl }
-                if (groupsOnRelay.isEmpty()) return@collect
-                Log.d("GroupListVM", "[authCompleted] re-firing subs for ${groupsOnRelay.size} groups on $relayUrl")
-                for ((url, groupId) in groupsOnRelay) {
-                    sendGroupReqs(url, groupId)
-                }
-            }
         }
     }
 
@@ -233,7 +214,7 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
         val pool = relayPool ?: return
         Log.d("GroupListVM", "[unsubscribe] relay=$relayUrl group=$groupId")
         listOf("msg", "meta", "admins", "members", "react", "zap").forEach { type ->
-            pool.sendToRelayOrEphemeral(relayUrl, ClientMessage.close(subId(type, groupId)), skipBadCheck = true)
+            pool.closeOn(relayUrl, subId(type, groupId))
         }
         // Disconnect relay only if no other open rooms share it
         val otherRoomsOnRelay = subscribedGroups.any { it.startsWith("$relayUrl|") }
@@ -930,8 +911,8 @@ class GroupListViewModel(app: Application) : AndroidViewModel(app) {
 
             collectJob.cancel()
             for (url in relayUrls) {
-                pool.sendToRelayOrEphemeral(url, ClientMessage.close(metaSubId), skipBadCheck = true)
-                pool.sendToRelayOrEphemeral(url, ClientMessage.close(membersSubId), skipBadCheck = true)
+                pool.closeOn(url, metaSubId)
+                pool.closeOn(url, membersSubId)
             }
 
             emitDiscoveredGroups(metadataMap, membersMap)

@@ -11,6 +11,7 @@ import io.github.letdown2491.satori.relay.HttpClientFactory
 import io.github.letdown2491.satori.util.CleanMedia
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
@@ -111,6 +112,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                ensureActive()
                 failures += "${server.substringAfter("://").trimEnd('/')}: ${e.message}"
                 lastException = e
             }
@@ -164,6 +166,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                ensureActive()
                 failures += "${server.substringAfter("://").trimEnd('/')}: ${e.message}"
                 lastException = e
             }

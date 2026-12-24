@@ -1,9 +1,13 @@
 package io.github.letdown2491.satori.relay
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.takeWhile
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 class SubscriptionManager(private val relayPool: RelayPool) {
@@ -63,6 +67,34 @@ class SubscriptionManager(private val relayPool: RelayPool) {
                 .collect { eoseCount++ }
         }
         return eoseCount
+    }
+
+    /**
+     * Waits for the first of [asked] relays to answer, then a little longer for half of them, so
+     * one quick relay with nothing to say doesn't end it for the others.
+     */
+    suspend fun awaitHalf(targetSubId: String, asked: Int, timeoutMs: Long = 15_000, graceMs: Long = 2_000) {
+        val generation = relayPool.reconnectGeneration
+        val first = CompletableDeferred<Unit>()
+        val half = CompletableDeferred<Unit>()
+        coroutineScope {
+            val counter = launch(start = CoroutineStart.UNDISPATCHED) {
+                var answers = 0
+                relayPool.relayEoses
+                    .takeWhile { relayPool.reconnectGeneration == generation }
+                    .filter { it.subscriptionId == targetSubId }
+                    .collect {
+                        first.complete(Unit)
+                        if (++answers * 2 >= asked) half.complete(Unit)
+                    }
+                first.complete(Unit)
+                half.complete(Unit)
+            }
+            if (withTimeoutOrNull(timeoutMs) { first.await() } != null) {
+                withTimeoutOrNull(graceMs) { half.await() }
+            }
+            counter.cancel()
+        }
     }
 
     /**
