@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import java.util.concurrent.TimeUnit
 
 /**
@@ -24,21 +25,31 @@ class BlossomDownloader(
     private val maxBytes: Long = MAX_PICTURE_BYTES,
 ) {
     /** Cancelling closes the connection, so a picture scrolled past stops and frees its place. */
-    suspend fun download(url: String): ByteArray? = withContext(Dispatchers.IO) {
+    suspend fun download(url: String): ByteArray? = get(url) { response ->
+        if (response.isSuccessful) LimitedBody.bytes(response.body, maxBytes) else null
+    }
+
+    /** Whether [url] answers with a file rather than an error or a web page. Only asks for its first byte. */
+    suspend fun plays(url: String): Boolean = get(url, firstByte = true) { response ->
+        val page = response.header("Content-Type").orEmpty().startsWith("text/html", ignoreCase = true)
+        response.isSuccessful && !page
+    } ?: false
+
+    private suspend fun <R> get(url: String, firstByte: Boolean = false, read: (Response) -> R?): R? = withContext(Dispatchers.IO) {
         val call = runCatching {
+            val request = Request.Builder().url(url).get()
+            if (firstByte) request.header("Range", "bytes=0-0")
             client().newBuilder()
                 .connectTimeout(6, TimeUnit.SECONDS)
                 .callTimeout(20, TimeUnit.SECONDS)
                 .build()
-                .newCall(Request.Builder().url(url).get().build())
+                .newCall(request.build())
         }.getOrNull() ?: return@withContext null
         // The read below blocks its thread, so something else has to notice the cancellation.
         val watcher = launch { try { awaitCancellation() } finally { call.cancel() } }
         try {
             runCatching {
-                call.execute().use { response ->
-                    if (response.isSuccessful) LimitedBody.bytes(response.body, maxBytes) else null
-                }
+                call.execute().use(read)
             }.getOrNull()
         } finally {
             watcher.cancel()

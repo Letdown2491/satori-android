@@ -56,6 +56,7 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
         }
         SatoriObjectBox.init(this)
         ZapSender.init(this)
+        HttpClientFactory.blossomStream = { link -> blossomLinks.stream(link) }
         reportBaselineProfileStatus()
     }
 
@@ -83,24 +84,29 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
         executor.shutdown()
     }
 
-    override fun newImageLoader(context: android.content.Context): ImageLoader {
-        // Resolves BUD-10 `blossom:` URIs before the network fetcher sees the
-        // request. One KeyRepository, read per resolution, so the account
-        // switcher is picked up without rebuilding the loader.
-        val keyRepo = KeyRepository(context)
-        // One download path, size cap and download limit for both `blossom:` links (#83) and
-        // pictures found on the poster's other servers (#82): the bytes a picture is checked
-        // against are the bytes it is shown from.
-        val downloader = BlossomDownloader()
-        val folder = CheckedCopyFolder(java.io.File(context.cacheDir, "blossom-copies"))
-        val copies = CheckedCopies(downloader::download, folder::keep, folder::has)
-        val resolver = BlossomUriResolver(
+    // One download path, size cap and download limit for both `blossom:` links (#83) and pictures
+    // found on the poster's other servers (#82): the bytes a picture is checked against are the
+    // bytes it is shown from.
+    private val downloader = BlossomDownloader()
+    private val copies by lazy {
+        val folder = CheckedCopyFolder(java.io.File(cacheDir, "blossom-copies"))
+        CheckedCopies(downloader::download, folder::keep, folder::has)
+    }
+    private val healer by lazy { BlossomHealer(serversOf = MediaServers::of, copies = copies) }
+
+    /** Finds what a `blossom:` link names, for pictures here and for players in [HttpClientFactory]. */
+    private val blossomLinks by lazy {
+        // Read per resolution, so switching accounts is picked up.
+        val keyRepo = KeyRepository(this)
+        BlossomUriResolver(
             copies = copies,
-            accountServers = {
-                BlossomRepository.readServersFromPrefs(context, keyRepo.getPubkeyHex())
-            },
+            serversOf = MediaServers::of,
+            plays = BlossomDownloader(HttpClientFactory::getMediaClient)::plays,
+            accountServers = { BlossomRepository.readServersFromPrefs(this, keyRepo.getPubkeyHex()) },
         )
-        val healer = BlossomHealer(serversOf = { pubkey -> MediaServers.of(pubkey) }, copies = copies)
+    }
+
+    override fun newImageLoader(context: android.content.Context): ImageLoader {
         return ImageLoader.Builder(context)
             .components {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -115,7 +121,7 @@ class SatoriApp : Application(), SingletonImageLoader.Factory {
                 add(OkHttpNetworkFetcherFactory(callFactory = {
                     Call.Factory { request -> HttpClientFactory.getImageClient().newCall(request) }
                 }))
-                add(BlossomUriInterceptor(resolver, healer))
+                add(BlossomUriInterceptor(blossomLinks, healer))
             }
             .memoryCache {
                 MemoryCache.Builder()

@@ -6,6 +6,11 @@ import androidx.media3.common.util.BitmapLoader
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import kotlinx.coroutines.runBlocking
+import java.io.InterruptedIOException
+import io.github.letdown2491.satori.nostr.BlossomUri
+import androidx.media3.datasource.ResolvingDataSource
+import androidx.core.net.toUri
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.CacheBitmapLoader
@@ -302,8 +307,23 @@ object HttpClientFactory {
 
     /** Gets the current client for each request, so players that stay open follow Tor changes. */
     @OptIn(UnstableApi::class)
-    private fun mediaDataSourceFactory() =
+    private fun mediaDataSourceFactory() = ResolvingDataSource.Factory(
         OkHttpDataSource.Factory(Call.Factory { request -> getMediaClient().newCall(request) })
+    ) { spec ->
+        val link = spec.uri.toString()
+        if (!link.startsWith(BlossomUri.SCHEME, ignoreCase = true)) spec
+        else spec.withUri(blossomAddress(link).toUri())
+    }
+
+    /** Finds where a `blossom:` video or audio file can be played from (#85). Set by the app. */
+    @Volatile var blossomStream: (suspend (link: String) -> String?)? = null
+
+    /** Called on the player's loading thread, which it interrupts when the player is released. */
+    private fun blossomAddress(link: String): String = try {
+        runBlocking { blossomStream?.invoke(link) }
+    } catch (e: InterruptedException) {
+        throw InterruptedIOException().initCause(e)
+    } ?: throw IOException("No server has this file")
 
     /** Downloads [url], and only replaces [target] once the whole file has arrived. Files over [limit] fail. */
     @Throws(IOException::class)

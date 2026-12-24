@@ -10,6 +10,8 @@ import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -31,6 +33,22 @@ class BlossomDownloaderTest {
         assertArrayEquals(ByteArray(10), download(200, 10))
         assertNull(download(200, 11))
         assertNull(download(404, 5))
+    }
+
+    @Test fun `a player only gets an address that answers with a file`() = runBlocking {
+        suspend fun plays(code: Int, type: String): Boolean {
+            val client = OkHttpClient.Builder().addInterceptor { chain ->
+                assertEquals("bytes=0-0", chain.request().header("Range"))
+                Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).header("Content-Type", type)
+                    .code(code).message("").body(ByteArray(1).toResponseBody()).build()
+            }.build()
+            return BlossomDownloader({ client }).plays("https://one.example/x")
+        }
+        assertTrue(plays(206, "video/mp4"))
+        // Some servers send the whole file, or don't know its type.
+        assertTrue(plays(200, "application/octet-stream"))
+        assertFalse(plays(200, "text/html; charset=utf-8"))
+        assertFalse(plays(404, "video/mp4"))
     }
 
     @Test fun `cancelling stops a download the server is stalling`() = runBlocking {

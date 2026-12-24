@@ -7,6 +7,8 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
 import io.github.letdown2491.satori.R
+import io.github.letdown2491.satori.nostr.BlossomUri
+import io.github.letdown2491.satori.relay.HttpClientFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
@@ -27,11 +29,13 @@ object MediaDownloader {
     )
 
     private val httpClient
-        get() = io.github.letdown2491.satori.relay.HttpClientFactory.getDownloadClient()
+        get() = HttpClientFactory.getDownloadClient()
 
-    suspend fun downloadMedia(context: Context, url: String) {
+    suspend fun downloadMedia(context: Context, link: String) {
         try {
             withContext(Dispatchers.IO) {
+                val url = if (!link.startsWith(BlossomUri.SCHEME, ignoreCase = true)) link
+                    else HttpClientFactory.blossomStream?.invoke(link) ?: error("No server has this file")
                 val request = Request.Builder().url(url).build()
                 httpClient.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) error("Download failed: ${response.code}")
