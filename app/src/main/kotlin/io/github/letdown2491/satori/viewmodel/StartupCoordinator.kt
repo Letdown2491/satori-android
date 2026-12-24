@@ -115,10 +115,7 @@ class StartupCoordinator(
     private var ephemeralCleanupJob: Job? = null
     private var relayListRefreshJob: Job? = null
     private var followWatcherJob: Job? = null
-    private var authCompletedJob: Job? = null
     private var notifRefreshJob: Job? = null
-    /** When this session last asked for DMs and got an answer, per account (#62). */
-    @Volatile private var dmsSyncedAt: Pair<String, Long>? = null
     /** When this session last asked for notifications and got an answer, per account (#62). */
     @Volatile private var notifSyncedAt: Pair<String, Long>? = null
     /** When this session last asked for live chat, per account (#62). */
@@ -137,9 +134,7 @@ class StartupCoordinator(
         ephemeralCleanupJob?.cancel()
         relayListRefreshJob?.cancel()
         followWatcherJob?.cancel()
-        authCompletedJob?.cancel()
         notifRefreshJob?.cancel()
-        dmsSyncedAt = null
         notifSyncedAt = null
         liveChatAskedAt = null
         startupJob?.cancel()
@@ -521,18 +516,6 @@ class StartupCoordinator(
         // NIP-42 AUTH: sign challenges via signer (local or remote)
         registerAuthSigner()
 
-        // Re-send DM subscription to relays after AUTH completes
-        authCompletedJob = scope.launch {
-            relayPool.authCompleted.collect { relayUrl ->
-                val myPubkey = getUserPubkey() ?: return@collect
-                val dmRelayUrls = relayPool.getDmRelayUrls()
-                if (relayUrl in dmRelayUrls || relayUrl in relayPool.getRelayUrls()) {
-                    val dmFilter = Filter(kinds = listOf(1059), pTags = listOf(myPubkey))
-                    relayPool.sendToRelay(relayUrl, ClientMessage.req("dms", dmFilter))
-                }
-            }
-        }
-
         // Start network-aware lifecycle manager — handles connectivity changes
         // and works regardless of which screen is active.
         lifecycleManager.start()
@@ -863,20 +846,10 @@ class StartupCoordinator(
     fun subscribeDmsAndNotifications(myPubkey: String) {
         notifRepo.soundEligibleAfter = System.currentTimeMillis() / 1000
         dmRepo.soundEligibleAfter = System.currentTimeMillis() / 1000
-        // NIP-17 gift wraps use randomized timestamps (up to 2 days in the past), so the
-        // first request of a session fetches every wrap. This runs again every 3 minutes
-        // and after every reconnect, and fetching the whole history each time used
-        // gigabytes a day (#62). Later requests start from the last answered one, less the
-        // two days a wrap can be backdated.
+        // This runs again every 3 minutes and after every reconnect. The pool keeps the time each
+        // relay last answered, so only the first request to each fetches the whole history (#62).
         val now = System.currentTimeMillis() / 1000
-        val dmSince = sinceForAccount(dmsSyncedAt, myPubkey, GIFT_WRAP_BACKDATE_SECS)
-        val dmReqMsg = ClientMessage.req("dms", Filter(kinds = listOf(1059), pTags = listOf(myPubkey), since = dmSince))
-        relayPool.sendToAll(dmReqMsg)
-        relayPool.sendToDmRelays(dmReqMsg)
-        scope.launch {
-            if (subManager.awaitEoseWithTimeout("dms")) dmsSyncedAt = myPubkey to now
-            Log.d("StartupCoord", "DM subscription (re)established")
-        }
+        relayPool.requestDms(Filter(kinds = listOf(1059), pTags = listOf(myPubkey)))
 
         // The first request of a session fetches the last 300, and later ones start from
         // the last answered one (#62). Starting the first one from the newest notification
@@ -908,7 +881,7 @@ class StartupCoordinator(
                 pTags = listOf(myPubkey),
                 limit = 100
             )
-            relayPool.sendToDmRelays(ClientMessage.req("notif", dmZapFilter))
+            relayPool.sendToDmRelays(ClientMessage.req(RelayPool.DM_ZAPS_SUB, dmZapFilter))
         }
 
         // In the background only DMs and notifications are renewed (#43). The rest is for the
@@ -1044,7 +1017,7 @@ class StartupCoordinator(
 
     /** Blocked + bad relay URLs combined for outbox routing exclusion. */
     private fun getExcludedRelayUrls(): Set<String> =
-        relayPool.getBlockedUrls() + healthTracker.getBadRelays()
+        relayPool.getExcludedUrls()
 
     /** Keeps relay rebuilds from overlapping when several relays fail at once. */
     private val relayRebuildLock = Any()
@@ -1121,9 +1094,6 @@ class StartupCoordinator(
     companion object {
         /** How long after startup the trust graph waits, so the feed loads first. */
         const val TRUST_GRAPH_DELAY_MS = 20_000L
-
-        /** NIP-17 lets a gift wrap's date be up to two days early; ten minutes spare. */
-        const val GIFT_WRAP_BACKDATE_SECS = 2 * 24 * 3600L + 10 * 60
 
         /**
          * Where a repeated request can start: [margin] seconds before the last one for

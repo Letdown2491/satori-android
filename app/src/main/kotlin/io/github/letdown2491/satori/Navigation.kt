@@ -127,6 +127,7 @@ import io.github.letdown2491.satori.viewmodel.BlossomServersViewModel
 import io.github.letdown2491.satori.viewmodel.ArticleViewModel
 import io.github.letdown2491.satori.viewmodel.AuthViewModel
 import io.github.letdown2491.satori.viewmodel.ComposeViewModel
+import android.widget.Toast
 import io.github.letdown2491.satori.viewmodel.DmConversationViewModel
 import io.github.letdown2491.satori.viewmodel.DmListViewModel
 import io.github.letdown2491.satori.viewmodel.FeedType
@@ -691,6 +692,12 @@ fun SatoriNavHost(
     }
 
     var isReplyAnimating by remember { mutableStateOf(false) }
+    LaunchedEffect(notificationsViewModel) {
+        notificationsViewModel.dmErrors.collect {
+            Toast.makeText(context, it.asString(context), Toast.LENGTH_LONG).show()
+        }
+    }
+
     LaunchedEffect(Unit) {
         notificationsViewModel.replyReceived.collect {
             if (NotificationFilter.REPLIES in notificationsViewModel.enabledTypes.value) {
@@ -1688,6 +1695,7 @@ fun SatoriNavHost(
             LaunchedEffect(pubkey) {
                 refreshInboxSubscriptionsIfStale()
                 dmConvoViewModel.init(
+                    accountWork = feedViewModel.accountWork,
                     peerPubkeyHex = pubkey,
                     dmRepository = feedViewModel.dmRepo,
                     relayListRepository = feedViewModel.relayListRepo,
@@ -1778,6 +1786,7 @@ fun SatoriNavHost(
             LaunchedEffect(convKey) {
                 refreshInboxSubscriptionsIfStale()
                 dmConvoViewModel.init(
+                    accountWork = feedViewModel.accountWork,
                     peerPubkeyHex = participantList.firstOrNull() ?: "",
                     dmRepository = feedViewModel.dmRepo,
                     relayListRepository = feedViewModel.relayListRepo,

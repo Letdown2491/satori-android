@@ -96,14 +96,11 @@ object PrivateReplyPublisher {
         // Stop if the account changed while waiting. Switching waits for this work to stop, so
         // the account can't change between this check and the next pause.
         currentCoroutineContext().ensureActive()
-        val recipientMsg = ClientMessage.event(recipientWrap)
-        var sentCount = 0
-        for (url in recipientRelays) {
-            if (relayPool.sendToRelayOrEphemeral(url, recipientMsg, skipBadCheck = true)) sentCount++
-        }
+        val sentCount = relayPool.deliver(recipientRelays, recipientWrap).size
 
         if (sentCount == 0) return Result(0, null)
 
+        currentCoroutineContext().ensureActive()
         val selfMsg = ClientMessage.event(selfWrap)
         if (relayPool.hasDmRelays()) relayPool.sendToDmRelays(selfMsg)
         else relayPool.sendToWriteRelays(selfMsg)

@@ -79,10 +79,7 @@ object PrivateReactionPublisher {
             if (recipientRelays.isEmpty()) continue
 
             currentCoroutineContext().ensureActive()
-            val msg = ClientMessage.event(recipientWrap)
-            for (url in recipientRelays) {
-                if (relayPool.sendToRelayOrEphemeral(url, msg, skipBadCheck = true)) sentCount++
-            }
+            sentCount += relayPool.deliver(recipientRelays, recipientWrap).size
             rumorIdToReturn = rumorIdToReturn ?: recipientWrap.id
         }
 

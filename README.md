@@ -48,7 +48,7 @@ Choose how to sign in:
 ## Privacy and safety
 
 - **Your lists:** when you edit your profile, relays or a list, Satori starts from the newest version it finds and changes only what you edited. If it can't check enough relays, it doesn't save.
-- **Private messages:** messages are encrypted when sent. Set your DM relays in relay settings so people know where to send messages.
+- **Private messages:** messages are encrypted when sent, and show as sent once a relay has accepted them. Set your DM relays in relay settings so people know where to send messages.
 - **Group chats:** messages aren't end-to-end encrypted, so the group's relay can read them.
 - **Relay sign-in:** some relays ask you to prove who you are. Satori can answer your own relays automatically. It asks the first time another relay it uses for private messages or group chats needs this.
 - **Bunkers:** requests are encrypted, and each connection uses its own key. Satori saves that key encrypted and deletes it when you log out. It never saves the link's secret. If your bunker needs approval on a web page, Satori asks before opening it. That page opens in your browser, so it doesn't use Satori's Tor connection.

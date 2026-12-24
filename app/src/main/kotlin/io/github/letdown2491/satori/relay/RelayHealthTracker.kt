@@ -13,8 +13,8 @@ import io.github.letdown2491.satori.repo.BoundedExpiryCache
  * when the app pauses (recorded normally) or when the relay disconnects mid-session
  * (counted as a failure). An `appIsActive` flag on RelayPool gates all tracking.
  *
- * Relays are marked bad only when they return a 5xx HTTP error — rate limiting
- * and mid-session disconnects are not penalised.
+ * Relays the user didn't choose are marked bad when they return a 5xx HTTP error, or can't be
+ * reached several times in a row. Rate limiting and mid-session disconnects are not penalised.
  */
 class RelayHealthTracker(
     private val context: Context,
@@ -25,6 +25,7 @@ class RelayHealthTracker(
         private const val MAX_SESSION_HISTORY = 10
         private const val MIN_SESSION_DURATION_MS = 30_000L
         private const val BAD_RELAY_EXPIRY_MS = 24 * 60 * 60 * 1000L // 24 hours
+        private const val UNREACHABLE_EXPIRY_MS = 60 * 60 * 1000L
 
         private fun prefsName(pubkeyHex: String?): String =
             if (pubkeyHex != null) "satori_relay_health_$pubkeyHex" else "satori_relay_health"
@@ -125,18 +126,23 @@ class RelayHealthTracker(
         Log.d(TAG, "Rate limit hit: $url")
     }
 
-    /**
-     * Mark a relay bad immediately due to a 5xx server error.
-     */
-    fun onServerError(url: String, httpCode: Int) {
+    /** Mark a relay bad immediately due to a 5xx server error. Never call it for the user's own. */
+    fun onServerError(url: String, httpCode: Int) =
+        markBad(url, "Server error HTTP $httpCode", System.currentTimeMillis())
+
+    /** A relay that couldn't be reached several times in a row rests for an hour, not the full day. */
+    fun onUnreachable(url: String) =
+        markBad(url, "Couldn't connect", System.currentTimeMillis() - BAD_RELAY_EXPIRY_MS + UNREACHABLE_EXPIRY_MS)
+
+    /** [since] is when it counts from: it's good again [BAD_RELAY_EXPIRY_MS] later. */
+    private fun markBad(url: String, reason: String, since: Long) {
         synchronized(this) {
-            val now = System.currentTimeMillis()
-            if (badRelays.contains(url, now)) return
-            badRelays.add(url, "Server error HTTP $httpCode", now)
+            if (badRelays.contains(url, System.currentTimeMillis())) return
+            badRelays.add(url, reason, since)
             saveToPrefs()
         }
         onBadRelaysChanged?.invoke()
-        Log.w(TAG, "Relay marked BAD: $url (HTTP $httpCode)")
+        Log.w(TAG, "Relay marked BAD: $url ($reason)")
     }
 
     /**

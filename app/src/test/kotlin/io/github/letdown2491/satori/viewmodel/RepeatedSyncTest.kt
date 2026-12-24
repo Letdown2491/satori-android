@@ -1,6 +1,6 @@
 package io.github.letdown2491.satori.viewmodel
 
-import io.github.letdown2491.satori.viewmodel.StartupCoordinator.Companion.GIFT_WRAP_BACKDATE_SECS
+import io.github.letdown2491.satori.relay.RelayPool.Companion.GIFT_WRAP_BACKDATE_SECS
 import io.github.letdown2491.satori.viewmodel.StartupCoordinator.Companion.sinceForAccount
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

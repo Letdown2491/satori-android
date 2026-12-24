@@ -42,6 +42,10 @@ import androidx.compose.ui.text.input.TextFieldValue
 import io.github.letdown2491.satori.nostr.Nip19
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import io.github.letdown2491.satori.ui.util.UiText
+import io.github.letdown2491.satori.ui.util.uiText
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -544,6 +548,10 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
 
     // ── Inline DM Send ──────────────────────────────────────────────────
 
+    /** Why a private message sent from Notifications didn't go out, to show in a toast. */
+    private val _dmErrors = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
+    val dmErrors: SharedFlow<UiText> = _dmErrors
+
     private val _dmSending = MutableStateFlow(false)
     val dmSending: StateFlow<Boolean> = _dmSending
 
@@ -562,14 +570,14 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
 
                 if (signer != null) {
                     val wrap = Nip17.createDmReactionRemote(signer, peerPubkey, rumorId, senderPubkey, emoji)
-                    sendToDeliveryRelays(pool, deliveryRelays, ClientMessage.event(wrap))
+                    pool.deliver(deliveryRelays, wrap)
                     val selfWrap = Nip17.createDmReactionRemote(signer, signer.pubkeyHex, rumorId, senderPubkey, emoji)
                     if (pool.hasDmRelays()) pool.sendToDmRelays(ClientMessage.event(selfWrap))
                     else pool.sendToWriteRelays(ClientMessage.event(selfWrap))
                 } else {
                     val keypair = keyRepo.identity.keypair ?: return@launch
                     val wrap = Nip17.createDmReaction(keypair.privkey, keypair.pubkey, peerPubkey.hexToByteArray(), rumorId, senderPubkey, emoji)
-                    sendToDeliveryRelays(pool, deliveryRelays, ClientMessage.event(wrap))
+                    pool.deliver(deliveryRelays, wrap)
                     val selfWrap = Nip17.createDmReaction(keypair.privkey, keypair.pubkey, keypair.pubkey, rumorId, senderPubkey, emoji)
                     if (pool.hasDmRelays()) pool.sendToDmRelays(ClientMessage.event(selfWrap))
                     else pool.sendToWriteRelays(ClientMessage.event(selfWrap))
@@ -608,8 +616,12 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                         message = text,
                         targetDifficulty = dmDifficulty
                     )
-                    val recipientMsg = ClientMessage.event(recipientWrap)
-                    val sentRelayUrls = sendToDeliveryRelays(pool, deliveryRelays, recipientMsg)
+                    val sentRelayUrls = pool.deliver(deliveryRelays, recipientWrap)
+                    if (sentRelayUrls.isEmpty()) {
+                        _dmErrors.tryEmit(uiText(R.string.dm_err_no_relay))
+                        return@launch
+                    }
+                    currentCoroutineContext().ensureActive()
 
                     val selfWrap = Nip17.createGiftWrapRemote(
                         signer = signer,
@@ -646,8 +658,12 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                         message = text,
                         targetDifficulty = dmDifficulty
                     )
-                    val recipientMsg = ClientMessage.event(recipientWrap)
-                    val sentRelayUrls = sendToDeliveryRelays(pool, deliveryRelays, recipientMsg)
+                    val sentRelayUrls = pool.deliver(deliveryRelays, recipientWrap)
+                    if (sentRelayUrls.isEmpty()) {
+                        _dmErrors.tryEmit(uiText(R.string.dm_err_no_relay))
+                        return@launch
+                    }
+                    currentCoroutineContext().ensureActive()
 
                     val selfWrap = Nip17.createGiftWrap(
                         senderPrivkey = keypair.privkey,
@@ -680,6 +696,7 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                 Log.w("NotifVM", "DM signing cancelled", e)
             } catch (e: Exception) {
                 Log.w("NotifVM", "DM send failed", e)
+                _dmErrors.tryEmit(uiText(R.string.dm_err_send))
             }
         }.invokeOnCompletion { _dmSending.value = false }
     }
@@ -759,24 +776,5 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
         pool.sendToAll(closeMsg)
 
         if (result != null) repo.updateFromEvent(result.event)
-    }
-
-    private suspend fun sendToDeliveryRelays(
-        pool: RelayPool,
-        deliveryRelays: List<String>,
-        message: String
-    ): Set<String> {
-        for (url in deliveryRelays) pool.markDmDeliveryTarget(url)
-        val sent = mutableSetOf<String>()
-        for (url in deliveryRelays) {
-            try {
-                if (pool.sendToRelayOrEphemeral(url, message, skipBadCheck = true)) {
-                    sent.add(url)
-                }
-            } catch (e: Exception) {
-                Log.w("NotifVM", "Failed to send DM to $url", e)
-            }
-        }
-        return sent
     }
 }
