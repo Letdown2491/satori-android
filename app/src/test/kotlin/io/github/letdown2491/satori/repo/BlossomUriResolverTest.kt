@@ -20,11 +20,17 @@ class BlossomUriResolverTest {
         "file:///copies/$name"
     }
 
+    private var clock = 0L
+    private val alice = "a".repeat(64)
+    private val bob = "b".repeat(64)
+
     private fun resolver(
         servers: List<String> = listOf("https://one.example"),
         fetch: suspend (String) -> ByteArray? = { picture },
         stillKept: (String) -> Boolean = { true },
-    ) = BlossomUriResolver(CheckedCopies(fetch, keep, stillKept), accountServers = { servers })
+        authors: suspend (String) -> List<String> = { emptyList() },
+        plays: suspend (String) -> Boolean = { false },
+    ) = BlossomUriResolver(CheckedCopies(fetch, keep, stillKept), authors, plays, { clock }, { servers })
 
     @Test fun `a blossom link resolves to the checked bytes, not the server URL`() = runBlocking {
         assertEquals("file:///copies/$hash.jpg", resolver().resolve("blossom:$hash.jpg?xs=one.example"))
@@ -79,6 +85,61 @@ class BlossomUriResolverTest {
         val r = resolver(servers = listOf("https://mine.example"), fetch = { url -> tried += url; null })
         assertNull(r.resolve("blossom:$hash?" + (1..50).joinToString("&") { "xs=s$it.example" }))
         assertEquals((1..5).map { "https://s$it.example/$hash" } + "https://mine.example/$hash", tried)
+    }
+
+    @Test fun `an author's server has what the link's own server lost`() = runBlocking {
+        val tried = mutableListOf<String>()
+        val r = resolver(
+            servers = listOf("https://mine.example"),
+            fetch = { url -> tried += url; if ("alice" in url) picture else null },
+            authors = { if (it == alice) listOf("http://plain.example", "https://alice.example/") else emptyList() },
+        )
+        assertEquals("file:///copies/$hash.jpg", r.resolve("blossom:$hash.jpg?xs=gone.example&as=$alice"))
+        assertEquals(listOf("https://gone.example/$hash", "https://alice.example/$hash"), tried)
+    }
+
+    @Test fun `authors aren't looked up while the link's own server works`() = runBlocking {
+        var lookups = 0
+        val r = resolver(authors = { lookups++; emptyList() })
+        r.resolve("blossom:$hash.jpg?xs=one.example&as=$alice")
+        assertEquals(0, lookups)
+    }
+
+    @Test fun `a link can't make us try many authors or many of their servers`() = runBlocking {
+        val asked = mutableListOf<String>()
+        val tried = mutableListOf<String>()
+        val r = resolver(
+            servers = emptyList(),
+            fetch = { url -> tried += url; null },
+            authors = { who -> asked += who; (1..if (who == alice) 3 else 50).map { "https://${who[0]}$it.example" } },
+        )
+        assertNull(r.resolve("blossom:$hash?as=$alice&as=$alice&as=$bob&as=${"c".repeat(64)}"))
+        assertEquals(listOf(alice, bob), asked)
+        assertEquals(listOf("a1", "a2", "a3", "b1", "b2").map { "https://$it.example/$hash" }, tried)
+    }
+
+    @Test fun `a video plays from the first server that has it`() = runBlocking {
+        val asked = mutableListOf<String>()
+        var up = true
+        val r = resolver(
+            servers = listOf("https://mine.example"),
+            plays = { url -> asked += url; up && "mine" in url },
+        )
+        val link = "blossom:$hash.mp4?xs=gone.example"
+        assertEquals("https://mine.example/$hash", r.stream(link))
+        // Seeking asks again and again, and mustn't search each time.
+        assertEquals("https://mine.example/$hash", r.stream(link))
+        assertEquals(listOf("https://gone.example/$hash", "https://mine.example/$hash"), asked)
+        assertTrue(kept.isEmpty())
+        // Later it's looked for again, and a miss isn't remembered for long.
+        up = false
+        clock += 31 * 60 * 1000L
+        assertNull(r.stream(link))
+        up = true
+        assertNull(r.stream(link))
+        clock += 61 * 1000L
+        assertEquals("https://mine.example/$hash", r.stream(link))
+        assertNull(r.stream("https://x.example/a.mp4"))
     }
 
     @Test fun `the same link asked for twice at once is downloaded once`() = runBlocking {

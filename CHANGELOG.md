@@ -12,6 +12,7 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 - If you've chosen media servers, uploads only go to those. Before, a file that all of them refused was sent to Primal's server. Primal is now only used when you haven't chosen any, or in anonymous mode.
 
 ### Fixed
+- **`blossom:` links:** when the servers a link names don't have the file, Satori now looks on the media servers of the people the link names, then on yours. Videos and audio behind these links now play and can be saved ([#85](https://github.com/Letdown2491/satori-android/issues/85)).
 - Uploads work again on media servers that can't read the sign-in format the Blossom rules ask for, such as Hanami. Satori now sends the older format most servers read, and tries the other one if it's refused. Pictures still can't be uploaded to Primal's server, which refuses them for another reason.
 - When an upload fails, the error includes the reason the server gave.
 

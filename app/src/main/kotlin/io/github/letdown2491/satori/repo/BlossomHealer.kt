@@ -1,6 +1,9 @@
 package io.github.letdown2491.satori.repo
 
 import io.github.letdown2491.satori.nostr.BlossomAddress
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 
 /**
  * Finds a picture whose Blossom server is down or has dropped it (NIP-B7, #82): when a link
@@ -16,6 +19,8 @@ class BlossomHealer(
     /** What to load in place of [url], posted by [author], or null. */
     suspend fun heal(url: String, author: String): String? {
         val (hash, ext) = BlossomAddress.target(url) ?: return null
-        return copies.find(url, hash, "$hash$ext") { BlossomAddress.alternates(url, serversOf(author)) }
+        return copies.find(url, hash, "$hash$ext") {
+            flow { emitAll(BlossomAddress.alternates(url, serversOf(author)).asFlow()) }
+        }
     }
 }

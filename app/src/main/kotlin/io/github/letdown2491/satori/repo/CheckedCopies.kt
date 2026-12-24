@@ -5,6 +5,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -44,13 +47,14 @@ class CheckedCopies(
 
     /**
      * What to load for [key], or null. The first of [candidates] whose bytes hash to [sha256] is
-     * kept as [name]. [candidates] is only asked for when nothing is remembered for [key].
+     * kept as [name]. [candidates] is only asked for when nothing is remembered for [key], and only as
+     * far as it takes to find one.
      */
     suspend fun find(
         key: String,
         sha256: String,
         name: String,
-        candidates: suspend () -> List<String>,
+        candidates: () -> Flow<String>,
     ): String? {
         synchronized(found) { found[key] }?.let { kept ->
             if (stillKept(kept)) return kept
@@ -75,17 +79,15 @@ class CheckedCopies(
         }
     }
 
-    private suspend fun search(key: String, sha256: String, name: String, urls: List<String>): String? {
-        for (url in urls) {
-            val bytes = downloads.withPermit { download(url) } ?: continue
+    private suspend fun search(key: String, sha256: String, name: String, urls: Flow<String>): String? {
+        val kept = urls.mapNotNull { url ->
+            val bytes = downloads.withPermit { download(url) } ?: return@mapNotNull null
             val hash = withContext(Dispatchers.Default) { Blossom.sha256Hex(bytes) }
-            if (hash != sha256) continue
-            val kept = keep(name, bytes) ?: continue
-            synchronized(found) { found[key] = kept }
-            return kept
-        }
-        synchronized(misses) { misses[key] = now() }
-        return null
+            if (hash == sha256) keep(name, bytes) else null
+        }.firstOrNull()
+        if (kept != null) synchronized(found) { found[key] = kept }
+        else synchronized(misses) { misses[key] = now() }
+        return kept
     }
 
     private companion object {
