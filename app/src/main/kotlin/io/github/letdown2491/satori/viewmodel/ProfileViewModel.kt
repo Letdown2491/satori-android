@@ -4,7 +4,9 @@ import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiText
 import kotlinx.coroutines.CancellationException
+import io.github.letdown2491.satori.util.CleanMedia
 import io.github.letdown2491.satori.util.PickedFile
+import io.github.letdown2491.satori.util.uploadFailure
 import android.app.Application
 import android.content.ContentResolver
 import android.net.Uri
@@ -22,8 +24,6 @@ import io.github.letdown2491.satori.repo.Replacement
 import io.github.letdown2491.satori.repo.ReplaceableEventEditor
 import io.github.letdown2491.satori.repo.ReplaceableEventSaver
 import io.github.letdown2491.satori.repo.KeyRepository
-import io.github.letdown2491.satori.ui.util.GifToMp4Converter
-import io.github.letdown2491.satori.ui.util.MediaCompressor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -78,15 +78,8 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 _uploading.value = target
-                val picked = PickedFile.read(contentResolver, uri)
-                val raw = picked.bytes
-                val srcMime = picked.mime
-                val (bytes, mime, ext) = when {
-                    srcMime == "image/gif" -> GifToMp4Converter.convert(raw, getApplication())
-                    srcMime.startsWith("image/") -> MediaCompressor.compressForProfile(raw, srcMime).asTriple()
-                    else -> Triple(raw, srcMime, picked.ext)
-                }
-                val url = blossomRepo.uploadMedia(bytes, mime, ext, signer)
+                val file = CleanMedia.of(PickedFile.read(contentResolver, uri), CleanMedia.Use.PROFILE, getApplication())
+                val url = blossomRepo.uploadMedia(file, signer)
                 when (target) {
                     ImageTarget.PICTURE -> _picture.value = url
                     ImageTarget.BANNER -> _banner.value = url
@@ -96,7 +89,7 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
                 _uploading.value = null
                 throw e
             } catch (e: Exception) {
-                _error.value = uiText(R.string.upload_failed_reason, e.message.orEmpty())
+                _error.value = uploadFailure(e)
                 _uploading.value = null
             }
         }

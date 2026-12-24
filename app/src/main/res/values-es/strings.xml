@@ -763,6 +763,8 @@
     <string name="feed_filter_videos">Vídeos</string>
     <string name="upload_failed">No se pudo subir el archivo.</string>
     <string name="upload_failed_reason">No se pudo subir el archivo: %1$s</string>
+    <string name="upload_unclean_picture">Satori no pudo quitar la ubicación y otros datos privados de esta imagen, así que no se subió. Prueba a guardarla de nuevo como JPEG o PNG.</string>
+    <string name="upload_unclean_video">Satori no pudo quitar la ubicación y otros datos privados de este video, así que no se subió. Prueba a guardarlo de nuevo como MP4.</string>
     <string name="picker_placeholder">Nombre, npub o dirección</string>
     <string name="picker_hint_no_follows">Busca a alguien por nombre o pega su npub o dirección NIP-05.</string>
     <string name="picker_searching">Buscando…</string>

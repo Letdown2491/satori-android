@@ -46,6 +46,7 @@ The code is in `app/src/main/kotlin/io/github/letdown2491/satori/`.
 - Put protocol code in the matching `nostr/NipXX.kt` file, and keep UI code out of it.
 - Use `Dispatchers.Default` for CPU-heavy work and `Dispatchers.IO` for network and disk work.
 - Use `NostrSigner` for anything the user signs, encrypts or decrypts, so it works with signer apps and bunkers. Handle declined requests and `SignerUnavailableException`.
+- **Upload only what `CleanMedia.of` returns.** It removes the place, time and device from pictures and videos, or refuses the file. `VideoCleaner` and `PictureCleaner` are ports of `strip.rs` in satori-desktop, so change both together.
 - **Use the right key.** In anonymous mode, the current key isn't the account's:
   - To sign, decrypt or request data from relays, use `keyRepo.identity` or `FeedViewModel.getUserPubkey()`.
   - To open the account's saved data, use `keyRepo.getPubkeyHex()`.

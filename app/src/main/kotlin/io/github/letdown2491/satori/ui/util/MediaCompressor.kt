@@ -18,37 +18,28 @@ import kotlin.math.roundToInt
 
 object MediaCompressor {
 
-    data class Result(val bytes: ByteArray, val mimeType: String, val ext: String) {
-        fun asTriple(): Triple<ByteArray, String, String> = Triple(bytes, mimeType, ext)
-    }
+    class Result(val bytes: ByteArray, val mimeType: String, val ext: String)
 
     private const val PROFILE_MAX_DIM = 400
     private const val PROFILE_QUALITY = 75
     private const val CONTENT_MAX_DIM = 1920
     private const val CONTENT_QUALITY = 82
 
-    suspend fun compressForProfile(bytes: ByteArray, sourceMime: String): Result =
-        compressImage(bytes, sourceMime, PROFILE_MAX_DIM, PROFILE_QUALITY)
+    // These return null when the picture can't be read. Never upload the original instead: it can
+    // say where it was taken.
 
-    suspend fun compressForContent(bytes: ByteArray, sourceMime: String): Result =
-        compressImage(bytes, sourceMime, CONTENT_MAX_DIM, CONTENT_QUALITY)
+    suspend fun compressForProfile(bytes: ByteArray): Result? =
+        compressImage(bytes, PROFILE_MAX_DIM, PROFILE_QUALITY)
+
+    suspend fun compressForContent(bytes: ByteArray): Result? =
+        compressImage(bytes, CONTENT_MAX_DIM, CONTENT_QUALITY)
 
     private suspend fun compressImage(
         bytes: ByteArray,
-        sourceMime: String,
         maxDim: Int,
         quality: Int,
-    ): Result = withContext(Dispatchers.Default) {
-        if (!sourceMime.startsWith("image/")) {
-            return@withContext Result(bytes, sourceMime, extensionFor(sourceMime))
-        }
-        // GIFs are handled separately by GifToMp4Converter; if one slips through, pass through raw
-        // so animation isn't silently dropped.
-        if (sourceMime == "image/gif") {
-            return@withContext Result(bytes, sourceMime, "gif")
-        }
-
-        val decoded = decode(bytes, maxDim) ?: return@withContext Result(bytes, sourceMime, extensionFor(sourceMime))
+    ): Result? = withContext(Dispatchers.Default) {
+        val decoded = decode(bytes, maxDim) ?: return@withContext null
 
         // ImageDecoder (API 28+) already applies EXIF orientation. BitmapFactory does not — rotate manually.
         val oriented = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
@@ -126,15 +117,5 @@ object MediaCompressor {
         }
     } catch (_: Exception) {
         0
-    }
-
-    private fun extensionFor(mime: String): String = when (mime) {
-        "image/jpeg" -> "jpg"
-        "image/png" -> "png"
-        "image/gif" -> "gif"
-        "image/webp" -> "webp"
-        "image/heic" -> "heic"
-        "image/heif" -> "heif"
-        else -> "bin"
     }
 }

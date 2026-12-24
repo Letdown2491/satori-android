@@ -763,6 +763,8 @@
     <string name="feed_filter_videos">Vídeos</string>
     <string name="upload_failed">Não foi possível enviar o arquivo.</string>
     <string name="upload_failed_reason">Não foi possível enviar o arquivo: %1$s</string>
+    <string name="upload_unclean_picture">O Satori não conseguiu remover a localização e outros dados privados desta imagem, por isso ela não foi enviada. Tente salvá-la de novo como JPEG ou PNG.</string>
+    <string name="upload_unclean_video">O Satori não conseguiu remover a localização e outros dados privados deste vídeo, por isso ele não foi enviado. Tente salvá-lo de novo como MP4.</string>
     <string name="picker_placeholder">Nome, npub ou endereço</string>
     <string name="picker_hint_no_follows">Pesquise alguém pelo nome ou cole a npub ou o endereço NIP-05.</string>
     <string name="picker_searching">Pesquisando…</string>

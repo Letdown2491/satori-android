@@ -760,6 +760,8 @@
     <string name="feed_filter_videos">Videos</string>
     <string name="upload_failed">Die Datei konnte nicht hochgeladen werden.</string>
     <string name="upload_failed_reason">Die Datei konnte nicht hochgeladen werden: %1$s</string>
+    <string name="upload_unclean_picture">Satori konnte den Aufnahmeort und andere private Angaben nicht aus diesem Bild entfernen, deshalb wurde es nicht hochgeladen. Speichere es noch einmal als JPEG oder PNG.</string>
+    <string name="upload_unclean_video">Satori konnte den Aufnahmeort und andere private Angaben nicht aus diesem Video entfernen, deshalb wurde es nicht hochgeladen. Speichere es noch einmal als MP4.</string>
     <string name="picker_placeholder">Name, npub oder Adresse</string>
     <string name="picker_hint_no_follows">Suche nach einem Namen oder füge eine npub oder NIP-05-Adresse ein.</string>
     <string name="picker_searching">Suche…</string>

@@ -3,7 +3,9 @@ package io.github.letdown2491.satori.viewmodel
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.util.CleanMedia
 import io.github.letdown2491.satori.util.PickedFile
+import io.github.letdown2491.satori.util.uploadFailure
 import android.content.ContentResolver
 import android.net.Uri
 import android.util.Log
@@ -34,8 +36,6 @@ import io.github.letdown2491.satori.repo.BlossomRepository
 import io.github.letdown2491.satori.repo.KeyRepository
 import io.github.letdown2491.satori.repo.PowPreferences
 import io.github.letdown2491.satori.repo.RelayListRepository
-import io.github.letdown2491.satori.ui.util.GifToMp4Converter
-import io.github.letdown2491.satori.ui.util.MediaCompressor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -328,25 +328,16 @@ class DmConversationViewModel(app: Application) : AndroidViewModel(app) {
             for ((index, uri) in uris.withIndex()) {
                 try {
                     _uploadProgress.value = if (total > 1) uiText(R.string.dm_uploading_n, index + 1, total) else uiText(R.string.dm_uploading)
-                    val picked = PickedFile.read(contentResolver, uri)
-                    val rawBytes = picked.bytes
-                    val srcMime = picked.mime
+                    val file = CleanMedia.of(PickedFile.read(contentResolver, uri), CleanMedia.Use.POST, getApplication())
+                    val dimensions = dimsTagFor(file.bytes, file.mime)
 
-                    val (bytes, mimeType, _) = when {
-                        srcMime == "image/gif" -> GifToMp4Converter.convert(rawBytes, getApplication())
-                        srcMime.startsWith("image/") -> MediaCompressor.compressForContent(rawBytes, srcMime).asTriple()
-                        else -> Triple(rawBytes, srcMime, "")
-                    }
-
-                    val dimensions = dimsTagFor(bytes, mimeType)
-
-                    val result = blossomRepo.uploadEncryptedMedia(bytes, mimeType, signer)
-                    sendFileMessage(result, mimeType, dimensions, bytes.size.toLong(), relayPool, signer)
+                    val result = blossomRepo.uploadEncryptedMedia(file, signer)
+                    sendFileMessage(result, file.mime, dimensions, file.bytes.size.toLong(), relayPool, signer)
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     _uploadProgress.value = null
                     throw e
                 } catch (e: Exception) {
-                    _sendError.value = uiText(R.string.upload_failed_reason, e.message.orEmpty())
+                    _sendError.value = uploadFailure(e)
                     break
                 }
             }

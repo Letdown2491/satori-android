@@ -8,6 +8,7 @@ import io.github.letdown2491.satori.nostr.EncryptedMedia
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.relay.HttpClientFactory
+import io.github.letdown2491.satori.util.CleanMedia
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -76,12 +77,8 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
 
     private fun loadServers(): List<String> = readServersFromPrefs(context, activePubkey)
 
-    suspend fun uploadMedia(
-        fileBytes: ByteArray,
-        mimeType: String,
-        ext: String,
-        signer: NostrSigner? = null
-    ): String = withContext(Dispatchers.IO) {
+    suspend fun uploadMedia(file: CleanMedia, signer: NostrSigner? = null): String = withContext(Dispatchers.IO) {
+        val fileBytes = file.bytes
         val sha256Hex = Blossom.sha256Hex(fileBytes)
         val mediaAuth = if (signer != null) {
             Blossom.createMediaAuth(signer, sha256Hex)
@@ -101,7 +98,7 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
             uploadAuth = headers
             return headers
         }
-        val mediaType = mimeType.toMediaType()
+        val mediaType = file.mime.toMediaType()
         val body = fileBytes.toRequestBody(mediaType)
 
         val candidates = uploadServers()
@@ -135,10 +132,10 @@ class BlossomRepository(private val context: Context, pubkeyHex: String? = null)
      * Always uses /upload (not /media) since media processing would corrupt the ciphertext.
      */
     suspend fun uploadEncryptedMedia(
-        fileBytes: ByteArray,
-        mimeType: String,
+        file: CleanMedia,
         signer: NostrSigner? = null
     ): EncryptedUploadResult = withContext(Dispatchers.IO) {
+        val fileBytes = file.bytes
         val encrypted = EncryptedMedia.encryptFile(fileBytes)
         val sha256Hex = encrypted.encryptedSha256Hex
         val auth = if (signer != null) {
