@@ -52,6 +52,7 @@ The code is in `app/src/main/kotlin/io/github/letdown2491/satori/`.
   - To open the account's saved data, use `keyRepo.getPubkeyHex()`.
 - Use `FeedViewModel.accountWork` or `ReplaceableEventSaver` for work that sends or saves something for an account, so it stops when the account changes. Let `CancellationException` through.
 - Never save decrypted private posts with `EventPersistence`. All accounts share that database.
+- **Send private messages with `RelayPool.deliver`.** It returns the relays that accepted the message. `send` and the other `sendTo` functions may only have queued it, so don't tell the user it was sent.
 - **Edit published profiles, relays and lists with `ReplaceableEventEditor`**, usually through `ReplaceableEventSaver`. Change only what the user edited. Never rebuild a list from what's on screen or saved on the phone, because that can erase data. Status, drafts, the NWC backup and anonymous profiles are the only exceptions, because each replaces its whole content by design.
 - Never bulk-delete kind 30078 events. Other apps use them too. Satori's wallet backup uses the d-tag `nwc-wallet-backup`.
 

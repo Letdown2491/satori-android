@@ -12,7 +12,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first for build commands, code layout an
 ## How it works
 
 - **Data:** most state is in memory. ObjectBox saves selected events, decrypted DMs and group data. Settings use SharedPreferences. Private keys, bunker connections and NWC connections use EncryptedSharedPreferences.
-- **Relays:** `RelayPool` manages connections and has separate limits for regular, DM and temporary relays. `OutboxRouter` chooses relays using NIP-65. `RelayScoreBoard` compares relays by author coverage.
+- **Relays:** `RelayPool` manages connections and has separate limits for regular, DM and temporary relays. A relay has one connection however many uses it has: `share` adds a use and `release` takes one away. `OutboxRouter` chooses relays using NIP-65. `RelayScoreBoard` compares relays by author coverage.
 - **Background:** `Foreground.app`, set by `MainActivity`, says whether the app is in front. `RelayLifecycleManager` follows it: in the background the pool keeps only DM, notification and group subscriptions, and reconnects on return. Timed work that only matters on screen should use `Foreground.app.everyWhileInFront()`. The 3-minute DM and notification refresh does run in the background, so don't add other requests to it.
 - **Events:** `EventRouter` handles incoming events. Don't make it wait for a signer, because the user may take a while to respond.
 - **Signing:** `LocalSigner` uses a key saved on the phone. `RemoteSigner` uses a NIP-55 app, first in the background through ContentResolver, then by opening the app through `SignerIntentBridge`. `BunkerSigner` uses a NIP-46 remote signer. Check every signer reply before using it.

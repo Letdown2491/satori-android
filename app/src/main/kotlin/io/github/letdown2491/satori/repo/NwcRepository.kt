@@ -105,8 +105,8 @@ class NwcRepository(private val context: Context, private val relayPool: RelayPo
         // Disconnect old relay if any
         relay?.disconnect()
 
-        // Drop matching relay from the pool to avoid duplicate connections
-        relayPool?.disconnectRelay(conn.relayUrl)
+        // Drop a temporary connection to it, but never one of the user's own relays
+        relayPool?.disconnectTemporary(conn.relayUrl)
 
         scope?.cancel()
         val newScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

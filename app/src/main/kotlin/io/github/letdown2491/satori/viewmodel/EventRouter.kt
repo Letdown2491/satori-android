@@ -178,7 +178,7 @@ class EventRouter(
             if (event.kind == 1059) processGiftWrap(event, relayUrl)
             return
         }
-        if (subscriptionId == "notif") {
+        if (subscriptionId == "notif" || subscriptionId == RelayPool.DM_ZAPS_SUB) {
             if (muteRepo.isBlocked(event.pubkey)) return
             val myPubkey = getUserPubkey()
             if (myPubkey != null) {
