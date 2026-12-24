@@ -141,6 +141,7 @@ class StartupCoordinator(
         healthSnapshotJob?.cancel()
         notifSeedJob?.cancel()
         feedSub.reset()
+        if (clearPersisted) feedSub.deleteCoverage()
 
         // Stop lifecycle manager and disconnect relays
         lifecycleManager.stop()

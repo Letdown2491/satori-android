@@ -18,6 +18,7 @@ import io.github.letdown2491.satori.relay.SubscriptionManager
 import io.github.letdown2491.satori.repo.ContactRepository
 import io.github.letdown2491.satori.repo.EventRepository
 import io.github.letdown2491.satori.repo.ExtendedNetworkRepository
+import io.github.letdown2491.satori.repo.FeedCoverage
 import io.github.letdown2491.satori.repo.KeyRepository
 import io.github.letdown2491.satori.repo.ListRepository
 import io.github.letdown2491.satori.repo.MetadataFetcher
@@ -32,10 +33,13 @@ import io.github.letdown2491.satori.nostr.RelaySet
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiText
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -87,7 +91,8 @@ class FeedSubscriptionManager(
     private val scope: CoroutineScope,
     private val processingContext: CoroutineContext,
     initialPubkeyHex: String?,
-    private val prefs: SharedPreferences
+    private val prefs: SharedPreferences,
+    private val coverageDir: java.io.File
 ) {
     companion object {
         val FEED_KINDS = listOf(1, 6, 1068, 6969, 30023, 20, 21, 22, Attestation.KIND)
@@ -119,7 +124,30 @@ class FeedSubscriptionManager(
     private var pubkeyHex: String? = initialPubkeyHex
 
     /** Call after [reset] and before starting subscriptions for the new account. */
-    fun rekeyPubkey(newPubkey: String?) { pubkeyHex = newPubkey }
+    fun rekeyPubkey(newPubkey: String?) {
+        pubkeyHex = newPubkey
+        coverage = null
+    }
+
+    /** How far Home is loaded on each relay. Set when the account's first load starts. */
+    private var coverage: FeedCoverage? = null
+    private var coverageJob: Job? = null
+
+    /** The anonymous key is never saved, even as part of a file's name. */
+    private fun accountCoverage(): FeedCoverage = coverage ?: FeedCoverage(
+        pubkeyHex?.takeUnless { keyRepo.identity.isAnonymous }?.let { FeedCoverage.fileFor(coverageDir, it) }
+    ).also { coverage = it }
+
+    /** Records which relays answer this load, including the ones slower than Home waits for. */
+    private fun followCoverage(coverage: FeedCoverage, subId: String) {
+        coverageJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            relayPool.relayEoses.filter { it.subscriptionId == subId }.collect { eose ->
+                if (coverage.onAnswered(eose.relayUrl, subId)) {
+                    withContext(Dispatchers.IO) { coverage.save(System.currentTimeMillis() / 1000) }
+                }
+            }
+        }
+    }
 
     init {
         // Relay feed subs bypass RelayPool's seen-event dedup so events already
@@ -213,7 +241,7 @@ class FeedSubscriptionManager(
 
     /** Blocked + bad relay URLs combined for outbox routing exclusion. */
     private fun getExcludedRelayUrls(): Set<String> =
-        relayPool.getBlockedUrls() + healthTracker.getBadRelays()
+        relayPool.getExcludedUrls()
 
     fun applyAuthorFilterForFeedType(type: FeedType) {
         val myPubkey = pubkeyHex
@@ -344,13 +372,9 @@ class FeedSubscriptionManager(
         eventRepo.countNewNotes = false
         feedEoseJob?.cancel()
 
-        // For FOLLOWS/EXTENDED feeds, use the persisted latest-event timestamp from the previous
-        // session as `since`, capped at 24h ago. This avoids re-downloading thousands of events
-        // on every startup — only new posts since the last load are fetched. The 5-minute buffer
-        // covers relay clock skew. Relying on the *current* session's newest event would cause a
-        // race condition (premature resubscribeFeed() calls from followWatcherJob/connectivity
-        // changes get partial events first), so we only write the timestamp after EOSE.
-        // All other feed types (RELAY, LIST) ignore this and use their own windows.
+        // Each relay is asked for what came since it last answered, at most this window back. That
+        // avoids downloading thousands of events on every start without missing what a slow relay
+        // didn't send in time, see FeedCoverage. Lists and relay feeds use their own windows.
         // Scale the default since-window by follow count: sparse feeds need a wider window to
         // surface enough content, while dense feeds should stay narrow to avoid fetching too much.
         val followCount = contactRepo.getFollowList().size
@@ -363,16 +387,11 @@ class FeedSubscriptionManager(
             else               -> 24 * 3600L
         }
         val nowSeconds = System.currentTimeMillis() / 1000
-        val defaultSince = nowSeconds - defaultWindowSeconds
-        // The anonymous key is never saved, even as part of a setting's name
-        val timestampKey = pubkeyHex?.takeUnless { keyRepo.identity.isAnonymous }?.let { "latest_follows_feed_ts_$it" }
-        val catchupFeed = _feedType.value in setOf(FeedType.FOLLOWS, FeedType.EXTENDED_FOLLOWS)
-        val savedFeedTs = if (catchupFeed && timestampKey != null) {
-            prefs.getLong(timestampKey, 0L).coerceIn(0L, nowSeconds)
-        } else 0L
-        val sinceTimestamp = if (savedFeedTs > 0) maxOf(savedFeedTs - 5 * 60, defaultSince)
-                             else defaultSince
-        Log.d("RLC", "[FeedSub] resubscribeFeed: since=$sinceTimestamp (savedFeedTs=$savedFeedTs, followCount=$followCount, windowDays=${defaultWindowSeconds/86400})")
+        val sinceTimestamp = nowSeconds - defaultWindowSeconds
+        coverageJob?.cancel()
+        // Times kept by older versions, one for all relays
+        pubkeyHex?.let { prefs.edit { remove("latest_follows_feed_ts_$it") } }
+        Log.d("RLC", "[FeedSub] resubscribeFeed: since=$sinceTimestamp (followCount=$followCount, windowDays=${defaultWindowSeconds/86400})")
         val indexerRelays = getIndexerRelays()
         val excludedUrls = getExcludedRelayUrls()
         val targetedRelays: Set<String> = when (_feedType.value) {
@@ -391,10 +410,17 @@ class FeedSubscriptionManager(
                         ClientMessage.req(feedSubId, notesFilter.copy(limit = EVERYONE_FEED_LIMIT))
                     )
                     relayPool.getReadRelayUrls().toSet()
-                } else outboxRouter.subscribeByAuthors(
-                    feedSubId, allAuthors, notesFilter,
-                    indexerRelays = indexerRelays, blockedUrls = excludedUrls
-                )
+                } else {
+                    val coverage = accountCoverage()
+                    coverage.startLoad(feedSubId, nowSeconds)
+                    followCoverage(coverage, feedSubId)
+                    outboxRouter.subscribeByAuthors(
+                        feedSubId, allAuthors, notesFilter,
+                        indexerRelays = indexerRelays, blockedUrls = excludedUrls,
+                        sinceFor = { relay, author -> coverage.since(relay, author)?.coerceAtLeast(sinceTimestamp) },
+                        onAsked = coverage::onAsked
+                    )
+                }
             }
             FeedType.RELAY -> {
                 // RELAY feeds use their own subscribe method and should not reach here
@@ -470,12 +496,6 @@ class FeedSubscriptionManager(
             Log.d("RLC", "[FeedSub] awaiting $eoseTarget/$connected EOSEs for feedSubId=$feedSubId")
             subManager.awaitEoseCount(feedSubId, eoseTarget)
             Log.d("RLC", "[FeedSub] EOSE received, feed loaded")
-            if (catchupFeed && timestampKey != null) eventRepo.getNewestFeedEventTimestamp()?.let { ts ->
-                val now = System.currentTimeMillis() / 1000
-                val safeTsVal = minOf(ts, now)
-                prefs.edit { putLong(timestampKey, safeTsVal) }
-                Log.d("RLC", "[FeedSub] saved latest_follows_feed_ts=$safeTsVal (raw=$ts, now=$now)")
-            }
             _initialLoadDone.value = true
             _initLoadingState.value = InitLoadingState.Done
             onRelayFeedEose()
@@ -1057,10 +1077,16 @@ class FeedSubscriptionManager(
         }
     }
 
+    /** Forgets how far Home was loaded, with everything else the account had saved. */
+    fun deleteCoverage() {
+        pubkeyHex?.let { FeedCoverage.fileFor(coverageDir, it).delete() }
+    }
+
     /** Reset state for account switch. */
     fun reset() {
         feedEoseJob?.cancel()
         feedEoseJob = null
+        coverageJob?.cancel()
         refreshJob?.cancel()
         refreshJob = null
         feedGeneration++

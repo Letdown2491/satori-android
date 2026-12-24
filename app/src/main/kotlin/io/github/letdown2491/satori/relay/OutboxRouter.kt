@@ -69,6 +69,26 @@ class OutboxRouter(
             }
             return chosen to uncovered.toList()
         }
+
+        /** At most this many relays that aren't open yet are opened for one load of a feed. */
+        const val MAX_NEW_FEED_RELAYS = 10
+
+        /**
+         * Which of the relays in [routed] (relay to authors) a feed can really ask: the open ones,
+         * and up to [maxNew] more that [canOpen], those with the most authors first. Returns them
+         * and the authors none of them has, who need another way.
+         */
+        fun pickFeedRelays(
+            routed: Map<String, Set<String>>,
+            isOpen: (String) -> Boolean,
+            canOpen: (String) -> Boolean,
+            maxNew: Int = MAX_NEW_FEED_RELAYS
+        ): Pair<Map<String, Set<String>>, Set<String>> {
+            val (open, closed) = routed.entries.partition { isOpen(it.key) }
+            val new = closed.filter { canOpen(it.key) }.sortedByDescending { it.value.size }.take(maxNew)
+            val chosen = (open + new).associate { it.key to it.value }
+            return chosen to (routed.values.flatten().toSet() - chosen.values.flatten().toSet())
+        }
     }
 
     /**
@@ -141,6 +161,12 @@ class OutboxRouter(
      * [blockedUrls] filters write relays before placement so authors always land on reachable
      * relays within their MIN_REDUNDANCY budget.
      *
+     * A chosen relay that isn't connected yet is connected first. It used to be skipped, along
+     * with the posts only it has.
+     *
+     * [sinceFor] gives the time to ask a relay from about one author, instead of the filters' own.
+     * [onAsked] is told whom each relay was asked about.
+     *
      * Returns the set of relay URLs that received subscriptions.
      */
     fun subscribeByAuthors(
@@ -148,17 +174,20 @@ class OutboxRouter(
         authors: List<String>,
         vararg templateFilters: Filter,
         indexerRelays: List<String> = emptyList(),
-        blockedUrls: Set<String> = emptySet()
+        blockedUrls: Set<String> = emptySet(),
+        sinceFor: (relay: String, author: String) -> Long? = { _, _ -> null },
+        onAsked: (relay: String, authors: Collection<String>) -> Unit = { _, _ -> }
     ): Set<String> {
         val targetedRelays = mutableSetOf<String>()
         val templateList = templateFilters.toList()
 
-        // Build unified relay → authors map, only using relays already in the pool.
+        // Build unified relay → authors map, preferring relays already in the pool.
         // Creating ephemeral connections per write-relay URL is too expensive — thousands
-        // of unique URLs from kind 10002 lists across a large follow graph.
+        // of unique URLs from kind 10002 lists across a large follow graph — so only a few
+        // relays from the scoreboard are opened, see pickFeedRelays.
         val poolUrls = relayPool.getRelayUrls().toSet()
         Log.d("RLC", "[OutboxRouter] poolUrls=${poolUrls.size}, connectedCount=${relayPool.connectedCount.value}")
-        val relayToAuthors = mutableMapOf<String, MutableSet<String>>()
+        val routed = mutableMapOf<String, MutableSet<String>>()
         val fallbackAuthors = mutableListOf<String>()
         val trulyUnknown = mutableListOf<String>()
 
@@ -168,7 +197,7 @@ class OutboxRouter(
                 val eligible = writeRelays.filter { it !in blockedUrls && it in poolUrls }
                 if (eligible.isNotEmpty()) {
                     for (url in eligible) {
-                        relayToAuthors.getOrPut(url) { mutableSetOf() }.add(author)
+                        routed.getOrPut(url) { mutableSetOf() }.add(author)
                     }
                 } else {
                     fallbackAuthors.add(author)
@@ -189,60 +218,48 @@ class OutboxRouter(
                     if (relayUrl.isEmpty()) {
                         trulyUnknown.addAll(authors)
                     } else if (relayUrl !in blockedUrls) {
-                        relayToAuthors.getOrPut(relayUrl) { mutableSetOf() }.addAll(authors)
+                        routed.getOrPut(relayUrl) { mutableSetOf() }.addAll(authors)
                     }
                 }
             } else {
                 trulyUnknown.addAll(fallbackAuthors)
             }
+        }
 
-            // Truly unknown authors → high-coverage pinned relays only (not personal relays)
-            if (trulyUnknown.isNotEmpty()) {
-                val coverageCounts = relayScoreBoard?.getCoverageCounts() ?: emptyMap()
-                val pinnedUrls = relayPool.getPinnedRelayUrls()
-                val fallbackTargets = if (pinnedUrls.isNotEmpty()) {
-                    poolUrls.filter { it in pinnedUrls && (coverageCounts[it] ?: 0) >= 10 }
-                        .ifEmpty { poolUrls.filter { it in pinnedUrls }.take(2) }
-                } else {
-                    poolUrls.take(5)
-                }
-                for (url in fallbackTargets) {
-                    relayToAuthors.getOrPut(url) { mutableSetOf() }.addAll(trulyUnknown)
-                }
+        val (reachable, unreached) = pickFeedRelays(routed, relayPool::isOpen, relayPool::canReach)
+        val relayToAuthors = reachable.mapValuesTo(mutableMapOf()) { it.value.toMutableSet() }
+        trulyUnknown.addAll(unreached)
+
+        // Truly unknown authors → high-coverage pinned relays only (not personal relays)
+        if (trulyUnknown.isNotEmpty()) {
+            val coverageCounts = relayScoreBoard?.getCoverageCounts() ?: emptyMap()
+            val pinnedUrls = relayPool.getPinnedRelayUrls()
+            val fallbackTargets = if (pinnedUrls.isNotEmpty()) {
+                poolUrls.filter { it in pinnedUrls && (coverageCounts[it] ?: 0) >= 10 }
+                    .ifEmpty { poolUrls.filter { it in pinnedUrls }.take(2) }
+            } else {
+                poolUrls.take(5)
             }
+            for (url in fallbackTargets) {
+                relayToAuthors.getOrPut(url) { mutableSetOf() }.addAll(trulyUnknown)
+            }
+        }
+
+        // Indexer relay safety net: they get the FULL author list
+        if (authors.isNotEmpty()) {
+            for (url in indexerRelays) if (url !in blockedUrls) relayToAuthors[url] = authors.toMutableSet()
         }
 
         // Send one REQ per relay with its complete author set (chunked)
         for ((relayUrl, relayAuthors) in relayToAuthors) {
-            val authorList = relayAuthors.toList()
-            val chunks = authorList.chunked(MAX_AUTHORS_PER_FILTER)
-            val allFilters = mutableListOf<Filter>()
-            for (chunk in chunks) {
-                for (f in templateList) {
-                    allFilters.add(f.copy(authors = chunk))
+            val filters = relayAuthors.groupBy { sinceFor(relayUrl, it) }.flatMap { (since, group) ->
+                group.chunked(MAX_AUTHORS_PER_FILTER).flatMap { chunk ->
+                    templateList.map { it.copy(authors = chunk, since = since ?: it.since) }
                 }
             }
-            val msg = if (allFilters.size == 1) ClientMessage.req(subId, allFilters[0])
-            else ClientMessage.req(subId, allFilters)
-            relayPool.sendToRelay(relayUrl, msg)
-            targetedRelays.add(relayUrl)
-        }
-
-        // Indexer relay safety net: send FULL author list to each indexer relay
-        if (indexerRelays.isNotEmpty() && authors.isNotEmpty()) {
-            val chunks = authors.chunked(MAX_AUTHORS_PER_FILTER)
-            val allFilters = mutableListOf<Filter>()
-            for (chunk in chunks) {
-                for (f in templateList) {
-                    allFilters.add(f.copy(authors = chunk))
-                }
-            }
-            val msg = if (allFilters.size == 1) ClientMessage.req(subId, allFilters[0])
-            else ClientMessage.req(subId, allFilters)
-            for (indexerUrl in indexerRelays) {
-                if (indexerUrl in blockedUrls) continue
-                relayPool.sendToRelay(indexerUrl, msg)
-                targetedRelays.add(indexerUrl)
+            onAsked(relayUrl, relayAuthors)
+            if (relayPool.sendToRelayOrEphemeral(relayUrl, ClientMessage.req(subId, filters))) {
+                targetedRelays.add(relayUrl)
             }
         }
 

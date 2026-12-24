@@ -400,7 +400,8 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         relayPool, outboxRouter, subManager, eventRepo, contactRepo, listRepo, notifRepo,
         extendedNetworkRepo, keyRepo, healthTracker, relayScoreBoard, profileRepo,
         metadataFetcher, accountScope, processingDispatcher, pubkeyHex,
-        getApplication<Application>().getSharedPreferences("satori_feed", android.content.Context.MODE_PRIVATE)
+        getApplication<Application>().getSharedPreferences("satori_feed", android.content.Context.MODE_PRIVATE),
+        getApplication<Application>().filesDir
     )
 
     val eventRouter: EventRouter = EventRouter(
