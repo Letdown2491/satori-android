@@ -43,6 +43,7 @@ class RelayLifecycleTest {
 
     private suspend fun away(ms: Long) {
         foreground.left()
+        eventually("paused") { !pool.appIsActive }
         settle()
         clock += ms
         foreground.entered()
@@ -57,8 +58,7 @@ class RelayLifecycleTest {
         assertEquals(emptyList<Boolean>(), reconnects)
 
         foreground.entered()
-        settle()
-        assertEquals(listOf(true), reconnects)
+        eventually("reconnected") { reconnects.toList() == listOf(true) }
         assertTrue(pool.appIsActive)
     }
 
@@ -81,6 +81,7 @@ class RelayLifecycleTest {
         settle()
 
         foreground.left()
+        eventually("paused") { !pool.appIsActive }
         settle()
         network.value = ConnectivityStatus.Active(2, isMobile = true)
         settle()
@@ -88,8 +89,7 @@ class RelayLifecycleTest {
 
         clock += 1_000 // a short pause, but the network changed
         foreground.entered()
-        settle()
-        assertEquals(listOf(true), reconnects)
+        eventually("reconnected") { reconnects.toList() == listOf(true) }
     }
 
     @Test fun `after an account switch nothing reconnects`() = runBlocking {

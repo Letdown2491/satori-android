@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.relay
 
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.ensureActive
@@ -14,7 +15,7 @@ import java.io.IOException
  * its thread, so it wouldn't notice by itself.
  */
 internal suspend fun <R> Call.answer(read: (Response) -> R): R = withContext(Dispatchers.IO) {
-    val watcher = launch { try { awaitCancellation() } finally { cancel() } }
+    val watcher = launch(start = CoroutineStart.UNDISPATCHED) { try { awaitCancellation() } finally { cancel() } }
     try {
         execute().use(read)
     } catch (e: IOException) {

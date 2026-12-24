@@ -28,6 +28,9 @@ object VideoCleaner {
     private val EBML = byteArrayOf(0x1a, 0x45, 0xdf.toByte(), 0xa3.toByte())
 }
 
+/** Far more than any real video has. A made-up index could otherwise fill the memory. */
+private const val MAX_SPANS = 1_000_000
+
 private class Unreadable : Exception()
 
 private fun refuse(): Nothing = throw Unreadable()
@@ -180,7 +183,7 @@ private class Mp4(private val b: ByteArray) {
             length = (sameSize ?: refuse()) * count
         }
         if (start < 0 || length < 0 || start > Long.MAX_VALUE - length) refuse()
-        kept?.add(Span(start, start + length))
+        kept?.let { if (it.size >= MAX_SPANS) refuse() else it.add(Span(start, start + length)) }
         return start + length
     }
 
@@ -209,6 +212,7 @@ private class Mp4(private val b: ByteArray) {
         val runCount = u32(runs.body + 4)
         if (count > (chunks.end - chunks.body) / wide || runCount > (runs.end - runs.body) / 12) refuse()
         if (count > 0 && runCount == 0L) refuse()
+        if (count > MAX_SPANS) refuse()
         // A run says how many samples each chunk has, from its first chunk on.
         val out = ArrayList<Span>(count.toInt())
         var run = 0

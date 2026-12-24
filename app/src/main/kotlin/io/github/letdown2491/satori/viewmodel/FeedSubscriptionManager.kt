@@ -115,6 +115,9 @@ class FeedSubscriptionManager(
         private const val FEED_PAGE_LIMIT = 500
         /** What came before a long answer, see [FeedPages]. EventRouter treats it like the feed itself. */
         const val BACKFILL_SUB = "feed-backfill"
+
+        /** One per load, so a late answer to the last one isn't taken for an answer to this one. */
+        private fun backfillSub(feedSubId: String) = "$BACKFILL_SUB-$feedSubId"
         private const val COVERAGE_SAVE_DELAY_MS = 5_000L
 
         internal fun feedAuthors(
@@ -161,18 +164,20 @@ class FeedSubscriptionManager(
      * asks a relay that cut its answer short for the rest.
      */
     private fun followCoverage(coverage: FeedCoverage, pages: FeedPages, subId: String) {
-        relayPool.watch(subId, pages::onEvent)
-        relayPool.watch(BACKFILL_SUB, pages::onEvent)
+        val backfill = backfillSub(subId)
+        for (sub in listOf(subId, backfill)) relayPool.watch(sub) { relay, event -> pages.onEvent(relay, sub, event) }
         coverageJob = scope.launch(processingContext, CoroutineStart.UNDISPATCHED) {
-            relayPool.relayEoses.filter { it.subscriptionId == subId || it.subscriptionId == BACKFILL_SUB }.collect { eose ->
-                if (!eose.complete) return@collect
-                val older = pages.next(eose.relayUrl)
-                if (older != null) {
-                    relayPool.sendToRelay(eose.relayUrl, ClientMessage.req(BACKFILL_SUB, older))
-                    return@collect
+            relayPool.relayEoses.filter { it.complete && (it.subscriptionId == subId || it.subscriptionId == backfill) }.collect { eose ->
+                val relay = eose.relayUrl
+                when (val next = pages.next(relay, eose.subscriptionId, backfill)) {
+                    null -> return@collect
+                    is FeedPages.Next.Ask -> relayPool.sendToRelay(relay, ClientMessage.req(backfill, next.filters))
+                    else -> {
+                        relayPool.closeOn(relay, backfill)
+                        // Without all of it, the next load asks again.
+                        if (next == FeedPages.Next.Done && coverage.onAnswered(relay, subId)) saveCoverageSoon(coverage)
+                    }
                 }
-                if (eose.subscriptionId == BACKFILL_SUB) relayPool.closeOn(eose.relayUrl, BACKFILL_SUB)
-                if (coverage.onAnswered(eose.relayUrl, subId)) saveCoverageSoon(coverage)
             }
         }
     }
@@ -431,7 +436,7 @@ class FeedSubscriptionManager(
         feedSubId = "feed-$feedGeneration"
         Log.d("RLC", "[FeedSub] feed generation $feedGeneration: $oldSubId → $feedSubId")
         relayPool.closeOnAllRelays(oldSubId)
-        relayPool.closeOnAllRelays(BACKFILL_SUB)
+        relayPool.closeOnAllRelays(backfillSub(oldSubId))
         invalidateDisplayedFeed()
         eventRepo.countNewNotes = false
         feedEoseJob?.cancel()
@@ -474,7 +479,7 @@ class FeedSubscriptionManager(
                         sinceFor = { relay, author -> coverage.since(relay, author)?.coerceAtLeast(sinceTimestamp) },
                         onAsked = { relay, authors, filters ->
                             coverage.onAsked(relay, authors)
-                            pages.onAsked(relay, filters)
+                            pages.onAsked(relay, feedSubId, filters)
                         }
                     )
                 }

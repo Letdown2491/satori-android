@@ -474,4 +474,41 @@ class RelayPoolTest {
         answers(urls[0])
         assertNotNull(withTimeoutOrNull(1_000) { slow.join() })
     }
+
+    @Test fun `an empty answer that was already on its way when signing in isn't the whole answer`() = runBlocking {
+        pool.setAuthSigner { _, _ -> signIn }
+        pool.setPinnedRelays(setOf(a))
+        pool.updateRelays(listOf(RelayConfig(a)))
+        connected(a)
+        val socket = fake.to(a).single()
+        val answers = CopyOnWriteArrayList<RelayEose>()
+        val reader = launch(Dispatchers.Default, CoroutineStart.UNDISPATCHED) { pool.relayEoses.collect { answers += it } }
+        pool.sendToAll("""["REQ","feed-1",{}]""")
+        fake.onMessage = { s, text -> if (text.startsWith("[\"AUTH\"")) s.says("""["OK","${signIn.id}",true,""]""") }
+        socket.says("""["AUTH","challenge"]""")
+        eventually("signed in") { pool.isAuthenticated(a) }
+        socket.says("""["EOSE","feed-1"]""")
+        eventually("asked once more") { socket.requests("feed-1").size == 2 && answers.size == 1 }
+        assertFalse(answers.single().complete)
+        socket.says("""["EOSE","feed-1"]""")
+        eventually("now it counts") { answers.size == 2 && answers.last().complete }
+        assertEquals(2, socket.requests("feed-1").size)
+        reader.cancel()
+    }
+
+    @Test fun `a message still connecting when the network changes is sent on the new connection`() = runBlocking {
+        answering()
+        val stuck = CountDownLatch(1)
+        fake.refuse = { stuck.await(); null }
+        val delivery = async(Dispatchers.Default) { pool.deliver(listOf(a), post) }
+        eventually("connecting") { fake.to(a).size == 1 }
+        fake.refuse = { null }
+        pool.reconnectAll()
+        assertEquals(setOf(a), withTimeoutOrNull(3_000) { delivery.await() })
+        stuck.countDown()
+    }
+
+    @Test fun `with nobody asked there's nothing to wait for`() = runBlocking {
+        assertNotNull(withTimeoutOrNull(1_000) { SubscriptionManager(pool).awaitHalf("more", asked = 0) })
+    }
 }

@@ -11,7 +11,18 @@ import io.github.letdown2491.satori.nostr.NostrEvent
  * until an answer is short.
  */
 class FeedPages {
-    private class Page(val filters: List<Filter>, val number: Int) {
+    /** What to do after an answer. */
+    sealed interface Next {
+        /** It was cut short: ask for [filters]. */
+        class Ask(val filters: List<Filter>) : Next
+        /** The relay has sent everything. */
+        data object Done : Next
+        /** There may be more, but this is enough for one load. */
+        data object GiveUp : Next
+    }
+
+    /** [subId]: the request this page answers. A repeated or older one doesn't count. */
+    private class Page(val subId: String, val filters: List<Filter>, val number: Int) {
         val authors = filters.map { it.authors.orEmpty().toHashSet() }
         val oldest = arrayOfNulls<Long>(filters.size)
         var events = 0
@@ -19,34 +30,41 @@ class FeedPages {
 
     private val pages = HashMap<String, Page>()
 
-    @Synchronized fun onAsked(relay: String, filters: List<Filter>) { pages[relay] = Page(filters, 1) }
+    @Synchronized fun onAsked(relay: String, subId: String, filters: List<Filter>) { pages[relay] = Page(subId, filters, 1) }
 
-    @Synchronized fun onEvent(relay: String, event: NostrEvent) {
-        val page = pages[relay] ?: return
-        page.events++
-        for (i in page.filters.indices) {
-            if (event.pubkey in page.authors[i]) page.oldest[i] = minOf(page.oldest[i] ?: Long.MAX_VALUE, event.created_at)
+    @Synchronized fun onEvent(relay: String, subId: String, event: NostrEvent) {
+        val page = pages[relay]?.takeIf { it.subId == subId } ?: return
+        var asked = false
+        for ((i, filter) in page.filters.withIndex()) {
+            // Some relays ignore the times, and those posts say nothing about how far this goes.
+            if (event.pubkey !in page.authors[i] || event.created_at < (filter.since ?: 0) ||
+                event.created_at > (filter.until ?: Long.MAX_VALUE)) continue
+            asked = true
+            page.oldest[i] = minOf(page.oldest[i] ?: Long.MAX_VALUE, event.created_at)
         }
+        if (asked) page.events++
     }
 
-    /** [relay] finished answering. Returns what to ask it for next, or null once it has sent everything. */
-    @Synchronized fun next(relay: String): List<Filter>? {
-        val page = pages.remove(relay) ?: return null
-        if (page.events < LONG_ANSWER || page.number >= MAX_PAGES) return null
+    /** [relay] finished answering [subId]. What comes next is asked as [nextSubId]. Null if this wasn't awaited. */
+    @Synchronized fun next(relay: String, subId: String, nextSubId: String): Next? {
+        val page = pages[relay]?.takeIf { it.subId == subId } ?: return null
+        pages.remove(relay)
+        if (page.events < LONG_ANSWER) return Next.Done
         val older = page.filters.mapIndexed { i, filter ->
             // From the oldest post on, that one included: others can have the same time.
             val oldest = page.oldest[i] ?: return@mapIndexed filter
             filter.copy(until = if (oldest == filter.until) oldest - 1 else oldest)
         }.filter { (it.until ?: Long.MAX_VALUE) >= (it.since ?: 0) }
-        if (older.isEmpty()) return null
-        pages[relay] = Page(older, page.number + 1)
-        return older
+        if (older.isEmpty()) return Next.Done
+        if (page.number >= MAX_PAGES) return Next.GiveUp
+        pages[relay] = Page(nextSubId, older, page.number + 1)
+        return Next.Ask(older)
     }
 
     companion object {
         /** An answer this long may have been cut short. Relays' limits are rarely lower. */
         const val LONG_ANSWER = 100
-        /** So one relay can't send the whole week again and again. Load more goes further back. */
-        const val MAX_PAGES = 5
+        /** So one relay can't send the whole week again and again. */
+        const val MAX_PAGES = 10
     }
 }

@@ -552,8 +552,13 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
     private val _dmErrors = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
     val dmErrors: SharedFlow<UiText> = _dmErrors
 
-    private val _dmSending = MutableStateFlow(false)
-    val dmSending: StateFlow<Boolean> = _dmSending
+    private val drafts = HashMap<String, ReplyDraft>()
+
+    /** The reply being typed to a post or a person. Main thread only. */
+    fun draft(replyingTo: String): ReplyDraft = drafts.getOrPut(replyingTo) { ReplyDraft() }
+
+    /** Call after an account switch, so nothing is sent from the wrong one. */
+    fun clearDrafts() = drafts.clear()
 
     /** Stops when the account changes, so nothing is sent or saved under the next one. */
     private lateinit var accountWork: CoroutineScope
@@ -597,9 +602,8 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
         val text = content.trim()
         val pool = relayPool
         val repo = dmRepo
-        if (text.isBlank() || _dmSending.value || pool == null || repo == null) return onDone(false)
+        if (text.isBlank() || pool == null || repo == null) return onDone(false)
 
-        _dmSending.value = true
         var sent = false
 
         accountWork.launch(Dispatchers.Default) {
@@ -702,7 +706,7 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
                 Log.w("NotifVM", "DM send failed", e)
                 _dmErrors.tryEmit(uiText(R.string.dm_err_send))
             }
-        }.invokeOnCompletion { _dmSending.value = false; onDone(sent) }
+        }.invokeOnCompletion { onDone(sent) }
     }
 
     private suspend fun fetchRecipientDmRelays(

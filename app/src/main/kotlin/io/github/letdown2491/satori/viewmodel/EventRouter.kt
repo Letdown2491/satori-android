@@ -573,7 +573,7 @@ class EventRouter(
             val loadedBy = FeedContentFilter.fromLoadSubId(subscriptionId)
             val isFeedSub = subscriptionId == feedSubId ||
                 loadedBy != null ||
-                subscriptionId == "feed-backfill"
+                subscriptionId.startsWith(FeedSubscriptionManager.BACKFILL_SUB)
             val isRelayFeedSub = subscriptionId == relayFeedSubId ||
                 subscriptionId == "relay-loadmore"
             if (isRelayFeedSub) {
