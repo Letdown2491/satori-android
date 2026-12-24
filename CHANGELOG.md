@@ -4,6 +4,10 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-24
+
+Satori removes private details from your photos and videos before uploading them, and stops losing posts and private messages.
+
 ### Security
 - Pictures and videos lose their private details before they're uploaded. Phones record where and when a photo or video was taken, and on what device. Satori used to send that along with every video, and with pictures added in group chats, in replies from Notifications, as group pictures, as custom emoji, or as your profile picture during sign-up. Pictures in posts, private messages and your profile already lost it, unless the phone couldn't read the file. If Satori can't remove the details, the file isn't uploaded and it says so. Notes a camera writes into the video picture itself aren't looked at, and WebM and MKV videos aren't cleaned yet, so they still go up as they are. Files you've already uploaded don't change.
 
