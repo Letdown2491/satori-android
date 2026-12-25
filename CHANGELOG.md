@@ -14,10 +14,13 @@ Satori has a new zap sheet, and you can zap with Scruple eCash.
 - **The zap sheet** has a tab for each way to pay someone: Lightning, Scruple, and Other for the rest, such as Bitcoin or Monero. It only shows the ones they take. The amount is a large number you can tap to change, and your saved amounts are one tap away. To change those, tap the pencil. Instant zaps and the button to copy someone's Lightning address are still there.
 - **The wallet screen** has a tab each for Lightning and Scruple.
 - Tap the balance in the zap sheet to open that wallet.
+- **The last 24 hours** at the top of Notifications shows Scruple zaps on their own line, because sats and grains can't be added up.
 - The side menu says Wallet and no longer shows a balance.
 
 ### Fixed
 - **Saving with a signer app:** approving a change in your signer app could end in "Not saved. Couldn't load the latest version from enough relays", because Satori reconnects to your relays when you come back. It now asks them again.
+- **Zapping a live stream:** the button could miss that a zap was on its way or sent, because a stream's details change all the time. It now follows the stream itself.
+- **The last 24 hours** in Notifications left out sats zapped to your profile, your live streams and your private messages. They count now.
 
 ### Good to know
 - Scruple can't connect through Tor yet, so it's paused while Tor is on.

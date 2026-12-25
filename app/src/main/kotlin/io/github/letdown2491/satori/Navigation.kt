@@ -2994,11 +2994,7 @@ fun SatoriNavHost(
                     profileLookup = { feedViewModel.profileRepo.get(it) }
                 )
             }
-            val streamActivityEventId = remember(hostPubkey, dTag) {
-                feedViewModel.eventRepo.findAddressableEvent(
-                    io.github.letdown2491.satori.nostr.Nip53.KIND_LIVE_ACTIVITY, hostPubkey, dTag
-                )?.id
-            }
+            val streamATag = remember(hostPubkey, dTag) { io.github.letdown2491.satori.nostr.Nip53.aTagValue(hostPubkey, dTag) }
             LiveStreamScreen(
                 viewModel = liveStreamViewModel,
                 eventRepo = feedViewModel.eventRepo,
@@ -3035,11 +3031,11 @@ fun SatoriNavHost(
                         liveZapTarget = activityEvent
                         val activity = liveStreamViewModel.activity.value
                         liveZapRecipientOverride = activity?.streamerPubkey ?: activity?.hostPubkey
-                        liveZapATag = io.github.letdown2491.satori.nostr.Nip53.aTagValue(hostPubkey, dTag)
+                        liveZapATag = streamATag
                     }
                 },
                 streamZapTotal = liveStreamZapTotal,
-                streamActivityEventId = streamActivityEventId,
+                streamATag = streamATag,
                 zapVersion = liveZapVersion,
                 zapAnimatingIds = liveZapAnimatingIds,
                 zapInProgressIds = liveZapInProgress

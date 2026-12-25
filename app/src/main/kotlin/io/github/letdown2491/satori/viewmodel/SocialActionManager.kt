@@ -52,6 +52,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 
@@ -430,8 +431,9 @@ class SocialActionManager(
         // Reconnect wallet if credentials exist but not connected
         val wallet = getWalletProvider()
         wallet.connectIfNeeded()
+        // A live stream's event is replaced all the time, so its address is what stays the same.
+        val progressKey = eventATag ?: event.id
         scope.launch {
-            _zapInProgress.value = _zapInProgress.value + event.id
             // Open receipt subscription BEFORE paying so we catch the 9735
             // even if the LNURL provider publishes it before NWC confirms
             val receiptSubId = if (eventATag != null) {
@@ -478,7 +480,7 @@ class SocialActionManager(
             // For addressable events (e.g. live streams), use "a" tag instead of "e" tag
             // per NIP-57 so the receipt is properly associated with the event.
             val zapExtraTags = if (eventATag != null) listOf(listOf("a", eventATag)) else emptyList()
-            val result = zapSender.sendZap(
+            val result = showingProgress(progressKey) { zapSender.sendZap(
                 recipientLud16 = lud16,
                 recipientPubkey = recipientPubkey,
                 eventId = if (eventATag != null) null else event.id,
@@ -489,13 +491,12 @@ class SocialActionManager(
                 extraTags = zapExtraTags,
                 extraRelayHints = extraRelayHints,
                 eventCreatedAt = event.created_at
-            )
-            _zapInProgress.value = _zapInProgress.value - event.id
+            ) }
             result.fold(
                 onSuccess = {
                     val myPubkey = if (isAnonymous) "" else (getUserPubkey() ?: "")
                     eventRepo.addOptimisticZap(event.id, myPubkey, amountMsats / 1000, message, isPrivate)
-                    _zapSuccess.tryEmit(event.id)
+                    _zapSuccess.tryEmit(progressKey)
                 },
                 onFailure = { e ->
                     if (isPaymentInFlight(e)) {
@@ -503,7 +504,7 @@ class SocialActionManager(
                         // Treat as success to avoid prompting the user to pay again.
                         val myPubkey = if (isAnonymous) "" else (getUserPubkey() ?: "")
                         eventRepo.addOptimisticZap(event.id, myPubkey, amountMsats / 1000, message, isPrivate)
-                        _zapSuccess.tryEmit(event.id)
+                        _zapSuccess.tryEmit(progressKey)
                     } else {
                         _zapError.tryEmit(zapFailure(e, R.string.zap_failed))
                         // Close receipt subscription on failure
@@ -515,7 +516,17 @@ class SocialActionManager(
         }
     }
 
-    /** Zaps in Scruple eCash. Progress is reported under the post's ID, or the person's key. */
+    /** Reports [key] as being zapped while [block] runs, also when it's cancelled, so its button never stays off. */
+    private suspend fun <T> showingProgress(key: String, block: suspend () -> T): T {
+        _zapInProgress.update { it + key }
+        try {
+            return block()
+        } finally {
+            _zapInProgress.update { it - key }
+        }
+    }
+
+    /** Zaps in Scruple eCash. Progress is reported under [NipScruple.Target.progressKey]. */
     val scrupleZapper = object : ScrupleZapper {
         override val wallet get() = scrupleZaps.walletState
         override suspend fun configOf(pubkey: String) = scrupleZaps.configOf(pubkey)
@@ -528,16 +539,13 @@ class SocialActionManager(
                 return
             }
             if (!isAllowed(target)) return
-            val key = target.eventId ?: target.recipient
+            val key = target.progressKey
             scope.launch {
-                _zapInProgress.value += key
                 try {
-                    scrupleZaps.send(target, grains, message, isAnonymous)
+                    showingProgress(key) { scrupleZaps.send(target, grains, message, isAnonymous) }
                     _zapSuccess.tryEmit(key)
                 } catch (e: ScrupleException) {
                     _zapError.tryEmit(scrupleProblem(e))
-                } finally {
-                    _zapInProgress.value -= key
                 }
             }
         }
@@ -562,8 +570,7 @@ class SocialActionManager(
         val wallet = getWalletProvider()
         wallet.connectIfNeeded()
         scope.launch {
-            _zapInProgress.value = _zapInProgress.value + pubkey
-            val result = zapSender.sendZap(
+            val result = showingProgress(pubkey) { zapSender.sendZap(
                 recipientLud16 = lud16,
                 recipientPubkey = pubkey,
                 eventId = rumorId,
@@ -571,8 +578,7 @@ class SocialActionManager(
                 message = message,
                 isAnonymous = isAnonymous,
                 isPrivate = false
-            )
-            _zapInProgress.value = _zapInProgress.value - pubkey
+            ) }
             result.fold(
                 onSuccess = { _zapSuccess.tryEmit(pubkey) },
                 onFailure = { e ->
@@ -644,10 +650,9 @@ class SocialActionManager(
         val wallet = getWalletProvider()
         wallet.connectIfNeeded()
         scope.launch {
-            _zapInProgress.value = _zapInProgress.value + pollEvent.id
             val receiptSubId = subscribeZapReceipt(pollEvent.id)
             val pollOptionTag = listOf("poll_option", optionIndex.toString())
-            val result = zapSender.sendZap(
+            val result = showingProgress(pollEvent.id) { zapSender.sendZap(
                 recipientLud16 = lud16,
                 recipientPubkey = pollEvent.pubkey,
                 eventId = pollEvent.id,
@@ -655,8 +660,7 @@ class SocialActionManager(
                 message = message,
                 isAnonymous = isAnonymous,
                 extraTags = listOf(pollOptionTag)
-            )
-            _zapInProgress.value = _zapInProgress.value - pollEvent.id
+            ) }
             result.fold(
                 onSuccess = {
                     _zapSuccess.tryEmit(pollEvent.id)

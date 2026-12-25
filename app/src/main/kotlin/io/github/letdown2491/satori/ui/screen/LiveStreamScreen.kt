@@ -120,7 +120,7 @@ fun LiveStreamScreen(
     onZap: ((messageId: String, senderPubkey: String) -> Unit)? = null,
     onZapStream: (() -> Unit)? = null,
     streamZapTotal: Long = 0,
-    streamActivityEventId: String? = null,
+    streamATag: String? = null,
     zapVersion: Int = 0,
     zapAnimatingIds: Set<String> = emptySet(),
     zapInProgressIds: Set<String> = emptySet()
@@ -197,8 +197,8 @@ fun LiveStreamScreen(
         }
 
         // Stream info bar
-        val isStreamZapInProgress = streamActivityEventId != null && streamActivityEventId in zapInProgressIds
-        val isStreamZapAnimating = streamActivityEventId != null && streamActivityEventId in zapAnimatingIds
+        val isStreamZapInProgress = streamATag != null && streamATag in zapInProgressIds
+        val isStreamZapAnimating = streamATag != null && streamATag in zapAnimatingIds
         StreamInfoBar(
             hostPubkey = activity?.streamerPubkey ?: activity?.hostPubkey ?: viewModel.hostPubkey,
             title = activity?.title,

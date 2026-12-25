@@ -59,6 +59,39 @@ class NotificationListBuilderTest {
         assertEquals(0, built.summary.replyCount)
     }
 
+    @Test fun `scruple zaps are counted for a day and kept apart from sats`() {
+        fun zap(id: String, from: String, at: Long, grains: Long) =
+            FlatNotificationItem(id, NotificationType.ZAP, from, "post", at, zapGrains = grains)
+        val sats = NotificationGroup.ReactionGroup(
+            groupId = "react:post", referencedEventId = "post", reactions = emptyMap(),
+            zapEntries = listOf(ZapEntry("alice", 21, "", now - 5)), latestTimestamp = now - 5
+        )
+        val items = listOf(
+            zap("a", "alice", now - 5, 10_000), zap("b", "bob", now - 50, 500),
+            zap("old", "bob", now - NotificationListBuilder.SUMMARY_WINDOW_SECONDS - 1, 7), zap("m", "mallory", now - 5, 9)
+        )
+        val summary = NotificationListBuilder.build(listOf(sats), items, now) { it == "mallory" }.summary
+        assertEquals(21L, summary.zapSats)
+        assertEquals(10_500L, summary.zapGrains)
+        assertEquals(3, summary.zapCount)
+    }
+
+    @Test fun `zaps to a profile are counted, and zaps to a post only once`() {
+        val post = NotificationGroup.ReactionGroup(
+            groupId = "react:post", referencedEventId = "post", reactions = emptyMap(),
+            zapEntries = listOf(ZapEntry("alice", 21, "", now - 5)), latestTimestamp = now - 5
+        )
+        val items = listOf(
+            FlatNotificationItem("a", NotificationType.ZAP, "alice", "post", now - 5, zapSats = 21),
+            FlatNotificationItem("b", NotificationType.PROFILE_ZAP, "bob", "me", now - 5, zapSats = 1_000),
+            FlatNotificationItem("c", NotificationType.PROFILE_ZAP, "carol", "me", now - 5, zapGrains = 500)
+        )
+        val summary = NotificationListBuilder.build(listOf(post), items, now, isBlocked = nobodyBlocked).summary
+        assertEquals(1_021L, summary.zapSats)
+        assertEquals(500L, summary.zapGrains)
+        assertEquals(3, summary.zapCount)
+    }
+
     @Test fun `people outside your network are kept apart, and out of the summary`() {
         val reactions = NotificationGroup.ReactionGroup(
             groupId = "reactions:post",

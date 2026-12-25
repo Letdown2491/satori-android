@@ -32,6 +32,13 @@ class NipScrupleTest {
         assertEquals(NipScruple.Config(key, listOf(otherKey), listOf(mint), listOf("wss://relay.example")), config)
     }
 
+    @Test fun `progress shows on the post, the stream or the person`() {
+        assertEquals("post", NipScruple.Target("alice", eventId = "post").progressKey)
+        val stream = Nip53.aTagValue("host", "live")
+        assertEquals(stream, NipScruple.Target("alice", aTag = stream).progressKey)
+        assertEquals("alice", NipScruple.Target("alice").progressKey)
+    }
+
     @Test fun `needs a valid key and a safe mint`() {
         assertNull(config(listOf(listOf("mint", mint.id, mint.url))))
         assertNull(config(listOf(listOf("pubkey", "abcd"), listOf("mint", mint.id, mint.url))))

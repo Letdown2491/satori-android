@@ -421,10 +421,10 @@ class NotificationRepository(
 
         toRemove.forEach { groupMap.remove(it) }
         toUpdate.forEach { (k, v) -> groupMap[k] = v }
-        flatItems.removeAll { item ->
+        val rowsRemoved = flatItems.removeAll { item ->
             if (item.actorPubkey == pubkey) { flatItemIds.remove(item.id); true } else false
         }
-        if (toRemove.isNotEmpty() || toUpdate.isNotEmpty()) {
+        if (rowsRemoved || toRemove.isNotEmpty() || toUpdate.isNotEmpty()) {
             scheduleRebuildSortedList()
         }
     }
@@ -626,6 +626,7 @@ class NotificationRepository(
             val network = extendedNetworkRepo
             if (network != null && network.isNetworkReady() && !network.isInQualifiedNetwork(sender)) return
         }
+        if (postId != null && muteRepo?.isThreadMuted(threadOf(postId)) == true) return
         // The sender names the post, so check it's really ours if we know it.
         val aboutMyPost = postId != null && (eventRepo?.getEvent(postId)?.pubkey ?: myPubkey) == myPubkey
         synchronized(lock) {
@@ -867,16 +868,17 @@ class NotificationRepository(
             }
             if (root == rootEventId) toRemove.add(key)
         }
-        if (toRemove.isNotEmpty()) {
-            toRemove.forEach { groupMap.remove(it) }
-            flatItems.removeAll { item ->
-                val ref = eventRepo?.getEvent(item.referencedEventId)
-                val itemRoot = if (ref != null) Nip10.getRootId(ref) ?: ref.id else item.referencedEventId
-                if (itemRoot == rootEventId) { flatItemIds.remove(item.id); true } else false
-            }
-            scheduleRebuildSortedList()
+        toRemove.forEach { groupMap.remove(it) }
+        // Some rows, such as Scruple zaps, have no group.
+        val rowsRemoved = flatItems.removeAll { item ->
+            if (threadOf(item.referencedEventId) == rootEventId) { flatItemIds.remove(item.id); true } else false
         }
+        if (rowsRemoved || toRemove.isNotEmpty()) scheduleRebuildSortedList()
     }
+
+    /** The first post of the thread [eventId] is in, or [eventId] itself if that isn't known. */
+    private fun threadOf(eventId: String): String =
+        eventRepo?.getEvent(eventId)?.let { Nip10.getRootId(it) } ?: eventId
 
     private fun resolveThreadRoot(event: NostrEvent): String? {
         return when (event.kind) {

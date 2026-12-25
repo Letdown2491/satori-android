@@ -49,6 +49,9 @@ object NipScruple {
     /** What a zap is for. With neither an event nor an address it's for the person. */
     @Serializable
     data class Target(val recipient: String, val eventId: String? = null, val aTag: String? = null, val kind: Int? = null) {
+        /** What buttons watch to show that this zap is on its way. */
+        val progressKey: String get() = eventId ?: aTag ?: recipient
+
         companion object {
             fun of(event: NostrEvent) = Target(event.pubkey, eventId = event.id, kind = event.kind)
         }

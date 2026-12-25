@@ -107,8 +107,18 @@ internal object NotificationListBuilder {
         }
 
         val sorted = result.sortedByDescending { it.latestTimestamp }.take(MAX_GROUPS)
+        val dayAgo = nowSeconds - SUMMARY_WINDOW_SECONDS
+        val summary = summary(groups, dayAgo, isBlocked)
+        // Zaps to a profile or a stream, and all Scruple zaps, are only rows. The others were counted from their groups.
+        val rowZaps = shown.filter { it.timestamp >= dayAgo && (it.zapGrains > 0 || it.type == NotificationType.PROFILE_ZAP) }
         return Result(
-            sorted, newest(shown), summary(groups, nowSeconds - SUMMARY_WINDOW_SECONDS, isBlocked), newest(outside)
+            sorted, newest(shown),
+            summary.copy(
+                zapCount = summary.zapCount + rowZaps.size,
+                zapSats = summary.zapSats + rowZaps.sumOf { it.zapSats },
+                zapGrains = rowZaps.sumOf { it.zapGrains }
+            ),
+            newest(outside)
         )
     }
 

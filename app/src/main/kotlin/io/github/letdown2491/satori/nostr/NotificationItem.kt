@@ -52,6 +52,8 @@ data class NotificationSummary(
     val reactionCount: Int = 0,
     val zapCount: Int = 0,
     val zapSats: Long = 0,
+    /** Scruple eCash, which can't be added to [zapSats]. */
+    val zapGrains: Long = 0,
     val repostCount: Int = 0,
     val mentionCount: Int = 0,
     val quoteCount: Int = 0,

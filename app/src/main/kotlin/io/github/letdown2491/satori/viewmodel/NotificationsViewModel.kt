@@ -404,8 +404,12 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             combine(baseSummary, dmNotifications) { summary, dmItems ->
                 val cutoff = System.currentTimeMillis() / 1000 - 86400L
-                val dmCount = dmItems.count { it.timestamp >= cutoff }
-                summary.copy(dmCount = dmCount)
+                val recent = dmItems.filter { it.timestamp >= cutoff }
+                summary.copy(
+                    dmCount = recent.size,
+                    zapCount = summary.zapCount + recent.count { it.type == NotificationType.DM_ZAP },
+                    zapSats = summary.zapSats + recent.filter { it.type == NotificationType.DM_ZAP }.sumOf { it.zapSats }
+                )
             }.collect { _combinedSummary.value = it }
         }
     }

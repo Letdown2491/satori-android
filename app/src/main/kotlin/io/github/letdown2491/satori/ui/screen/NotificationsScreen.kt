@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.screen
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.letdown2491.satori.ui.util.AmountFormatter
 import androidx.compose.runtime.mutableIntStateOf
 import android.net.Uri
@@ -36,6 +38,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -2108,7 +2111,7 @@ private fun actionText(item: FlatNotificationItem): String = stringResource(
 // ── Daily Summary Bar ──────────────────────────────────────────────────
 
 @Composable
-private fun DailySummaryBar(
+internal fun DailySummaryBar(
     summary: NotificationSummary,
     enabledTypes: Set<NotificationFilter> = emptySet(),
     onFilterSelect: (NotificationFilter) -> Unit = {}
@@ -2126,12 +2129,15 @@ private fun DailySummaryBar(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        // Zaps can have a second line, and the icons should still line up.
+        verticalAlignment = Alignment.Top
     ) {
         stats.forEach { (filter, value) ->
+            val grains = if (filter == NotificationFilter.ZAPS) summary.zapGrains else 0L
             SummaryStat(
                 filter = filter,
-                value = value,
+                value = value.takeIf { grains == 0L || summary.zapSats > 0 },
+                grains = grains,
                 active = enabledTypes.size == 1 && filter in enabledTypes,
                 onClick = { onFilterSelect(filter) },
                 modifier = Modifier.weight(1f)
@@ -2143,7 +2149,8 @@ private fun DailySummaryBar(
 @Composable
 private fun SummaryStat(
     filter: NotificationFilter,
-    value: String,
+    value: String?,
+    grains: Long,
     active: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -2166,7 +2173,20 @@ private fun SummaryStat(
                 modifier = Modifier.size(20.dp),
                 tint = tint
             )
-            Text(text = value, style = MaterialTheme.typography.bodySmall, color = tint, maxLines = 1)
+            if (value != null) Text(text = value, style = MaterialTheme.typography.bodySmall, color = tint, maxLines = 1)
+            if (grains > 0) {
+                val amount = AmountFormatter.formatShort(grains)
+                val spoken = stringResource(R.string.grains_amount, amount)
+                Row(
+                    // A cut-off "M" would show the wrong amount, so a long one may run past its column.
+                    modifier = Modifier.wrapContentWidth(unbounded = true).clearAndSetSemantics { contentDescription = spoken },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(painterResource(R.drawable.ic_pt_scruple), contentDescription = null, modifier = Modifier.size(12.dp), tint = tint)
+                    Spacer(Modifier.width(2.dp))
+                    Text(text = amount, style = MaterialTheme.typography.bodySmall, color = tint, maxLines = 1)
+                }
+            }
         }
         if (active) {
             Box(
