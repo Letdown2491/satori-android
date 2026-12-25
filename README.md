@@ -12,7 +12,7 @@ Satori is a calm, open-source [Nostr](https://nostr.com) app for Android. Like a
   <img src="docs/screenshots/login.png" width="24%" alt="The sign-in page, with a field for an npub or bunker link and a button to sign in with a signer app">
   <img src="docs/screenshots/timeline.png" width="24%" alt="The Home feed, with the New post button in the center of the bottom bar">
   <img src="docs/screenshots/thread.png" width="24%" alt="A thread with a post, a reply and a box for writing your own reply">
-  <img src="docs/screenshots/wallet.png" width="24%" alt="The Nostr Wallet Connect screen, where you connect or restore a wallet">
+  <img src="docs/screenshots/wallet.png" width="24%" alt="The Wallet screen, with a tab each for Lightning and Scruple and a button to connect a Lightning wallet">
 </p>
 
 > **[Download the latest version](https://github.com/Letdown2491/satori-android/releases/latest)** for 64-bit ARM phones with Android 8 or later. Satori is still in early development. You can also [build it yourself](CONTRIBUTING.md#build-the-app).

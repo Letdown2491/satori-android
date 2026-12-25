@@ -1013,9 +1013,10 @@ private fun PageHeader(title: String, onBack: () -> Unit, actions: @Composable (
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         // Lines the arrow up with the page's edge.
         BackButton(onClick = onBack, modifier = Modifier.offset(x = (-12).dp))
+        // As in the app bar on the Lightning tab, so the title stays put when switching tabs.
         Text(
-            title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f)
+            title, style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f).offset(x = (-8).dp)
         )
         actions()
     }

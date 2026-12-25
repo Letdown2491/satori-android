@@ -4,6 +4,8 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-25
+
 Satori has a new zap sheet, and you can zap with Scruple eCash.
 
 ### Added
