@@ -6,14 +6,14 @@ match: 'arm64-v8a\.apk$'
 name: Satori
 summary: A calm Nostr app with private messages, group chats and on-device spam filtering
 description: |
-  Satori is a calm, open-source Nostr app. Like and repost counts stay out of the way until you ask for them, spam is filtered on your phone, and your private key can stay in a signer app or bunker. It's also on desktop.
+  Satori is a calm, open-source Nostr app. Like and repost counts stay out of the way until you ask for them, spam is filtered on your phone, and your private key can stay in a signer app or bunker. There's also a desktop app, and a web version you host yourself.
 
   **Features**
 
   - **Posts:** notes, replies, reposts, reactions, custom emoji, polls, pictures, videos and drafts. You can also read articles and watch live streams.
   - **Feeds:** follows, lists, hashtags and relays, with search for people and posts.
   - **Messages:** private messages (NIP-17) and group chats (NIP-29).
-  - **Zaps:** connect your own Lightning wallet with Nostr Wallet Connect. Satori doesn't include a wallet.
+  - **Zaps:** connect your own Lightning wallet with Nostr Wallet Connect, or zap with Scruple eCash from a small wallet inside Satori. You can also pay the other addresses people list, such as Bitcoin or Monero. Scruple eCash is experimental and a mint holds your balance, so keep only what you can afford to lose.
   - **Filtering:** mute people and words, block relays, and filter spam on your phone.
   - **Accounts:** sign in with a signer app (NIP-55) or a bunker (NIP-46), switch between accounts, or post from a temporary anonymous one.
   - **Privacy:** a built-in Tor option, and crash reports that stay on your phone.
@@ -69,5 +69,6 @@ supported_nips:
   - "78"
   - "88"
   - "A3"
+  - "B7"
 metadata_sources:
   - github
