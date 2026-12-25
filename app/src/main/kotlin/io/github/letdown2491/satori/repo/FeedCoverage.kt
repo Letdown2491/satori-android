@@ -1,6 +1,7 @@
 package io.github.letdown2491.satori.repo
 
 import android.util.Log
+import io.github.letdown2491.satori.nostr.Filter
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
@@ -10,21 +11,33 @@ import java.io.File
  *
  * One time for every relay lost posts: it was saved once about a third of them had answered, and
  * the slow ones were then never asked about the time before it. Here a relay's time only moves
- * once that relay has answered in full, and only for the people it was asked about. Someone just
+ * once that relay has answered, and only for the people it was asked about. Someone just
  * followed, or now read from another relay, is asked about from the start of the feed.
+ *
+ * A relay that cut its answer short still owes posts from before some time. Those periods are kept
+ * as gaps, so the next load asks for them and not for what already came (#87).
  */
 class FeedCoverage(private val file: File?) {
     /** [until] is in seconds. People are kept as the first 32 bits of their key, to stay small. */
-    private class Answer(val until: Long, val authors: Set<Int>)
+    class Answer internal constructor(internal val until: Long, internal val authors: Set<Int>, internal val gaps: List<Gap>)
+    internal class Gap(val since: Long, val until: Long, val authors: Set<Int>)
+
+    /** A period to ask about, both ends included. No [until] means up to now, and what comes later. */
+    data class Span(val since: Long, val until: Long? = null)
 
     private val answers = HashMap<String, Answer>()
     private var asked: Triple<String, Long, HashMap<String, Set<Int>>>? = null
     private var loaded = false
 
-    /** The time to ask [relay] from about [author], or null for as far back as Home goes. */
-    @Synchronized fun since(relay: String, author: String): Long? {
+    /** What to ask [relay] about [author], at most back to [from]. */
+    @Synchronized fun spans(relay: String, author: String, from: Long): List<Span> {
         load()
-        return answers[relay]?.takeIf { short(author) in it.authors }?.let { it.until - MARGIN_SECS }
+        val key = short(author)
+        val answer = answers[relay]?.takeIf { key in it.authors } ?: return listOf(Span(from))
+        val gaps = answer.gaps.filter { key in it.authors && it.until >= from }.map { Span(maxOf(it.since, from), it.until) }
+        // Relays limit how many filters a request has, so many small gaps become one large one.
+        val older = if (gaps.size <= MAX_GAPS) gaps else listOf(Span(gaps.minOf { it.since }, gaps.maxOf { it.until!! }))
+        return listOf(Span(maxOf(answer.until - MARGIN_SECS, from))) + older
     }
 
     /** A new load starts at [now]. Answers to earlier ones no longer count. */
@@ -39,12 +52,13 @@ class FeedCoverage(private val file: File?) {
         asked?.third?.put(relay, authors.mapTo(HashSet(), ::short))
     }
 
-    /** [relay] has sent everything it has. Returns whether there's something new to [save]. */
-    @Synchronized fun onAnswered(relay: String, subId: String): Boolean {
+    /** [relay] has answered, all but what's [left]. Returns whether there's something new to [save]. */
+    @Synchronized fun onAnswered(relay: String, subId: String, left: List<Filter> = emptyList()): Boolean {
         val (current, at, authors) = asked ?: return false
         if (subId != current) return false
         load()
-        answers[relay] = Answer(at, authors.remove(relay) ?: return false)
+        val people = authors[relay] ?: return false
+        answers[relay] = Answer(at, people, left.map { Gap(it.since ?: 0, it.until ?: at, it.authors.orEmpty().mapTo(HashSet(), ::short)) })
         return true
     }
 
@@ -62,11 +76,16 @@ class FeedCoverage(private val file: File?) {
         if (file?.exists() != true) return
         try {
             DataInputStream(file.inputStream().buffered()).use { input ->
-                if (input.readInt() != VERSION) return
+                val version = input.readInt()
+                if (version !in 1..VERSION) return
+                fun people() = HashSet<Int>().apply { repeat(input.readInt()) { add(input.readInt()) } }
                 repeat(input.readInt()) {
                     val relay = input.readUTF()
                     val until = input.readLong()
-                    answers[relay] = Answer(until, HashSet<Int>().apply { repeat(input.readInt()) { add(input.readInt()) } })
+                    val authors = people()
+                    // Version 1 only kept relays that had sent everything.
+                    val gaps = if (version == 1) emptyList() else List(input.readInt()) { Gap(input.readLong(), input.readLong(), people()) }
+                    answers[relay] = Answer(until, authors, gaps)
                 }
             }
         } catch (e: Exception) {
@@ -78,16 +97,17 @@ class FeedCoverage(private val file: File?) {
 
     private val writing = Any()
 
-    /** Writes to disk, so don't call it on the main thread. */
-    fun save(now: Long): Unit = synchronized(writing) {
+    /** The times as they are now, for [save]. */
+    @Synchronized fun copy(now: Long): Map<String, Answer> {
+        load()
+        // Past this the feed never asks back further anyway.
+        answers.values.removeAll { now - it.until > KEPT_SECS }
+        return HashMap(answers)
+    }
+
+    /** Writes [answers] to disk, so don't call it on the main thread. */
+    fun save(answers: Map<String, Answer>): Unit = synchronized(writing) {
         val file = file ?: return
-        // A copy, so nobody waits for the disk.
-        val answers = synchronized(this) {
-            load()
-            // Past this the feed never asks back further anyway.
-            answers.values.removeAll { now - it.until > KEPT_SECS }
-            HashMap(answers)
-        }
         val partial = File(file.path + ".new")
         try {
             DataOutputStream(partial.outputStream().buffered()).use { out ->
@@ -96,8 +116,10 @@ class FeedCoverage(private val file: File?) {
                 for ((relay, answer) in answers) {
                     out.writeUTF(relay)
                     out.writeLong(answer.until)
-                    out.writeInt(answer.authors.size)
-                    answer.authors.forEach(out::writeInt)
+                    fun people(authors: Set<Int>) { out.writeInt(authors.size); authors.forEach(out::writeInt) }
+                    people(answer.authors)
+                    out.writeInt(answer.gaps.size)
+                    for (gap in answer.gaps) { out.writeLong(gap.since); out.writeLong(gap.until); people(gap.authors) }
                 }
             }
             if (!partial.renameTo(file)) partial.delete()
@@ -108,7 +130,9 @@ class FeedCoverage(private val file: File?) {
     }
 
     companion object {
-        private const val VERSION = 1
+        private const val VERSION = 2
+        /** For one person on one relay. */
+        private const val MAX_GAPS = 3
         /** Relays' clocks and ours differ a little. */
         const val MARGIN_SECS = 5 * 60L
         /** The longest Home goes back, for someone who follows few people. */

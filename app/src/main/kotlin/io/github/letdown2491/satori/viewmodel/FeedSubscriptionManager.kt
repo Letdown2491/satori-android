@@ -9,7 +9,6 @@ import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Filter
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.relay.ConsoleLogType
-import io.github.letdown2491.satori.relay.FeedPages
 import io.github.letdown2491.satori.relay.OutboxRouter
 import io.github.letdown2491.satori.relay.RelayConfig
 import io.github.letdown2491.satori.relay.RelayHealthTracker
@@ -33,6 +32,7 @@ import io.github.letdown2491.satori.nostr.Nip88
 import io.github.letdown2491.satori.nostr.RelaySet
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.uiText
+import io.github.letdown2491.satori.util.Foreground
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -96,7 +96,8 @@ class FeedSubscriptionManager(
     private val prefs: SharedPreferences,
     private val coverageDir: java.io.File,
     /** Returns once every post received so far is saved. */
-    private val savePosts: suspend () -> Unit
+    private val savePosts: suspend () -> Unit,
+    private val foreground: Foreground = Foreground.app
 ) {
     companion object {
         val FEED_KINDS = listOf(1, 6, 1068, 6969, 30023, 20, 21, 22, Attestation.KIND)
@@ -159,39 +160,45 @@ class FeedSubscriptionManager(
     /** Call when the posts it stands for aren't there, so the next load asks for them again. */
     fun forgetCoverage() = accountCoverage().clear()
 
-    /**
-     * Records which relays answer this load, including the ones slower than Home waits for, and
-     * asks a relay that cut its answer short for the rest.
-     */
-    private fun followCoverage(coverage: FeedCoverage, pages: FeedPages, subId: String) {
+    /** Follows every relay's answers to this load, including the ones slower than Home waits for. */
+    private fun followLoad(coverage: FeedCoverage, subId: String): FeedLoad {
         val backfill = backfillSub(subId)
-        for (sub in listOf(subId, backfill)) relayPool.watch(sub) { relay, event -> pages.onEvent(relay, sub, event) }
+        val load = FeedLoad(
+            subId, backfill, coverage, foreground,
+            ask = { relay, filters -> relayPool.sendToRelay(relay, ClientMessage.req(backfill, filters)) },
+            close = { relay -> relayPool.closeOn(relay, backfill) },
+            onProgress = { saveCoverageSoon(coverage) }
+        )
+        for (sub in listOf(subId, backfill)) relayPool.watch(sub) { relay, event -> load.onEvent(relay, sub, event) }
         coverageJob = scope.launch(processingContext, CoroutineStart.UNDISPATCHED) {
-            relayPool.relayEoses.filter { it.complete && (it.subscriptionId == subId || it.subscriptionId == backfill) }.collect { eose ->
-                val relay = eose.relayUrl
-                when (val next = pages.next(relay, eose.subscriptionId, backfill)) {
-                    null -> return@collect
-                    is FeedPages.Next.Ask -> relayPool.sendToRelay(relay, ClientMessage.req(backfill, next.filters))
-                    else -> {
-                        relayPool.closeOn(relay, backfill)
-                        // Without all of it, the next load asks again.
-                        if (next == FeedPages.Next.Done && coverage.onAnswered(relay, subId)) saveCoverageSoon(coverage)
-                    }
-                }
-            }
+            relayPool.relayEoses.filter { it.complete && (it.subscriptionId == subId || it.subscriptionId == backfill) }
+                .collect { load.onAnswered(it.relayUrl, it.subscriptionId) }
         }
+        return load
     }
 
     private var coverageSaveJob: Job? = null
+    private var coverageChanged = false
+
+    /** Whether there's something to save. If not, the job is over and the next answer starts another. */
+    @Synchronized private fun takeCoverageChange(): Boolean {
+        if (!coverageChanged) coverageSaveJob = null
+        return coverageChanged.also { coverageChanged = false }
+    }
 
     /** Once for many answers, and only after the posts: the times say that those are here. */
     @Synchronized private fun saveCoverageSoon(coverage: FeedCoverage) {
+        coverageChanged = true
         if (coverageSaveJob?.isActive == true) return
         coverageSaveJob = scope.launch(Dispatchers.IO) {
-            delay(COVERAGE_SAVE_DELAY_MS)
             try {
-                savePosts()
-                coverage.save(System.currentTimeMillis() / 1000)
+                while (takeCoverageChange()) {
+                    delay(COVERAGE_SAVE_DELAY_MS)
+                    // Taken first: an answer that comes while the posts are saved may not be among them.
+                    val answers = coverage.copy(System.currentTimeMillis() / 1000)
+                    savePosts()
+                    coverage.save(answers)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -471,16 +478,12 @@ class FeedSubscriptionManager(
                 } else {
                     val coverage = accountCoverage()
                     coverage.startLoad(feedSubId, nowSeconds)
-                    val pages = FeedPages()
-                    followCoverage(coverage, pages, feedSubId)
+                    val load = followLoad(coverage, feedSubId)
                     outboxRouter.subscribeByAuthors(
                         feedSubId, allAuthors, notesFilter.copy(limit = FEED_PAGE_LIMIT),
                         indexerRelays = indexerRelays, blockedUrls = excludedUrls,
-                        sinceFor = { relay, author -> coverage.since(relay, author)?.coerceAtLeast(sinceTimestamp) },
-                        onAsked = { relay, authors, filters ->
-                            coverage.onAsked(relay, authors)
-                            pages.onAsked(relay, feedSubId, filters)
-                        }
+                        spansFor = { relay, author -> coverage.spans(relay, author, from = sinceTimestamp) },
+                        onAsked = load::onAsked
                     )
                 }
             }
@@ -1119,7 +1122,7 @@ class FeedSubscriptionManager(
         }
         val safetyNet = relayScoreBoard.getScoredRelays().take(5).map { it.url }
         val since = notifRepo.getLatestNotifTimestamp()
-            ?.let { io.github.letdown2491.satori.util.Foreground.app.catchUpSince(it) - 5 * 60 }
+            ?.let { Foreground.app.catchUpSince(it) - 5 * 60 }
         outboxRouter.subscribeEngagementByAuthors("engage-notif", eventsByAuthor, activeEngagementSubIds, safetyNet, since)
 
         val zapSubId = "engage-notif-zap"

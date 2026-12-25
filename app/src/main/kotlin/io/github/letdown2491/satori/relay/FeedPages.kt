@@ -13,12 +13,14 @@ import io.github.letdown2491.satori.nostr.NostrEvent
 class FeedPages {
     /** What to do after an answer. */
     sealed interface Next {
-        /** It was cut short: ask for [filters]. */
-        class Ask(val filters: List<Filter>) : Next
+        /** What the relay hasn't sent yet. */
+        val left: List<Filter>
+        /** It was cut short: ask for [left]. */
+        class Ask(override val left: List<Filter>) : Next
         /** The relay has sent everything. */
-        data object Done : Next
+        data object Done : Next { override val left = emptyList<Filter>() }
         /** There may be more, but this is enough for one load. */
-        data object GiveUp : Next
+        class GiveUp(override val left: List<Filter>) : Next
     }
 
     /** [subId]: the request this page answers. A repeated or older one doesn't count. */
@@ -56,7 +58,7 @@ class FeedPages {
             filter.copy(until = if (oldest == filter.until) oldest - 1 else oldest)
         }.filter { (it.until ?: Long.MAX_VALUE) >= (it.since ?: 0) }
         if (older.isEmpty()) return Next.Done
-        if (page.number >= MAX_PAGES) return Next.GiveUp
+        if (page.number >= MAX_PAGES) return Next.GiveUp(older)
         pages[relay] = Page(nextSubId, older, page.number + 1)
         return Next.Ask(older)
     }

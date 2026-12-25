@@ -4,6 +4,7 @@ import android.util.Log
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Filter
 import io.github.letdown2491.satori.nostr.Nip22
+import io.github.letdown2491.satori.repo.FeedCoverage
 import io.github.letdown2491.satori.repo.RelayListRepository
 
 class OutboxRouter(
@@ -174,7 +175,7 @@ class OutboxRouter(
      * A chosen relay that isn't connected yet is connected first. It used to be skipped, along
      * with the posts only it has.
      *
-     * [sinceFor] gives the time to ask a relay from about one author, instead of the filters' own.
+     * [spansFor] gives the periods to ask a relay about for one author, instead of the filters' own.
      * [onAsked] is told whom each relay is asked about, and with what. At most [maxNew] relays
      * are connected to for this.
      *
@@ -186,7 +187,7 @@ class OutboxRouter(
         vararg templateFilters: Filter,
         indexerRelays: List<String> = emptyList(),
         blockedUrls: Set<String> = emptySet(),
-        sinceFor: (relay: String, author: String) -> Long? = { _, _ -> null },
+        spansFor: ((relay: String, author: String) -> List<FeedCoverage.Span>)? = null,
         onAsked: (relay: String, authors: Collection<String>, filters: List<Filter>) -> Unit = { _, _, _ -> },
         maxNew: Int = MAX_NEW_FEED_RELAYS
     ): Set<String> {
@@ -266,9 +267,15 @@ class OutboxRouter(
 
         // Send one REQ per relay with its complete author set (chunked)
         for ((relayUrl, relayAuthors) in relayToAuthors) {
-            val filters = relayAuthors.groupBy { sinceFor(relayUrl, it) }.flatMap { (since, group) ->
+            val bySpan = relayAuthors.flatMap { author ->
+                (spansFor?.invoke(relayUrl, author) ?: listOf(null)).map { it to author }
+            }.groupBy({ it.first }, { it.second })
+            val filters = bySpan.flatMap { (span, group) ->
                 group.chunked(MAX_AUTHORS_PER_FILTER).flatMap { chunk ->
-                    templateList.map { it.copy(authors = chunk, since = since ?: it.since) }
+                    templateList.map {
+                        if (span == null) it.copy(authors = chunk)
+                        else it.copy(authors = chunk, since = span.since, until = span.until)
+                    }
                 }
             }
             onAsked(relayUrl, relayAuthors, filters)

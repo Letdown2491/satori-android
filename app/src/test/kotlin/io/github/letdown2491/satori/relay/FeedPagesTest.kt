@@ -27,7 +27,7 @@ class FeedPagesTest {
             answer.forEach { got += it; pages.onEvent(hub, sub, by("alice", it)) }
             last = pages.next(hub, sub, "more")
             sub = "more"
-            filter = (last as? Next.Ask)?.filters?.single()
+            filter = (last as? Next.Ask)?.left?.single()
         }
         return got
     }
@@ -45,18 +45,19 @@ class FeedPagesTest {
 
     @Test fun `one relay can't send without end, even when every post has the same time`() {
         assertEquals(FeedPages.MAX_PAGES * 100, load(Filter(authors = listOf("alice")), cap = 100, posts = 1L..100_000L).size)
-        assertEquals(Next.GiveUp, last)
+        // The rest is known, so the next load can go on from there. Each page repeats one post.
+        assertEquals(100_000L - FeedPages.MAX_PAGES * 99, (last as Next.GiveUp).left.single().until)
         sub = "feed-1"
         pages.onAsked(hub, "feed-1", listOf(Filter(authors = listOf("alice"), until = 7)))
         repeat(100) { pages.onEvent(hub, sub, by("alice", 7)) }
-        assertEquals(6L, (pages.next(hub, sub, "more") as Next.Ask).filters.single().until)
+        assertEquals(6L, (pages.next(hub, sub, "more") as Next.Ask).left.single().until)
     }
 
     @Test fun `each group of people goes back from its own oldest post`() {
         pages.onAsked(hub, "feed-1", listOf(Filter(authors = listOf("alice")), Filter(authors = listOf("bob")), Filter(authors = listOf("carol"))))
         for (at in 501L..600L) pages.onEvent(hub, sub, by("alice", at))
         pages.onEvent(hub, sub, by("bob", 5))
-        assertEquals(listOf(501L, 5L, null), (pages.next(hub, sub, "more") as Next.Ask).filters.map { it.until })
+        assertEquals(listOf(501L, 5L, null), (pages.next(hub, sub, "more") as Next.Ask).left.map { it.until })
     }
 
     @Test fun `only the answer it waits for counts`() {
@@ -66,7 +67,7 @@ class FeedPagesTest {
         repeat(100) { pages.onEvent(hub, "feed-backfill-feed-1", by("alice", 150)) }
         assertNull(pages.next(hub, "feed-backfill-feed-1", "more"))
         repeat(100) { pages.onEvent(hub, "feed-2", by("alice", 200)) }
-        assertEquals(200L, (pages.next(hub, "feed-2", "more") as Next.Ask).filters.single().until)
+        assertEquals(200L, (pages.next(hub, "feed-2", "more") as Next.Ask).left.single().until)
         // A reconnect repeats the first request while the rest is awaited.
         assertNull(pages.next(hub, "feed-2", "more"))
         assertEquals(Next.Done, pages.next(hub, "more", "more"))
@@ -76,6 +77,6 @@ class FeedPagesTest {
         pages.onAsked(hub, "feed-1", listOf(Filter(authors = listOf("alice"), since = 100)))
         for (at in 201L..300L) pages.onEvent(hub, "feed-1", by("alice", at))
         pages.onEvent(hub, "feed-1", by("alice", 3))
-        assertEquals(201L, (pages.next(hub, "feed-1", "more") as Next.Ask).filters.single().until)
+        assertEquals(201L, (pages.next(hub, "feed-1", "more") as Next.Ask).left.single().until)
     }
 }

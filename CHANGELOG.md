@@ -21,6 +21,7 @@ Satori has a new zap sheet, and you can zap with Scruple eCash.
 - **Saving with a signer app:** approving a change in your signer app could end in "Not saved. Couldn't load the latest version from enough relays", because Satori reconnects to your relays when you come back. It now asks them again.
 - **Zapping a live stream:** the button could miss that a zap was on its way or sent, because a stream's details change all the time. It now follows the stream itself.
 - **The last 24 hours** in Notifications left out sats zapped to your profile, your live streams and your private messages. They count now.
+- **Home:** it could keep downloading older posts for a while after you left the app. It now stops, and carries on where it was when you come back. A relay with a lot of posts is no longer asked for the same ones on every load (#87).
 
 ### Good to know
 - Scruple can't connect through Tor yet, so it's paused while Tor is on.

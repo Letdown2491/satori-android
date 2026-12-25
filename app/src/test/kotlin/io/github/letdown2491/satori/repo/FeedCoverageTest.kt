@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.repo
 
+import io.github.letdown2491.satori.nostr.Filter
+import io.github.letdown2491.satori.repo.FeedCoverage.Span
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -19,6 +21,9 @@ class FeedCoverageTest {
         asked.forEach { (relay, authors) -> onAsked(relay, authors) }
         answered.forEach { onAnswered(it, "feed-$at") }
     }
+
+    /** The one time to ask from, or null for all the way back. */
+    private fun FeedCoverage.since(relay: String, author: String): Long? = spans(relay, author, from = 0).single().since.takeIf { it != 0L }
 
     @Test fun `a slow relay is asked again for what it never sent`() {
         val coverage = FeedCoverage(null)
@@ -53,7 +58,7 @@ class FeedCoverageTest {
         FeedCoverage(file).run {
             load(1_000, "old" to listOf(alice), answered = listOf("old"))
             load(1_000_000, "new" to listOf(alice, bob), answered = listOf("new"))
-            save(now = 1_000_000)
+            save(copy(now = 1_000_000))
         }
         val again = FeedCoverage(file)
         assertEquals(1_000_000L - FeedCoverage.MARGIN_SECS, again.since("new", bob))
@@ -71,8 +76,44 @@ class FeedCoverageTest {
     }
 
     @Test fun `forgetting asks for everything again, whatever was saved`() {
-        FeedCoverage(file).run { load(1_000, "relay" to listOf(alice), answered = listOf("relay")); save(1_000) }
+        FeedCoverage(file).run { load(1_000, "relay" to listOf(alice), answered = listOf("relay")); save(copy(1_000)) }
         val again = FeedCoverage(file).apply { clear() }
         assertNull(again.since("relay", alice))
+    }
+
+    @Test fun `what a relay still owes is asked for next time, also after a restart`() {
+        val margin = FeedCoverage.MARGIN_SECS
+        FeedCoverage(file).run {
+            startLoad("feed-1", 10_000)
+            onAsked("relay", listOf(alice, bob))
+            assertTrue(onAnswered("relay", "feed-1", listOf(Filter(authors = listOf(alice), since = 100, until = 6_000))))
+            save(copy(10_000))
+        }
+        val again = FeedCoverage(file)
+        assertEquals(listOf(Span(10_000 - margin), Span(100, 6_000)), again.spans("relay", alice, from = 0))
+        assertEquals(listOf(Span(10_000 - margin)), again.spans("relay", bob, from = 0))
+        // Home never goes further back than its own window.
+        assertEquals(listOf(Span(10_000 - margin), Span(5_000, 6_000)), again.spans("relay", alice, from = 5_000))
+        assertEquals(listOf(Span(10_000 - margin)), again.spans("relay", alice, from = 7_000))
+
+        again.startLoad("feed-2", 11_000)
+        again.onAsked("relay", listOf(alice, bob))
+        again.onAnswered("relay", "feed-2")
+        assertEquals(listOf(Span(11_000 - margin)), again.spans("relay", alice, from = 0))
+    }
+
+    @Test fun `many gaps are asked for as one, that covers them all`() {
+        val coverage = FeedCoverage(null)
+        coverage.startLoad("feed-1", 10_000)
+        coverage.onAsked("relay", listOf(alice))
+        coverage.onAnswered("relay", "feed-1", (1L..4L).map { Filter(authors = listOf(alice), since = it * 1_000, until = it * 1_000 + 10) })
+        assertEquals(listOf(Span(10_000 - FeedCoverage.MARGIN_SECS), Span(1_000, 4_010)), coverage.spans("relay", alice, from = 0))
+    }
+
+    @Test fun `times saved by 1_10_0 still count`() {
+        java.io.DataOutputStream(file.outputStream()).use { out ->
+            out.writeInt(1); out.writeInt(1); out.writeUTF("relay"); out.writeLong(5_000); out.writeInt(1); out.writeInt("aaaaaaaa".toLong(16).toInt())
+        }
+        assertEquals(5_000 - FeedCoverage.MARGIN_SECS, FeedCoverage(file).since("relay", alice))
     }
 }
