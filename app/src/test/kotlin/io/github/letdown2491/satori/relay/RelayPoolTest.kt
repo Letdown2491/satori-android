@@ -169,7 +169,7 @@ class RelayPoolTest {
         pool.updateDmRelays(listOf(b))
         connected(a, b)
         pool.requestDms(myDms)
-        eventually("the DM relay is asked") { fake.to(b).single().requests("dms").size == 1 }
+        eventually("the DM relay is asked") { fake.to(b).singleOrNull()?.requests("dms")?.size == 1 }
         assertTrue(fake.to(a).single().requests("dms").isEmpty())
     }
 
@@ -275,7 +275,7 @@ class RelayPoolTest {
             if (text.startsWith("[\"AUTH\"")) socket.says("""["OK","${signIn.id}",false,"restricted: members only"]""")
         }
         fake.to(a).single().says("""["AUTH","challenge"]""")
-        eventually("we sign in") { fake.to(a).single().received.any { it.startsWith("[\"AUTH\"") } }
+        eventually("we sign in") { fake.to(a).singleOrNull()?.received.orEmpty().any { it.startsWith("[\"AUTH\"") } }
         delay(100)
         assertFalse(pool.isAuthenticated(a))
     }
@@ -394,7 +394,7 @@ class RelayPoolTest {
         // As when the network returns
         pool.reconnectAll()
         connected(a)
-        eventually("both are sent") { fake.to(a).last().run { requests("drafts").size == 1 && requests("votes").size == 1 } }
+        eventually("both are sent") { fake.to(a).lastOrNull()?.run { requests("drafts").size == 1 && requests("votes").size == 1 } == true }
     }
 
     @Test fun `a closed subscription doesn't come back with the next connection`() = runBlocking {
@@ -451,7 +451,9 @@ class RelayPoolTest {
     @Test fun `a temporary relay that brings new posts to Home is connected again`() = runBlocking {
         pool.sendToRelayOrEphemeral(a, """["REQ","feed-1",{}]""")
         pool.sendToRelayOrEphemeral(b, """["REQ","x",{}]""")
-        eventually("both are asked") { fake.to(a).single().requests("feed-1").size == 1 && fake.to(b).single().requests("x").size == 1 }
+        eventually("both are asked") {
+            fake.to(a).singleOrNull()?.requests("feed-1")?.size == 1 && fake.to(b).singleOrNull()?.requests("x")?.size == 1
+        }
         for (url in listOf(a, b)) fake.to(url).single().let { it.listener.onClosed(it, 1000, "") }
         withTimeoutOrNull(5_000) { while (fake.to(a).size < 2) delay(20) }
         eventually("asked again") { fake.to(a).size == 2 && fake.to(a).last().requests("feed-1").size == 1 }

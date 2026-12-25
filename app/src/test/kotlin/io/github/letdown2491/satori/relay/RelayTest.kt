@@ -85,7 +85,7 @@ class RelayTest {
         assertFalse(relay.send(event(1)))
         first.listener.onClosed(first, 1000, "restarting")
         relay.connect()
-        eventually("it's sent on the next one") { fake.sockets.last().received.toList() == listOf(event(1)) }
+        eventually("it's sent on the next one") { fake.sockets.lastOrNull()?.received?.toList() == listOf(event(1)) }
         assertEquals(2, fake.sockets.size)
     }
 
