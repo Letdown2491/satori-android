@@ -14,6 +14,9 @@ Satori has a new zap sheet, and you can zap with Scruple eCash.
 - **The zap sheet** has a tab for each way to pay someone: Lightning, Scruple, and Other for the rest, such as Bitcoin or Monero. It only shows the ones they take. The amount is a large number you can tap to change, and your saved amounts are one tap away. To change those, tap the pencil. Instant zaps are there too.
 - **The wallet screen** has a tab each for Lightning and Scruple.
 
+### Fixed
+- **Saving with a signer app:** approving a change in your signer app could end in "Not saved. Couldn't load the latest version from enough relays", because Satori reconnects to your relays when you come back. It now asks them again.
+
 ### Good to know
 - Scruple can't connect through Tor yet, so it's paused while Tor is on.
 - You can only zap people who use a mint that's in your wallet. Satori never adds a mint by itself.

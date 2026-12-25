@@ -284,6 +284,7 @@ class RelayPool(
         private const val QUERY_SUB_PREFIX = "query-"
         private const val CLOSE_START = "[\"CLOSE\",\""
         private const val POLL_MS = 50L
+        private const val MAX_QUERY_ROUNDS = 3
     }
 
     /** Tracks consecutive "unsupported message" NOTICEs per relay URL. */
@@ -552,23 +553,47 @@ class RelayPool(
 
     private val queries = java.util.concurrent.ConcurrentHashMap<String, RelayQuery>()
 
-    /** Asks each of [urls] once and returns every relay's own answer. */
+    /**
+     * Asks each of [urls] and returns every relay's own answer. If all relays reconnect meanwhile,
+     * as when the user comes back from their signer app, the ones that hadn't answered are asked
+     * again. Otherwise an edit would find too few relays each time the signer opens.
+     */
     suspend fun query(
         urls: Collection<String>,
         filter: Filter,
         timeoutMs: Long = 8_000
     ): Map<String, RelayReply> {
-        val targets = urls.distinct()
+        val replies = HashMap<String, RelayReply>()
+        var targets = urls.distinct()
+        repeat(MAX_QUERY_ROUNDS) {
+            withTimeoutOrNull(timeoutMs) { while (isReconnecting) delay(POLL_MS) }
+            val generation = reconnectGeneration
+            replies += ask(targets, filter, timeoutMs, generation)
+            targets = targets.filter { replies[it]?.complete != true }
+            if (targets.isEmpty() || reconnectGeneration == generation) return replies
+        }
+        return replies
+    }
+
+    /** One round of [query]. Ends early when relays reconnect, since the rest can't answer any more. */
+    private suspend fun ask(
+        targets: List<String>, filter: Filter, timeoutMs: Long, generation: Long
+    ): Map<String, RelayReply> = coroutineScope {
         val subId = QUERY_SUB_PREFIX + java.util.UUID.randomUUID().toString().take(12)
         val query = RelayQuery(targets)
         queries[subId] = query
+        val watch = launch {
+            while (reconnectGeneration == generation) delay(POLL_MS)
+            targets.forEach(query::onFailed)
+        }
         try {
             val message = ClientMessage.req(subId, filter)
             for (url in targets) {
                 if (!sendToRelayOrEphemeral(url, message, skipBadCheck = true)) query.onFailed(url)
             }
-            return query.await(timeoutMs)
+            query.await(timeoutMs)
         } finally {
+            watch.cancel()
             closeOnAllRelays(subId)
             queries.remove(subId)
         }
@@ -1553,8 +1578,8 @@ class RelayPool(
         }
         clearAuthSessions()
         Log.d("RLC", "[Pool] reconnectAll() START — persistent=${relays.size} dm=${dmRelays.size} ephemeral=${ephemeralRelays.size} activeSubs=${activeSubscriptions.size}")
-        reconnectGeneration++
         isReconnecting = true
+        reconnectGeneration++
         // Clear all cooldowns — background failures shouldn't block reconnection
         relayCooldowns.clear()
         // Only keep long-lived subscriptions that won't be re-established by onReconnected.
@@ -1629,8 +1654,8 @@ class RelayPool(
         }
         clearAuthSessions()
         Log.d("RLC", "[Pool] forceReconnectAll() START — persistent=${relays.size} dm=${dmRelays.size} ephemeral=${ephemeralRelays.size}")
-        reconnectGeneration++
         isReconnecting = true
+        reconnectGeneration++
         // Server-side subscriptions are dead — clear tracker so fresh REQs are sent
         subscriptionTracker.clear()
         keepRequests { false }

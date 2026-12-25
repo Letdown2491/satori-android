@@ -508,6 +508,23 @@ class RelayPoolTest {
         stuck.countDown()
     }
 
+    // Coming back from a signer app reconnects every relay, just as an edit checks them.
+    private fun lookupDuring(reconnect: () -> Unit) = runBlocking {
+        pool.updateRelays(listOf(RelayConfig(a)))
+        connected(a)
+        fun isLookup(text: String) = text.startsWith("[\"REQ\",\"query-")
+        val asked = async(Dispatchers.Default) { pool.query(listOf(a, b), Filter(kinds = listOf(10022)), 2_000) }
+        eventually("both are asked") { listOf(a, b).all { url -> fake.to(url).any { it.received.any(::isLookup) } } }
+        fake.onMessage = { socket, text -> if (isLookup(text)) socket.says("""["EOSE","${text.split('"')[3]}"]""") }
+        reconnect()
+        val replies = asked.await()
+        assertEquals(setOf(a, b), replies.filterValues { it.complete }.keys)
+    }
+
+    @Test fun `a lookup under way when relays reconnect is asked again`() = lookupDuring { pool.reconnectAll() }
+
+    @Test fun `a lookup under way when the network changes is asked again`() = lookupDuring { pool.forceReconnectAll() }
+
     @Test fun `with nobody asked there's nothing to wait for`() = runBlocking {
         assertNotNull(withTimeoutOrNull(1_000) { SubscriptionManager(pool).awaitHalf("more", asked = 0) })
     }
