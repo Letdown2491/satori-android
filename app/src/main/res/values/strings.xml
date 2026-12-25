@@ -376,8 +376,6 @@
     <string name="zap_sats">sats</string>
     <string name="zap_wallet_not_connected">Wallet not connected</string>
     <string name="zap_connect_wallet">Connect a Lightning wallet to send zaps.</string>
-    <string name="zap_other_ways_to_pay">Other ways to pay</string>
-    <string name="zap_connect_wallet_to_zap">Connect a wallet to zap instead</string>
     <string name="zap_private_requires_dm_relays">Private zap requires DM relays on both sides</string>
     <string name="zap_failed">Zap failed</string>
     <string name="lightning_invoice_pay_now">Pay now</string>
@@ -766,7 +764,6 @@
     <string name="feed_filter_polls">Polls</string>
     <string name="feed_filter_loading">Looking for posts…</string>
     <string name="feed_filter_empty">Nothing to show yet</string>
-    <string name="zap_off_title">Zaps are off</string>
     <string name="zap_off_anonymous">You can\'t pay from your wallet in anonymous mode, because your wallet service could see the payment.</string>
     <string name="auth_npub_or_bunker">npub or bunker link</string>
     <string name="auth_npub_or_bunker_help">Use a bunker link to sign in with a remote signer, or an npub to browse without posting.</string>
@@ -1007,13 +1004,11 @@
         <item quantity="one">%1$d zap · %2$s sats total</item>
         <item quantity="other">%1$d zaps · %2$s sats total</item>
     </plurals>
-    <string name="zap_presets">Presets</string>
     <string name="cd_copy_ln_address">Copy lightning address</string>
     <string name="zap_message_optional">Message (optional)</string>
     <string name="zap_anonymous">Anonymous</string>
     <string name="zap_confirm_large_title">Zap %1$s sats?</string>
     <string name="zap_confirm_large_body">This is a large amount, double-check before sending.</string>
-    <string name="zap_save_preset">Save as preset</string>
     <string name="zap_delete_preset">Delete preset</string>
     <string name="qr_scan">Scan</string>
     <string name="cd_avatar">Avatar</string>
@@ -1148,7 +1143,6 @@
     <string name="relay_max_message">Max message</string>
     <string name="relay_max_content">Max content</string>
     <string name="relay_max_subscriptions">Max subscriptions</string>
-    <string name="zap_custom">Custom</string>
     <string name="zap_private_helper">Only the recipient can see it. Sent through DM relays.</string>
     <string name="zap_anonymous_helper">Recipient won\'t see your identity.</string>
     <string name="zap_instant">Instant zaps</string>
@@ -1344,7 +1338,6 @@
     <string name="zapinfo_request_relays">Zap request relays tag (%1$d)</string>
     <string name="dm_decrypting">Decrypting…</string>
     <string name="qr_camera_permission">Camera permission required</string>
-    <string name="zap_configure_presets">configure in Presets</string>
     <string name="zap_instant_hint">Long-press the bolt to send the selected preset instantly</string>
     <string name="pt_already_added_short">already added</string>
     <string name="pt_custom_ellipsis">Custom…</string>
@@ -1490,4 +1483,146 @@
         <item quantity="one">%1$d from outside your network</item>
         <item quantity="other">%1$d from outside your network</item>
     </plurals>
+
+    <!-- Zap sheet -->
+    <string name="zap_name">Zap %1$s</string>
+    <string name="zap_pay_name">Pay %1$s</string>
+    <string name="zap_pay_with">Pay %1$s with %2$s</string>
+    <string name="zap_someone">someone</string>
+    <string name="zap_tab_lightning">Lightning</string>
+    <string name="zap_tab_other">Other</string>
+    <string name="scruple_name" translatable="false">Scruple</string>
+    <string name="scruple_ecash" translatable="false">Scruple eCash</string>
+    <string name="scruple_on_chain">Scruple on-chain</string>
+    <plurals name="zap_ways_to_pay">
+        <item quantity="one">%d other way to pay</item>
+        <item quantity="other">%d other ways to pay</item>
+    </plurals>
+    <string name="zap_other_note">Pay %1$s from another app. Satori can\'t see these payments, so they won\'t show up as a zap.</string>
+    <string name="zap_looking">Looking for ways to pay…</string>
+    <string name="zap_no_way_to_pay">%1$s hasn\'t set up a way to be zapped yet.</string>
+    <string name="zap_need_scruple">You need a Scruple wallet</string>
+    <string name="zap_need_scruple_body">%1$s takes zaps in Scruple. Create a wallet in Satori, or import the 24 words of one you have.</string>
+    <string name="zap_set_up_scruple">Set up Scruple</string>
+    <string name="zap_public_helper">Your name shows on the zap.</string>
+    <string name="zap_scruple_public_helper">Your name, message and amount are public.</string>
+    <string name="zap_scruple_anonymous_helper">Your name isn\'t shown. The message and amount are public.</string>
+    <string name="zap_balance_sats">Balance %1$s sats</string>
+    <string name="zap_grains_button">Zap %1$s grains</string>
+    <string name="zap_grains_sent">%1$s grains sent</string>
+    <string name="zap_confirm_large_grains">Zap %1$s grains?</string>
+    <string name="grains_amount">%1$s grains</string>
+    <plurals name="notif_zaps_total_grains">
+        <item quantity="one">%1$d zap · %2$s grains total</item>
+        <item quantity="other">%1$d zaps · %2$s grains total</item>
+    </plurals>
+    <string name="scruple_grains">grains</string>
+    <string name="scruple_grains_and_xsl">grains · %1$s XSL</string>
+    <plurals name="scruple_balance_and_fee">
+        <item quantity="one">Balance %1$s grains · Mint fee %2$s grain</item>
+        <item quantity="other">Balance %1$s grains · Mint fee %2$s grains</item>
+    </plurals>
+    <string name="pt_no_amount">No amount is attached, so your wallet asks for one.</string>
+
+    <!-- Scruple wallet -->
+    <string name="wallet_connect_either">Zap anyone on Nostr, and get zapped back. Connect one, or both.</string>
+    <string name="scruple_picker_subtitle">Create a wallet here, or import your 24 words.</string>
+    <string name="scruple_opening">Opening your wallet…</string>
+    <string name="scruple_words_not_saved">You haven\'t saved your 24 words yet.</string>
+    <string name="scruple_save_them">Save them</string>
+    <plurals name="scruple_zaps_waiting">
+        <item quantity="one">%1$d zap is waiting to be collected. %2$s</item>
+        <item quantity="other">%1$d zaps are waiting to be collected. %2$s</item>
+    </plurals>
+    <string name="scruple_on_its_way">%1$s grains are set aside for a payment that isn\'t finished. What isn\'t used comes back.</string>
+    <string name="scruple_setup_subtitle">A small wallet inside Satori, for zaps in Scruple (XSL).</string>
+    <string name="scruple_new_title">New to Scruple?</string>
+    <string name="scruple_new_body">Satori makes a wallet on this phone and shows you 24 words to write down.</string>
+    <string name="scruple_create">Create wallet</string>
+    <string name="scruple_import">Import wallet</string>
+    <string name="scruple_words_placeholder">Have a wallet? Enter its 24 words, with spaces between them.</string>
+    <string name="scruple_recovery_words">Recovery words</string>
+    <string name="scruple_word_count">%1$d of %2$d words</string>
+    <string name="scruple_show_words">Show words</string>
+    <string name="scruple_hide_words">Hide words</string>
+    <string name="scruple_mint_note">Your balance is held by a mint, scruple.grownostr.org. It\'s run by 5 operators, and 4 have to agree on every payment.</string>
+    <string name="scruple_experimental">Scruple eCash is experimental. Keep only what you can afford to lose.</string>
+    <string name="scruple_import_note">Finds the Scruple eCash these words hold, including from Scroop and the Scruple app. On-chain XSL stays where it is.</string>
+    <string name="scruple_one_app_note">Use these words in one app at a time. With two apps spending from them, a payment can fail or money can get lost.</string>
+    <string name="scruple_words_stay">The words stay on this phone, encrypted. Satori never sends them anywhere.</string>
+    <string name="scruple_add_mint_question">Used another mint? Add its address</string>
+    <string name="scruple_mint_address">Mint address</string>
+    <string name="scruple_write_down">Write down these 24 words</string>
+    <string name="scruple_write_down_body">They\'re the only way to get your balance back if you lose this phone. Anyone who has them can spend it.</string>
+    <string name="scruple_paper_note">Paper is safest. Satori blocks screenshots of this screen.</string>
+    <string name="scruple_written_down">I\'ve written them down</string>
+    <string name="scruple_remind_later">Remind me later</string>
+    <string name="scruple_ready">Your wallet is ready</string>
+    <string name="scruple_ready_body">Add some XSL to start zapping, or wait for someone to zap you.</string>
+    <string name="scruple_back">Your wallet is back</string>
+    <string name="scruple_found_on">Found on %1$s</string>
+    <string name="scruple_get_zapped">Get zapped in Scruple</string>
+    <string name="scruple_get_zapped_body">Publishes your Scruple key and mint on Nostr, so people can zap you even while you\'re offline.</string>
+    <string name="scruple_asks_first">If another app, such as Scroop, set up a different Scruple key for you, Satori asks before replacing it.</string>
+    <string name="scruple_replace_title">Replace your other Scruple wallet?</string>
+    <string name="scruple_replace_body">Another app set up a different wallet for your zaps. If you replace it, new zaps come here. Zaps already sent to the other wallet stay there.</string>
+    <string name="scruple_replace">Replace</string>
+    <string name="scruple_keep_other">Keep the other one</string>
+    <string name="scruple_other_wallet_note">Your zaps go to a wallet another app set up. Turn this on to get them here instead.</string>
+    <string name="scruple_on_chain_tab">On-chain</string>
+    <string name="scruple_as_ecash_tab">eCash</string>
+    <string name="scruple_address_label">Scruple address</string>
+    <string name="scruple_withdraw_note">At least %1$s grains. Up to %2$s more are set aside for network fees, and what isn\'t used comes back.</string>
+    <string name="scruple_token_note">Makes a piece of text that is the money. Whoever pastes it into their Scruple wallet first gets it.</string>
+    <string name="scruple_make_token">Create eCash</string>
+    <string name="scruple_balance">Balance %1$s grains</string>
+    <string name="scruple_deposit_note">At least %1$s grains. Send exactly this amount to the address you get.</string>
+    <string name="scruple_get_address">Get an address</string>
+    <string name="scruple_token_placeholder">Paste eCash. It starts with scash.</string>
+    <string name="scruple_got">%1$s grains received</string>
+    <string name="scruple_zap_to">Zap to %1$s</string>
+    <string name="scruple_zap_from">Zap from %1$s</string>
+    <string name="scruple_sent_ecash">Sent as eCash</string>
+    <string name="scruple_received_ecash">Received as eCash</string>
+    <string name="scruple_deposit">Added from on-chain</string>
+    <string name="scruple_withdrawal">Sent on-chain</string>
+    <string name="scruple_returned">Didn\'t go through</string>
+    <string name="scruple_not_delivered">Not delivered yet</string>
+    <string name="scruple_waiting_deposit">Waiting for the XSL to arrive</string>
+    <string name="scruple_not_shared">Not shared yet</string>
+    <string name="scruple_qr">QR code</string>
+    <string name="scruple_deposit_waiting_note">Send the exact amount to this address. It shows up here once the network confirms it.</string>
+    <string name="scruple_withdrawal_note">The mint sends this in batches, so it can take a while. Fees that aren\'t used come back.</string>
+    <string name="scruple_token_warning">Anyone who sees this can take the money. If nobody has used it, you can paste it under Receive to get it back.</string>
+    <string name="scruple_share">Share eCash</string>
+    <string name="scruple_copy">Copy eCash</string>
+    <string name="scruple_show_24">Show my 24 words</string>
+    <string name="scruple_mints">Mints</string>
+    <string name="scruple_mint_details">%1$s grains · %2$d of %3$d operators must agree</string>
+    <string name="scruple_add_mint">Add a mint</string>
+    <string name="scruple_add_mint_body">A mint holds the money you keep there, and could lose or keep it. Only add one you trust.</string>
+    <string name="scruple_delete">Delete wallet from this phone</string>
+    <string name="scruple_delete_title">Delete this wallet?</string>
+    <string name="scruple_delete_body">It holds %1$s grains. Without your 24 words, they\'re gone for good. People can no longer zap you in Scruple.</string>
+    <string name="scruple_logout_note">Your Scruple wallet stays on this phone, encrypted, and is back when you sign in again.</string>
+
+    <!-- Scruple problems -->
+    <string name="scruple_err_tor">Scruple can\'t connect through Tor, so it\'s paused while Tor is on.</string>
+    <string name="scruple_err_unreachable">Couldn\'t reach the mint. Check your connection and try again.</string>
+    <string name="scruple_err_balance">There isn\'t enough in your Scruple wallet.</string>
+    <string name="scruple_err_full">This would put more than 100 XSL in your wallet, which is the most it can hold. Send some out first.</string>
+    <string name="scruple_err_no_common_mint">They use a Scruple mint that isn\'t in your wallet.</string>
+    <string name="scruple_err_unknown_mint">This comes from a mint that isn\'t in your wallet. You can add it in the wallet\'s settings if you trust it.</string>
+    <string name="scruple_err_bad_token">There\'s no Scruple eCash in that text.</string>
+    <string name="scruple_err_not_yours">This eCash is locked to someone else\'s wallet.</string>
+    <string name="scruple_err_spent">This eCash was already used.</string>
+    <string name="scruple_err_too_small">That amount is too small.</string>
+    <string name="scruple_err_too_large">That\'s more than the mint allows at once.</string>
+    <string name="scruple_err_bad_address">Check the address. It doesn\'t look right.</string>
+    <string name="scruple_err_bad_words">Those words don\'t make a wallet. Check their spelling and order.</string>
+    <string name="scruple_err_no_wallet">Set up a Scruple wallet first.</string>
+    <string name="scruple_err_storage">Couldn\'t open or save the wallet on this phone.</string>
+    <string name="scruple_err_unfinished">The connection was lost partway. Satori finishes or undoes the payment by itself, so don\'t send it again.</string>
+    <string name="scruple_err_undelivered">The money is set aside, but no relay took the zap yet. Try again from your wallet.</string>
+    <string name="scruple_err_other">Something went wrong with your Scruple wallet. Try again.</string>
 </resources>

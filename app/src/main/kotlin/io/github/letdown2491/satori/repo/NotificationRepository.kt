@@ -614,6 +614,47 @@ class NotificationRepository(
         return true
     }
 
+    /**
+     * Adds a zap in Scruple eCash. Call it only once the money is in the wallet, because until then
+     * nothing shows that the zap is real.
+     */
+    fun addScrupleZap(event: NostrEvent, sender: String, postId: String?, grains: Long, message: String, myPubkey: String) {
+        val owner = currentPubkeyHex
+        if (owner != null && myPubkey != owner) return
+        if (sender == myPubkey || muteRepo?.isBlocked(sender) == true) return
+        if (safetyPrefs?.wotFilterEnabled?.value == true) {
+            val network = extendedNetworkRepo
+            if (network != null && network.isNetworkReady() && !network.isInQualifiedNetwork(sender)) return
+        }
+        // The sender names the post, so check it's really ours if we know it.
+        val aboutMyPost = postId != null && (eventRepo?.getEvent(postId)?.pubkey ?: myPubkey) == myPubkey
+        synchronized(lock) {
+            if (seenEvents.get(event.id) != null) return
+            seenEvents.put(event.id, true)
+            val id = "scruplezap:${event.id}"
+            if (!flatItemIds.add(id)) return
+            flatItems.add(FlatNotificationItem(
+                id = id,
+                type = if (aboutMyPost) NotificationType.ZAP else NotificationType.PROFILE_ZAP,
+                actorPubkey = sender,
+                referencedEventId = postId.takeIf { aboutMyPost } ?: myPubkey,
+                timestamp = event.created_at,
+                zapGrains = grains,
+                zapMessage = message
+            ))
+            if (event.created_at > lastReadTimestamp) {
+                if (isViewing) {
+                    lastReadTimestamp = event.created_at
+                    prefs.edit { putLong(KEY_LAST_READ, event.created_at) }
+                } else {
+                    _hasUnread.value = true
+                }
+                if (event.created_at >= soundEligibleAfter && appIsActive) _zapReceived.tryEmit(Unit)
+            }
+            scheduleRebuildSortedList()
+        }
+    }
+
     private fun mergeProfileZap(event: NostrEvent, zapperPubkey: String, amount: Long): Boolean {
         val message = eventRepo?.resolveZapSender(event)?.second ?: Nip57.getZapMessage(event)
         val recipientPubkey = event.tags.firstOrNull { it.size >= 2 && it[0] == "p" }?.get(1) ?: return false

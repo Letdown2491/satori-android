@@ -1,5 +1,11 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.viewmodel.ScrupleViewModel
+import io.github.letdown2491.satori.viewmodel.ScruplePage
+import io.github.letdown2491.satori.ui.component.SegmentedTabs
+import io.github.letdown2491.satori.ui.component.SegmentedTab
+import io.github.letdown2491.satori.ui.component.LocalWalletOff
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalResources
 import io.github.letdown2491.satori.ui.util.appLocale
 import io.github.letdown2491.satori.ui.util.asString
@@ -202,6 +208,7 @@ private fun WalletSheetDragHandle() {
 @Composable
 fun WalletScreen(
     viewModel: WalletViewModel,
+    scruple: ScrupleViewModel,
     onBack: () -> Unit
 ) {
     val walletState by viewModel.walletState.collectAsState()
@@ -210,6 +217,32 @@ fun WalletScreen(
     // Always refresh wallet state when this screen appears
     LaunchedEffect(Unit) {
         viewModel.refreshState()
+    }
+
+    // Scruple has pages of its own. Anonymous mode has no wallet at all.
+    if (scruple.page != ScruplePage.Home) {
+        ScruplePages(scruple)
+        return
+    }
+    val scrupleState by scruple.state.collectAsState()
+    val hasScruple = scrupleState.exists
+    val isLightningConnected = walletState is WalletState.Connected
+    val walletOff = LocalWalletOff.current
+    // With no wallet yet, one page offers both.
+    val showsTabs = !walletOff && (hasScruple || isLightningConnected)
+    var picked by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val showsScruple = showsTabs && currentPage !is WalletPage.NwcSetup && (picked ?: (hasScruple && !viewModel.nwcRepo.hasConnection()))
+    val tabs: @Composable () -> Unit = {
+        if (showsTabs) SegmentedTabs(
+            listOf(
+                SegmentedTab(stringResource(R.string.zap_tab_lightning), painterResource(R.drawable.ic_bolt)),
+                SegmentedTab(stringResource(R.string.scruple_name), painterResource(R.drawable.ic_pt_scruple))
+            ), if (showsScruple) 1 else 0, { picked = it == 1 }
+        )
+    }
+    if (showsScruple) {
+        ScrupleHome(scruple, onBack, tabs)
+        return
     }
 
     // Until a wallet is connected, every page except NWC setup shows the mode picker.
@@ -273,8 +306,12 @@ fun WalletScreen(
                             .padding(padding)
                             .padding(horizontal = 16.dp)
                     ) {
+                        tabs()
                         WalletModeSelectionContent(
-                            onSelectNwc = { viewModel.selectNwcMode() }
+                            onSelectNwc = { viewModel.selectNwcMode() },
+                            onSelectScruple = if (showsTabs || walletOff) null else {
+                                { scruple.show(ScruplePage.Setup) }
+                            }
                         )
                     }
                 } else {
@@ -318,6 +355,7 @@ fun WalletScreen(
                         val profileKey = viewModel.profileRefreshKey.collectAsState().value
                         WalletHomeContent(
                             onBack = onBack,
+                            tabs = tabs,
                             balanceMsats = balanceMsats,
                             balanceUnit = viewModel.balanceUnit.collectAsState().value,
                             onSend = { viewModel.navigateTo(WalletPage.SendInput) },
@@ -354,6 +392,7 @@ fun WalletScreen(
                         val profileKey = viewModel.profileRefreshKey.collectAsState().value
                         WalletHomeContent(
                             onBack = onBack,
+                            tabs = tabs,
                             balanceMsats = balanceMsats,
                             balanceUnit = viewModel.balanceUnit.collectAsState().value,
                             onSend = {},
@@ -379,6 +418,7 @@ fun WalletScreen(
                         val profileKey = viewModel.profileRefreshKey.collectAsState().value
                         WalletHomeContent(
                             onBack = onBack,
+                            tabs = tabs,
                             balanceMsats = balanceMsats,
                             balanceUnit = viewModel.balanceUnit.collectAsState().value,
                             onSend = { viewModel.navigateTo(WalletPage.SendInput) },
@@ -402,6 +442,7 @@ fun WalletScreen(
                         val profileKey = viewModel.profileRefreshKey.collectAsState().value
                         WalletHomeContent(
                             onBack = onBack,
+                            tabs = tabs,
                             balanceMsats = balanceMsats,
                             balanceUnit = viewModel.balanceUnit.collectAsState().value,
                             onSend = { viewModel.navigateTo(WalletPage.SendInput) },
@@ -447,6 +488,7 @@ fun WalletScreen(
                         val profileKey = viewModel.profileRefreshKey.collectAsState().value
                         WalletHomeContent(
                             onBack = onBack,
+                            tabs = tabs,
                             balanceMsats = balanceMsats,
                             balanceUnit = viewModel.balanceUnit.collectAsState().value,
                             onSend = { viewModel.navigateTo(WalletPage.SendInput) },
@@ -1022,6 +1064,7 @@ private fun WalletConnectionContent(
 @Composable
 private fun WalletHomeContent(
     onBack: () -> Unit,
+    tabs: @Composable () -> Unit,
     balanceMsats: Long,
     modifier: Modifier = Modifier,
     balanceUnit: BalanceUnit = BalanceUnit.BITCOIN,
@@ -1108,6 +1151,7 @@ private fun WalletHomeContent(
             }
         }
 
+        tabs()
         Spacer(Modifier.weight(1f))
 
         // ── Balance ─────────────────────────────────────────────────
@@ -1333,7 +1377,7 @@ private fun WalletHomeContent(
 }
 
 @Composable
-private fun WalletActionButton(
+internal fun WalletActionButton(
     icon: ImageVector,
     label: String,
     tint: Color,
@@ -2894,8 +2938,10 @@ private fun TxDetailRow(
 // --- Wallet Mode Selection ---
 
 @Composable
-private fun WalletModeSelectionContent(
-    onSelectNwc: () -> Unit
+internal fun WalletModeSelectionContent(
+    onSelectNwc: () -> Unit,
+    /** Null where Scruple isn't offered, or has its own tab. */
+    onSelectScruple: (() -> Unit)?
 ) {
     val accent = SatoriThemeColors.zapColor
 
@@ -2931,7 +2977,7 @@ private fun WalletModeSelectionContent(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                stringResource(R.string.wallet_connect_subtitle),
+                stringResource(if (onSelectScruple != null) R.string.wallet_connect_either else R.string.wallet_connect_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -2953,6 +2999,20 @@ private fun WalletModeSelectionContent(
             subtitle = stringResource(R.string.wallet_nwc_subtitle),
             onClick = onSelectNwc
         )
+        if (onSelectScruple != null) {
+            Spacer(Modifier.height(10.dp))
+            WalletModeRow(
+                leadingIcon = {
+                    Icon(
+                        painterResource(R.drawable.ic_pt_scruple), contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(28.dp)
+                    )
+                },
+                title = stringResource(R.string.scruple_ecash),
+                subtitle = stringResource(R.string.scruple_picker_subtitle),
+                onClick = onSelectScruple
+            )
+        }
         Spacer(Modifier.height(24.dp))
     }
 }

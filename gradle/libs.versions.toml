@@ -25,6 +25,9 @@ kmp-tor-resource = "409.5.0"
 activity-compose = "1.13.1"
 navigation-compose = "2.10.2"
 lifecycle = "2.11.1"
+# Built by tools/build-scruple-sdk.sh, not downloaded.
+scruple-cash = "0.2.0"
+jna = "5.15.0"
 
 [libraries]
 exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version = "1.4.2" }
@@ -69,6 +72,8 @@ objectbox-kotlin = { group = "io.objectbox", name = "objectbox-kotlin", version.
 kmp-tor-runtime = { group = "io.matthewnelson.kmp-tor", name = "runtime", version.ref = "kmp-tor-runtime" }
 kmp-tor-runtime-service = { group = "io.matthewnelson.kmp-tor", name = "runtime-service", version.ref = "kmp-tor-runtime" }
 kmp-tor-resource-exec = { group = "io.matthewnelson.kmp-tor", name = "resource-exec-tor", version.ref = "kmp-tor-resource" }
+scruple-cash-android = { group = "money.scruple", name = "scruple-cash-android", version.ref = "scruple-cash" }
+jna = { group = "net.java.dev.jna", name = "jna", version.ref = "jna" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

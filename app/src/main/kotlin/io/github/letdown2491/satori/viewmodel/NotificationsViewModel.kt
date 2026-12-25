@@ -382,7 +382,8 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
         val zapIndexByKey = mutableMapOf<String, Int>()
         for (item in items) {
             if (item.type == NotificationType.ZAP && item.referencedEventId.isNotEmpty()) {
-                val key = "${item.actorPubkey}|${item.referencedEventId}"
+                // Sats and grains can't be added up, so they get a row each.
+                val key = "${item.actorPubkey}|${item.referencedEventId}|${item.zapGrains > 0}"
                 val idx = zapIndexByKey[key]
                 if (idx != null) {
                     val primary = result[idx]

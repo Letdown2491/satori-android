@@ -1633,6 +1633,13 @@ class EventRepository(val profileRepo: ProfileRepository? = null, val muteRepo: 
         zaps.add(ZapDetail(zapperPubkey, sats, message, isPrivate))
     }
 
+    /** Shows that the user zapped this in Scruple. Grains aren't sats, so no amount is added. */
+    fun markZapped(eventId: String) {
+        if (userZaps.put(eventId, true) == true) return
+        zapDirty = true
+        markEventVersionDirty(eventId)
+    }
+
     fun hasUserZapped(eventId: String): Boolean = userZaps.get(eventId) == true
 
     fun setAuthorFilter(pubkeys: Set<String>?) {

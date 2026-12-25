@@ -4,6 +4,22 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 
 ## [Unreleased]
 
+Satori has a new zap sheet, and you can zap with Scruple eCash.
+
+### Added
+- **Scruple eCash:** a small wallet inside Satori for zaps in Scruple (XSL). Create one, or import the 24 words of a wallet you have, including one from Scroop. You can use it next to your Lightning wallet, add XSL to it, send XSL out again, and share eCash as text. Scruple eCash is experimental and a mint holds the balance, so keep only what you can afford to lose.
+- **Get zapped in Scruple:** turn this on and people can zap you even while you're offline. Satori collects the zaps when you open it and shows them in Notifications. If another app already set this up with a different wallet, Satori asks before replacing it.
+
+### Changed
+- **The zap sheet** has a tab for each way to pay someone: Lightning, Scruple, and Other for the rest, such as Bitcoin or Monero. It only shows the ones they take. The amount is a large number you can tap to change, and your saved amounts are one tap away. To change those, tap the pencil. Instant zaps are there too.
+- **The wallet screen** has a tab each for Lightning and Scruple.
+
+### Good to know
+- Scruple can't connect through Tor yet, so it's paused while Tor is on.
+- You can only zap people who use a mint that's in your wallet. Satori never adds a mint by itself.
+- You see the Scruple zaps you send and receive, but not the ones other people send each other.
+- Scruple zaps aren't available in private messages, private replies, zap polls or anonymous mode.
+
 ## [1.10.0] - 2026-12-24
 
 Satori removes private details from your photos and videos before uploading them, and stops losing posts and private messages.

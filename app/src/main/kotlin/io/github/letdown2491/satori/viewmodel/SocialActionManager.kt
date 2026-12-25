@@ -1,5 +1,8 @@
 package io.github.letdown2491.satori.viewmodel
 
+import io.github.letdown2491.satori.ui.util.scrupleProblem
+import io.github.letdown2491.satori.repo.ScrupleException
+import io.github.letdown2491.satori.nostr.NipScruple
 import androidx.annotation.StringRes
 import io.github.letdown2491.satori.nostr.Attestation
 import io.github.letdown2491.satori.nostr.ClientMessage
@@ -76,6 +79,7 @@ class SocialActionManager(
     private val saver: ReplaceableEventSaver,
     private val getSigner: () -> NostrSigner?,
     private val getUserPubkey: () -> String?,
+    private val scrupleZaps: ScrupleZaps,
     /** Why zaps are off, or null if they can be sent. */
     private val zapsOffMessage: () -> UiText?
 ) {
@@ -510,6 +514,33 @@ class SocialActionManager(
                     }
                 }
             )
+        }
+    }
+
+    /** Zaps in Scruple eCash. Progress is reported under the post's ID, or the person's key. */
+    val scrupleZapper = object : ScrupleZapper {
+        override val wallet get() = scrupleZaps.walletState
+        override suspend fun configOf(pubkey: String) = scrupleZaps.configOf(pubkey)
+
+        override fun zap(target: NipScruple.Target, grains: Long, message: String, isAnonymous: Boolean) {
+            zapsOffMessage()?.let {
+                _zapError.tryEmit(it)
+                return
+            }
+            // Everyone can read a Scruple zap, so a private reply's ID must not get into one.
+            if (target.eventId?.let(eventRepo::isPrivate) == true) return
+            val key = target.eventId ?: target.recipient
+            scope.launch {
+                _zapInProgress.value += key
+                try {
+                    scrupleZaps.send(target, grains, message, isAnonymous)
+                    _zapSuccess.tryEmit(key)
+                } catch (e: ScrupleException) {
+                    _zapError.tryEmit(scrupleProblem(e))
+                } finally {
+                    _zapInProgress.value -= key
+                }
+            }
         }
     }
 

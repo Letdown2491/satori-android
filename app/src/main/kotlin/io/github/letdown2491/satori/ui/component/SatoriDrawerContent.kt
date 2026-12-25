@@ -80,6 +80,7 @@ import io.github.letdown2491.satori.ui.util.AmountFormatter
 fun SatoriDrawerContent(
     profile: ProfileData?,
     pubkey: String?,
+    hasScrupleWallet: Boolean = false,
     isDarkTheme: Boolean = true,
     onToggleTheme: () -> Unit = {},
     accounts: List<AccountInfo> = emptyList(),
@@ -527,9 +528,9 @@ fun SatoriDrawerContent(
             AlertDialog(
                 onDismissRequest = { showLogoutDialog = false },
                 title = { Text(stringResource(R.string.btn_logout)) },
-                text = if (!hasSavedKey) null else ({
-                    Column {
-                        Row(verticalAlignment = Alignment.Top) {
+                text = if (!hasSavedKey && !hasScrupleWallet) null else ({
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (hasSavedKey) Row(verticalAlignment = Alignment.Top) {
                             Icon(
                                 Icons.Outlined.Key,
                                 contentDescription = null,
@@ -543,6 +544,11 @@ fun SatoriDrawerContent(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
+                        if (hasScrupleWallet) Text(
+                            stringResource(R.string.scruple_logout_note),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }),
                 confirmButton = {

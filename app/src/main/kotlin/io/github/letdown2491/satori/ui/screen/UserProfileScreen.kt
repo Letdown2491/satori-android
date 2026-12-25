@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.nostr.NipScruple
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -137,8 +138,8 @@ import kotlinx.coroutines.flow.SharedFlow
 
 private sealed class ProfileZapStatus {
     object Idle : ProfileZapStatus()
-    data class InProgress(val msats: Long) : ProfileZapStatus()
-    data class Success(val sats: Long) : ProfileZapStatus()
+    data class InProgress(val msats: Long, val grains: Long = 0) : ProfileZapStatus()
+    data class Success(val sats: Long, val grains: Long = 0) : ProfileZapStatus()
     data class Failure(val message: UiText) : ProfileZapStatus()
 }
 
@@ -262,8 +263,8 @@ fun UserProfileScreen(
     LaunchedEffect(Unit) {
         zapSuccess?.collect { id ->
             if (id == profilePubkey) {
-                val msats = (profileZapStatus as? ProfileZapStatus.InProgress)?.msats ?: 0L
-                profileZapStatus = ProfileZapStatus.Success(msats / 1000)
+                val sent = profileZapStatus as? ProfileZapStatus.InProgress
+                profileZapStatus = ProfileZapStatus.Success((sent?.msats ?: 0L) / 1000, sent?.grains ?: 0L)
             } else {
                 zapAnimatingIds = zapAnimatingIds + id
                 delay(1500)
@@ -307,6 +308,7 @@ fun UserProfileScreen(
                 eventRepo?.getProfileData(pk)?.let { !it.lud16.isNullOrBlank() }
             } ?: true,
             fetchPaymentTargets = fetchPaymentTargets,
+            scrupleTarget = zapTargetEvent?.let(NipScruple.Target::of),
             profileLookup = { eventRepo?.getProfileData(it) }
         )
     }
@@ -327,6 +329,8 @@ fun UserProfileScreen(
             recipientPubkey = profile?.pubkey ?: profilePubkey.ifEmpty { null },
             recipientHasLud16 = profile?.let { !it.lud16.isNullOrBlank() } ?: true,
             fetchPaymentTargets = fetchPaymentTargets,
+            scrupleTarget = NipScruple.Target(profile?.pubkey ?: profilePubkey),
+            onScrupleZap = { profileZapStatus = ProfileZapStatus.InProgress(0, grains = it) },
             profileLookup = { pk -> profile?.takeIf { it.pubkey == pk } }
         )
     }
@@ -345,7 +349,12 @@ fun UserProfileScreen(
             AlertDialog(
                 onDismissRequest = { profileZapStatus = ProfileZapStatus.Idle },
                 title = { Text(stringResource(R.string.zap_sent)) },
-                text = { Text(pluralStringResource(R.plurals.zap_sats_sent, s.sats.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), s.sats)) },
+                text = {
+                    Text(
+                        if (s.grains > 0) stringResource(R.string.zap_grains_sent, "%,d".format(s.grains))
+                        else pluralStringResource(R.plurals.zap_sats_sent, s.sats.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), s.sats)
+                    )
+                },
                 confirmButton = {
                     TextButton(onClick = { profileZapStatus = ProfileZapStatus.Idle }) { Text(stringResource(R.string.btn_ok)) }
                 }

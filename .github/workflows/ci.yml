@@ -26,6 +26,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      # The Scruple eCash library isn't published yet, so it's built here once and then kept.
+      - name: Restore the Scruple SDK
+        id: scruple
+        uses: actions/cache@v4
+        with:
+          path: .scruple-sdk
+          key: scruple-sdk-${{ hashFiles('tools/build-scruple-sdk.sh') }}
+      - name: Build the Scruple SDK
+        if: steps.scruple.outputs.cache-hit != 'true'
+        run: |
+          rustup target add aarch64-linux-android
+          JAVA_HOME="$JAVA_HOME_17_X64" tools/build-scruple-sdk.sh
       - name: Gradle debug build
         run: ./gradlew assembleDebug
       - name: Gradle lint debug

@@ -58,6 +58,9 @@ import io.github.letdown2491.satori.repo.NotificationRepository
 import io.github.letdown2491.satori.repo.PinRepository
 import io.github.letdown2491.satori.repo.ProfileRepository
 import io.github.letdown2491.satori.repo.NwcRepository
+import io.github.letdown2491.satori.repo.PrefsSecretStore
+import io.github.letdown2491.satori.repo.ScrupleRepository
+import io.github.letdown2491.satori.repo.TorPreferences
 import io.github.letdown2491.satori.repo.WalletModeRepository
 import io.github.letdown2491.satori.repo.WalletProvider
 import io.github.letdown2491.satori.repo.CustomEmojiRepository
@@ -387,6 +390,11 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     }
     val nwcRepo = NwcRepository(app, relayPool, pubkeyHex)
     val walletModeRepo = WalletModeRepository(app, pubkeyHex)
+    val scrupleRepo = ScrupleRepository(
+        folder = { java.io.File(app.filesDir, "scruple/$it") },
+        secrets = { PrefsSecretStore.forAccount(app, it) },
+        isTorOn = TorPreferences::isEnabled
+    ).also { it.reload(pubkeyHex) }
 
     /** The account's wallet, or [NoWallet] in anonymous mode. */
     val activeWalletProvider: WalletProvider
@@ -414,11 +422,17 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         decryptScope = accountScope,
         getFeedSubId = { feedSub.feedSubId },
         getRelayFeedSubId = { feedSub.relayFeedSubId },
-        onRelayFeedEventReceived = { feedSub.onRelayFeedEventReceived() }
+        onRelayFeedEventReceived = { feedSub.onRelayFeedEventReceived() },
+        onScrupleZap = { scrupleZaps.onIncoming(it) }
     )
 
     val replaceableEditor = ReplaceableEventEditor(
         PoolReplaceableEventRelays(relayPool), RevisionPreferences(app)
+    )
+    val scrupleZaps = ScrupleZaps(
+        scrupleRepo, relayPool, outboxRouter, relayListRepo, eventRepo, notifRepo, replaceableEditor,
+        getSigner = { signer },
+        getUserPubkey = { getUserPubkey() }
     )
     val saver = ReplaceableEventSaver(replaceableEditor, accountScope) { signer }
 
@@ -428,6 +442,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         relayListRepo, accountScope, saver,
         getSigner = { signer },
         getUserPubkey = { getUserPubkey() },
+        scrupleZaps = scrupleZaps,
         zapsOffMessage = {
             if (keyRepo.identity.isAnonymous) uiText(R.string.zap_off_anonymous) else null
         }
@@ -445,7 +460,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
         listRepo, bookmarkRepo, bookmarkSetRepo, relaySetRepo, pinRepo, blossomRepo, deletedEventsRepo, interestRepo, customEmojiRepo,
         relayListRepo, relayScoreBoard, relayHintStore, healthTracker, keyRepo,
         extendedNetworkRepo, metadataFetcher, profileRepo, relayInfoRepo, nip05Repo,
-        nwcRepo, walletModeRepo, dmRepo, liveStreamRepo, zapPrefs, lifecycleManager, eventRouter, feedSub,
+        nwcRepo, scrupleRepo, scrupleZaps, walletModeRepo, dmRepo, liveStreamRepo, zapPrefs, lifecycleManager, eventRouter, feedSub,
         accountScope, processingDispatcher,
         getUserPubkey = { getUserPubkey() },
         registerAuthSigner = { registerAuthSigner() },
@@ -546,7 +561,10 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     fun initRelays() {
         if (_accountSwitching.value || isAddingAccount) return
         interfacePrefs.reload(keyRepo.getPubkeyHex())
+        val starting = !startup.relaysInitialized
         startup.initRelays()
+        // Anonymous mode has no wallet.
+        if (starting && !keyRepo.identity.isAnonymous) accountScope.launch { scrupleZaps.run() }
     }
     fun setTorEnabled(enabled: Boolean) = startup.setTorEnabled(enabled)
     fun resetForAccountSwitch(clearPersisted: Boolean = false) {
@@ -979,6 +997,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
             io.github.letdown2491.satori.repo.MediaServers.lookup = null
         }
         nwcRepo.disconnect()
+        scrupleRepo.reload(null)
         relayPool.disconnectAll()
         notifRepo.shutdown()
         eventRepo.shutdown()

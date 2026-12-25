@@ -57,6 +57,13 @@
 -dontwarn java.lang.management.ManagementFactory
 -dontwarn java.lang.management.RuntimeMXBean
 
+# Scruple eCash SDK: UniFFI finds its native functions and structures by name through JNA.
+-keep class com.sun.jna.** { *; }
+-keep class * implements com.sun.jna.** { *; }
+-keep class money.scruple.ecash.ffi.** { *; }
+-dontwarn com.sun.jna.**
+-dontwarn java.awt.**
+
 # Strip verbose/debug logging in minified builds. R8 removes the calls and,
 # with them, the per-event string formatting in hot paths (RelayPool and
 # EventRepository log per relay message / per event). Log.w/Log.e are kept.

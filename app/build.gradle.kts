@@ -152,6 +152,9 @@ dependencies {
     implementation(libs.camerax.camera2)
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
+    // The SDK's core library names JNA's desktop jar. Android needs the AAR, which has the arm64 library.
+    implementation(libs.scruple.cash.android) { exclude(group = "net.java.dev.jna", module = "jna") }
+    implementation(libs.jna) { artifact { type = "aar" } }
 }
 
 // Unit tests run on a plain JVM, where OkHttp 5's Android build fails as it calls Android APIs.

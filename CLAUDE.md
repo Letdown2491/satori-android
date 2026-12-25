@@ -11,7 +11,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first for build commands, code layout an
 
 ## How it works
 
-- **Data:** most state is in memory. ObjectBox saves selected events, decrypted DMs and group data. Settings use SharedPreferences. Private keys, bunker connections and NWC connections use EncryptedSharedPreferences.
+- **Data:** most state is in memory. ObjectBox saves selected events, decrypted DMs and group data. Settings use SharedPreferences. Private keys, bunker connections and NWC connections use EncryptedSharedPreferences. Scruple wallets are encrypted files in `filesDir/scruple/<pubkey>`, and stay there after signing out.
 - **Relays:** `RelayPool` manages connections and has separate limits for regular, DM and temporary relays. A relay has one connection however many uses it has: `share` adds a use and `release` takes one away. `FeedCoverage` keeps how far Home is loaded on each relay, and `FeedPages` asks a relay for the rest when it cuts an answer short. `OutboxRouter` chooses relays using NIP-65. `RelayScoreBoard` compares relays by author coverage.
 - **Background:** `Foreground.app`, set by `MainActivity`, says whether the app is in front. `RelayLifecycleManager` follows it: in the background the pool keeps only DM, notification and group subscriptions, and reconnects on return. Timed work that only matters on screen should use `Foreground.app.everyWhileInFront()`. The 3-minute DM and notification refresh does run in the background, so don't add other requests to it.
 - **Events:** `EventRouter` handles incoming events. Don't make it wait for a signer, because the user may take a while to respond.
@@ -19,6 +19,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first for build commands, code layout an
 - **Bunkers:** `BunkerClient` matches replies to requests, and `BunkerRelays` manages its own relay connections, separate from `RelayPool`. They only use the connection's own key. Never save or log the link's secret. See `.claude/nips/46-remote-signing.md`.
 - **Accounts:** a switch stops `FeedViewModel.accountWork` and waits for it to finish before changing keys. If a signer may reply late, call `ensureActive()` before sending or saving anything.
 - **New post:** `PostPublisher` handles publishing, the undo countdown and which post is on screen. `ComposeViewModel` copies everything a post needs when Publish is tapped.
+- **Scruple eCash:** `ScrupleRepository` holds each account's wallet and is the only code that touches the SDK. `ScrupleZaps` sends zaps (kind 9322), claims the ones that arrive while the app is in front, and publishes how to zap you (kind 10022). The SDK is built by `tools/build-scruple-sdk.sh`. See `.claude/nips/scruple-zaps.md`.
 - **Feed filters:** posts loaded by one filter don't appear in another until it has loaded back to the same date. See `FeedGaps.kt`.
 - **Edits:** `ReplaceableEventEditor` gets the newest event from enough relays, applies the edit, signs it, then checks for newer changes before publishing. Use `RelayPool.publishNow()` there, not `send()`, because `send()` can queue an event and publish it later.
 - **Encryption:** secp256k1 signs events. NIP-44 uses ECDH, HKDF, ChaCha20 and HMAC-SHA256.

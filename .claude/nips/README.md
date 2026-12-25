@@ -22,6 +22,7 @@ Short notes for developers. For exact rules, check the [official NIPs](https://g
 | 46 | [46-remote-signing.md](46-remote-signing.md) | Remote signers (bunkers) |
 | 51 | [51-lists.md](51-lists.md) | Lists and sets |
 | 57 | [57-zaps.md](57-zaps.md) | Zaps |
+| Draft | [scruple-zaps.md](scruple-zaps.md) | Zaps in Scruple eCash |
 | 65 | [65-relay-list-metadata.md](65-relay-list-metadata.md) | Relay lists |
 
 ## Event Kind Master Table
@@ -38,11 +39,13 @@ Short notes for developers. For exact rules, check the [official NIPs](https://g
 | 14 | Chat Message | 17 | Regular | The actual DM (inside seal) |
 | 1059 | Gift Wrap | 17 | Regular | Outer wrapper with random key |
 | 1111 | Comment | 22 | Regular | Reply to any kind; never in feeds |
+| 9322 | Scruple zap | Draft | Regular | Carries the eCash itself |
 | 9734 | Zap Request | 57 | Regular | Sent to LNURL server |
 | 9735 | Zap Receipt | 57 | Regular | Created by LNURL server |
 | 10000 | Mute List | 51 | Replaceable | Parameterized |
 | 10001 | Pin List | 51 | Replaceable | Parameterized |
 | 10002 | Relay List | 65 | Replaceable | Outbox model relays |
+| 10022 | Scruple zap settings | Draft | Replaceable | Wallet key and mints |
 | 22242 | Auth | 42 | Regular | Challenge-response |
 | 24133 | Remote signing | 46 | Ephemeral | Encrypted requests and replies |
 | 30000+ | Categorized lists | 51 | Param. replaceable | d-tag = category name |

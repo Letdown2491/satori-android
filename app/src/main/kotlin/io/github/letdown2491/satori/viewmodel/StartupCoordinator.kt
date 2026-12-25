@@ -5,6 +5,7 @@ import io.github.letdown2491.satori.nostr.Blossom
 import io.github.letdown2491.satori.nostr.ClientMessage
 import io.github.letdown2491.satori.nostr.Filter
 import io.github.letdown2491.satori.nostr.Nip22
+import io.github.letdown2491.satori.nostr.NipScruple
 import io.github.letdown2491.satori.nostr.Nip30
 import io.github.letdown2491.satori.nostr.Nip51
 import io.github.letdown2491.satori.db.EventPersistence
@@ -34,6 +35,7 @@ import io.github.letdown2491.satori.repo.MuteRepository
 import io.github.letdown2491.satori.repo.Nip05Repository
 import io.github.letdown2491.satori.repo.NotificationRepository
 import io.github.letdown2491.satori.repo.NwcRepository
+import io.github.letdown2491.satori.repo.ScrupleRepository
 import io.github.letdown2491.satori.repo.WalletModeRepository
 import io.github.letdown2491.satori.repo.PinRepository
 import io.github.letdown2491.satori.repo.ProfileRepository
@@ -96,6 +98,8 @@ class StartupCoordinator(
     private val relayInfoRepo: RelayInfoRepository,
     private val nip05Repo: Nip05Repository,
     private val nwcRepo: NwcRepository,
+    private val scrupleRepo: ScrupleRepository,
+    private val scrupleZaps: ScrupleZaps,
     private val walletModeRepo: WalletModeRepository,
     private val dmRepo: DmRepository,
     private val liveStreamRepo: LiveStreamRepository?,
@@ -147,6 +151,8 @@ class StartupCoordinator(
         lifecycleManager.stop()
         relayPool.disconnectAll()
         nwcRepo.disconnect()
+        scrupleRepo.reload(null)
+        scrupleZaps.clear()
 
         // Clear all repos
         metadataFetcher.clear()
@@ -298,6 +304,7 @@ class StartupCoordinator(
         deletedEventsRepo.reload(newPubkey)
         reloadLists(newPubkey)
         nwcRepo.reload(newPubkey)
+        scrupleRepo.reload(newPubkey)
         walletModeRepo.reload(newPubkey)
         zapPrefs.reload(newPubkey)
     }
@@ -863,7 +870,7 @@ class StartupCoordinator(
         // ever saved lost the rest after a restart: only the newest 500 saved notes,
         // reactions and zaps are reloaded, and most of those are from the feed.
         val notifFilter = Filter(
-            kinds = listOf(1, Nip22.KIND_COMMENT, 6, 7, 9735),
+            kinds = listOf(1, Nip22.KIND_COMMENT, 6, 7, 9735, NipScruple.KIND_ZAP),
             pTags = listOf(myPubkey),
             limit = 300,
             since = sinceForAccount(notifSyncedAt, myPubkey, 5 * 60)

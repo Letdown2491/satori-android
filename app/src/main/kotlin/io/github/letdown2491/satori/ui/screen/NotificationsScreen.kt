@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.ui.util.AmountFormatter
 import androidx.compose.runtime.mutableIntStateOf
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -913,14 +914,16 @@ private fun MergedZapsBreakdown(item: FlatNotificationItem) {
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
-            text = pluralStringResource(R.plurals.notif_zaps_total, all.size, all.size, io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(item.totalZapSats)),
+            text = if (item.zapGrains > 0) pluralStringResource(R.plurals.notif_zaps_total_grains, all.size, all.size, AmountFormatter.formatShort(item.totalZapGrains))
+                else pluralStringResource(R.plurals.notif_zaps_total, all.size, all.size, AmountFormatter.formatShort(item.totalZapSats)),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         all.forEach { entry ->
             Row(verticalAlignment = Alignment.Top) {
                 Text(
-                    text = stringResource(R.string.sats_amount, io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(entry.zapSats)),
+                    text = if (entry.zapGrains > 0) stringResource(R.string.grains_amount, AmountFormatter.formatShort(entry.zapGrains))
+                        else stringResource(R.string.sats_amount, AmountFormatter.formatShort(entry.zapSats)),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.widthIn(min = 56.dp)
@@ -2020,11 +2023,15 @@ private fun NotificationTypeIcon(item: FlatNotificationItem) {
     ) {
         when (item.type) {
             NotificationType.ZAP, NotificationType.DM_ZAP, NotificationType.PROFILE_ZAP -> {
-                TypeIcon(zapIcon(), stringResource(R.string.filter_zaps), SatoriThemeColors.zapColor)
+                TypeIcon(
+                    if (item.zapGrains > 0) painterResource(R.drawable.ic_pt_scruple) else zapIcon(),
+                    stringResource(R.string.filter_zaps), SatoriThemeColors.zapColor
+                )
                 // Includes every zap from this person that was folded into the row.
-                if (item.totalZapSats > 0) {
+                val total = if (item.zapGrains > 0) item.totalZapGrains else item.totalZapSats
+                if (total > 0) {
                     Text(
-                        text = io.github.letdown2491.satori.ui.util.AmountFormatter.formatShort(item.totalZapSats),
+                        text = AmountFormatter.formatShort(total),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1

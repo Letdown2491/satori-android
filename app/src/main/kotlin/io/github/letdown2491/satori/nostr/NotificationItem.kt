@@ -11,6 +11,8 @@ data class FlatNotificationItem(
     val emoji: String? = null,
     val emojiUrl: String? = null,
     val zapSats: Long = 0,
+    /** For a zap in Scruple eCash, which has no sats. */
+    val zapGrains: Long = 0,
     val zapMessage: String = "",
     val isPrivateZap: Boolean = false,
     val isPrivateReply: Boolean = false,
@@ -40,6 +42,9 @@ data class FlatNotificationItem(
      */
     val totalZapSats: Long
         get() = zapSats + mergedZaps.sumOf { it.zapSats }
+
+    val totalZapGrains: Long
+        get() = zapGrains + mergedZaps.sumOf { it.zapGrains }
 }
 
 data class NotificationSummary(

@@ -18,3 +18,4 @@ app/temp/
 .vscode/
 *.jks
 *.keystore
+/.scruple-sdk/

@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori.ui.screen
 
+import io.github.letdown2491.satori.nostr.NipScruple
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.graphics.Color
@@ -519,6 +520,7 @@ fun FeedScreen(
                 viewModel.eventRepo.getProfileData(pk)?.let { !it.lud16.isNullOrBlank() }
             } ?: true,
             fetchPaymentTargets = viewModel::fetchPaymentTargets,
+            scrupleTarget = zapTargetEvent?.let(NipScruple.Target::of),
             profileLookup = { viewModel.profileRepo.get(it) }
         )
     }
@@ -652,6 +654,7 @@ fun FeedScreen(
                 ActivityResultContracts.RequestPermission()
             ) {}
             SatoriDrawerContent(
+                hasScrupleWallet = viewModel.scrupleRepo.state.collectAsState().value.exists,
                 profile = userProfile,
                 pubkey = userPubkey,
                 isDarkTheme = isDarkTheme,

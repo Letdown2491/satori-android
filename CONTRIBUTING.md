@@ -9,8 +9,11 @@ You need JDK 21 and Android SDK 37 (platform 37.2). Use a 64-bit ARM (arm64-v8a)
 ```bash
 git clone https://github.com/Letdown2491/satori-android.git
 cd satori-android
+tools/build-scruple-sdk.sh
 ./gradlew assembleDebug
 ```
+
+`tools/build-scruple-sdk.sh` builds the Scruple eCash library, which isn't published anywhere yet. You only need to run it once, and again when the version it names changes. It needs Rust with the `aarch64-linux-android` target, a C compiler, the Android NDK, and JDK 17 as `JAVA_HOME`. The app itself builds with JDK 21.
 
 The APK is saved as `app/build/outputs/apk/debug/app-debug.apk`.
 
@@ -55,6 +58,7 @@ The code is in `app/src/main/kotlin/io/github/letdown2491/satori/`.
 - **Send private messages with `RelayPool.deliver`.** It returns the relays that accepted the message. `send` and the other `sendTo` functions may only have queued it, so don't tell the user it was sent.
 - **Hold `RelayPool`'s `connections` lock to add, share or remove a relay.** Take it before a relay's own locks, never after, and end a request on one relay with `closeOn`, which also forgets it.
 - **Edit published profiles, relays and lists with `ReplaceableEventEditor`**, usually through `ReplaceableEventSaver`. Change only what the user edited. Never rebuild a list from what's on screen or saved on the phone, because that can erase data. Status, drafts, the NWC backup and anonymous profiles are the only exceptions, because each replaces its whole content by design.
+- **Change money only through `ScrupleRepository`.** It saves a record before it asks the mint for anything, so a payment that's cut off can be finished or undone. Never join a mint because someone else's event names it, and never log words, tokens or addresses.
 - Never bulk-delete kind 30078 events. Other apps use them too. Satori's wallet backup uses the d-tag `nwc-wallet-backup`.
 
 ## Send a change
@@ -63,4 +67,4 @@ The code is in `app/src/main/kotlin/io/github/letdown2491/satori/`.
 2. Make one focused change. Add tests if it changes behavior, and update the docs and changelog if needed.
 3. Run the tests and lint. Try app changes on a device, using a **throwaway account** for anything that signs or publishes.
 4. Use a short commit message, such as `fix: handle relay timeout`.
-5. Open a pull request against `main`. Explain what changed, why and how you tested it. GitHub builds the app and runs lint, unless you only changed documentation. It doesn't run the unit tests.
+5. Open a pull request against `main`. Explain what changed, why and how you tested it. GitHub builds the app and runs lint and the unit tests, unless you only changed documentation.

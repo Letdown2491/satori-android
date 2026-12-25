@@ -52,7 +52,7 @@ class LocalSigner(
 
 /** What Satori asks signers for permission to sign, so they can offer to approve it in advance. */
 internal val SIGNER_KINDS = listOf(
-    0, 1, 3, 5, 6, 7, 13, 9734, 10000, 10001, 10002, 10030, 10063, 22242, 24242, 30000, 30003, 30030
+    0, 1, 3, 5, 6, 7, 13, NipScruple.KIND_ZAP, 9734, 10000, 10001, 10002, NipScruple.KIND_CONFIG, 10030, 10063, 22242, 24242, 30000, 30003, 30030
 )
 internal val SIGNER_METHODS = listOf("nip44_encrypt", "nip44_decrypt")
 

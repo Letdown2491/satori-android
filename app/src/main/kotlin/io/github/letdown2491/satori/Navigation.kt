@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori
 
+import io.github.letdown2491.satori.viewmodel.ScrupleViewModel
+import io.github.letdown2491.satori.nostr.NipScruple
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import io.github.letdown2491.satori.ui.screen.TorSetupScreen
@@ -244,7 +246,8 @@ private fun SharedZapDialog(
     onDismiss: () -> Unit,
     onZap: (amountMsats: Long, message: String, isAnonymous: Boolean, isPrivate: Boolean) -> Unit,
     forcePrivate: Boolean = false,
-    initialSatsHint: Int? = null
+    initialSatsHint: Int? = null,
+    scrupleTarget: NipScruple.Target? = null
 ) {
     val userHasDmRelays = feedViewModel.relayPool.hasDmRelays()
     var recipientHasDmRelays by remember(recipientPubkey) {
@@ -267,6 +270,7 @@ private fun SharedZapDialog(
         recipientPubkey = recipientPubkey,
         recipientHasLud16 = recipientPubkey?.let { zapRecipientHasLud16(feedViewModel, it) } ?: true,
         fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
+        scrupleTarget = scrupleTarget,
         profileLookup = { feedViewModel.profileRepo.get(it) }
     )
 }
@@ -333,6 +337,18 @@ fun SatoriNavHost(
                     getSigner = { feedViewModel.signer }
                 ) as T
             }
+        }
+    )
+    val scrupleViewModel: ScrupleViewModel = viewModel(
+        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T = ScrupleViewModel(
+                feedViewModel.scrupleRepo,
+                feedViewModel.scrupleZaps,
+                profileOf = feedViewModel.eventRepo::getProfileData,
+                fetchProfile = feedViewModel::queueProfileFetch,
+                accountChanges = feedViewModel.accountGeneration
+            ) as T
         }
     )
     val notificationsViewModel: NotificationsViewModel = viewModel()
@@ -916,6 +932,8 @@ fun SatoriNavHost(
     ) {
     androidx.compose.runtime.CompositionLocalProvider(
         io.github.letdown2491.satori.ui.component.LocalWalletOff provides (anonMode != null),
+        io.github.letdown2491.satori.ui.component.LocalScrupleZapper provides feedViewModel.socialActions.scrupleZapper,
+        io.github.letdown2491.satori.ui.component.LocalLightningWallet provides feedViewModel.nwcRepo,
         io.github.letdown2491.satori.ui.component.LocalCanSign provides (signingMode != SigningMode.READ_ONLY || anonMode != null)
     ) {
     NavHost(
@@ -1347,6 +1365,7 @@ fun SatoriNavHost(
         composable(Routes.WALLET) {
             WalletScreen(
                 viewModel = walletViewModel,
+                scruple = scrupleViewModel,
                 onBack = { navController.popBackStack() }
             )
         }
@@ -1544,6 +1563,7 @@ fun SatoriNavHost(
                 SharedZapDialog(
                     feedViewModel = feedViewModel,
                     recipientPubkey = searchZapTarget?.pubkey,
+                    scrupleTarget = searchZapTarget?.let(NipScruple.Target::of),
                     onGoToWallet = openWallet,
                     onDismiss = { searchZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
@@ -1933,6 +1953,7 @@ fun SatoriNavHost(
                 SharedZapDialog(
                     feedViewModel = feedViewModel,
                     recipientPubkey = groupRoomZapTarget?.pubkey,
+                    scrupleTarget = groupRoomZapTarget?.let(NipScruple.Target::of),
                     onGoToWallet = openWallet,
                     onDismiss = {
                         groupRoomZapTarget = null
@@ -2184,6 +2205,7 @@ fun SatoriNavHost(
                 SharedZapDialog(
                     feedViewModel = feedViewModel,
                     recipientPubkey = threadZapTarget?.pubkey,
+                    scrupleTarget = threadZapTarget?.let(NipScruple.Target::of),
                     onGoToWallet = openWallet,
                     onDismiss = { threadZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
@@ -2352,6 +2374,7 @@ fun SatoriNavHost(
                 SharedZapDialog(
                     feedViewModel = feedViewModel,
                     recipientPubkey = hashtagZapTarget?.pubkey,
+                    scrupleTarget = hashtagZapTarget?.let(NipScruple.Target::of),
                     onGoToWallet = openWallet,
                     onDismiss = { hashtagZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
@@ -2501,6 +2524,7 @@ fun SatoriNavHost(
                 SharedZapDialog(
                     feedViewModel = feedViewModel,
                     recipientPubkey = setFeedZapTarget?.pubkey,
+                    scrupleTarget = setFeedZapTarget?.let(NipScruple.Target::of),
                     onGoToWallet = openWallet,
                     onDismiss = { setFeedZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
@@ -2706,6 +2730,7 @@ fun SatoriNavHost(
                 SharedZapDialog(
                     feedViewModel = feedViewModel,
                     recipientPubkey = articleZapTarget?.pubkey,
+                    scrupleTarget = articleZapTarget?.let(NipScruple.Target::of),
                     onGoToWallet = openWallet,
                     onDismiss = { articleZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
@@ -2943,6 +2968,8 @@ fun SatoriNavHost(
                     // (the chat host is what's interesting to identify), else
                     // fall back to the post author.
                     recipientPubkey = liveZapRecipientOverride ?: liveZapTarget?.pubkey,
+                    scrupleTarget = liveZapATag?.let { NipScruple.Target(zapRecipient, aTag = it) }
+                        ?: liveZapTarget?.let { NipScruple.Target.of(it).copy(recipient = zapRecipient) },
                     recipientHasLud16 = (liveZapRecipientOverride ?: liveZapTarget?.pubkey)?.let { zapRecipientHasLud16(feedViewModel, it) } ?: true,
                     fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
                     profileLookup = { feedViewModel.profileRepo.get(it) }
@@ -3548,6 +3575,7 @@ fun SatoriNavHost(
                 SharedZapDialog(
                     feedViewModel = feedViewModel,
                     recipientPubkey = notifZapTarget?.pubkey,
+                    scrupleTarget = notifZapTarget?.let(NipScruple.Target::of),
                     onGoToWallet = openWallet,
                     onDismiss = { notifZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->

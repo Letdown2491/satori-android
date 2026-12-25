@@ -1,0 +1,608 @@
+package io.github.letdown2491.satori.repo
+
+import android.util.Log
+import io.github.letdown2491.satori.nostr.NipScruple
+import io.github.letdown2491.satori.nostr.toHex
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import money.scruple.ecash.Grains
+import money.scruple.ecash.MeltState
+import money.scruple.ecash.MintQuoteState
+import money.scruple.ecash.ScrupleAddress
+import money.scruple.ecash.ScrupleError
+import money.scruple.ecash.ScrupleMnemonic
+import money.scruple.ecash.ScrupleNetwork
+import money.scruple.ecash.ScrupleToken
+import money.scruple.ecash.ScrupleWallet
+import money.scruple.ecash.TokenInfo
+import money.scruple.ecash.TokenLockInfo
+import money.scruple.ecash.WalletSnapshot
+import java.io.File
+import java.security.SecureRandom
+
+enum class ScrupleProblem {
+    TOR, UNREACHABLE, BALANCE, FULL, NO_COMMON_MINT, UNKNOWN_MINT, BAD_TOKEN, NOT_YOURS, SPENT,
+    TOO_SMALL, TOO_LARGE, BAD_ADDRESS, BAD_WORDS, NO_WALLET, STORAGE, UNFINISHED, UNDELIVERED, OTHER
+}
+
+class ScrupleException(val problem: ScrupleProblem, cause: Throwable? = null) : Exception(problem.name, cause)
+
+data class ScrupleMintState(
+    val id: String,
+    val url: String,
+    val balance: Long,
+    val fee: Long,
+    val operators: Int,
+    val threshold: Int,
+    val minDeposit: Long,
+    val maxDeposit: Long,
+    val minWithdrawal: Long,
+    val maxWithdrawal: Long,
+    /** The most the network can charge for a withdrawal. What isn't used comes back. */
+    val withdrawalFee: Long
+) {
+    val host: String get() = url.substringAfter("://").substringBefore('/')
+}
+
+data class ScrupleState(
+    val exists: Boolean = false,
+    val key: String? = null,
+    val balance: Long = 0,
+    /** In a withdrawal that isn't finished. */
+    val leaving: Long = 0,
+    /** Set aside by a payment that was interrupted. [ScrupleRepository.refresh] finishes it. */
+    val unfinished: Long = 0,
+    val mints: List<ScrupleMintState> = emptyList(),
+    val wordsSaved: Boolean = true,
+    val records: List<ScrupleRecord> = emptyList()
+) {
+    val isOpen: Boolean get() = key != null
+    val canZap: Boolean get() = isOpen && mints.isNotEmpty()
+}
+
+/**
+ * The Scruple eCash wallet, one for each account. The money is held as files in the app's own
+ * storage, encrypted with a random password that EncryptedSharedPreferences keeps.
+ *
+ * The SDK connects by itself and can't use a proxy. So while Tor is on, everything that needs the
+ * network throws [ScrupleProblem.TOR] instead of connecting around it.
+ */
+class ScrupleRepository(
+    private val folder: (pubkey: String) -> File,
+    private val secrets: (pubkey: String) -> SecretStore,
+    private val isTorOn: () -> Boolean,
+    private val network: ScrupleNetwork = ScrupleNetwork.MAINNET,
+    private val defaultMint: String = DEFAULT_MINT,
+    private val now: () -> Long = { System.currentTimeMillis() / 1000 }
+) {
+    // Not the account's scope: an account switch must not stop a payment halfway.
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val accounts = java.util.concurrent.ConcurrentHashMap<String, Account>()
+
+    @Volatile private var current: Account? = null
+
+    private val _state = MutableStateFlow(ScrupleState())
+    val state: StateFlow<ScrupleState> = _state
+
+    /** Shows [pubkey]'s wallet, or none. The previous one is closed once it has finished its work. */
+    fun reload(pubkey: String?) {
+        val next = pubkey?.let { accounts.getOrPut(it) { Account(it) } }
+        val previous = current
+        current = next
+        if (previous !== next) previous?.close()
+        _state.value = ScrupleState(exists = next?.exists() == true)
+    }
+
+    /** Opens the wallet if there is one. Works offline. */
+    suspend fun open() = work { opened() }
+
+    /** Makes a new wallet. Joining the mint can fail without a connection; [refresh] tries again. */
+    suspend fun create() {
+        requireNetwork()
+        work {
+            if (exists()) throw ScrupleException(ScrupleProblem.STORAGE)
+            wallet = ScrupleWallet.create(dir, network, password()).wallet
+            secretStore.put(WORDS_SAVED, "no")
+            publish()
+        }
+        try { refresh() } catch (e: ScrupleException) { warn("Couldn't join the mint yet", e) }
+    }
+
+    /**
+     * Brings back a wallet from its 24 words and returns its balance. [extraMints] are looked at
+     * besides the default one. Nothing is kept unless every mint answered, because money at a mint
+     * that didn't would silently be missing.
+     */
+    suspend fun restore(words: String, extraMints: List<String>): Long {
+        val phrase = words(words).joinToString(" ")
+        if (!ScrupleMnemonic.validate(phrase)) throw ScrupleException(ScrupleProblem.BAD_WORDS)
+        requireNetwork()
+        return work {
+            if (exists()) throw ScrupleException(ScrupleProblem.STORAGE)
+            // Built beside the real folder, so stopping halfway leaves no half wallet behind.
+            val unfinished = File(dir.parentFile, dir.name + ".new")
+            unfinished.deleteRecursively()
+            try {
+                val password = password()
+                ScrupleWallet.restore(
+                    unfinished, network, phrase, (listOf(defaultMint) + extraMints).distinct(), password
+                ).wallet.close()
+                if (!unfinished.renameTo(dir)) throw ScrupleException(ScrupleProblem.STORAGE)
+                secretStore.put(WORDS_SAVED, "yes")
+                opened().state.value.totalUnspent.value
+            } finally {
+                unfinished.deleteRecursively()
+            }
+        }
+    }
+
+    /** Joins the default mint if needed, finishes what was interrupted, and checks deposits and withdrawals. */
+    suspend fun refresh() {
+        requireNetwork()
+        work { catchUp(opened()) }
+    }
+
+    suspend fun words(): List<String> = work { words(opened().mnemonic()) }
+
+    suspend fun markWordsSaved() = work { secretStore.put(WORDS_SAVED, "yes"); publish() }
+
+    /** Deletes the wallet from this phone. Without the 24 words, the money in it is gone. */
+    suspend fun delete() = work {
+        wallet?.close()
+        wallet = null
+        dir.deleteRecursively()
+        secretStore.clear()
+        book = null
+        publish()
+    }
+
+    suspend fun joinMint(url: String) {
+        val address = NipScruple.mintUrl(url) ?: throw ScrupleException(ScrupleProblem.BAD_ADDRESS)
+        requireNetwork()
+        work { opened().joinFederation(address); publish() }
+    }
+
+    /**
+     * Takes the money for a zap out of the wallet and locks it to the recipient. The returned record
+     * has the token. It stays open until [markDelivered], and is saved before any money moves.
+     */
+    suspend fun lockZap(
+        target: NipScruple.Target,
+        config: NipScruple.Config,
+        amount: Long,
+        message: String,
+        sender: String,
+        anonymousKey: String?,
+        relayHint: String?
+    ): ScrupleRecord {
+        requireNetwork()
+        return work {
+            val wallet = opened()
+            val mint = pickMint(mintsOf(wallet.state.value), config, amount)
+            val salt = ByteArray(32).also { SecureRandom().nextBytes(it) }.toHex()
+            val record = ScrupleRecord(
+                id = "zap:$salt",
+                kind = ScrupleRecord.Kind.ZAP_SENT,
+                amount = amount,
+                fee = mint.fee,
+                createdAt = now(),
+                person = target.recipient,
+                message = message,
+                zap = OutgoingZap(target, NipScruple.Mint(mint.id, mint.url), sender, salt, config.relays, relayHint, anonymousKey)
+            )
+            spend(wallet, record) {
+                wallet.sendP2pkWithContext(
+                    amount = Grains.of(amount),
+                    receiverPubkeyHex = config.pubkey,
+                    contextHashHex = NipScruple.contextHash(sender, target),
+                    saltHex = salt,
+                    federationId = mint.id
+                ).token
+            }
+        }
+    }
+
+    suspend fun keepSigned(id: String, event: String) = work {
+        records()[id]?.let { records().put(it.copy(zap = it.zap?.copy(signed = event))); publish() }
+    }
+
+    suspend fun markDelivered(id: String) = work {
+        records()[id]?.let { record ->
+            records().put(
+                record.copy(
+                    status = ScrupleRecord.Status.DONE, token = null,
+                    zap = record.zap?.copy(anonymousKey = null, signed = null)
+                )
+            )
+            publish()
+        }
+    }
+
+    /** eCash anyone can redeem, to hand over outside Nostr. It stays in the records until then. */
+    suspend fun sendToken(amount: Long, mintId: String): ScrupleRecord {
+        requireNetwork()
+        return work {
+            val wallet = opened()
+            val mint = mintsOf(wallet.state.value).firstOrNull { it.id == mintId } ?: throw ScrupleException(ScrupleProblem.UNKNOWN_MINT)
+            checkAmount(amount, mint)
+            val id = ByteArray(16).also { SecureRandom().nextBytes(it) }.toHex()
+            val record = ScrupleRecord("token:$id", ScrupleRecord.Kind.TOKEN_SENT, amount, now(), fee = mint.fee)
+            spend(wallet, record) { wallet.send(Grains.of(amount), federationId = mint.id).token }
+        }
+    }
+
+    /** The user handed the token over, so it no longer needs attention. The token is kept. */
+    suspend fun markShared(id: String) = work {
+        records()[id]?.let { records().put(it.copy(status = ScrupleRecord.Status.DONE)); publish() }
+    }
+
+    /** Swaps a pasted token for money of our own, and returns the grains received. */
+    suspend fun receiveToken(text: String): Long {
+        val token = ScrupleToken.extractFromText(text) ?: throw ScrupleException(ScrupleProblem.BAD_TOKEN)
+        requireNetwork()
+        return work {
+            val wallet = opened()
+            val info = ScrupleToken.inspect(token)
+            val mint = joinedMint(wallet, info)
+            val mine = info.notes.all { note ->
+                when (val lock = note.lock) {
+                    is TokenLockInfo.Bearer -> true
+                    is TokenLockInfo.P2pk -> lock.receiverPubkeyHex.equals(wallet.sqisignPubkeyHex, ignoreCase = true)
+                    is TokenLockInfo.Htlc -> false
+                }
+            }
+            if (!mine) throw ScrupleException(ScrupleProblem.NOT_YOURS)
+            val received = wallet.receive(token).note.amount.value
+            val id = "token:" + info.notes.first().nullifierHex.ifEmpty { info.notes.first().commitmentHex }
+            records().put(
+                ScrupleRecord(id, ScrupleRecord.Kind.TOKEN_RECEIVED, received, now(), ScrupleRecord.Status.DONE, fee = mint.fee)
+            )
+            // One of our own tokens, taken back.
+            records().all.firstOrNull { it.kind == ScrupleRecord.Kind.TOKEN_SENT && it.token == token }
+                ?.let { records().put(it.copy(status = ScrupleRecord.Status.FAILED, token = null)) }
+            publish()
+            received
+        }
+    }
+
+    /**
+     * Claims a zap sent to this wallet. Returns its record, also when it was claimed before, or null
+     * if there's nothing here for this wallet. Checks everything it can before asking the mint.
+     */
+    suspend fun claim(zap: NipScruple.Zap): ScrupleRecord? = work {
+        val id = "zap:${zap.id}"
+        records()[id]?.let { return@work it.takeIf { it.status == ScrupleRecord.Status.DONE } }
+        requireNetwork()
+        val wallet = opened()
+        val info = ScrupleToken.inspectOrNull(zap.token) ?: return@work null
+        if (!info.federationId.equals(zap.mintId, ignoreCase = true)) return@work null
+        if (wallet.state.value.federation(info.federationId) == null) return@work null
+        NipScruple.claimable(notesIn(info), wallet.sqisignPubkeyHex) ?: return@work null
+        // Without a salt nothing shows who made the token, so anyone could have put their name on it.
+        val target = NipScruple.Target(zap.recipient, zap.eventId, zap.aTag)
+        val isSenders = zap.salt != null &&
+            ScrupleToken.verifyContext(zap.token, NipScruple.contextHash(zap.sender, target), zap.salt)
+        if (zap.salt != null && !isSenders) return@work null
+
+        val note = info.notes.first().nullifierHex.ifEmpty { info.notes.first().commitmentHex }
+        if (records().all.any { it.note == note }) return@work null
+
+        val record = ScrupleRecord(
+            id = id, kind = ScrupleRecord.Kind.ZAP_RECEIVED, amount = 0, createdAt = zap.createdAt,
+            person = zap.sender.takeIf { isSenders }, message = zap.message, note = note
+        )
+        try {
+            val received = wallet.receive(zap.token).note.amount.value
+            record.copy(amount = received, status = ScrupleRecord.Status.DONE).also { records().put(it); publish() }
+        } catch (e: ScrupleError.ApiError) {
+            // Taken before, maybe by another app with the same words. Don't ask the mint again.
+            if (e.code != ALREADY_SPENT) throw e
+            records().put(record.copy(status = ScrupleRecord.Status.FAILED))
+            null
+        }
+    }
+
+    /** An address to send XSL to. The money arrives on its own once it's confirmed. */
+    suspend fun requestDeposit(amount: Long, mintId: String): ScrupleRecord {
+        requireNetwork()
+        return work {
+            val wallet = opened()
+            val mint = mintsOf(wallet.state.value).firstOrNull { it.id == mintId } ?: throw ScrupleException(ScrupleProblem.UNKNOWN_MINT)
+            if (amount < mint.minDeposit) throw ScrupleException(ScrupleProblem.TOO_SMALL)
+            if (amount > mint.maxDeposit) throw ScrupleException(ScrupleProblem.TOO_LARGE)
+            val quote = wallet.requestMintQuote(Grains.of(amount), mint.id)
+            ScrupleRecord(
+                "deposit:${quote.quoteId}", ScrupleRecord.Kind.DEPOSIT, amount, now(),
+                quoteId = quote.quoteId, address = quote.address
+            ).also { records().put(it); publish() }
+        }
+    }
+
+    suspend fun withdraw(address: String, amount: Long, mintId: String): ScrupleRecord {
+        if (!isAddress(address)) throw ScrupleException(ScrupleProblem.BAD_ADDRESS)
+        requireNetwork()
+        return work {
+            val wallet = opened()
+            val mint = mintsOf(wallet.state.value).firstOrNull { it.id == mintId } ?: throw ScrupleException(ScrupleProblem.UNKNOWN_MINT)
+            if (amount < mint.minWithdrawal) throw ScrupleException(ScrupleProblem.TOO_SMALL)
+            if (amount > mint.maxWithdrawal) throw ScrupleException(ScrupleProblem.TOO_LARGE)
+            if (amount + mint.withdrawalFee > mint.balance) throw ScrupleException(ScrupleProblem.BALANCE)
+            val known = wallet.state.value.pendingMelts.map { it.quoteId }.toSet()
+            fun record(quoteId: String, fee: Long) = ScrupleRecord(
+                "withdrawal:$quoteId", ScrupleRecord.Kind.WITHDRAWAL, amount, now(),
+                fee = fee, quoteId = quoteId, address = address.trim()
+            )
+            try {
+                val sent = wallet.melt(address, Grains.of(amount), federationId = mint.id)
+                record(sent.quote.quoteId, sent.feeReserve.value).also { records().put(it); publish() }
+            } catch (e: ScrupleError) {
+                // It may have reached the mint before the connection was lost.
+                val started = wallet.refresh().pendingMelts.firstOrNull { it.quoteId !in known } ?: throw e
+                records().put(record(started.quoteId, started.feeReserve.value))
+                publish()
+                throw ScrupleException(ScrupleProblem.UNFINISHED, e)
+            }
+        }
+    }
+
+    fun isAddress(address: String): Boolean = ScrupleAddress.isValid(address, network)
+
+    // ── One account's wallet ─────────────────────────────────────────────────
+
+    private inner class Account(pubkey: String) {
+        val dir: File = folder(pubkey)
+        val secretStore: SecretStore by lazy { secrets(pubkey) }
+        val mutex = Mutex()
+        var wallet: ScrupleWallet? = null
+        var book: ScrupleRecordBook? = null
+
+        fun exists(): Boolean = File(dir, WALLET_FILE).exists()
+
+        fun records(): ScrupleRecordBook = book ?: ScrupleRecordBook(secretStore).also { book = it }
+
+        fun password(): String = secretStore.get(PASSWORD)
+            ?: ByteArray(32).also { SecureRandom().nextBytes(it) }.toHex().also {
+                if (!secretStore.put(PASSWORD, it)) throw ScrupleException(ScrupleProblem.STORAGE)
+            }
+
+        suspend fun opened(): ScrupleWallet {
+            wallet?.let { return it }
+            if (!exists()) throw ScrupleException(ScrupleProblem.NO_WALLET)
+            // Without autoRecover this reads the files only, so it works offline and with Tor on.
+            return ScrupleWallet.open(dir, network, password(), autoRecover = false).also { wallet = it; publish() }
+        }
+
+        fun publish() {
+            if (current !== this) return
+            val snapshot = wallet?.state?.value
+            _state.value = ScrupleState(
+                exists = exists(),
+                key = wallet?.sqisignPubkeyHex,
+                balance = snapshot?.totalUnspent?.value ?: 0,
+                leaving = snapshot?.totalPendingMelt?.value ?: 0,
+                unfinished = snapshot?.totalPendingSend?.value ?: 0,
+                mints = snapshot?.let(::mintsOf).orEmpty(),
+                wordsSaved = secretStore.get(WORDS_SAVED) != "no",
+                records = records().all
+            )
+        }
+
+        fun close() {
+            scope.launch {
+                mutex.withLock {
+                    if (current !== this@Account) { wallet?.close(); wallet = null }
+                }
+            }
+        }
+    }
+
+    /** Runs [block] on the current wallet, one at a time. It carries on if the caller goes away. */
+    private suspend fun <T> work(block: suspend Account.() -> T): T {
+        val account = current ?: throw ScrupleException(ScrupleProblem.NO_WALLET)
+        return scope.async { account.mutex.withLock { translate { account.block() } } }.await()
+    }
+
+    private inline fun <T> translate(block: () -> T): T = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: ScrupleException) {
+        throw e
+    } catch (e: ScrupleError) {
+        throw ScrupleException(problemOf(e), e)
+    } catch (e: LinkageError) {
+        throw ScrupleException(ScrupleProblem.OTHER, e)
+    } catch (e: Exception) {
+        throw ScrupleException(ScrupleProblem.OTHER, e)
+    }
+
+    private fun requireNetwork() {
+        if (isTorOn()) throw ScrupleException(ScrupleProblem.TOR)
+    }
+
+    /**
+     * Saves [record], runs [send], and saves the token it returns. If sending fails, the record only
+     * goes away when it's certain that no money left the wallet.
+     */
+    private suspend fun Account.spend(wallet: ScrupleWallet, record: ScrupleRecord, send: suspend () -> String): ScrupleRecord {
+        val known = wallet.state.value.pendingSends.map { it.requestId }.toSet()
+        records().put(record)
+        val token = try {
+            send()
+        } catch (e: Exception) {
+            val started = wallet.refresh().pendingSends.any { it.requestId !in known }
+            if (!started) records().remove(record.id)
+            publish()
+            throw if (started) ScrupleException(ScrupleProblem.UNFINISHED, e) else e
+        }
+        return record.copy(token = token).also { records().put(it); publish() }
+    }
+
+    private suspend fun Account.catchUp(wallet: ScrupleWallet) {
+        if (wallet.state.value.federations.isEmpty()) wallet.joinFederation(defaultMint)
+
+        // A withdrawal that started just before the app was closed. The mint has it, but the records don't.
+        wallet.state.value.pendingMelts.filter { records()["withdrawal:${it.quoteId}"] == null }.forEach {
+            records().put(
+                ScrupleRecord(
+                    "withdrawal:${it.quoteId}", ScrupleRecord.Kind.WITHDRAWAL, it.amount.value, now(),
+                    fee = it.feeReserve.value, quoteId = it.quoteId, address = it.targetAddress
+                )
+            )
+        }
+        checkDeposits(wallet)
+        val before = wallet.refresh().notes.map { it.id }.toSet()
+        val summary = wallet.recoverPending()
+        summary.recoveredSends.forEach { found(it.token) }
+        // Deposits this app has no record of, such as a second payment to the same address.
+        if (summary.recoveredMints.isNotEmpty() && summary.recoveredReceives.isEmpty() && summary.recoveredSends.isEmpty()) {
+            val arrived = wallet.state.value.notes.filter { it.id !in before }.sumOf { it.amount.value }
+            if (arrived > 0) records().put(
+                ScrupleRecord("deposit:${summary.recoveredMints.first()}", ScrupleRecord.Kind.DEPOSIT, arrived, now(), ScrupleRecord.Status.DONE)
+            )
+        }
+        // The SDK has nothing left to finish, so a zap without a token never took any money.
+        if (wallet.state.value.pendingSends.isEmpty()) {
+            records().all.filter { it.status == ScrupleRecord.Status.PENDING && it.token == null }
+                .filter { it.kind == ScrupleRecord.Kind.ZAP_SENT || it.kind == ScrupleRecord.Kind.TOKEN_SENT }
+                .forEach { records().put(it.copy(status = ScrupleRecord.Status.FAILED)) }
+        }
+        checkWithdrawals(wallet)
+        wallet.syncAllFederations()
+        publish()
+    }
+
+    /** Puts a token the SDK finished after a crash back with the record it belongs to. */
+    private fun Account.found(token: String) {
+        val info = ScrupleToken.inspect(token)
+        val waiting = records().all.filter { it.status == ScrupleRecord.Status.PENDING && it.token == null }
+        val record = waiting.firstOrNull { record ->
+            record.zap?.let { ScrupleToken.verifyContext(token, NipScruple.contextHash(it.sender, it.target), it.salt) }
+                ?: (record.kind == ScrupleRecord.Kind.TOKEN_SENT && info.isBearerOnly && record.amount == info.totalAmount.value)
+        } ?: ScrupleRecord(
+            "token:" + info.notes.first().commitmentHex, ScrupleRecord.Kind.TOKEN_SENT, info.totalAmount.value, now()
+        )
+        records().put(record.copy(token = token))
+    }
+
+    private suspend fun Account.checkDeposits(wallet: ScrupleWallet) {
+        for (record in records().all.filter { it.kind == ScrupleRecord.Kind.DEPOSIT && it.status == ScrupleRecord.Status.PENDING }) {
+            val quoteId = record.quoteId ?: continue
+            val mintId = wallet.state.value.pendingMints.firstOrNull { it.quoteId == quoteId }?.federationId
+                ?: wallet.state.value.federations.singleOrNull()?.federationId ?: continue
+            try {
+                val quote = wallet.pollMintQuote(quoteId, mintId)
+                when (quote.state) {
+                    MintQuoteState.PAID -> {
+                        val received = wallet.mint(quoteId, mintId).note.amount.value
+                        records().put(record.copy(amount = received, createdAt = now(), status = ScrupleRecord.Status.DONE))
+                    }
+                    MintQuoteState.ISSUED -> records().put(record.copy(status = ScrupleRecord.Status.DONE))
+                    // The mint watches an old address for a while longer, in case money still comes.
+                    MintQuoteState.EXPIRED -> if (now() > quote.monitorUntilUnix) records().remove(record.id)
+                    MintQuoteState.DOUBLE_SPEND_DETECTED -> records().put(record.copy(status = ScrupleRecord.Status.FAILED))
+                    MintQuoteState.UNPAID, MintQuoteState.SEEN_MEMPOOL -> Unit
+                }
+            } catch (e: ScrupleError) {
+                warn("Couldn't check a deposit", e)
+            }
+        }
+    }
+
+    private suspend fun Account.checkWithdrawals(wallet: ScrupleWallet) {
+        for (record in records().all.filter { it.kind == ScrupleRecord.Kind.WITHDRAWAL && it.status == ScrupleRecord.Status.PENDING }) {
+            val quoteId = record.quoteId ?: continue
+            val mintId = wallet.state.value.pendingMelts.firstOrNull { it.quoteId == quoteId }?.federationId
+                ?: wallet.state.value.federations.singleOrNull()?.federationId ?: continue
+            try {
+                when (wallet.pollMelt(quoteId, mintId).state) {
+                    MeltState.CONFIRMED -> records().put(record.copy(status = ScrupleRecord.Status.DONE))
+                    MeltState.REFUNDED, MeltState.EXPIRED -> records().put(record.copy(status = ScrupleRecord.Status.FAILED))
+                    MeltState.UNPAID, MeltState.PENDING, MeltState.AWAITING_REFILL, MeltState.BROADCAST -> Unit
+                }
+            } catch (e: ScrupleError) {
+                warn("Couldn't check a withdrawal", e)
+            }
+        }
+    }
+
+    /** The SDK would join a mint it doesn't know, whoever runs it. Only the user may add one. */
+    private fun joinedMint(wallet: ScrupleWallet, info: TokenInfo): ScrupleMintState =
+        mintsOf(wallet.state.value).firstOrNull { it.id.equals(info.federationId, ignoreCase = true) }
+            ?: throw ScrupleException(ScrupleProblem.UNKNOWN_MINT)
+
+    private fun notesIn(info: TokenInfo) = info.notes.map { note ->
+        val lock = note.lock as? TokenLockInfo.P2pk
+        NipScruple.Note(note.amount.value, lock?.receiverPubkeyHex, lock?.locktime ?: 0)
+    }
+
+    private fun mintsOf(snapshot: WalletSnapshot): List<ScrupleMintState> = snapshot.federations.map { joined ->
+        val info = joined.info
+        ScrupleMintState(
+            id = joined.federationId.lowercase(),
+            url = joined.guardianUrls.firstOrNull().orEmpty().trimEnd('/'),
+            balance = snapshot.balanceFor(joined.federationId)?.unspent?.value ?: 0,
+            fee = info.swapFee.value,
+            operators = info.guardiansTotal,
+            threshold = info.threshold,
+            minDeposit = info.minMint.value,
+            maxDeposit = info.maxMint.value,
+            minWithdrawal = info.minMelt.value,
+            maxWithdrawal = info.maxMelt.value,
+            withdrawalFee = info.minMeltFeeReserve.value
+        )
+    }
+
+    private fun warn(what: String, e: Exception) {
+        // Log isn't available in unit tests.
+        try { Log.w("Scruple", "$what: ${e.message}") } catch (_: RuntimeException) {}
+    }
+
+    companion object {
+        const val DEFAULT_MINT = "https://scruple.grownostr.org"
+        private const val WALLET_FILE = "wallet.json"
+        private const val PASSWORD = "password"
+        private const val WORDS_SAVED = "words_saved"
+        private const val ALREADY_SPENT = 4002
+
+        /** The words in [text], whatever separates them. Numbers of a numbered list are left out. */
+        fun words(text: String): List<String> =
+            text.lowercase().split(Regex("[^a-z]+")).filter { it.isNotEmpty() }
+
+        /**
+         * The mint to pay from: one the recipient takes and this wallet has joined. It never joins one
+         * because someone's profile names it, since whoever runs a mint can keep the money.
+         */
+        fun pickMint(joined: List<ScrupleMintState>, config: NipScruple.Config, amount: Long): ScrupleMintState {
+            val accepted = config.mints.map { it.id }.toSet()
+            val best = joined.filter { it.id in accepted }.maxByOrNull { it.balance - it.fee }
+                ?: throw ScrupleException(ScrupleProblem.NO_COMMON_MINT)
+            checkAmount(amount, best)
+            return best
+        }
+
+        /** The recipient pays the mint's fee too, so a zap no larger than the fee would be worth nothing. */
+        private fun checkAmount(amount: Long, mint: ScrupleMintState) {
+            if (amount <= mint.fee) throw ScrupleException(ScrupleProblem.TOO_SMALL)
+            if (amount > mint.balance - mint.fee) throw ScrupleException(ScrupleProblem.BALANCE)
+        }
+
+        private fun problemOf(e: ScrupleError): ScrupleProblem = when (e) {
+            is ScrupleError.InsufficientBalance -> ScrupleProblem.BALANCE
+            is ScrupleError.SoftBalanceCapExceeded -> ScrupleProblem.FULL
+            is ScrupleError.TransportError, is ScrupleError.Timeout -> ScrupleProblem.UNREACHABLE
+            is ScrupleError.UnknownFederation, is ScrupleError.NoFederationJoined -> ScrupleProblem.UNKNOWN_MINT
+            is ScrupleError.StorageError, is ScrupleError.CryptoError -> ScrupleProblem.STORAGE
+            is ScrupleError.ApiError -> if (e.code == ALREADY_SPENT) ScrupleProblem.SPENT else ScrupleProblem.OTHER
+            else -> ScrupleProblem.OTHER
+        }
+    }
+}

@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
@@ -42,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.letdown2491.satori.nostr.NipA3
@@ -57,11 +57,6 @@ fun PaymentTargetSheet(target: NipA3.PaymentTarget, onDismiss: () -> Unit) {
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
-    val clipboardManager = rememberTextClipboard()
-    val context = LocalContext.current
-    val resources = LocalResources.current
-    val qrBitmap = remember(target) { generateQrBitmap(target.authority) }
-
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState
@@ -94,76 +89,94 @@ fun PaymentTargetSheet(target: NipA3.PaymentTarget, onDismiss: () -> Unit) {
                 }
             }
 
-            Spacer(Modifier.height(20.dp))
+            PaymentTargetDetails(target)
+        }
+    }
+}
 
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(256.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.White)
-                    .padding(8.dp)
-            ) {
-                Image(
-                    bitmap = qrBitmap.asImageBitmap(),
-                    contentDescription = stringResource(R.string.pt_qr_cd, NipA3.displayName(target.type)),
-                    modifier = Modifier.matchParentSize()
-                )
-            }
+/** The address as a QR code and as text, and a button that opens it in another app. */
+@Composable
+internal fun PaymentTargetDetails(target: NipA3.PaymentTarget) {
+    val clipboardManager = rememberTextClipboard()
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val qrBitmap = remember(target) { generateQrBitmap(target.authority) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        Spacer(Modifier.height(20.dp))
 
-            Spacer(Modifier.height(20.dp))
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(256.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.White)
+                .padding(8.dp)
+        ) {
+            Image(
+                bitmap = qrBitmap.asImageBitmap(),
+                contentDescription = stringResource(R.string.pt_qr_cd, NipA3.displayName(target.type)),
+                modifier = Modifier.matchParentSize()
+            )
+        }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = target.authority,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = {
-                    clipboardManager.setText(AnnotatedString(target.authority))
-                    Toast.makeText(context, resources.getString(R.string.toast_address_copied), Toast.LENGTH_SHORT).show()
-                }) {
-                    Icon(
-                        Icons.Default.ContentCopy,
-                        contentDescription = stringResource(R.string.wallet_copy_address),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
+        Spacer(Modifier.height(20.dp))
 
-            Spacer(Modifier.height(12.dp))
-
-            Button(
-                onClick = {
-                    try {
-                        context.startActivity(
-                            Intent(Intent.ACTION_VIEW, NipA3.nativeUri(target).toUri())
-                        )
-                    } catch (_: ActivityNotFoundException) {
-                        Toast.makeText(
-                            context,
-                            resources.getString(R.string.pt_no_wallet_app, NipA3.displayName(target.type)),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().wrapContentWidth()
-            ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = target.authority,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = {
+                clipboardManager.setText(AnnotatedString(target.authority))
+                Toast.makeText(context, resources.getString(R.string.toast_address_copied), Toast.LENGTH_SHORT).show()
+            }) {
                 Icon(
-                    Icons.Outlined.AccountBalanceWallet,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .padding(end = 8.dp)
-                        .size(18.dp)
+                    Icons.Default.ContentCopy,
+                    contentDescription = stringResource(R.string.wallet_copy_address),
+                    modifier = Modifier.size(18.dp)
                 )
-                Text(stringResource(R.string.pt_open_wallet))
             }
+        }
+
+        Text(
+            stringResource(R.string.pt_no_amount),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(12.dp))
+
+        Button(
+            onClick = {
+                try {
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, NipA3.nativeUri(target).toUri())
+                    )
+                } catch (_: ActivityNotFoundException) {
+                    Toast.makeText(
+                        context,
+                        resources.getString(R.string.pt_no_wallet_app, NipA3.displayName(target.type)),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            },
+            modifier = Modifier.fillMaxWidth().height(52.dp)
+        ) {
+            Icon(
+                Icons.Outlined.AccountBalanceWallet,
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .size(18.dp)
+            )
+            Text(stringResource(R.string.pt_open_wallet))
         }
     }
 }

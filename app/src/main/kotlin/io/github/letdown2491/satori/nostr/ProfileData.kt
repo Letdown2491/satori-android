@@ -17,7 +17,9 @@ data class ProfileData(
     val banner: String?,
     val nip05: String?,
     val lud16: String?,
-    val updatedAt: Long
+    val updatedAt: Long,
+    /** Scruple zaps set up in the profile itself. Kind 10022 comes first. */
+    val scruple: NipScruple.Config? = null
 ) {
     val displayString: String
         get() = displayName.takeUnlessBlank()
@@ -40,7 +42,8 @@ data class ProfileData(
                     banner = obj["banner"]?.jsonPrimitive?.content,
                     nip05 = obj["nip05"]?.jsonPrimitive?.content,
                     lud16 = obj["lud16"]?.jsonPrimitive?.content,
-                    updatedAt = event.created_at
+                    updatedAt = event.created_at,
+                    scruple = NipScruple.parseProfile(obj)
                 )
             } catch (_: Exception) {
                 null

@@ -20,6 +20,7 @@ import io.github.letdown2491.satori.nostr.Nip57
 import io.github.letdown2491.satori.nostr.Nip88
 import io.github.letdown2491.satori.nostr.Nip65
 import io.github.letdown2491.satori.nostr.NipA3
+import io.github.letdown2491.satori.nostr.NipScruple
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.nostr.NostrSigner
 import io.github.letdown2491.satori.nostr.toHex
@@ -89,7 +90,8 @@ class EventRouter(
     private val decryptScope: CoroutineScope,
     private val getFeedSubId: () -> String,
     private val getRelayFeedSubId: () -> String,
-    private val onRelayFeedEventReceived: () -> Unit
+    private val onRelayFeedEventReceived: () -> Unit,
+    private val onScrupleZap: (NostrEvent) -> Unit = {}
 ) {
     /**
      * IDs of the user's own recent events used to build the notif-replies-etag subscription.
@@ -179,6 +181,8 @@ class EventRouter(
             return
         }
         if (subscriptionId == "notif" || subscriptionId == RelayPool.DM_ZAPS_SUB) {
+            // Even from someone muted, it's money for the user. Only the notification is left out.
+            if (event.kind == NipScruple.KIND_ZAP) return onScrupleZap(event)
             if (muteRepo.isBlocked(event.pubkey)) return
             val myPubkey = getUserPubkey()
             if (myPubkey != null) {

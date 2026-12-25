@@ -135,4 +135,11 @@ class NotificationListBuilderTest {
         val wait = throttle.waitBefore(1_266)
         assertTrue(wait in 1..250)
     }
+
+    @Test fun `grains are totalled apart from sats`() {
+        val zap = FlatNotificationItem("a", NotificationType.ZAP, "alice", "post", now, zapGrains = 10_000)
+        val merged = zap.copy(mergedZaps = listOf(zap.copy(id = "b", zapGrains = 5_000)))
+        assertEquals(15_000L, merged.totalZapGrains)
+        assertEquals(0L, merged.totalZapSats)
+    }
 }

@@ -23,6 +23,7 @@ class ZapPreferences(private val context: Context, pubkeyHex: String? = null) {
 
     companion object {
         private const val KEY_ZAP_PRESETS = "zap_presets"
+        private const val KEY_GRAIN_PRESETS = "scruple_presets"
         private const val KEY_MIGRATED_FROM_GLOBAL = "migrated_from_global_v1"
 
         /**
@@ -58,12 +59,23 @@ class ZapPreferences(private val context: Context, pubkeyHex: String? = null) {
             ZapPreset(5000)
         )
 
+        /** For zaps in Scruple. [ZapPreset.amountSats] holds grains here. */
+        val DEFAULT_GRAIN_PRESETS = listOf(1_000L, 10_000L, 100_000L, 1_000_000L).map { ZapPreset(it) }
+
         private fun prefsName(pubkeyHex: String?): String =
             if (pubkeyHex != null) "zap_prefs_$pubkeyHex" else "zap_prefs"
     }
 
-    fun getPresets(): List<ZapPreset> {
-        val json = prefs.getString(KEY_ZAP_PRESETS, null) ?: return DEFAULT_PRESETS
+    fun getPresets(): List<ZapPreset> = read(KEY_ZAP_PRESETS, DEFAULT_PRESETS)
+
+    fun setPresets(presets: List<ZapPreset>) = write(KEY_ZAP_PRESETS, presets)
+
+    fun getGrainPresets(): List<ZapPreset> = read(KEY_GRAIN_PRESETS, DEFAULT_GRAIN_PRESETS)
+
+    fun setGrainPresets(presets: List<ZapPreset>) = write(KEY_GRAIN_PRESETS, presets)
+
+    private fun read(key: String, default: List<ZapPreset>): List<ZapPreset> {
+        val json = prefs.getString(key, null) ?: return default
         return try {
             val arr = JSONArray(json)
             (0 until arr.length()).map { i ->
@@ -74,11 +86,11 @@ class ZapPreferences(private val context: Context, pubkeyHex: String? = null) {
                 )
             }
         } catch (_: Exception) {
-            DEFAULT_PRESETS
+            default
         }
     }
 
-    fun setPresets(presets: List<ZapPreset>) {
+    private fun write(key: String, presets: List<ZapPreset>) {
         val arr = JSONArray()
         presets.forEach { preset ->
             val obj = JSONObject()
@@ -86,22 +98,6 @@ class ZapPreferences(private val context: Context, pubkeyHex: String? = null) {
             if (preset.message.isNotEmpty()) obj.put("message", preset.message)
             arr.put(obj)
         }
-        prefs.edit { putString(KEY_ZAP_PRESETS, arr.toString()) }
+        prefs.edit { putString(key, arr.toString()) }
     }
-
-    fun addPreset(preset: ZapPreset): List<ZapPreset> {
-        val current = getPresets()
-        if (current.any { it.amountSats == preset.amountSats && it.message == preset.message }) return current
-        val updated = (current + preset).sortedBy { it.amountSats }
-        setPresets(updated)
-        return updated
-    }
-
-    fun removePreset(preset: ZapPreset): List<ZapPreset> {
-        val current = getPresets()
-        val updated = current.filter { it.amountSats != preset.amountSats || it.message != preset.message }
-        setPresets(updated)
-        return updated
-    }
-
 }

@@ -1,29 +1,28 @@
 package io.github.letdown2491.satori.ui.component
 
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
-import io.github.letdown2491.satori.ui.util.rememberTextClipboard
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.foundation.border
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -32,16 +31,17 @@ import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,845 +50,690 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import io.github.letdown2491.satori.R
 import io.github.letdown2491.satori.nostr.NipA3
+import io.github.letdown2491.satori.nostr.NipScruple
 import io.github.letdown2491.satori.nostr.ProfileData
+import io.github.letdown2491.satori.repo.InterfacePreferences
+import io.github.letdown2491.satori.repo.ScrupleException
+import io.github.letdown2491.satori.repo.ScrupleProblem
+import io.github.letdown2491.satori.repo.ScrupleRepository
+import io.github.letdown2491.satori.repo.ScrupleState
+import io.github.letdown2491.satori.repo.WalletProvider
 import io.github.letdown2491.satori.repo.ZapPreferences
 import io.github.letdown2491.satori.repo.ZapPreset
 import io.github.letdown2491.satori.ui.theme.SatoriThemeColors
-import io.github.letdown2491.satori.ui.util.AmountFormatter
-import kotlinx.coroutines.delay
+import io.github.letdown2491.satori.ui.util.asString
+import io.github.letdown2491.satori.ui.util.shortAmount
+import io.github.letdown2491.satori.ui.util.text
+import io.github.letdown2491.satori.ui.util.xsl
+import io.github.letdown2491.satori.viewmodel.ScrupleZapper
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
+/** Lets a zap sheet offer Scruple. Null where there's no wallet to pay from, such as in previews. */
+val LocalScrupleZapper = staticCompositionLocalOf<ScrupleZapper?> { null }
+
+/** The Lightning wallet, for showing its balance in a zap sheet. */
+val LocalLightningWallet = staticCompositionLocalOf<WalletProvider?> { null }
+
+private enum class ZapMethod { LIGHTNING, SCRUPLE, OTHER }
+
 /**
- * Zap composer — iOS-faithful layout in a draggable bottom sheet.
- *
- * Layout, top to bottom:
- *   1. Toolbar           — Close (left, pill) / Presets (right, orange pill)
- *   2. Recipient row     — avatar + display name + lud16 + copy
- *                          (hidden if no `profileLookup` data for the
- *                          `recipientPubkey`)
- *   3. Hero amount       — editable BasicTextField styled as the big
- *                          orange number; doubles as the amount input,
- *                          matching iOS.
- *   4. Preset strip      — wrapping FlowRow of pills + Custom-with-plus chip
- *   5. Message field     — single-line OutlinedTextField
- *   6. Privacy dropdown  — Public / Anonymous / Private with helper text
- *   7. Instant zaps      — toggle bound to `quickZapEnabled` setting
- *   8. Zap button        — full-width orange action button. Over 1M sats
- *                          disables it; over 10K routes through a
- *                          soft-confirmation dialog.
- *
- * Wrapping `ModalBottomSheet` provides drag-handle dismiss, scrim-tap
- * dismiss, and a partial-height presentation so the sheet doesn't take
- * over the whole viewport — fixes the "impossible to dismiss" complaint
- * from the previous Dialog-based version.
+ * The zap sheet: Lightning, Scruple eCash and the recipient's other payment addresses, each in its
+ * own tab. Only what the recipient takes is shown, so with a single way to pay there are no tabs.
  */
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ZapDialog(
     isWalletConnected: Boolean,
     onDismiss: () -> Unit,
     onZap: (amountMsats: Long, message: String, isAnonymous: Boolean, isPrivate: Boolean) -> Unit,
     onGoToWallet: () -> Unit,
-    /**
-     * Per-account preset store. Must be the same instance the
-     * `AppSettingsRepository` registered its `onSyncedFieldChanged`
-     * callback on, otherwise preset writes from the dialog land in a
-     * different SharedPreferences file than NIP-78 reads from on
-     * publish/restore — the symptom is presets appearing not to sync
-     * between Android and iOS.
-     */
+    /** The account's own presets, from the same instance the rest of the app uses. */
     zapPrefsRepo: ZapPreferences,
     canPrivateZap: Boolean = false,
     /**
-     * Lock the zap to DIP-03 private mode (private + anon toggles hidden, isPrivate held true).
-     * Used when zapping a NIP-17 private reply — falling back to a public zap would attach an
-     * e-tag pointing at the rumor id on public relays.
+     * Only allow private zaps. Used for a private reply, whose ID must never reach public relays.
      */
     forcePrivate: Boolean = false,
-    /** When opening from a quick preset (e.g. chat actions sheet), pre-select that amount in sats. */
+    /** Start with this amount, such as a preset picked in a chat's menu. */
     initialSatsHint: Int? = null,
-    /** Recipient pubkey for the optional recipient header row. */
     recipientPubkey: String? = null,
-    /** Profile lookup for the recipient header row. Returns null if unknown. */
     profileLookup: (String) -> ProfileData? = { null },
     /** False when the recipient's profile has no lightning address. */
     recipientHasLud16: Boolean = true,
-    /** Loads the recipient's NIP-A3 payment targets (FeedViewModel::fetchPaymentTargets). */
-    fetchPaymentTargets: (suspend (String) -> List<NipA3.PaymentTarget>)? = null
+    fetchPaymentTargets: (suspend (String) -> List<NipA3.PaymentTarget>)? = null,
+    /** What a Scruple zap would be for. Null where only Lightning works, such as zap polls. */
+    scrupleTarget: NipScruple.Target? = null,
+    /** Called when a Scruple zap is on its way. The sheet closes by itself. */
+    onScrupleZap: (grains: Long) -> Unit = {}
 ) {
-    var paymentTargets by remember { mutableStateOf<List<NipA3.PaymentTarget>>(emptyList()) }
-    var selectedTarget by remember { mutableStateOf<NipA3.PaymentTarget?>(null) }
-
-    LaunchedEffect(recipientPubkey) {
-        val pk = recipientPubkey ?: return@LaunchedEffect
-        val fetch = fetchPaymentTargets ?: return@LaunchedEffect
-        paymentTargets = fetch(pk)
-    }
-
-    selectedTarget?.let { target ->
-        PaymentTargetSheet(target = target) { selectedTarget = null }
-    }
-
     val walletOff = LocalWalletOff.current
+    val zapper = LocalScrupleZapper.current.takeIf { !walletOff && !forcePrivate && scrupleTarget != null }
+    val scrupleWallet = zapper?.wallet?.collectAsState()?.value ?: ScrupleState()
 
-    // Lightning zapping needs a connected wallet and a recipient lightning address.
-    // When either is missing but the author published NIP-A3 payment targets, show
-    // those instead of dead-ending.
-    if (!isWalletConnected || !recipientHasLud16) {
-        if (paymentTargets.isNotEmpty()) {
-            PaymentTargetsOnlyDialog(
-                targets = paymentTargets,
-                showGoToWallet = !isWalletConnected && !walletOff,
-                onTargetClick = { selectedTarget = it },
-                onGoToWallet = onGoToWallet,
-                onDismiss = onDismiss
-            )
-            return
+    var paymentTargets by remember { mutableStateOf<List<NipA3.PaymentTarget>>(emptyList()) }
+    var scrupleConfig by remember { mutableStateOf<NipScruple.Config?>(null) }
+    var isLooking by remember { mutableStateOf(recipientPubkey != null) }
+    LaunchedEffect(recipientPubkey) {
+        val pubkey = recipientPubkey ?: return@LaunchedEffect
+        coroutineScope {
+            launch { paymentTargets = fetchPaymentTargets?.invoke(pubkey).orEmpty() }
+            launch { scrupleConfig = zapper?.configOf(pubkey) }
         }
-        if (walletOff) {
-            AlertDialog(
-                onDismissRequest = onDismiss,
-                title = { Text(stringResource(R.string.zap_off_title)) },
-                text = { Text(stringResource(R.string.zap_off_anonymous)) },
-                confirmButton = {
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_ok)) }
-                }
-            )
-            return
-        }
-        if (!isWalletConnected) {
-            AlertDialog(
-                onDismissRequest = onDismiss,
-                title = { Text(stringResource(R.string.zap_wallet_not_connected)) },
-                text = { Text(stringResource(R.string.zap_connect_wallet)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        onDismiss()
-                        onGoToWallet()
-                    }) { Text(stringResource(R.string.btn_go_to_wallet)) }
-                },
-                dismissButton = {
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) }
-                }
-            )
-            return
-        }
-        // Wallet connected but no lud16 and no payment targets: fall through to the
-        // regular dialog — the zap send surfaces the missing-lightning-address error,
-        // matching pre-NIP-A3 behavior.
+        isLooking = false
     }
 
-    val context = LocalContext.current
-    val clipboard = rememberTextClipboard()
+    val methods = buildList {
+        if (recipientHasLud16 && !walletOff) add(ZapMethod.LIGHTNING)
+        if (scrupleConfig != null) add(ZapMethod.SCRUPLE)
+        if (paymentTargets.isNotEmpty()) add(ZapMethod.OTHER)
+    }
+    var chosen by remember { mutableStateOf<ZapMethod?>(null) }
+    val method = chosen?.takeIf { it in methods }
+        // Prefer one that works right away.
+        ?: methods.firstOrNull { it == ZapMethod.LIGHTNING && isWalletConnected }
+        ?: methods.firstOrNull { it == ZapMethod.SCRUPLE && scrupleWallet.canZap }
+        ?: methods.firstOrNull()
+    var openTarget by remember { mutableStateOf<NipA3.PaymentTarget?>(null) }
+
+    val profile = recipientPubkey?.let(profileLookup)
+    val name = profile?.displayString ?: stringResource(R.string.zap_someone)
+
     val scope = rememberCoroutineScope()
-    val accent = SatoriThemeColors.zapColor
-
-    val interfacePrefs = remember { io.github.letdown2491.satori.repo.InterfacePreferences(context) }
-    var presets by remember { mutableStateOf(zapPrefsRepo.getPresets().sortedBy { it.amountSats }) }
-    var selectedPreset by remember { mutableStateOf<ZapPreset?>(presets.firstOrNull()) }
-    var isCustom by remember { mutableStateOf(false) }
-    // TextFieldValue so we can pre-select the seeded amount on focus —
-    // the first keystroke then replaces the whole seed, matching the
-    // iOS "first-keystroke-replaces-seed" UX.
-    var customAmountTfv by remember { mutableStateOf(TextFieldValue("")) }
-    val customAmount = customAmountTfv.text
-    var message by remember { mutableStateOf("") }
-    var isAnonymous by remember { mutableStateOf(false) }
-    var isPrivate by remember(forcePrivate) { mutableStateOf(forcePrivate) }
-    var instantZapsEnabled by remember { mutableStateOf(interfacePrefs.isQuickZapEnabled()) }
-    var showLargeAmountConfirm by remember { mutableStateOf(false) }
-    var showEditPresetsSheet by remember { mutableStateOf(false) }
-    var privacyMenuExpanded by remember { mutableStateOf(false) }
-    val amountFocusRequester = remember { FocusRequester() }
-
-    val recipientProfile = recipientPubkey?.let { profileLookup(it) }
-
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
-    fun closeSheet() {
-        scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
+    fun closeSheet(then: () -> Unit = {}) {
+        scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss(); then() }
     }
 
-    LaunchedEffect(initialSatsHint) {
-        val hint = initialSatsHint ?: return@LaunchedEffect
-        val h = hint.toLong().coerceAtLeast(1L)
-        val match = presets.find { it.amountSats == h }
-        if (match != null) {
-            selectedPreset = match
-            isCustom = false
-            message = match.message
-        } else {
-            isCustom = true
-            seedCustomAmount(h.toString()) { customAmountTfv = it }
-            message = ""
-        }
+    // Kept here so that switching tabs doesn't lose what was typed.
+    val context = LocalContext.current
+    val quickZap = remember { InterfacePreferences(context) }
+    val sats = remember {
+        val start = initialSatsHint?.toLong()?.coerceAtLeast(1)
+            ?: quickZap.getQuickZapAmountSats().toLong().takeIf { it > 0 }
+            ?: zapPrefsRepo.getPresets().minOfOrNull { it.amountSats } ?: 21L
+        AmountInput(start)
     }
+    val grains = remember { AmountInput(10_000L) }
+    var message by remember { mutableStateOf(if (initialSatsHint == null) quickZap.getQuickZapMessage() else "") }
+    var privacy by remember(forcePrivate) { mutableStateOf(if (forcePrivate) ZapPrivacy.PRIVATE else ZapPrivacy.PUBLIC) }
 
-    // Seed amount from the configured instant-zap amount on first open.
-    // Auto-focus the field after the sheet's mount + transition has
-    // settled (~450ms) — matches the iOS deferral. The seed is selected
-    // so the first keystroke replaces it entirely.
-    LaunchedEffect(Unit) {
-        if (initialSatsHint == null) {
-            val seedSats = interfacePrefs.getQuickZapAmountSats()
-            if (seedSats > 0) {
-                isCustom = true
-                seedCustomAmount(seedSats.toString()) { customAmountTfv = it }
-                message = interfacePrefs.getQuickZapMessage()
-            }
-        }
-        delay(450)
-        try { amountFocusRequester.requestFocus() } catch (_: IllegalStateException) {}
-    }
-
-    val effectiveAmount: Long = if (isCustom) {
-        customAmount.toLongOrNull() ?: 0L
-    } else {
-        selectedPreset?.amountSats ?: 0L
-    }
-    val effectiveMessage = if (isCustom) message else (selectedPreset?.message ?: "")
-    val overHardCap = effectiveAmount > ZAP_HARD_CAP_SATS
-    val canSavePreset = isCustom && effectiveAmount > 0 &&
-        presets.none { it.amountSats == effectiveAmount } &&
-        presets.size < 8
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-        // Drag handle replaces the iOS "swipe down" affordance.
-    ) {
-        // Two-row stack: scrollable content on top, pinned Zap button
-        // at the bottom. `fillMaxSize()` locks the sheet to the full
-        // available height from open — without it the sheet sizes to
-        // content, and the keyboard rising 450ms later forces a second
-        // layout pass that visibly jumps the sheet taller. `imePadding`
-        // then lifts the stack above the keyboard within the fixed
-        // sheet bounds so the Zap button stays visible.
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = MaterialTheme.colorScheme.surface) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 20.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-            // ── 1. Toolbar ──────────────────────────────────────────
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                PillButton(text = stringResource(R.string.btn_close), onClick = { closeSheet() })
-                PillButton(
-                    text = stringResource(R.string.zap_presets),
-                    onClick = { showEditPresetsSheet = true },
-                    contentColor = accent,
-                    borderColor = accent.copy(alpha = 0.45f)
-                )
+            val target = openTarget
+            if (target != null) {
+                BackHandler { openTarget = null }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BackButton(onClick = { openTarget = null }, modifier = Modifier.offset(x = (-12).dp))
+                    Text(
+                        stringResource(R.string.zap_pay_with, name, paymentTargetName(target)),
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                PaymentTargetDetails(target)
+                return@Column
             }
 
-            // ── 2. Recipient row (optional) ─────────────────────────
-            if (recipientProfile != null) {
+            ZapHeader(
+                title = stringResource(if (method == ZapMethod.OTHER) R.string.zap_pay_name else R.string.zap_name, name),
+                subtitle = when (method) {
+                    ZapMethod.LIGHTNING -> profile?.lud16
+                    ZapMethod.SCRUPLE -> stringResource(R.string.scruple_ecash)
+                    ZapMethod.OTHER -> pluralStringResource(R.plurals.zap_ways_to_pay, paymentTargets.size, paymentTargets.size)
+                    null -> null
+                },
+                picture = profile?.picture,
+                onClose = { closeSheet() }
+            )
+            if (methods.size > 1) {
+                Spacer(Modifier.height(16.dp))
+                SegmentedTabs(
+                    tabs = methods.map { it.tab() }, selected = methods.indexOf(method),
+                    onSelect = { chosen = methods[it] }
+                )
+            }
+            Spacer(Modifier.height(20.dp))
+            when (method) {
+                ZapMethod.LIGHTNING ->
+                    if (!isWalletConnected) {
+                        NeedsWallet(
+                            icon = painterResource(R.drawable.ic_bolt),
+                            title = stringResource(R.string.zap_wallet_not_connected),
+                            body = stringResource(R.string.zap_connect_wallet),
+                            button = stringResource(R.string.btn_go_to_wallet),
+                            onClick = { closeSheet(onGoToWallet) }
+                        )
+                    } else {
+                        LightningZap(sats, message, { message = it }, privacy, { privacy = it }, zapPrefsRepo, quickZap, canPrivateZap, forcePrivate) { amount ->
+                            onZap(amount * 1000, message.trim(), privacy == ZapPrivacy.ANONYMOUS, privacy == ZapPrivacy.PRIVATE)
+                        }
+                    }
+                ZapMethod.SCRUPLE ->
+                    if (!scrupleWallet.exists) {
+                        NeedsWallet(
+                            icon = painterResource(R.drawable.ic_pt_scruple),
+                            title = stringResource(R.string.zap_need_scruple),
+                            body = stringResource(R.string.zap_need_scruple_body, name),
+                            button = stringResource(R.string.zap_set_up_scruple),
+                            onClick = { closeSheet(onGoToWallet) }
+                        )
+                    } else {
+                        // Scruple has no private zaps. Someone who picked that on the other tab doesn't want their name out.
+                        val scruplePrivacy = if (privacy == ZapPrivacy.PRIVATE) ZapPrivacy.ANONYMOUS else privacy
+                        ScrupleZap(scrupleWallet, scrupleConfig!!, grains, message, { message = it }, scruplePrivacy, { privacy = it }, zapPrefsRepo) { amount ->
+                            zapper?.zap(scrupleTarget!!, amount, message.trim(), scruplePrivacy == ZapPrivacy.ANONYMOUS)
+                            onScrupleZap(amount)
+                            onDismiss()
+                        }
+                    }
+                ZapMethod.OTHER -> OtherWaysToPay(name, paymentTargets) { openTarget = it }
+                null -> if (isLooking) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            stringResource(R.string.zap_looking), style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    Text(
+                        if (walletOff) stringResource(R.string.zap_off_anonymous) else stringResource(R.string.zap_no_way_to_pay, name),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+private enum class ZapPrivacy { PUBLIC, ANONYMOUS, PRIVATE }
+
+@Composable
+private fun ZapMethod.tab(): SegmentedTab = when (this) {
+    ZapMethod.LIGHTNING -> SegmentedTab(stringResource(R.string.zap_tab_lightning), painterResource(R.drawable.ic_bolt))
+    ZapMethod.SCRUPLE -> SegmentedTab(stringResource(R.string.scruple_name), painterResource(R.drawable.ic_pt_scruple))
+    ZapMethod.OTHER -> SegmentedTab(stringResource(R.string.zap_tab_other), rememberVectorPainter(Icons.Filled.MoreHoriz))
+}
+
+/** On-chain Scruple needs telling apart from zaps in Scruple eCash. */
+@Composable
+private fun paymentTargetName(target: NipA3.PaymentTarget): String =
+    if (target.type == "scruple") stringResource(R.string.scruple_on_chain) else NipA3.displayName(target.type)
+
+@Composable
+private fun ZapHeader(title: String, subtitle: String?, picture: String?, onClose: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        AsyncImage(
+            model = picture,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            if (!subtitle.isNullOrBlank()) Text(
+                subtitle, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+        }
+        IconButton(onClick = onClose, modifier = Modifier.offset(x = 12.dp)) {
+            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.btn_close), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun NeedsWallet(icon: Painter, title: String, body: String, button: String, onClick: () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(40.dp))
+        Spacer(Modifier.height(12.dp))
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(20.dp))
+        ZapButton(button, enabled = true, onClick = onClick)
+    }
+}
+
+@Composable
+private fun OtherWaysToPay(name: String, targets: List<NipA3.PaymentTarget>, onOpen: (NipA3.PaymentTarget) -> Unit) {
+    Text(
+        stringResource(R.string.zap_other_note, name), style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Spacer(Modifier.height(16.dp))
+    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+        Column {
+            targets.forEachIndexed { index, target ->
+                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().clickable { onOpen(target) }.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AsyncImage(
-                        model = recipientProfile.picture,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                    PaymentTargetGlyph(target.type, size = 20.dp, tint = MaterialTheme.colorScheme.onSurface)
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        paymentTargetName(target), style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f)
                     )
-                    Spacer(Modifier.width(10.dp))
+                    NipA3.ticker(target.type)?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LightningZap(
+    input: AmountInput,
+    message: String,
+    onMessage: (String) -> Unit,
+    privacy: ZapPrivacy,
+    onPrivacy: (ZapPrivacy) -> Unit,
+    zapPrefsRepo: ZapPreferences,
+    interfacePrefs: InterfacePreferences,
+    canPrivateZap: Boolean,
+    forcePrivate: Boolean,
+    onSend: (Long) -> Unit
+) {
+    var presets by remember { mutableStateOf(zapPrefsRepo.getPresets().sortedBy { it.amountSats }) }
+    var isEditing by remember { mutableStateOf(false) }
+    var isConfirming by remember { mutableStateOf(false) }
+    val wallet = LocalLightningWallet.current
+    val balance = wallet?.balance?.collectAsState()?.value
+    LaunchedEffect(wallet) { if (wallet != null && wallet.isConnected.value) wallet.fetchBalance() }
+    val amount = input.amount
+
+    AmountField(input, stringResource(R.string.zap_sats), SatoriThemeColors.zapColor)
+    PresetRow(presets, amount, onEdit = { isEditing = true }) { preset ->
+        input.set(preset.amountSats)
+        if (presets.any { it.message.isNotEmpty() && it.message == message } || message.isBlank()) onMessage(preset.message)
+    }
+    ZapDetails(
+        message, onMessage, privacy, onPrivacy,
+        choices = when {
+            forcePrivate -> emptyList()
+            canPrivateZap -> listOf(ZapPrivacy.PUBLIC, ZapPrivacy.ANONYMOUS, ZapPrivacy.PRIVATE)
+            else -> listOf(ZapPrivacy.PUBLIC, ZapPrivacy.ANONYMOUS)
+        },
+        help = {
+            when (it) {
+                ZapPrivacy.PUBLIC -> stringResource(R.string.zap_public_helper)
+                ZapPrivacy.ANONYMOUS -> stringResource(R.string.zap_anonymous_helper)
+                ZapPrivacy.PRIVATE -> stringResource(R.string.zap_private_helper)
+            }
+        }
+    )
+    ZapButton(stringResource(R.string.zap_amount_button, "%,d".format(amount)), enabled = amount in 1..ZAP_HARD_CAP_SATS) {
+        if (amount > ZAP_SOFT_CONFIRM_SATS) isConfirming = true else onSend(amount)
+    }
+    when {
+        amount > ZAP_HARD_CAP_SATS -> ZapNote(stringResource(R.string.zap_max_per_zap, "%,d".format(ZAP_HARD_CAP_SATS)), isError = true)
+        balance != null -> ZapNote(stringResource(R.string.zap_balance_sats, "%,d".format(balance / 1000)))
+    }
+
+    if (isConfirming) ConfirmLargeZap(
+        stringResource(R.string.zap_confirm_large_title, "%,d".format(amount)), { isConfirming = false }
+    ) { onSend(amount) }
+    if (isEditing) EditPresetsSheet(
+        initial = presets,
+        accent = SatoriThemeColors.zapColor,
+        interfacePrefs = interfacePrefs,
+        onDismiss = { isEditing = false },
+        onSave = { edited ->
+            zapPrefsRepo.setPresets(edited)
+            presets = edited.sortedBy { it.amountSats }
+            isEditing = false
+        }
+    )
+}
+
+@Composable
+private fun ScrupleZap(
+    wallet: ScrupleState,
+    config: NipScruple.Config,
+    input: AmountInput,
+    message: String,
+    onMessage: (String) -> Unit,
+    privacy: ZapPrivacy,
+    onPrivacy: (ZapPrivacy) -> Unit,
+    zapPrefsRepo: ZapPreferences,
+    onSend: (Long) -> Unit
+) {
+    var presets by remember { mutableStateOf(zapPrefsRepo.getGrainPresets().sortedBy { it.amountSats }) }
+    var isEditing by remember { mutableStateOf(false) }
+    var isConfirming by remember { mutableStateOf(false) }
+    val amount = input.amount
+    val picked = remember(wallet.mints, config, amount) {
+        runCatching { ScrupleRepository.pickMint(wallet.mints, config, amount) }
+    }
+    val problem = (picked.exceptionOrNull() as? ScrupleException)?.problem
+
+    AmountField(input, stringResource(R.string.scruple_grains_and_xsl, xsl(amount)), SatoriThemeColors.zapColor)
+    PresetRow(presets, amount, onEdit = { isEditing = true }) { input.set(it.amountSats) }
+    ZapDetails(
+        message, onMessage, privacy, onPrivacy,
+        choices = listOf(ZapPrivacy.PUBLIC, ZapPrivacy.ANONYMOUS),
+        help = {
+            stringResource(if (it == ZapPrivacy.ANONYMOUS) R.string.zap_scruple_anonymous_helper else R.string.zap_scruple_public_helper)
+        }
+    )
+    ZapButton(stringResource(R.string.zap_grains_button, "%,d".format(amount)), enabled = picked.isSuccess) {
+        if (amount > SCRUPLE_SOFT_CONFIRM_GRAINS) isConfirming = true else onSend(amount)
+    }
+    val fee = picked.getOrNull()?.fee ?: wallet.mints.firstOrNull()?.fee ?: 0
+    when {
+        !wallet.isOpen -> ZapNote(stringResource(R.string.scruple_opening))
+        wallet.mints.isEmpty() -> ZapNote(ScrupleProblem.UNREACHABLE.text().asString(), isError = true)
+        problem != null && amount > 0 && problem != ScrupleProblem.BALANCE -> ZapNote(problem.text().asString(), isError = true)
+        else -> ZapNote(
+            pluralStringResource(R.plurals.scruple_balance_and_fee, fee.toInt(), "%,d".format(wallet.balance), "%,d".format(fee)),
+            isError = problem == ScrupleProblem.BALANCE
+        )
+    }
+
+    if (isConfirming) ConfirmLargeZap(
+        stringResource(R.string.zap_confirm_large_grains, "%,d".format(amount)), { isConfirming = false }
+    ) { onSend(amount) }
+    if (isEditing) EditPresetsSheet(
+        initial = presets,
+        accent = SatoriThemeColors.zapColor,
+        interfacePrefs = null,
+        onDismiss = { isEditing = false },
+        onSave = { edited ->
+            zapPrefsRepo.setGrainPresets(edited)
+            presets = edited.sortedBy { it.amountSats }
+            isEditing = false
+        }
+    )
+}
+
+@Composable
+private fun ZapNote(text: String, isError: Boolean = false) {
+    Text(
+        text, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
+        color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+    )
+}
+
+@Composable
+private fun ConfirmLargeZap(title: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(stringResource(R.string.zap_confirm_large_body)) },
+        confirmButton = {
+            TextButton(onClick = { onDismiss(); onConfirm() }) { Text(stringResource(R.string.cd_send), fontWeight = FontWeight.Bold) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) } }
+    )
+}
+
+@Composable
+private fun ZapButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        shape = CircleShape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = SatoriThemeColors.zapColor,
+            contentColor = MaterialTheme.colorScheme.onPrimary
+        )
+    ) { Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
+}
+
+/** The number a zap sheet shows large, and edits in place. */
+@Stable
+class AmountInput(initial: Long) {
+    var value by mutableStateOf(selected(initial))
+    val amount: Long get() = value.text.toLongOrNull() ?: 0L
+
+    fun set(amount: Long) { value = selected(amount) }
+
+    // Selected, so the first key typed replaces it.
+    private fun selected(amount: Long) = amount.toString().let { TextFieldValue(it, TextRange(0, it.length)) }
+}
+
+@Composable
+internal fun AmountField(input: AmountInput, unit: String, color: Color = MaterialTheme.colorScheme.onSurface) {
+    val accent = SatoriThemeColors.zapColor
+    val digits = input.value.text.length
+    val style = TextStyle(
+        color = if (input.amount > 0) color else MaterialTheme.colorScheme.onSurfaceVariant,
+        fontSize = if (digits > 9) 40.sp else 56.sp,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center
+    )
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // The selection behind the number would look like a mistake.
+        val selection = remember(accent) { TextSelectionColors(handleColor = accent, backgroundColor = Color.Transparent) }
+        CompositionLocalProvider(LocalTextSelectionColors provides selection) {
+            BasicTextField(
+                value = input.value,
+                onValueChange = { new ->
+                    // The most a Scruple wallet holds has 11 digits.
+                    val kept = new.text.filter { it in '0'..'9' }.take(12)
+                    input.value = if (kept == new.text) new else new.copy(text = kept, selection = TextRange(kept.length))
+                },
+                textStyle = style,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                cursorBrush = SolidColor(accent),
+                visualTransformation = ThousandsSeparatorTransformation,
+                modifier = Modifier.fillMaxWidth(),
+                decorationBox = { inner ->
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
+                        if (input.value.text.isEmpty()) Text("0", style = style)
+                        inner()
+                    }
+                }
+            )
+        }
+        Text(unit, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun PresetRow(presets: List<ZapPreset>, amount: Long, onEdit: () -> Unit, onPick: (ZapPreset) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Up to four share the width. More of them scroll.
+        val scrolls = presets.size > 4
+        Row(
+            modifier = Modifier.weight(1f).then(if (scrolls) Modifier.horizontalScroll(rememberScrollState()) else Modifier),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            presets.forEach { preset ->
+                val isSelected = preset.amountSats == amount
+                Surface(
+                    modifier = (if (scrolls) Modifier.widthIn(min = 72.dp) else Modifier.weight(1f))
+                        .clip(CircleShape)
+                        .selectable(isSelected, role = Role.RadioButton) { onPick(preset) },
+                    shape = CircleShape,
+                    color = if (isSelected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
+                    border = BorderStroke(1.dp, if (isSelected) SatoriThemeColors.zapColor else MaterialTheme.colorScheme.outline)
+                ) {
+                    Box(modifier = Modifier.heightIn(min = 44.dp).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            shortAmount(preset.amountSats), style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface, maxLines = 1
+                        )
+                    }
+                }
+            }
+        }
+        IconButton(onClick = onEdit, modifier = Modifier.offset(x = 8.dp)) {
+            Icon(
+                Icons.Outlined.Edit, contentDescription = stringResource(R.string.zap_edit_presets),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+/** The message and who can see the zap. Without [choices] there's nothing to pick, only the current one. */
+@Composable
+private fun ZapDetails(
+    message: String,
+    onMessage: (String) -> Unit,
+    privacy: ZapPrivacy,
+    onPrivacy: (ZapPrivacy) -> Unit,
+    choices: List<ZapPrivacy>,
+    help: @Composable (ZapPrivacy) -> String
+) {
+    var isOpen by remember { mutableStateOf(false) }
+    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+        Column {
+            BasicTextField(
+                value = message,
+                onValueChange = onMessage,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                cursorBrush = SolidColor(SatoriThemeColors.zapColor),
+                maxLines = 4,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                modifier = Modifier.fillMaxWidth(),
+                decorationBox = { inner ->
+                    Box(Modifier.padding(16.dp)) {
+                        if (message.isEmpty()) Text(
+                            stringResource(R.string.zap_message_optional), style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        inner()
+                    }
+                }
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            Box {
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable(enabled = choices.isNotEmpty()) { isOpen = true }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            recipientProfile.displayString,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1
+                            stringResource(privacy.label()), style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface
                         )
-                        if (!recipientProfile.lud16.isNullOrBlank()) {
-                            Text(
-                                recipientProfile.lud16,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1
-                            )
-                        }
+                        Text(help(privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (!recipientProfile.lud16.isNullOrBlank()) {
-                        IconButton(onClick = {
-                            clipboard.setText(AnnotatedString(recipientProfile.lud16))
-                        }) {
-                            Icon(
-                                Icons.Filled.ContentCopy,
-                                contentDescription = stringResource(R.string.cd_copy_ln_address),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // ── 3. Hero amount (editable) ───────────────────────────
-            // The hero IS the input — matches iOS. Typed digits update
-            // the value directly; preset taps seed it; visual
-            // transformation inserts thousands separators so the displayed number stays readable while the
-            // underlying state stays as raw digits.
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                val heroStyle = TextStyle(
-                    color = SatoriThemeColors.zapTextColor,
-                    fontSize = 56.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-                // Hide the text-selection background so the seeded
-                // select-all (which powers first-keystroke-replaces-seed)
-                // doesn't paint an ugly box behind the hero number. iOS
-                // achieves the same UX with no visible selection rect.
-                val invisibleSelection = remember(accent) {
-                    TextSelectionColors(
-                        handleColor = accent,
-                        backgroundColor = Color.Transparent
+                    if (choices.isNotEmpty()) Icon(
+                        Icons.Filled.KeyboardArrowDown, contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)
                     )
                 }
-                CompositionLocalProvider(LocalTextSelectionColors provides invisibleSelection) {
-                    BasicTextField(
-                        value = customAmountTfv,
-                        onValueChange = { newTfv ->
-                            val filtered = newTfv.text.filter { it.isDigit() }
-                            customAmountTfv = newTfv.copy(text = filtered)
-                            if (filtered.isNotEmpty()) isCustom = true
-                        },
-                        textStyle = heroStyle,
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        cursorBrush = SolidColor(accent),
-                        visualTransformation = ThousandsSeparatorTransformation,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(amountFocusRequester),
-                        decorationBox = { inner ->
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                if (customAmountTfv.text.isEmpty()) {
-                                    Text(
-                                        "0",
-                                        style = heroStyle.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    )
-                                }
-                                inner()
-                            }
-                        }
-                    )
-                }
-                Text(
-                    stringResource(R.string.zap_sats),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.titleSmall
-                )
-            }
-
-            // ── 4. Preset strip ─────────────────────────────────────
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                presets.forEach { preset ->
-                    val selected = !isCustom && selectedPreset?.amountSats == preset.amountSats
-                    PresetPill(
-                        label = AmountFormatter.formatShort(preset.amountSats),
-                        selected = selected,
-                        accent = accent,
-                        onClick = {
-                            selectedPreset = preset
-                            isCustom = false
-                            // Seed the hero with the preset's value so
-                            // the big number reflects the selection.
-                            seedCustomAmount(preset.amountSats.toString()) { customAmountTfv = it }
-                            // Auto-fill the preset's optional default
-                            // message only when the message field is
-                            // currently empty (don't clobber typing).
-                            if (preset.message.isNotEmpty() && message.isBlank()) {
-                                message = preset.message
-                            }
-                        }
-
-                    )
-                }
-                CustomPlusPill(
-                    label = if (isCustom && effectiveAmount > 0)
-                        AmountFormatter.formatShort(effectiveAmount)
-                    else stringResource(R.string.zap_custom),
-                    selected = isCustom,
-                    accent = accent,
-                    showPlus = canSavePreset,
-                    onClick = {
-                        isCustom = true
-                        if (effectiveAmount == 0L) {
-                            customAmountTfv = TextFieldValue("")
-                        } else {
-                            // Re-seed and select-all so first keystroke replaces.
-                            seedCustomAmount(customAmount) { customAmountTfv = it }
-                        }
-                        try { amountFocusRequester.requestFocus() } catch (_: IllegalStateException) {}
-                    },
-                    onPlusClick = {
-                        // Save the current custom amount as a new preset
-                        if (canSavePreset) {
-                            presets = zapPrefsRepo.addPreset(
-                                ZapPreset(effectiveAmount, message.trim())
-                            ).sortedBy { it.amountSats }
-                        }
-                    }
-                )
-            }
-
-            // ── 5. Message ──────────────────────────────────────────
-            OutlinedTextField(
-                value = message,
-                onValueChange = { message = it },
-                placeholder = { Text(stringResource(R.string.zap_message_optional)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            // ── 6. Privacy dropdown ─────────────────────────────────
-            if (!forcePrivate) {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { privacyMenuExpanded = true },
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            val (icon, label, helper) = when {
-                                isPrivate -> Triple(Icons.Filled.Lock, stringResource(R.string.btn_private), stringResource(R.string.zap_private_helper))
-                                isAnonymous -> Triple(Icons.Outlined.VisibilityOff, stringResource(R.string.zap_anonymous), stringResource(R.string.zap_anonymous_helper))
-                                else -> Triple(Icons.Outlined.Visibility, stringResource(R.string.group_flag_public_label), null)
-                            }
-                            Icon(
-                                icon,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(label, style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurface)
-                                if (helper != null) {
-                                    Text(
-                                        helper,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            Icon(
-                                Icons.Filled.KeyboardArrowDown,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                    DropdownMenu(
-                        expanded = privacyMenuExpanded,
-                        onDismissRequest = { privacyMenuExpanded = false }
-                    ) {
+                DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+                    choices.forEach { choice ->
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.group_flag_public_label)) },
-                            leadingIcon = { Icon(Icons.Outlined.Visibility, null) },
-                            onClick = {
-                                isPrivate = false
-                                isAnonymous = false
-                                privacyMenuExpanded = false
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.zap_anonymous)) },
-                            leadingIcon = { Icon(Icons.Outlined.VisibilityOff, null) },
-                            onClick = {
-                                isAnonymous = true
-                                isPrivate = false
-                                privacyMenuExpanded = false
-                            }
-                        )
-                        if (canPrivateZap) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.btn_private)) },
-                                leadingIcon = { Icon(Icons.Filled.Lock, null) },
-                                onClick = {
-                                    isPrivate = true
-                                    isAnonymous = false
-                                    privacyMenuExpanded = false
+                            text = {
+                                Column(Modifier.padding(vertical = 4.dp)) {
+                                    Text(stringResource(choice.label()))
+                                    Text(help(choice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                            )
-                        }
-                    }
-                }
-            }
-
-            // ── 7. Instant zaps toggle ──────────────────────────────
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Column {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_bolt),
-                            contentDescription = null,
-                            tint = if (instantZapsEnabled) accent else MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            stringResource(R.string.zap_instant),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Switch(
-                            checked = instantZapsEnabled,
-                            onCheckedChange = {
-                                instantZapsEnabled = it
-                                interfacePrefs.setQuickZapEnabled(it)
                             },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                                checkedTrackColor = accent,
-                                uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                uncheckedTrackColor = MaterialTheme.colorScheme.surface
-                            )
+                            onClick = { isOpen = false; onPrivacy(choice) }
                         )
                     }
-                    if (instantZapsEnabled) {
-                        val instantSats = interfacePrefs.getQuickZapAmountSats()
-                        val instantMsg = interfacePrefs.getQuickZapMessage()
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outline,
-                            thickness = 1.dp
-                        )
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    stringResource(R.string.amount_sats_format, "%,d".format(instantSats)),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = SatoriThemeColors.zapTextColor
-                                )
-                                if (instantMsg.isNotBlank()) {
-                                    Text(
-                                        "·",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Text(
-                                        instantMsg,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                            Text(
-                                stringResource(R.string.zap_configure_presets),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-
-            // NIP-A3 payment targets
-            if (paymentTargets.isNotEmpty()) {
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = stringResource(R.string.zap_other_ways_to_pay),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(Modifier.height(8.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    paymentTargets.forEach { target ->
-                        PaymentTargetChip(target) { selectedTarget = target }
-                    }
-                }
-                Spacer(Modifier.height(16.dp))
-            }
-            } // end scrollable content Column
-
-            // ── 8. Zap button — pinned to the bottom of the sheet ──
-            // Lives outside the scrollable region above so it stays on
-            // screen even when the keyboard is up. The outer Column's
-            // imePadding() ensures it floats above the IME.
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(top = 12.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (overHardCap) {
-                    Text(
-                        stringResource(R.string.zap_max_per_zap, "%,d".format(ZAP_HARD_CAP_SATS)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center
-                    )
-                }
-                Button(
-                    onClick = {
-                        if (effectiveAmount > ZAP_SOFT_CONFIRM_SATS) {
-                            showLargeAmountConfirm = true
-                        } else {
-                            onZap(effectiveAmount * 1000, effectiveMessage.ifEmpty { message }, isAnonymous, isPrivate)
-                        }
-                    },
-                    enabled = effectiveAmount > 0 && !overHardCap,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = accent,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        disabledContainerColor = accent.copy(alpha = 0.35f)
-                    )
-                ) {
-                    Icon(
-                        painter = painterResource(
-                            R.drawable.ic_bolt
-                        ),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(R.string.zap_amount_button, "%,d".format(effectiveAmount)),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp
-                    )
                 }
             }
         }
     }
-
-    // 10K-sat soft-confirmation dialog. Large zaps surface a "double-check
-    // before sending" prompt so a stray preset tap doesn't drain a wallet.
-    if (showLargeAmountConfirm) {
-        AlertDialog(
-            onDismissRequest = { showLargeAmountConfirm = false },
-            title = { Text(stringResource(R.string.zap_confirm_large_title, "%,d".format(effectiveAmount))) },
-            text = { Text(stringResource(R.string.zap_confirm_large_body)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showLargeAmountConfirm = false
-                        onZap(effectiveAmount * 1000, effectiveMessage.ifEmpty { message }, isAnonymous, isPrivate)
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = accent)
-                ) { Text(stringResource(R.string.cd_send), fontWeight = FontWeight.Bold) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showLargeAmountConfirm = false }) {
-                    Text(stringResource(R.string.btn_cancel))
-                }
-            }
-        )
-    }
-
-    if (showEditPresetsSheet) {
-        EditPresetsSheet(
-            initial = presets,
-            accent = accent,
-            interfacePrefs = interfacePrefs,
-            onDismiss = { showEditPresetsSheet = false },
-            onSave = { newList ->
-                zapPrefsRepo.setPresets(newList)
-                presets = newList.sortedBy { it.amountSats }
-                // Refresh the in-sheet toggle in case Edit Presets changed it
-                instantZapsEnabled = interfacePrefs.isQuickZapEnabled()
-                showEditPresetsSheet = false
-            }
-        )
-    }
+    Spacer(Modifier.height(16.dp))
 }
 
-/**
- * Shown instead of the zap dialog when lightning zapping isn't possible
- * (no wallet or no lud16) but the author published NIP-A3 payment targets.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PaymentTargetsOnlyDialog(
-    targets: List<NipA3.PaymentTarget>,
-    showGoToWallet: Boolean,
-    onTargetClick: (NipA3.PaymentTarget) -> Unit,
-    onGoToWallet: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp),
-            shape = RoundedCornerShape(14.dp),
-            color = SatoriThemeColors.backgroundColor,
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = stringResource(R.string.zap_other_ways_to_pay),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                Spacer(Modifier.height(16.dp))
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    targets.forEach { target ->
-                        PaymentTargetChip(target) { onTargetClick(target) }
-                    }
-                }
-
-                Spacer(Modifier.height(16.dp))
-
-                if (showGoToWallet) {
-                    TextButton(onClick = {
-                        onDismiss()
-                        onGoToWallet()
-                    }) {
-                        Text(stringResource(R.string.zap_connect_wallet_to_zap))
-                    }
-                }
-
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.btn_cancel))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PaymentTargetChip(target: NipA3.PaymentTarget, onClick: () -> Unit) {
-    // PresetPill takes a plain string, so no glyph here — the display name
-    // alone is unambiguous and avoids reintroducing lookalike Unicode symbols.
-    val label = NipA3.displayName(target.type)
-    PresetPill(
-        label = label,
-        selected = false,
-        accent = SatoriThemeColors.zapColor,
-        onClick = onClick
-    )
+private fun ZapPrivacy.label(): Int = when (this) {
+    ZapPrivacy.PUBLIC -> R.string.group_flag_public_label
+    ZapPrivacy.ANONYMOUS -> R.string.zap_anonymous
+    ZapPrivacy.PRIVATE -> R.string.btn_private
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────
 
 private const val ZAP_SOFT_CONFIRM_SATS = 10_000L
 private const val ZAP_HARD_CAP_SATS = 1_000_000L
+/** The largest preset. Anything above it was typed. */
+private const val SCRUPLE_SOFT_CONFIRM_GRAINS = 1_000_000L
 
 /**
  * Insert thousands separators in the hero number while typing without
@@ -912,22 +757,12 @@ private val ThousandsSeparatorTransformation: VisualTransformation = VisualTrans
             val clamped = offset.coerceIn(0, formatted.length)
             var rawOffset = 0
             for (i in 0 until clamped) {
-                if (formatted[i] != ',') rawOffset++
+                if (formatted[i].isDigit()) rawOffset++
             }
             return rawOffset.coerceIn(0, raw.length)
         }
     }
     TransformedText(AnnotatedString(formatted), mapping)
-}
-
-/**
- * Seed the custom-amount field with the given text AND select the
- * whole range — so the next keystroke replaces the seed entirely.
- * Lets the user open the sheet, see the configured instant-zap
- * amount, then type a new value over it without backspacing first.
- */
-private fun seedCustomAmount(text: String, set: (TextFieldValue) -> Unit) {
-    set(TextFieldValue(text = text, selection = TextRange(0, text.length)))
 }
 
 /**
@@ -956,77 +791,6 @@ private fun PillButton(
     }
 }
 
-/** Single preset chip in the FlowRow. Selected = filled accent + white. */
-@Composable
-private fun PresetPill(
-    label: String,
-    selected: Boolean,
-    accent: Color,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = Modifier.clickable(onClick = onClick),
-        shape = CircleShape,
-        color = if (selected) accent else MaterialTheme.colorScheme.surfaceVariant
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp)
-        )
-    }
-}
-
-/** Custom-amount chip. When selected AND not yet in the preset list,
- *  the trailing + badge becomes tappable to save the value as a preset. */
-@Composable
-private fun CustomPlusPill(
-    label: String,
-    selected: Boolean,
-    accent: Color,
-    showPlus: Boolean,
-    onClick: () -> Unit,
-    onPlusClick: () -> Unit
-) {
-    Surface(
-        modifier = Modifier.clickable(onClick = onClick),
-        shape = CircleShape,
-        color = if (selected) accent else MaterialTheme.colorScheme.surfaceVariant
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 18.dp, end = if (showPlus) 4.dp else 18.dp, top = 4.dp, bottom = 4.dp)
-        ) {
-            Text(
-                label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-            )
-            if (showPlus) {
-                Spacer(Modifier.width(6.dp))
-                Box(
-                    modifier = Modifier
-                        .size(22.dp)
-                        .clip(CircleShape)
-                        .border(1.dp, MaterialTheme.colorScheme.onPrimary, CircleShape)
-                        .clickable(onClick = onPlusClick),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Filled.Add,
-                        contentDescription = stringResource(R.string.zap_save_preset),
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
 /**
  * iOS-equivalent "Edit Presets" sheet — full list editor reachable from
  * the composer's "Presets" pill. Mirrors the iOS layout: each row has
@@ -1044,7 +808,8 @@ private fun CustomPlusPill(
 private fun EditPresetsSheet(
     initial: List<ZapPreset>,
     accent: Color,
-    interfacePrefs: io.github.letdown2491.satori.repo.InterfacePreferences,
+    /** Null for presets in grains: instant zaps are in sats. */
+    interfacePrefs: InterfacePreferences?,
     onDismiss: () -> Unit,
     onSave: (List<ZapPreset>) -> Unit
 ) {
@@ -1059,10 +824,10 @@ private fun EditPresetsSheet(
     var rows by remember {
         mutableStateOf(initial.map { EditableRow(it.amountSats.toString(), it.message) })
     }
-    var instantEnabled by remember { mutableStateOf(interfacePrefs.isQuickZapEnabled()) }
+    var instantEnabled by remember { mutableStateOf(interfacePrefs?.isQuickZapEnabled() == true) }
     // Track the instant-zap amount by row index so it follows row edits.
     var instantIdx by remember {
-        val savedSats = interfacePrefs.getQuickZapAmountSats()
+        val savedSats = interfacePrefs?.getQuickZapAmountSats()
         val idx = initial.indexOfFirst { it.amountSats == savedSats }
         mutableIntStateOf(if (idx >= 0) idx else 0)
     }
@@ -1075,11 +840,11 @@ private fun EditPresetsSheet(
                 }
                 // Persist instant-zap settings — the selected preset becomes
                 // the amount/message fired on long-press.
-                interfacePrefs.setQuickZapEnabled(instantEnabled)
+                interfacePrefs?.setQuickZapEnabled(instantEnabled)
                 val safeIdx = instantIdx.coerceIn(0, (parsed.size - 1).coerceAtLeast(0))
                 parsed.getOrNull(safeIdx)?.let { preset ->
-                    interfacePrefs.setQuickZapAmountSats(preset.amountSats)
-                    interfacePrefs.setQuickZapMessage(preset.message)
+                    interfacePrefs?.setQuickZapAmountSats(preset.amountSats)
+                    interfacePrefs?.setQuickZapMessage(preset.message)
                 }
                 onSave(parsed)
             } else {
@@ -1127,6 +892,7 @@ private fun EditPresetsSheet(
             }
             Spacer(Modifier.height(16.dp))
 
+            if (interfacePrefs != null) {
             // ── Instant zap toggle ──────────────────────────────────
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -1171,6 +937,7 @@ private fun EditPresetsSheet(
                 }
             }
             Spacer(Modifier.height(12.dp))
+            }
 
             Surface(
                 shape = RoundedCornerShape(12.dp),
@@ -1247,7 +1014,7 @@ private fun EditPresetsSheet(
                                         Box {
                                             if (row.amount.isEmpty()) {
                                                 Text(
-                                                    stringResource(R.string.zap_sats_placeholder),
+                                                    stringResource(if (interfacePrefs != null) R.string.zap_sats_placeholder else R.string.scruple_grains),
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         .copy(alpha = 0.7f),
                                                     fontSize = 16.sp
@@ -1256,7 +1023,7 @@ private fun EditPresetsSheet(
                                             inner()
                                         }
                                     },
-                                    modifier = Modifier.width(80.dp)
+                                    modifier = Modifier.width(96.dp)
                                 )
                                 Spacer(Modifier.width(8.dp))
                                 BasicTextField(
@@ -1288,8 +1055,8 @@ private fun EditPresetsSheet(
                                     },
                                     modifier = Modifier.weight(1f)
                                 )
-                                // Radio button — tap to designate the instant-zap preset
-                                androidx.compose.material3.RadioButton(
+                                // Picks the preset instant zaps use
+                                if (interfacePrefs != null) androidx.compose.material3.RadioButton(
                                     selected = isInstantRow,
                                     onClick = { if (instantEnabled) instantIdx = idx },
                                     enabled = instantEnabled,
