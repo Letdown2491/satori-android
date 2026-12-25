@@ -550,7 +550,6 @@
     <string name="local_relay_kind_dms">DM (1059)</string>
     <string name="local_relay_kind_zaps">Zap (9735)</string>
     <string name="local_relay_add_kind">종류 추가</string>
-    <string name="drawer_set_up_wallet">지갑 설정</string>
     <string name="tor_status_connecting">연결 중: %1$d%%</string>
     <string name="tor_status_connected">연결됨</string>
     <string name="tor_status_error">오류: 탭하여 다시 시도</string>
@@ -592,8 +591,6 @@
     <string name="cd_mention">멘션</string>
     <string name="cd_vote">투표</string>
     <string name="cd_send_reply">답글 보내기</string>
-    <string name="cd_show_balance">잔액 표시</string>
-    <string name="cd_hide_balance">잔액 숨기기</string>
     <string name="onboarding_followed">팔로우했습니다!</string>
     <string name="zap_private_requires_dm_relays">비공개 잽을 보내려면 양쪽 모두 DM 릴레이가 필요합니다</string>
     <string name="wallet_connecting">연결 중…</string>

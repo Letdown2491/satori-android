@@ -1,6 +1,7 @@
 package io.github.letdown2491.satori.ui.component
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -118,6 +119,7 @@ import io.github.letdown2491.satori.ui.util.text
 import io.github.letdown2491.satori.ui.util.xsl
 import io.github.letdown2491.satori.viewmodel.ScrupleZapper
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Lets a zap sheet offer Scruple. Null where there's no wallet to pay from, such as in previews. */
@@ -138,7 +140,8 @@ fun ZapDialog(
     isWalletConnected: Boolean,
     onDismiss: () -> Unit,
     onZap: (amountMsats: Long, message: String, isAnonymous: Boolean, isPrivate: Boolean) -> Unit,
-    onGoToWallet: () -> Unit,
+    /** Opens Wallet on the Scruple tab, or on the Lightning one. */
+    onGoToWallet: (scruple: Boolean) -> Unit,
     /** The account's own presets, from the same instance the rest of the app uses. */
     zapPrefsRepo: ZapPreferences,
     canPrivateZap: Boolean = false,
@@ -263,10 +266,10 @@ fun ZapDialog(
                             title = stringResource(R.string.zap_wallet_not_connected),
                             body = stringResource(R.string.zap_connect_wallet),
                             button = stringResource(R.string.btn_go_to_wallet),
-                            onClick = { closeSheet(onGoToWallet) }
+                            onClick = { closeSheet { onGoToWallet(false) } }
                         )
                     } else {
-                        LightningZap(sats, message, { message = it }, privacy, { privacy = it }, zapPrefsRepo, quickZap, canPrivateZap, forcePrivate) { amount ->
+                        LightningZap(sats, message, { message = it }, privacy, { privacy = it }, zapPrefsRepo, quickZap, canPrivateZap, forcePrivate, { closeSheet { onGoToWallet(false) } }) { amount ->
                             onZap(amount * 1000, message.trim(), privacy == ZapPrivacy.ANONYMOUS, privacy == ZapPrivacy.PRIVATE)
                         }
                     }
@@ -277,12 +280,12 @@ fun ZapDialog(
                             title = stringResource(R.string.zap_need_scruple),
                             body = stringResource(R.string.zap_need_scruple_body, name),
                             button = stringResource(R.string.zap_set_up_scruple),
-                            onClick = { closeSheet(onGoToWallet) }
+                            onClick = { closeSheet { onGoToWallet(true) } }
                         )
                     } else {
                         // Scruple has no private zaps. Someone who picked that on the other tab doesn't want their name out.
                         val scruplePrivacy = if (privacy == ZapPrivacy.PRIVATE) ZapPrivacy.ANONYMOUS else privacy
-                        ScrupleZap(scrupleWallet, scrupleConfig!!, grains, message, { message = it }, scruplePrivacy, { privacy = it }, zapPrefsRepo) { amount ->
+                        ScrupleZap(scrupleWallet, scrupleConfig!!, grains, message, { message = it }, scruplePrivacy, { privacy = it }, zapPrefsRepo, { closeSheet { onGoToWallet(true) } }) { amount ->
                             zapper?.zap(scrupleTarget!!, amount, message.trim(), scruplePrivacy == ZapPrivacy.ANONYMOUS)
                             onScrupleZap(amount)
                             onDismiss()
@@ -415,6 +418,7 @@ private fun LightningZap(
     interfacePrefs: InterfacePreferences,
     canPrivateZap: Boolean,
     forcePrivate: Boolean,
+    onOpenWallet: () -> Unit,
     onSend: (Long) -> Unit
 ) {
     var presets by remember { mutableStateOf(zapPrefsRepo.getPresets().sortedBy { it.amountSats }) }
@@ -422,7 +426,13 @@ private fun LightningZap(
     var isConfirming by remember { mutableStateOf(false) }
     val wallet = LocalLightningWallet.current
     val balance = wallet?.balance?.collectAsState()?.value
-    LaunchedEffect(wallet) { if (wallet != null && wallet.isConnected.value) wallet.fetchBalance() }
+    // Zapping needs the wallet connected anyway, so connect it now and show what's in it.
+    LaunchedEffect(wallet) {
+        if (wallet == null || !wallet.hasConnection()) return@LaunchedEffect
+        if (!wallet.isConnected.value) wallet.connect()
+        wallet.isConnected.first { it }
+        wallet.fetchBalance()
+    }
     val amount = input.amount
 
     AmountField(input, stringResource(R.string.zap_sats), SatoriThemeColors.zapColor)
@@ -450,7 +460,7 @@ private fun LightningZap(
     }
     when {
         amount > ZAP_HARD_CAP_SATS -> ZapNote(stringResource(R.string.zap_max_per_zap, "%,d".format(ZAP_HARD_CAP_SATS)), isError = true)
-        balance != null -> ZapNote(stringResource(R.string.zap_balance_sats, "%,d".format(balance / 1000)))
+        balance != null -> ZapBalance(stringResource(R.string.zap_balance_sats, "%,d".format(balance / 1000)), onOpenWallet)
     }
 
     if (isConfirming) ConfirmLargeZap(
@@ -479,6 +489,7 @@ private fun ScrupleZap(
     privacy: ZapPrivacy,
     onPrivacy: (ZapPrivacy) -> Unit,
     zapPrefsRepo: ZapPreferences,
+    onOpenWallet: () -> Unit,
     onSend: (Long) -> Unit
 ) {
     var presets by remember { mutableStateOf(zapPrefsRepo.getGrainPresets().sortedBy { it.amountSats }) }
@@ -507,8 +518,9 @@ private fun ScrupleZap(
         !wallet.isOpen -> ZapNote(stringResource(R.string.scruple_opening))
         wallet.mints.isEmpty() -> ZapNote(ScrupleProblem.UNREACHABLE.text().asString(), isError = true)
         problem != null && amount > 0 && problem != ScrupleProblem.BALANCE -> ZapNote(problem.text().asString(), isError = true)
-        else -> ZapNote(
+        else -> ZapBalance(
             pluralStringResource(R.plurals.scruple_balance_and_fee, fee.toInt(), "%,d".format(wallet.balance), "%,d".format(fee)),
+            onOpenWallet,
             isError = problem == ScrupleProblem.BALANCE
         )
     }
@@ -536,6 +548,27 @@ private fun ZapNote(text: String, isError: Boolean = false) {
         color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
     )
+}
+
+/** The balance under the button. Tapping it opens that wallet. */
+@Composable
+private fun ZapBalance(text: String, onOpenWallet: () -> Unit, isError: Boolean = false) {
+    val color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClickLabel = stringResource(R.string.btn_go_to_wallet), onClick = onOpenWallet)
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = color,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+    }
 }
 
 @Composable

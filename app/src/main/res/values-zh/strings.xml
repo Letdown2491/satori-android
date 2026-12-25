@@ -550,7 +550,6 @@
     <string name="local_relay_kind_dms">私信 (1059)</string>
     <string name="local_relay_kind_zaps">Zap (9735)</string>
     <string name="local_relay_add_kind">添加类型</string>
-    <string name="drawer_set_up_wallet">设置钱包</string>
     <string name="tor_status_connecting">正在连接：%1$d%%</string>
     <string name="tor_status_connected">已连接</string>
     <string name="tor_status_error">出错了：点按重试</string>
@@ -592,8 +591,6 @@
     <string name="cd_mention">提及</string>
     <string name="cd_vote">投票</string>
     <string name="cd_send_reply">发送回复</string>
-    <string name="cd_show_balance">显示余额</string>
-    <string name="cd_hide_balance">隐藏余额</string>
     <string name="onboarding_followed">已关注！</string>
     <string name="zap_private_requires_dm_relays">私密闪电支付要求双方都设置私信中继</string>
     <string name="wallet_connecting">正在连接…</string>

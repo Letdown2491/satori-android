@@ -169,7 +169,7 @@ fun UserProfileScreen(
     zapPrefs: io.github.letdown2491.satori.repo.ZapPreferences,
     userPubkey: String? = null,
     isWalletConnected: Boolean = false,
-    onWallet: () -> Unit = {},
+    onGoToWallet: (scruple: Boolean) -> Unit = {},
     zapSuccess: SharedFlow<String>? = null,
     zapError: SharedFlow<UiText>? = null,
     zapInProgressIds: Set<String> = emptySet(),
@@ -300,7 +300,7 @@ fun UserProfileScreen(
                 zapTargetEvent = null
                 onZap(event, amountMsats, message, isAnonymous, isPrivate)
             },
-            onGoToWallet = onWallet,
+            onGoToWallet = onGoToWallet,
             zapPrefsRepo = zapPrefs,
             canPrivateZap = resolvedCanPrivateZap,
             recipientPubkey = zapTargetEvent?.pubkey,
@@ -322,7 +322,7 @@ fun UserProfileScreen(
                 profileZapStatus = ProfileZapStatus.InProgress(amountMsats)
                 onZapProfile?.invoke(amountMsats, message, isAnonymous)
             },
-            onGoToWallet = onWallet,
+            onGoToWallet = onGoToWallet,
             zapPrefsRepo = zapPrefs,
             canPrivateZap = false,
             // Profile zap — recipient is the profile being viewed.

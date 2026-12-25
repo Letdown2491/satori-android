@@ -209,7 +209,9 @@ private fun WalletSheetDragHandle() {
 fun WalletScreen(
     viewModel: WalletViewModel,
     scruple: ScrupleViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    /** Which tab to open on. Null picks one that has a wallet. */
+    startOnScruple: Boolean? = null
 ) {
     val walletState by viewModel.walletState.collectAsState()
     val currentPage by viewModel.currentPage.collectAsState()
@@ -230,7 +232,7 @@ fun WalletScreen(
     val walletOff = LocalWalletOff.current
     // With no wallet yet, one page offers both.
     val showsTabs = !walletOff && (hasScruple || isLightningConnected)
-    var picked by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var picked by rememberSaveable { mutableStateOf(startOnScruple) }
     val showsScruple = showsTabs && currentPage !is WalletPage.NwcSetup && (picked ?: (hasScruple && !viewModel.nwcRepo.hasConnection()))
     val tabs: @Composable () -> Unit = {
         if (showsTabs) SegmentedTabs(

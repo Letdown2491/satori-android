@@ -549,7 +549,6 @@
     <string name="local_relay_kind_dms">DM (1059)</string>
     <string name="local_relay_kind_zaps">Zap (9735)</string>
     <string name="local_relay_add_kind">種類を追加</string>
-    <string name="drawer_set_up_wallet">ウォレットを設定</string>
     <string name="tor_status_connecting">接続中：%1$d%%</string>
     <string name="tor_status_connected">接続済み</string>
     <string name="tor_status_error">エラー：タップして再試行</string>
@@ -591,8 +590,6 @@
     <string name="cd_mention">メンション</string>
     <string name="cd_vote">投票</string>
     <string name="cd_send_reply">返信を送信</string>
-    <string name="cd_show_balance">残高を表示</string>
-    <string name="cd_hide_balance">残高を非表示</string>
     <string name="onboarding_followed">フォローしました！</string>
     <string name="zap_private_requires_dm_relays">プライベートサップには双方のDMリレーが必要です</string>
     <string name="wallet_connecting">接続中…</string>

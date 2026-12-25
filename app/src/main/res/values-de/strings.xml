@@ -551,7 +551,6 @@
     <string name="local_relay_kind_dms">DMs (1059)</string>
     <string name="local_relay_kind_zaps">Zaps (9735)</string>
     <string name="local_relay_add_kind">Typ hinzufügen</string>
-    <string name="drawer_set_up_wallet">Wallet einrichten</string>
     <string name="tor_status_connecting">Verbindung wird hergestellt: %1$d%%</string>
     <string name="tor_status_connected">Verbunden</string>
     <string name="tor_status_error">Fehler: zum Wiederholen tippen</string>
@@ -593,8 +592,6 @@
     <string name="cd_mention">Erwähnung</string>
     <string name="cd_vote">Abstimmung</string>
     <string name="cd_send_reply">Antwort senden</string>
-    <string name="cd_show_balance">Guthaben anzeigen</string>
-    <string name="cd_hide_balance">Guthaben ausblenden</string>
     <string name="onboarding_followed">Gefolgt!</string>
     <string name="zap_private_requires_dm_relays">Für private Zaps brauchen beide Seiten DM-Relays</string>
     <string name="wallet_connecting">Verbindung wird hergestellt…</string>

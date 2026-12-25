@@ -552,7 +552,6 @@
     <string name="local_relay_kind_dms">DMs (1059)</string>
     <string name="local_relay_kind_zaps">Zaps (9735)</string>
     <string name="local_relay_add_kind">Ajouter un type</string>
-    <string name="drawer_set_up_wallet">Configurer un portefeuille</string>
     <string name="tor_status_connecting">Connexion : %1$d%%</string>
     <string name="tor_status_connected">Connecté</string>
     <string name="tor_status_error">Erreur : appuyez pour réessayer</string>
@@ -594,8 +593,6 @@
     <string name="cd_mention">Mention</string>
     <string name="cd_vote">Vote</string>
     <string name="cd_send_reply">Envoyer la réponse</string>
-    <string name="cd_show_balance">Afficher le solde</string>
-    <string name="cd_hide_balance">Masquer le solde</string>
     <string name="onboarding_followed">Suivi !</string>
     <string name="zap_private_requires_dm_relays">Un zap privé nécessite des relais de MP des deux côtés</string>
     <string name="wallet_connecting">Connexion…</string>

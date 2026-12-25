@@ -513,7 +513,6 @@
     <string name="local_relay_kind_dms">ЛС (1059)</string>
     <string name="local_relay_kind_zaps">Zap (9735)</string>
     <string name="local_relay_add_kind">Добавить тип</string>
-    <string name="drawer_set_up_wallet">Настроить кошелёк</string>
     <string name="tor_status_connecting">Подключение: %1$d%%</string>
     <string name="tor_status_connected">Подключено</string>
     <string name="tor_status_error">Ошибка: нажмите, чтобы повторить</string>
@@ -555,8 +554,6 @@
     <string name="cd_mention">Упоминание</string>
     <string name="cd_vote">Голос</string>
     <string name="cd_send_reply">Отправить ответ</string>
-    <string name="cd_show_balance">Показать баланс</string>
-    <string name="cd_hide_balance">Скрыть баланс</string>
     <string name="onboarding_followed">Вы подписались!</string>
     <string name="zap_private_requires_dm_relays">Для приватного запа у обеих сторон должны быть релеи для личных сообщений</string>
     <string name="wallet_connecting">Подключение…</string>

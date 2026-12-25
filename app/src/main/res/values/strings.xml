@@ -13,7 +13,6 @@
     <string name="settings_group_feed">Feed</string>
     <string name="settings_group_appearance">Appearance</string>
     <string name="settings_group_about">About</string>
-    <string name="drawer_set_up_wallet">Set up wallet</string>
     <string name="drawer_lists">Lists</string>
     <string name="drawer_drafts">Drafts</string>
     <string name="drawer_settings">Settings</string>
@@ -340,8 +339,6 @@
     <string name="cd_copy_invoice">Copy invoice</string>
     <string name="cd_invoice_qr_code">Invoice QR code</string>
     <string name="cd_refresh_balance">Refresh balance</string>
-    <string name="cd_show_balance">Show balance</string>
-    <string name="cd_hide_balance">Hide balance</string>
     <string name="cd_add_members">Add members</string>
     <string name="cd_already_added">Already added</string>
     <string name="cd_close">Close</string>

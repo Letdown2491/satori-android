@@ -550,7 +550,6 @@
     <string name="local_relay_kind_dms">DM\'s (1059)</string>
     <string name="local_relay_kind_zaps">Zaps (9735)</string>
     <string name="local_relay_add_kind">Type toevoegen</string>
-    <string name="drawer_set_up_wallet">Wallet instellen</string>
     <string name="tor_status_connecting">Verbinden: %1$d%%</string>
     <string name="tor_status_connected">Verbonden</string>
     <string name="tor_status_error">Fout: tik om opnieuw te proberen</string>
@@ -592,8 +591,6 @@
     <string name="cd_mention">Vermelding</string>
     <string name="cd_vote">Stem</string>
     <string name="cd_send_reply">Antwoord verzenden</string>
-    <string name="cd_show_balance">Saldo tonen</string>
-    <string name="cd_hide_balance">Saldo verbergen</string>
     <string name="onboarding_followed">Je volgt nu!</string>
     <string name="zap_private_requires_dm_relays">Voor een privézap zijn aan beide kanten DM-relays nodig</string>
     <string name="wallet_connecting">Verbinden…</string>

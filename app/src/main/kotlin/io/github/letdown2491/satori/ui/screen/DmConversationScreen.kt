@@ -121,7 +121,7 @@ fun DmConversationScreen(
     signer: NostrSigner? = null,
     socialActionManager: SocialActionManager? = null,
     isWalletConnected: Boolean = false,
-    onGoToWallet: () -> Unit = {},
+    onGoToWallet: (scruple: Boolean) -> Unit = {},
     zapPrefs: io.github.letdown2491.satori.repo.ZapPreferences,
     noteActions: io.github.letdown2491.satori.ui.component.NoteActions? = null,
     resolvedEmojis: Map<String, String> = emptyMap(),
@@ -629,9 +629,9 @@ fun DmConversationScreen(
                 zapTargetMessage = null
                 socialActionManager?.sendZapToPubkey(target.senderPubkey, amountMsats, message, isAnonymous, rumorId = target.rumorId.ifEmpty { null })
             },
-            onGoToWallet = {
+            onGoToWallet = { scruple ->
                 zapTargetMessage = null
-                onGoToWallet()
+                onGoToWallet(scruple)
             },
             zapPrefsRepo = zapPrefs,
             recipientPubkey = zapTargetMessage?.senderPubkey,

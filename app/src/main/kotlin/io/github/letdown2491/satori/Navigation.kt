@@ -177,7 +177,26 @@ object Routes {
     const val GROUP_DETAIL = "group_detail/{encodedRelay}/{groupId}"
     const val NOTIFICATIONS = "notifications"
     const val BLOSSOM_SERVERS = "blossom_servers"
-    const val WALLET = "wallet"
+    const val WALLET = "wallet/{tab}"
+    val walletArguments = listOf(navArgument("tab") { type = NavType.StringType })
+
+    /** Opens Wallet on the Scruple tab or the Lightning one. Null lets Wallet pick. */
+    fun wallet(scruple: Boolean?): String {
+        // Navigation reads the word "null" as no value and crashes, so never put a null in here.
+        val tab = when (scruple) { true -> TAB_SCRUPLE; false -> TAB_LIGHTNING; null -> TAB_ANY }
+        return "wallet/$tab"
+    }
+
+    /** Whether to open on Scruple, or null if the link didn't say. */
+    fun walletTab(tab: String?): Boolean? = when (tab) {
+        TAB_SCRUPLE -> true
+        TAB_LIGHTNING -> false
+        else -> null
+    }
+
+    private const val TAB_SCRUPLE = "scruple"
+    private const val TAB_LIGHTNING = "lightning"
+    private const val TAB_ANY = "any"
     const val SAFETY = "safety"
     const val SEARCH = "search"
     const val CONSOLE = "console"
@@ -242,7 +261,7 @@ private suspend fun uploadPicked(
 private fun SharedZapDialog(
     feedViewModel: FeedViewModel,
     recipientPubkey: String?,
-    onGoToWallet: () -> Unit,
+    onGoToWallet: (scruple: Boolean) -> Unit,
     onDismiss: () -> Unit,
     onZap: (amountMsats: Long, message: String, isAnonymous: Boolean, isPrivate: Boolean) -> Unit,
     forcePrivate: Boolean = false,
@@ -498,14 +517,15 @@ fun SatoriNavHost(
     // Counts New post screens still on screen, including one that's closing.
     var visibleComposeScreens by remember { mutableIntStateOf(0) }
 
-    // Always open Wallet on its main page, not the page it was left on.
-    val openWallet: () -> Unit = {
+    // Always open Wallet on its main page, not the page it was left on. Null lets Wallet pick the tab.
+    val openWalletTab: (Boolean?) -> Unit = { scruple ->
         // Opening Wallet would reconnect it
         if (feedViewModel.anonMode.value == null) {
             walletViewModel.navigateHome()
-            navController.navigate(Routes.WALLET) { launchSingleTop = true }
+            navController.navigate(Routes.wallet(scruple)) { launchSingleTop = true }
         }
     }
+    val openWallet: () -> Unit = { openWalletTab(null) }
     var scrollToTopTrigger by remember { mutableIntStateOf(0) }
     var addToListEventId by remember { mutableStateOf<String?>(null) }
 
@@ -1137,12 +1157,6 @@ fun SatoriNavHost(
                 onSwitchAccount = onSwitchAccount,
                 onAddAccount = onAddAccount,
                 onMoveAccount = { pubkeyHex, offset -> authViewModel.moveAccount(pubkeyHex, offset) },
-                // Mini-wallet widget state (wisp-ios #474). The balance is
-                // null whenever it's unknown so the stripe shows "…" rather
-                // than a bogus "0".
-                walletConfigured = walletViewModel.walletMode.collectAsState().value != io.github.letdown2491.satori.repo.WalletMode.NONE,
-                walletBalanceMsats = (walletViewModel.walletState.collectAsState().value as? io.github.letdown2491.satori.viewmodel.WalletState.Connected)?.balanceMsats,
-                onWalletRefresh = { walletViewModel.refreshState() },
                 onLogout = {
                     var hasRemaining = false
                     feedViewModel.beginAccountSwitch(
@@ -1178,6 +1192,7 @@ fun SatoriNavHost(
                     }
                 },
                 onWallet = openWallet,
+                onGoToWallet = openWalletTab,
                 onLists = {
                     navController.navigate(Routes.LISTS_HUB)
                 },
@@ -1362,8 +1377,9 @@ fun SatoriNavHost(
             )
         }
 
-        composable(Routes.WALLET) {
+        composable(Routes.WALLET, arguments = Routes.walletArguments) { backStackEntry ->
             WalletScreen(
+                startOnScruple = Routes.walletTab(backStackEntry.arguments?.getString("tab")),
                 viewModel = walletViewModel,
                 scruple = scrupleViewModel,
                 onBack = { navController.popBackStack() }
@@ -1465,7 +1481,7 @@ fun SatoriNavHost(
                 zapPrefs = feedViewModel.zapPrefs,
                 userPubkey = feedViewModel.getUserPubkey(),
                 isWalletConnected = feedViewModel.activeWalletProvider.hasConnection(),
-                onWallet = openWallet,
+                onGoToWallet = openWalletTab,
                 zapSuccess = feedViewModel.zapSuccess,
                 zapError = feedViewModel.zapError,
                 zapInProgressIds = profileZapInProgress,
@@ -1564,7 +1580,7 @@ fun SatoriNavHost(
                     feedViewModel = feedViewModel,
                     recipientPubkey = searchZapTarget?.pubkey,
                     scrupleTarget = searchZapTarget?.let(NipScruple.Target::of),
-                    onGoToWallet = openWallet,
+                    onGoToWallet = openWalletTab,
                     onDismiss = { searchZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
                         val event = searchZapTarget ?: return@SharedZapDialog
@@ -1751,7 +1767,7 @@ fun SatoriNavHost(
                     socialActionManager = feedViewModel.socialActions,
                     fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
                     isWalletConnected = feedViewModel.activeWalletProvider.hasConnection(),
-                    onGoToWallet = openWallet,
+                    onGoToWallet = openWalletTab,
                     zapPrefs = feedViewModel.zapPrefs,
                     noteActions = remember {
                         io.github.letdown2491.satori.ui.component.NoteActions(
@@ -1847,7 +1863,7 @@ fun SatoriNavHost(
                     socialActionManager = feedViewModel.socialActions,
                     fetchPaymentTargets = feedViewModel::fetchPaymentTargets,
                     isWalletConnected = feedViewModel.activeWalletProvider.hasConnection(),
-                    onGoToWallet = openWallet,
+                    onGoToWallet = openWalletTab,
                     zapPrefs = feedViewModel.zapPrefs,
                     noteActions = remember {
                         io.github.letdown2491.satori.ui.component.NoteActions(
@@ -1954,7 +1970,7 @@ fun SatoriNavHost(
                     feedViewModel = feedViewModel,
                     recipientPubkey = groupRoomZapTarget?.pubkey,
                     scrupleTarget = groupRoomZapTarget?.let(NipScruple.Target::of),
-                    onGoToWallet = openWallet,
+                    onGoToWallet = openWalletTab,
                     onDismiss = {
                         groupRoomZapTarget = null
                         groupRoomZapInitialSats = null
@@ -2206,7 +2222,7 @@ fun SatoriNavHost(
                     feedViewModel = feedViewModel,
                     recipientPubkey = threadZapTarget?.pubkey,
                     scrupleTarget = threadZapTarget?.let(NipScruple.Target::of),
-                    onGoToWallet = openWallet,
+                    onGoToWallet = openWalletTab,
                     onDismiss = { threadZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
                         val event = threadZapTarget ?: return@SharedZapDialog
@@ -2375,7 +2391,7 @@ fun SatoriNavHost(
                     feedViewModel = feedViewModel,
                     recipientPubkey = hashtagZapTarget?.pubkey,
                     scrupleTarget = hashtagZapTarget?.let(NipScruple.Target::of),
-                    onGoToWallet = openWallet,
+                    onGoToWallet = openWalletTab,
                     onDismiss = { hashtagZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
                         val event = hashtagZapTarget ?: return@SharedZapDialog
@@ -2525,7 +2541,7 @@ fun SatoriNavHost(
                     feedViewModel = feedViewModel,
                     recipientPubkey = setFeedZapTarget?.pubkey,
                     scrupleTarget = setFeedZapTarget?.let(NipScruple.Target::of),
-                    onGoToWallet = openWallet,
+                    onGoToWallet = openWalletTab,
                     onDismiss = { setFeedZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
                         val event = setFeedZapTarget ?: return@SharedZapDialog
@@ -2731,7 +2747,7 @@ fun SatoriNavHost(
                     feedViewModel = feedViewModel,
                     recipientPubkey = articleZapTarget?.pubkey,
                     scrupleTarget = articleZapTarget?.let(NipScruple.Target::of),
-                    onGoToWallet = openWallet,
+                    onGoToWallet = openWalletTab,
                     onDismiss = { articleZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
                         val event = articleZapTarget ?: return@SharedZapDialog
@@ -2958,7 +2974,7 @@ fun SatoriNavHost(
                             recipientOverride = recipientPubkey,
                             eventATag = aTag)
                     },
-                    onGoToWallet = openWallet,
+                    onGoToWallet = openWalletTab,
                     zapPrefsRepo = feedViewModel.zapPrefs,
                     // DIP-03 needs a concrete note id for the ephemeral key
                     // derivation; live-stream zaps target an addressable event
@@ -3576,7 +3592,7 @@ fun SatoriNavHost(
                     feedViewModel = feedViewModel,
                     recipientPubkey = notifZapTarget?.pubkey,
                     scrupleTarget = notifZapTarget?.let(NipScruple.Target::of),
-                    onGoToWallet = openWallet,
+                    onGoToWallet = openWalletTab,
                     onDismiss = { notifZapTarget = null },
                     onZap = { amountMsats, message, isAnonymous, isPrivate ->
                         val event = notifZapTarget ?: return@SharedZapDialog
@@ -3601,7 +3617,7 @@ fun SatoriNavHost(
                             rumorId = target.rumorId.ifEmpty { null }
                         )
                     },
-                    onGoToWallet = openWallet,
+                    onGoToWallet = openWalletTab,
                     zapPrefsRepo = feedViewModel.zapPrefs,
                     recipientPubkey = notifDmZapTarget?.senderPubkey,
                     recipientHasLud16 = notifDmZapTarget?.senderPubkey
