@@ -333,6 +333,7 @@
     <string name="zap_wallet_not_connected">Wallet nicht verbunden</string>
     <string name="zap_connect_wallet">Verbinde eine Lightning-Wallet, um Zaps zu senden.</string>
     <string name="zap_failed">Zap fehlgeschlagen</string>
+    <string name="zap_not_finished">Zap nicht abgeschlossen</string>
     <string name="lightning_invoice_pay_now">Jetzt bezahlen</string>
     <string name="lightning_invoice_expired">Abgelaufen</string>
     <string name="lightning_invoice_any_amount">Beliebiger Betrag</string>
@@ -1570,11 +1571,19 @@
     <string name="scruple_delete">Wallet von diesem Handy löschen</string>
     <string name="scruple_delete_title">Diese Wallet löschen?</string>
     <string name="scruple_delete_body">Sie enthält %1$s Grains. Ohne deine 24 Wörter sind sie endgültig weg. Danach kann dich niemand mehr in Scruple zappen.</string>
+    <string name="scruple_delete_unopened">Diese Wallet ist nicht geöffnet, deshalb kann Satori nicht sagen, wie viel sie enthält. Ohne deine 24 Wörter ist es endgültig weg.</string>
+    <plurals name="scruple_delete_open">
+        <item quantity="one">%d Zahlung ist nicht abgeschlossen. Deine Wörter bringen sie vielleicht nicht zurück.</item>
+        <item quantity="other">%d Zahlungen sind nicht abgeschlossen. Deine Wörter bringen sie vielleicht nicht zurück.</item>
+    </plurals>
+    <string name="scruple_delete_still_on">Zaps in Scruple konnten nicht ausgeschaltet werden. Wenn du die Wallet jetzt löschst, kann man sie weiterhin zappen, und an dieses Geld kommst du nur mit deinen 24 Wörtern.</string>
+    <string name="scruple_delete_anyway">Trotzdem löschen</string>
     <string name="scruple_logout_note">Deine Scruple-Wallet bleibt verschlüsselt auf diesem Handy und ist wieder da, wenn du dich erneut anmeldest.</string>
     <!-- Scruple problems -->
     <string name="scruple_err_tor">Scruple kann sich nicht über Tor verbinden und pausiert deshalb, solange Tor eingeschaltet ist.</string>
     <string name="scruple_err_unreachable">Die Mint ist nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal.</string>
     <string name="scruple_err_balance">In deiner Scruple-Wallet ist nicht genug Guthaben.</string>
+    <string name="scruple_err_pieces">Dein Guthaben besteht aus vielen kleinen Teilen, deshalb ist das zu viel für eine einzelne Zahlung. Versuche einen kleineren Betrag.</string>
     <string name="scruple_err_full">Damit wären mehr als 100 XSL in deiner Wallet, und mehr passt nicht hinein. Sende zuerst etwas davon weg.</string>
     <string name="scruple_err_no_common_mint">Diese Person nutzt eine Scruple-Mint, die nicht in deiner Wallet ist.</string>
     <string name="scruple_err_unknown_mint">Das kommt von einer Mint, die nicht in deiner Wallet ist. Wenn du ihr vertraust, kannst du sie in den Einstellungen der Wallet hinzufügen.</string>
@@ -1589,5 +1598,8 @@
     <string name="scruple_err_storage">Die Wallet auf diesem Handy konnte nicht geöffnet oder gespeichert werden.</string>
     <string name="scruple_err_unfinished">Die Verbindung ist mittendrin abgebrochen. Satori schließt die Zahlung selbst ab oder macht sie rückgängig, sende sie also nicht noch einmal.</string>
     <string name="scruple_err_undelivered">Das Geld ist reserviert, aber noch kein Relay hat den Zap angenommen. Versuche es in deiner Wallet noch einmal.</string>
+    <string name="scruple_elsewhere">An öffentliche Relays zugestellt, aber noch nicht an die Relays dieser Person. Sie sieht den Zap vielleicht nicht. Satori versucht es eine Woche lang weiter.</string>
+    <string name="scruple_err_no_answer">Zu wenige Relays haben geantwortet, um zu prüfen, wie man diese Person zappen kann. Versuche es noch einmal.</string>
+    <string name="scruple_err_not_signed">Das Geld ist reserviert, aber der Zap wurde nicht signiert. Versuche es in deiner Wallet noch einmal.</string>
     <string name="scruple_err_other">Mit deiner Scruple-Wallet ist etwas schiefgegangen. Versuche es noch einmal.</string>
 </resources>

@@ -58,9 +58,7 @@ import io.github.letdown2491.satori.repo.NotificationRepository
 import io.github.letdown2491.satori.repo.PinRepository
 import io.github.letdown2491.satori.repo.ProfileRepository
 import io.github.letdown2491.satori.repo.NwcRepository
-import io.github.letdown2491.satori.repo.PrefsSecretStore
 import io.github.letdown2491.satori.repo.ScrupleRepository
-import io.github.letdown2491.satori.repo.TorPreferences
 import io.github.letdown2491.satori.repo.WalletModeRepository
 import io.github.letdown2491.satori.repo.WalletProvider
 import io.github.letdown2491.satori.repo.CustomEmojiRepository
@@ -390,11 +388,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
     }
     val nwcRepo = NwcRepository(app, relayPool, pubkeyHex)
     val walletModeRepo = WalletModeRepository(app, pubkeyHex)
-    val scrupleRepo = ScrupleRepository(
-        folder = { java.io.File(app.filesDir, "scruple/$it") },
-        secrets = { PrefsSecretStore.forAccount(app, it) },
-        isTorOn = TorPreferences::isEnabled
-    ).also { it.reload(pubkeyHex) }
+    val scrupleRepo = ScrupleRepository.shared(app).also { it.attach(this, pubkeyHex) }
 
     /** The account's wallet, or [NoWallet] in anonymous mode. */
     val activeWalletProvider: WalletProvider
@@ -997,7 +991,7 @@ class FeedViewModel(app: Application) : AndroidViewModel(app) {
             io.github.letdown2491.satori.repo.MediaServers.lookup = null
         }
         nwcRepo.disconnect()
-        scrupleRepo.reload(null)
+        scrupleRepo.detach(this)
         relayPool.disconnectAll()
         notifRepo.shutdown()
         eventRepo.shutdown()

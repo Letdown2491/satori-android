@@ -333,6 +333,7 @@
     <string name="zap_wallet_not_connected">钱包未连接</string>
     <string name="zap_connect_wallet">连接闪电钱包以发送闪电支付。</string>
     <string name="zap_failed">闪电支付失败</string>
+    <string name="zap_not_finished">Zap 未完成</string>
     <string name="lightning_invoice_pay_now">立即支付</string>
     <string name="lightning_invoice_expired">已过期</string>
     <string name="lightning_invoice_any_amount">任意金额</string>
@@ -1522,11 +1523,18 @@
     <string name="scruple_delete">从这部手机删除钱包</string>
     <string name="scruple_delete_title">要删除这个钱包吗？</string>
     <string name="scruple_delete_body">里面有 %1$s grains。没有 24 个单词就再也找不回来了。别人也无法再用 Scruple 给你发送 Zap。</string>
+    <string name="scruple_delete_unopened">这个钱包没有打开，所以 Satori 无法显示里面有多少。没有 24 个单词就再也找不回来了。</string>
+    <plurals name="scruple_delete_open">
+        <item quantity="other">有 %d 笔付款未完成。你的单词可能无法找回它们。</item>
+    </plurals>
+    <string name="scruple_delete_still_on">无法关闭 Scruple Zap。如果现在删除钱包，别人仍然可以给它发送 Zap，而你需要 24 个单词才能取回那些钱。</string>
+    <string name="scruple_delete_anyway">仍然删除</string>
     <string name="scruple_logout_note">你的 Scruple 钱包会加密保留在这部手机上，再次登录后即可恢复。</string>
     <!-- Scruple problems -->
     <string name="scruple_err_tor">Scruple 无法通过 Tor 连接，因此在 Tor 开启期间会暂停。</string>
     <string name="scruple_err_unreachable">无法连接铸币厂。请检查网络后重试。</string>
     <string name="scruple_err_balance">你的 Scruple 钱包余额不足。</string>
+    <string name="scruple_err_pieces">你的余额由许多小块组成，这个金额超出了单次付款的上限。请换一个较小的金额。</string>
     <string name="scruple_err_full">这会让钱包超过 100 XSL 的上限。请先转出一些。</string>
     <string name="scruple_err_no_common_mint">对方使用的 Scruple 铸币厂不在你的钱包里。</string>
     <string name="scruple_err_unknown_mint">这来自你钱包里没有的铸币厂。如果你信任它，可以在钱包设置中添加。</string>
@@ -1541,5 +1549,8 @@
     <string name="scruple_err_storage">无法打开或保存这部手机上的钱包。</string>
     <string name="scruple_err_unfinished">连接中途断开。Satori 会自动完成或撤销这笔付款，请不要重复发送。</string>
     <string name="scruple_err_undelivered">钱已预留，但还没有中继接受这个 Zap。请在钱包中重试。</string>
+    <string name="scruple_elsewhere">已送达公共中继，但还没有送达对方的中继，所以对方可能看不到。Satori 会继续尝试一周。</string>
+    <string name="scruple_err_no_answer">响应的中继太少，无法确认如何给对方发送 Zap。请重试。</string>
+    <string name="scruple_err_not_signed">钱已预留，但这个 Zap 没有签名。请在钱包中重试。</string>
     <string name="scruple_err_other">你的 Scruple 钱包出了点问题。请重试。</string>
 </resources>

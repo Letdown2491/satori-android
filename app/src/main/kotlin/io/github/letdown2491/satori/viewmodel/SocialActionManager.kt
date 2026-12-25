@@ -429,9 +429,7 @@ class SocialActionManager(
         }
         // Reconnect wallet if credentials exist but not connected
         val wallet = getWalletProvider()
-        if (wallet.hasConnection() && !wallet.isConnected.value) {
-            wallet.connect()
-        }
+        wallet.connectIfNeeded()
         scope.launch {
             _zapInProgress.value = _zapInProgress.value + event.id
             // Open receipt subscription BEFORE paying so we catch the 9735
@@ -522,13 +520,14 @@ class SocialActionManager(
         override val wallet get() = scrupleZaps.walletState
         override suspend fun configOf(pubkey: String) = scrupleZaps.configOf(pubkey)
 
+        override fun isAllowed(target: NipScruple.Target) = target.eventId?.let(eventRepo::isPrivate) != true
+
         override fun zap(target: NipScruple.Target, grains: Long, message: String, isAnonymous: Boolean) {
             zapsOffMessage()?.let {
                 _zapError.tryEmit(it)
                 return
             }
-            // Everyone can read a Scruple zap, so a private reply's ID must not get into one.
-            if (target.eventId?.let(eventRepo::isPrivate) == true) return
+            if (!isAllowed(target)) return
             val key = target.eventId ?: target.recipient
             scope.launch {
                 _zapInProgress.value += key
@@ -561,7 +560,7 @@ class SocialActionManager(
             return
         }
         val wallet = getWalletProvider()
-        if (wallet.hasConnection() && !wallet.isConnected.value) wallet.connect()
+        wallet.connectIfNeeded()
         scope.launch {
             _zapInProgress.value = _zapInProgress.value + pubkey
             val result = zapSender.sendZap(
@@ -643,9 +642,7 @@ class SocialActionManager(
             return
         }
         val wallet = getWalletProvider()
-        if (wallet.hasConnection() && !wallet.isConnected.value) {
-            wallet.connect()
-        }
+        wallet.connectIfNeeded()
         scope.launch {
             _zapInProgress.value = _zapInProgress.value + pollEvent.id
             val receiptSubId = subscribeZapReceipt(pollEvent.id)

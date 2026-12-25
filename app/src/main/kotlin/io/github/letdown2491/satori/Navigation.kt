@@ -1,5 +1,6 @@
 package io.github.letdown2491.satori
 
+import io.github.letdown2491.satori.viewmodel.ScruplePage
 import io.github.letdown2491.satori.viewmodel.ScrupleViewModel
 import io.github.letdown2491.satori.nostr.NipScruple
 import androidx.compose.ui.platform.LocalResources
@@ -522,6 +523,8 @@ fun SatoriNavHost(
         // Opening Wallet would reconnect it
         if (feedViewModel.anonMode.value == null) {
             walletViewModel.navigateHome()
+            // Asked for Scruple without a wallet: go straight to making one.
+            scrupleViewModel.show(if (scruple == true && !feedViewModel.scrupleRepo.state.value.exists) ScruplePage.Setup else ScruplePage.Home)
             navController.navigate(Routes.wallet(scruple)) { launchSingleTop = true }
         }
     }
@@ -2938,7 +2941,7 @@ fun SatoriNavHost(
             if (liveZapError != null) {
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = { liveZapError = null },
-                    title = { androidx.compose.material3.Text(stringResource(R.string.zap_failed)) },
+                    title = { androidx.compose.material3.Text(stringResource(io.github.letdown2491.satori.ui.util.zapErrorTitle(liveZapError))) },
                     text = { androidx.compose.material3.Text(liveZapError?.asString().orEmpty()) },
                     confirmButton = {
                         io.github.letdown2491.satori.ui.component.TextButton(onClick = { liveZapError = null }) {

@@ -38,7 +38,12 @@ private fun Context.findFragmentActivity(): FragmentActivity? {
  * Asks for the phone's screen lock before giving access to a private key. Access is only
  * given without asking if the phone has no screen lock.
  */
-fun authenticateForPrivateKey(context: Context, onSuccess: () -> Unit) {
+fun authenticateForPrivateKey(
+    context: Context,
+    title: Int = R.string.btn_reveal_private_key,
+    description: Int? = R.string.settings_authenticate_view_key,
+    onSuccess: () -> Unit
+) {
     val activity = context.findFragmentActivity() ?: return
     if (!context.getSystemService(KeyguardManager::class.java).isDeviceSecure) {
         onSuccess()
@@ -65,8 +70,8 @@ fun authenticateForPrivateKey(context: Context, onSuccess: () -> Unit) {
         Authenticators.BIOMETRIC_WEAK or Authenticators.DEVICE_CREDENTIAL
     }
     val prompt = BiometricPrompt.PromptInfo.Builder()
-        .setTitle(context.getString(R.string.btn_reveal_private_key))
-        .setDescription(context.getString(R.string.settings_authenticate_view_key))
+        .setTitle(context.getString(title))
+        .setDescription(description?.let(context::getString))
         .setAllowedAuthenticators(allowed)
         .build()
     BiometricPrompt(activity, ContextCompat.getMainExecutor(context), callback).authenticate(prompt)

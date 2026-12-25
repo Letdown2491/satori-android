@@ -49,7 +49,7 @@ fun SegmentedTabs(tabs: List<SegmentedTab>, selected: Int, onSelect: (Int) -> Un
                     border = if (isSelected) BorderStroke(1.dp, colors.outline) else null
                 ) {
                     Row(
-                        modifier = Modifier.heightIn(min = 44.dp).padding(horizontal = 6.dp),
+                        modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = 6.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {

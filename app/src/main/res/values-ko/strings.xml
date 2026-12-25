@@ -333,6 +333,7 @@
     <string name="zap_wallet_not_connected">지갑 미연결</string>
     <string name="zap_connect_wallet">잽을 보내려면 라이트닝 지갑을 연결하세요.</string>
     <string name="zap_failed">잽 실패</string>
+    <string name="zap_not_finished">잽이 완료되지 않음</string>
     <string name="lightning_invoice_pay_now">지금 결제</string>
     <string name="lightning_invoice_expired">만료됨</string>
     <string name="lightning_invoice_any_amount">임의 금액</string>
@@ -1524,11 +1525,18 @@
     <string name="scruple_delete">이 휴대폰에서 지갑 삭제</string>
     <string name="scruple_delete_title">이 지갑을 삭제할까요?</string>
     <string name="scruple_delete_body">%1$s grains가 들어 있습니다. 24개 단어가 없으면 영영 되찾을 수 없습니다. 더 이상 Scruple로 잽을 받을 수 없습니다.</string>
+    <string name="scruple_delete_unopened">지갑이 열려 있지 않아 얼마가 들어 있는지 알 수 없습니다. 24개 단어가 없으면 영영 되찾을 수 없습니다.</string>
+    <plurals name="scruple_delete_open">
+        <item quantity="other">완료되지 않은 결제가 %d건 있습니다. 24개 단어로도 되찾지 못할 수 있습니다.</item>
+    </plurals>
+    <string name="scruple_delete_still_on">Scruple 잽을 끄지 못했습니다. 지금 지갑을 삭제해도 잽이 계속 올 수 있으며, 그 돈을 찾으려면 24개 단어가 필요합니다.</string>
+    <string name="scruple_delete_anyway">그래도 삭제</string>
     <string name="scruple_logout_note">Scruple 지갑은 암호화된 채 이 휴대폰에 남아 있으며, 다시 로그인하면 돌아옵니다.</string>
     <!-- Scruple problems -->
     <string name="scruple_err_tor">Scruple은 Tor로 연결할 수 없어 Tor가 켜져 있는 동안 일시 중지됩니다.</string>
     <string name="scruple_err_unreachable">민트에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
     <string name="scruple_err_balance">Scruple 지갑의 잔액이 부족합니다.</string>
+    <string name="scruple_err_pieces">잔액이 여러 작은 조각으로 나뉘어 있어 한 번에 결제하기에는 너무 큰 금액입니다. 더 적은 금액으로 시도하세요.</string>
     <string name="scruple_err_full">지갑의 최대 한도인 100 XSL을 넘게 됩니다. 먼저 일부를 보내세요.</string>
     <string name="scruple_err_no_common_mint">상대방이 내 지갑에 없는 Scruple 민트를 사용합니다.</string>
     <string name="scruple_err_unknown_mint">내 지갑에 없는 민트에서 온 것입니다. 믿을 수 있다면 지갑 설정에서 추가할 수 있습니다.</string>
@@ -1543,5 +1551,8 @@
     <string name="scruple_err_storage">이 휴대폰의 지갑을 열거나 저장할 수 없습니다.</string>
     <string name="scruple_err_unfinished">도중에 연결이 끊겼습니다. Satori가 알아서 결제를 마치거나 취소하므로 다시 보내지 마세요.</string>
     <string name="scruple_err_undelivered">돈은 따로 두었지만 아직 잽을 받은 릴레이가 없습니다. 지갑에서 다시 시도하세요.</string>
+    <string name="scruple_elsewhere">공개 릴레이에는 전달했지만 상대방의 릴레이에는 아직 전달하지 못해 상대방이 보지 못할 수 있습니다. Satori가 일주일 동안 계속 시도합니다.</string>
+    <string name="scruple_err_no_answer">응답한 릴레이가 너무 적어 상대방에게 잽을 보내는 방법을 확인하지 못했습니다. 다시 시도하세요.</string>
+    <string name="scruple_err_not_signed">돈은 따로 두었지만 잽에 서명되지 않았습니다. 지갑에서 다시 시도하세요.</string>
     <string name="scruple_err_other">Scruple 지갑에 문제가 생겼습니다. 다시 시도하세요.</string>
 </resources>

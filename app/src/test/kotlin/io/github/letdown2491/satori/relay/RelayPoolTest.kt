@@ -12,6 +12,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
 import io.github.letdown2491.satori.nostr.Filter
+import io.github.letdown2491.satori.nostr.Keys
 import io.github.letdown2491.satori.nostr.NostrEvent
 import io.github.letdown2491.satori.repo.FakePrefs
 import kotlinx.coroutines.Dispatchers
@@ -524,6 +525,54 @@ class RelayPoolTest {
     @Test fun `a lookup under way when relays reconnect is asked again`() = lookupDuring { pool.reconnectAll() }
 
     @Test fun `a lookup under way when the network changes is asked again`() = lookupDuring { pool.forceReconnectAll() }
+
+    @Test fun `what a relay sent before the connection was lost still counts`() = runBlocking {
+        val signed = Keys.generate().let { NostrEvent.create(it.privkey, it.pubkey, 1059, "hello") }
+        pool.updateRelays(listOf(RelayConfig(a)))
+        connected(a)
+        fun query(text: String) = text.split('"')[3].takeIf { it.startsWith("query-") }
+        val asked = async(Dispatchers.Default) { pool.query(listOf(a), Filter(kinds = listOf(1059)), 2_000) }
+        eventually("asked") { fake.to(a).any { it.received.any { text -> query(text) != null } } }
+        val first = fake.to(a).last()
+        first.says("""["EVENT","${first.received.firstNotNullOf(::query)}",${signed.toJson()}]""")
+        fake.onMessage = { socket, text -> query(text)?.let { socket.says("""["EOSE","$it"]""") } }
+        delay(100)
+        pool.reconnectAll()
+        val reply = asked.await().getValue(a)
+        assertTrue(reply.complete)
+        assertEquals(listOf(signed.id), reply.events.map { it.id })
+    }
+
+    // Sending without saying who we are
+
+    @Test fun `an unnamed event gets its own connection, which never signs in and is closed after`() = runBlocking {
+        pool.updateRelays(listOf(RelayConfig(a)))
+        connected(a)
+        answering()
+        val ours = fake.to(a).single()
+        val asked = async(Dispatchers.Default) { pool.deliverUnnamed(listOf(a), post) }
+        assertEquals(setOf(a), asked.await())
+        val unnamed = fake.to(a).single { it !== ours }
+        assertTrue(ours.received.none { it.startsWith("[\"EVENT\"") })
+        assertEquals(1, unnamed.received.size)
+        assertFalse(unnamed.open)
+        assertTrue(ours.open)
+    }
+
+    @Test fun `an unnamed event isn't signed in for, and doesn't count where it was refused`() = runBlocking {
+        val keys = Keys.generate()
+        var signIns = 0
+        pool.setAuthSigner { _, _ -> signIns++; NostrEvent.create(keys.privkey, keys.pubkey, 22242, "") }
+        fake.onMessage = { socket, text ->
+            if (text.startsWith("[\"EVENT\"")) {
+                socket.says("""["AUTH","challenge"]""")
+                socket.says("""["OK","${post.id}",false,"auth-required: sign in"]""")
+            }
+        }
+        assertEquals(emptySet<String>(), pool.deliverUnnamed(listOf(a), post, timeoutMs = 500))
+        assertTrue(fake.to(a).all { socket -> socket.received.none { "AUTH" in it } })
+        assertEquals(0, signIns)
+    }
 
     @Test fun `with nobody asked there's nothing to wait for`() = runBlocking {
         assertNotNull(withTimeoutOrNull(1_000) { SubscriptionManager(pool).awaitHalf("more", asked = 0) })

@@ -61,6 +61,10 @@ class ScrupleViewModel(
     var askToReplace by mutableStateOf(false)
         private set
 
+    /** Turning off zaps failed, so deleting the wallet now could lose some. Asks whether to go on. */
+    var askToDeleteAnyway by mutableStateOf(false)
+        private set
+
     private var job: Job? = null
 
     init {
@@ -71,6 +75,7 @@ class ScrupleViewModel(
                 isBusy = false
                 openRecord = null
                 askToReplace = false
+                askToDeleteAnyway = false
                 show(ScruplePage.Home)
             }
         }
@@ -87,13 +92,30 @@ class ScrupleViewModel(
         show(ScruplePage.Home)
     }
 
+    /** Whether Wallet is on screen. The words must not appear, or stay, when it isn't. */
+    private var isOnScreen = false
+
+    fun entered() { isOnScreen = true }
+
+    fun left() {
+        isOnScreen = false
+        if (page is ScruplePage.Words) show(ScruplePage.Home)
+    }
+
+    private suspend fun openWords(isNew: Boolean) {
+        val found = wallet.words()
+        // Getting them can take a while, and the user may have left. They'd have to unlock again.
+        if (!isOnScreen) return show(ScruplePage.Home)
+        words = found
+        page = ScruplePage.Words(isNew)
+    }
+
     fun openDetails(record: ScrupleRecord?) { openRecord = record?.id; error = null }
     fun clearError() { error = null }
 
     fun create() = run {
         wallet.create()
-        words = wallet.words()
-        page = ScruplePage.Words(isNew = true)
+        openWords(isNew = true)
     }
 
     fun restore(phrase: String, extraMint: String) = run {
@@ -104,10 +126,7 @@ class ScrupleViewModel(
         zaps.refreshReceiving()
     }
 
-    fun showWords() = run {
-        words = wallet.words()
-        page = ScruplePage.Words(isNew = false)
-    }
+    fun showWords() = run { openWords(isNew = false) }
 
     fun wordsDone(isNew: Boolean, saved: Boolean) = run {
         if (saved) wallet.markWordsSaved()
@@ -116,7 +135,8 @@ class ScrupleViewModel(
         if (isNew) zaps.refreshReceiving()
     }
 
-    fun refresh() = run { wallet.refresh() }
+    /** Tries again after the wallet couldn't be opened. */
+    fun open() = run { wallet.open() }
 
     /** For screens that wait for money. Problems aren't shown, since nobody asked for this. */
     suspend fun check() {
@@ -144,12 +164,18 @@ class ScrupleViewModel(
 
     fun addMint(url: String, then: () -> Unit) = run { wallet.joinMint(url); then() }
 
-    fun deleteWallet() = run {
-        // While the key is still known. A failure mustn't stop the user from deleting the wallet.
-        if (zaps.receiving.value == ScrupleZaps.Receiving.ON) zaps.setReceiving(false)
+    fun deleteWallet(anyway: Boolean = false) = run {
+        askToDeleteAnyway = false
+        // First, while the key is still known. Afterwards nothing could turn zaps off.
+        if (!anyway && !zaps.stopReceiving()) {
+            askToDeleteAnyway = true
+            return@run
+        }
         wallet.delete()
         page = ScruplePage.Home
     }
+
+    fun keepWallet() { askToDeleteAnyway = false }
 
     fun withdraw(address: String, amount: Long, mintId: String) = run {
         val record = wallet.withdraw(address.trim(), amount, mintId)

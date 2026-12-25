@@ -116,7 +116,6 @@ class WalletViewModel(
     private var accountSuspended = false
 
     private val _walletMode = MutableStateFlow(walletModeRepo.getMode())
-    val walletMode: StateFlow<WalletMode> = _walletMode
 
     private val _balanceUnit = MutableStateFlow(walletModeRepo.getBalanceUnit())
     val balanceUnit: StateFlow<BalanceUnit> = _balanceUnit

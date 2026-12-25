@@ -6,6 +6,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,6 +83,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -152,6 +154,7 @@ fun ScruplePages(viewModel: ScrupleViewModel, modifier: Modifier = Modifier) {
     }
     RecordDetails(viewModel, state)
     ReplaceDialog(viewModel)
+    DeleteAnywayDialog(viewModel)
 }
 
 // ── Home ─────────────────────────────────────────────────────────────────────
@@ -163,7 +166,7 @@ fun ScrupleHome(viewModel: ScrupleViewModel, onBack: () -> Unit, tabs: @Composab
     if (state.isOpen) LaunchedEffect(state.key) {
         viewModel.check()
         Foreground.app.everyWhileInFront(CHECK_EVERY_MS) {
-            if (viewModel.state.value.records.any { it.status == Status.PENDING }) viewModel.check()
+            if (viewModel.state.value.records.any { it.isWaitingForMint }) viewModel.check()
         }
     }
     Surface(modifier.fillMaxSize().statusBarsPadding(), color = MaterialTheme.colorScheme.background) {
@@ -194,7 +197,7 @@ private fun HomeContent(
         if (!state.wordsSaved) {
             Spacer(Modifier.height(12.dp))
             Notice(stringResource(R.string.scruple_words_not_saved), stringResource(R.string.scruple_save_them)) {
-                authenticateForPrivateKey(context) { viewModel.showWords() }
+                authenticateForPrivateKey(context, R.string.scruple_show_24, null) { viewModel.showWords() }
             }
         }
         if (TorPreferences.isEnabled()) {
@@ -212,7 +215,12 @@ private fun HomeContent(
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
         ) {
             if (!state.isOpen) {
-                viewModel.error?.let { Problem(it.asString()) } ?: CircularProgressIndicator()
+                val problem = state.problem
+                if (problem == null || viewModel.isBusy) CircularProgressIndicator() else {
+                    Problem(problem.text().asString())
+                    Spacer(Modifier.height(16.dp))
+                    MainButton(stringResource(R.string.tor_setup_retry), onClick = viewModel::open)
+                }
             } else {
                 Balance(state.balance)
                 val moving = state.leaving + state.unfinished
@@ -523,7 +531,7 @@ private fun SendPage(viewModel: ScrupleViewModel, state: ScrupleState) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var address by rememberSaveable { mutableStateOf("") }
     var isScanning by remember { mutableStateOf(false) }
-    val amount = remember { AmountInput(0) }
+    val amount = rememberSaveable(saver = AmountInput.Saver) { AmountInput(0) }
     var mint by remember { mutableStateOf(state.mints.maxByOrNull { it.balance }) }
     val clipboard = rememberTextClipboard()
     val current = state.mints.firstOrNull { it.id == mint?.id } ?: state.mints.firstOrNull()
@@ -588,7 +596,7 @@ private fun SendPage(viewModel: ScrupleViewModel, state: ScrupleState) {
 @Composable
 private fun ReceivePage(viewModel: ScrupleViewModel, state: ScrupleState) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val amount = remember { AmountInput(1_000_000) }
+    val amount = rememberSaveable(saver = AmountInput.Saver) { AmountInput(1_000_000) }
     var token by remember { mutableStateOf("") }
     var received by remember { mutableStateOf<Long?>(null) }
     var isScanning by remember { mutableStateOf(false) }
@@ -665,7 +673,8 @@ private fun MintPicker(mints: List<ScrupleMintState>, selected: ScrupleMintState
             mints.forEachIndexed { index, mint ->
                 if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Row(
-                    Modifier.fillMaxWidth().clickable { onSelect(mint) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically
+                    Modifier.fillMaxWidth().selectable(mint.id == selected?.id, role = Role.RadioButton) { onSelect(mint) }.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(mint.host, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -786,7 +795,7 @@ private fun RecordDetails(viewModel: ScrupleViewModel, state: ScrupleState) {
     val sheet = rememberBottomSheetState(SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     val clipboard = rememberTextClipboard()
     val context = LocalContext.current
-    if (record.status == Status.PENDING) LaunchedEffect(record.id) {
+    if (record.isWaitingForMint) LaunchedEffect(record.id) {
         Foreground.app.everyWhileInFront(CHECK_EVERY_MS) { viewModel.check() }
     }
     ModalBottomSheet(onDismissRequest = { viewModel.openDetails(null) }, sheetState = sheet, containerColor = MaterialTheme.colorScheme.surface) {
@@ -835,7 +844,16 @@ private fun RecordDetails(viewModel: ScrupleViewModel, state: ScrupleState) {
                 record.kind == Kind.DEPOSIT && isWaiting -> Muted(stringResource(R.string.scruple_deposit_waiting_note), align = TextAlign.Center)
                 record.kind == Kind.WITHDRAWAL && isWaiting -> Muted(stringResource(R.string.scruple_withdrawal_note), align = TextAlign.Center)
                 record.kind == Kind.TOKEN_SENT && record.token != null -> Muted(stringResource(R.string.scruple_token_warning), align = TextAlign.Center)
-                record.isUndelivered -> Muted(stringResource(R.string.scruple_err_undelivered), align = TextAlign.Center)
+                record.isUndelivered -> Muted(
+                    stringResource(
+                        when {
+                            record.zap?.isElsewhere == true -> R.string.scruple_elsewhere
+                            record.zap?.signed == null -> R.string.scruple_err_not_signed
+                            else -> R.string.scruple_err_undelivered
+                        }
+                    ),
+                    align = TextAlign.Center
+                )
             }
             viewModel.error?.let { Problem(it.asString()) }
             Spacer(Modifier.height(16.dp))
@@ -849,7 +867,7 @@ private fun RecordDetails(viewModel: ScrupleViewModel, state: ScrupleState) {
                         context.startActivity(Intent.createChooser(send, null))
                         viewModel.markShared(record.id)
                     }
-                    TextButton(onClick = { clipboard.setText(record.token); viewModel.markShared(record.id) }) {
+                    TextButton(onClick = { clipboard.setText(record.token, isSecret = true); viewModel.markShared(record.id) }) {
                         Text(stringResource(R.string.scruple_copy))
                     }
                 }
@@ -881,7 +899,7 @@ private fun SettingsPage(viewModel: ScrupleViewModel, state: ScrupleState) {
 
         Panel {
             Row(
-                Modifier.fillMaxWidth().clickable { authenticateForPrivateKey(context) { viewModel.showWords() } }.padding(16.dp),
+                Modifier.fillMaxWidth().clickable { authenticateForPrivateKey(context, R.string.scruple_show_24, null) { viewModel.showWords() } }.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(Icons.Outlined.Key, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -944,13 +962,39 @@ private fun SettingsPage(viewModel: ScrupleViewModel, state: ScrupleState) {
     if (isDeleting) AlertDialog(
         onDismissRequest = { isDeleting = false },
         title = { Text(stringResource(R.string.scruple_delete_title)) },
-        text = { Text(stringResource(R.string.scruple_delete_body, grains(state.balance))) },
+        text = {
+            Column {
+                Text(if (state.isOpen) stringResource(R.string.scruple_delete_body, grains(state.balance)) else stringResource(R.string.scruple_delete_unopened))
+                // The words bring back money in the wallet, not money that's on its way.
+                val open = state.records.count { it.status == Status.PENDING }
+                if (open > 0) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(pluralStringResource(R.plurals.scruple_delete_open, open, open), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
         confirmButton = {
-            TextButton(onClick = { isDeleting = false; authenticateForPrivateKey(context) { viewModel.deleteWallet() } }) {
+            TextButton(onClick = { isDeleting = false; authenticateForPrivateKey(context, R.string.scruple_delete, null) { viewModel.deleteWallet() } }) {
                 Text(stringResource(R.string.scruple_delete), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = { TextButton(onClick = { isDeleting = false }) { Text(stringResource(R.string.btn_cancel)) } }
+    )
+}
+
+@Composable
+private fun DeleteAnywayDialog(viewModel: ScrupleViewModel) {
+    if (!viewModel.askToDeleteAnyway) return
+    AlertDialog(
+        onDismissRequest = viewModel::keepWallet,
+        title = { Text(stringResource(R.string.scruple_delete_title)) },
+        text = { Text(stringResource(R.string.scruple_delete_still_on)) },
+        confirmButton = {
+            TextButton(onClick = { viewModel.deleteWallet(anyway = true) }) {
+                Text(stringResource(R.string.scruple_delete_anyway), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = { TextButton(onClick = viewModel::keepWallet) { Text(stringResource(R.string.btn_cancel)) } }
     )
 }
 

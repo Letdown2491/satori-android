@@ -39,6 +39,8 @@ class NwcRepository(private val context: Context, private val relayPool: RelayPo
 
     private var connection: Nip47.NwcConnection? = null
     private var relay: Relay? = null
+    /** The connection string [relay] was made for. */
+    private var connectedTo: String? = null
     private var scope: CoroutineScope? = null
 
     private val pendingRequests = mutableMapOf<String, CompletableDeferred<Nip47.NwcResponse>>()
@@ -88,6 +90,13 @@ class NwcRepository(private val context: Context, private val relayPool: RelayPo
         _balance.value = null
     }
 
+    override fun connectIfNeeded() {
+        val uri = getConnectionString() ?: return
+        val now = relay
+        // The relay connects again by itself. This only skips the wait.
+        if (now != null && uri == connectedTo) { if (!_isConnected.value) { now.resetBackoff(); now.connect() } } else connect()
+    }
+
     override fun connect() {
         val uri = getConnectionString() ?: return
         val conn = Nip47.parseConnectionString(uri) ?: run {
@@ -95,6 +104,7 @@ class NwcRepository(private val context: Context, private val relayPool: RelayPo
             return
         }
         connection = conn
+        connectedTo = uri
         updateConnectionInfo(conn)
 
         // Reset state so ViewModel sees fresh false→true transitions and
@@ -246,8 +256,7 @@ class NwcRepository(private val context: Context, private val relayPool: RelayPo
         request: Nip47.NwcRequest,
         timeoutMs: Long = 10_000
     ): Result<Nip47.NwcResponse> {
-        val conn = connection ?: return Result.failure(Exception("Not connected"))
-        val r = relay ?: return Result.failure(Exception("No relay"))
+        if (relay == null) return Result.failure(Exception("No relay"))
         if (!_isReady.value) {
             emitStatus("Waiting for wallet relay to be ready...")
             val ready = withTimeoutOrNull(15_000) { _isReady.first { it } }
@@ -257,6 +266,9 @@ class NwcRepository(private val context: Context, private val relayPool: RelayPo
             }
         }
 
+        // Only now: connecting may have replaced both, and settled on another encryption.
+        val conn = connection ?: return Result.failure(Exception("Not connected"))
+        val r = relay ?: return Result.failure(Exception("No relay"))
         val event = Nip47.buildRequest(conn, request)
 
         // Register deferred BEFORE publishing so we don't miss the response

@@ -1,5 +1,7 @@
 package io.github.letdown2491.satori.ui.component
 
+import io.github.letdown2491.satori.ui.util.rememberTextClipboard
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.foundation.BorderStroke
@@ -35,6 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreHoriz
@@ -61,6 +64,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -162,7 +172,7 @@ fun ZapDialog(
     onScrupleZap: (grains: Long) -> Unit = {}
 ) {
     val walletOff = LocalWalletOff.current
-    val zapper = LocalScrupleZapper.current.takeIf { !walletOff && !forcePrivate && scrupleTarget != null }
+    val zapper = LocalScrupleZapper.current.takeIf { !walletOff && !forcePrivate && scrupleTarget != null && it?.isAllowed(scrupleTarget) == true }
     val scrupleWallet = zapper?.wallet?.collectAsState()?.value ?: ScrupleState()
 
     var paymentTargets by remember { mutableStateOf<List<NipA3.PaymentTarget>>(emptyList()) }
@@ -187,7 +197,8 @@ fun ZapDialog(
         // Prefer one that works right away.
         ?: methods.firstOrNull { it == ZapMethod.LIGHTNING && isWalletConnected }
         ?: methods.firstOrNull { it == ZapMethod.SCRUPLE && scrupleWallet.canZap }
-        ?: methods.firstOrNull()
+        // Picking before everything is found could change the sheet under the user's finger.
+        ?: methods.firstOrNull().takeIf { !isLooking }
     var openTarget by remember { mutableStateOf<NipA3.PaymentTarget?>(null) }
 
     val profile = recipientPubkey?.let(profileLookup)
@@ -211,7 +222,7 @@ fun ZapDialog(
             ?: zapPrefsRepo.getPresets().minOfOrNull { it.amountSats } ?: 21L
         AmountInput(start)
     }
-    val grains = remember { AmountInput(10_000L) }
+    val grains = rememberSaveable(saver = AmountInput.Saver) { AmountInput(10_000L) }
     var message by remember { mutableStateOf(if (initialSatsHint == null) quickZap.getQuickZapMessage() else "") }
     var privacy by remember(forcePrivate) { mutableStateOf(if (forcePrivate) ZapPrivacy.PRIVATE else ZapPrivacy.PUBLIC) }
 
@@ -248,9 +259,10 @@ fun ZapDialog(
                     null -> null
                 },
                 picture = profile?.picture,
+                address = profile?.lud16.takeIf { method == ZapMethod.LIGHTNING },
                 onClose = { closeSheet() }
             )
-            if (methods.size > 1) {
+            if (methods.size > 1 && method != null) {
                 Spacer(Modifier.height(16.dp))
                 SegmentedTabs(
                     tabs = methods.map { it.tab() }, selected = methods.indexOf(method),
@@ -330,8 +342,12 @@ private fun ZapMethod.tab(): SegmentedTab = when (this) {
 private fun paymentTargetName(target: NipA3.PaymentTarget): String =
     if (target.type == "scruple") stringResource(R.string.scruple_on_chain) else NipA3.displayName(target.type)
 
+/** [address] is the person's Lightning address, if that's what [subtitle] shows, so it can be copied. */
 @Composable
-private fun ZapHeader(title: String, subtitle: String?, picture: String?, onClose: () -> Unit) {
+private fun ZapHeader(title: String, subtitle: String?, picture: String?, address: String?, onClose: () -> Unit) {
+    val clipboard = rememberTextClipboard()
+    val context = LocalContext.current
+    val copied = stringResource(R.string.toast_address_copied)
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         AsyncImage(
             model = picture,
@@ -348,6 +364,18 @@ private fun ZapHeader(title: String, subtitle: String?, picture: String?, onClos
             if (!subtitle.isNullOrBlank()) Text(
                 subtitle, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (!address.isNullOrBlank()) IconButton(
+            onClick = {
+                clipboard.setText(address)
+                Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+            },
+            modifier = Modifier.offset(x = 12.dp)
+        ) {
+            Icon(
+                Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.cd_copy_ln_address),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)
             )
         }
         IconButton(onClick = onClose, modifier = Modifier.offset(x = 12.dp)) {
@@ -429,7 +457,7 @@ private fun LightningZap(
     // Zapping needs the wallet connected anyway, so connect it now and show what's in it.
     LaunchedEffect(wallet) {
         if (wallet == null || !wallet.hasConnection()) return@LaunchedEffect
-        if (!wallet.isConnected.value) wallet.connect()
+        wallet.connectIfNeeded()
         wallet.isConnected.first { it }
         wallet.fetchBalance()
     }
@@ -437,8 +465,7 @@ private fun LightningZap(
 
     AmountField(input, stringResource(R.string.zap_sats), SatoriThemeColors.zapColor)
     PresetRow(presets, amount, onEdit = { isEditing = true }) { preset ->
-        input.set(preset.amountSats)
-        if (presets.any { it.message.isNotEmpty() && it.message == message } || message.isBlank()) onMessage(preset.message)
+        pick(preset, presets, input, message, onMessage)
     }
     ZapDetails(
         message, onMessage, privacy, onPrivacy,
@@ -500,9 +527,12 @@ private fun ScrupleZap(
         runCatching { ScrupleRepository.pickMint(wallet.mints, config, amount) }
     }
     val problem = (picked.exceptionOrNull() as? ScrupleException)?.problem
+    // Two quick taps must not pay twice.
+    var isSent by remember { mutableStateOf(false) }
+    val send = { if (!isSent) { isSent = true; onSend(amount) } }
 
     AmountField(input, stringResource(R.string.scruple_grains_and_xsl, xsl(amount)), SatoriThemeColors.zapColor)
-    PresetRow(presets, amount, onEdit = { isEditing = true }) { input.set(it.amountSats) }
+    PresetRow(presets, amount, onEdit = { isEditing = true }) { pick(it, presets, input, message, onMessage) }
     ZapDetails(
         message, onMessage, privacy, onPrivacy,
         choices = listOf(ZapPrivacy.PUBLIC, ZapPrivacy.ANONYMOUS),
@@ -511,10 +541,12 @@ private fun ScrupleZap(
         }
     )
     ZapButton(stringResource(R.string.zap_grains_button, "%,d".format(amount)), enabled = picked.isSuccess) {
-        if (amount > SCRUPLE_SOFT_CONFIRM_GRAINS) isConfirming = true else onSend(amount)
+        if (amount > SCRUPLE_SOFT_CONFIRM_GRAINS) isConfirming = true else send()
     }
     val fee = picked.getOrNull()?.fee ?: wallet.mints.firstOrNull()?.fee ?: 0
     when {
+        // Wallet says what's wrong and can try again.
+        wallet.problem != null -> ZapBalance(wallet.problem.text().asString(), onOpenWallet, isError = true)
         !wallet.isOpen -> ZapNote(stringResource(R.string.scruple_opening))
         wallet.mints.isEmpty() -> ZapNote(ScrupleProblem.UNREACHABLE.text().asString(), isError = true)
         problem != null && amount > 0 && problem != ScrupleProblem.BALANCE -> ZapNote(problem.text().asString(), isError = true)
@@ -527,7 +559,7 @@ private fun ScrupleZap(
 
     if (isConfirming) ConfirmLargeZap(
         stringResource(R.string.zap_confirm_large_grains, "%,d".format(amount)), { isConfirming = false }
-    ) { onSend(amount) }
+    ) { send() }
     if (isEditing) EditPresetsSheet(
         initial = presets,
         accent = SatoriThemeColors.zapColor,
@@ -550,6 +582,12 @@ private fun ZapNote(text: String, isError: Boolean = false) {
     )
 }
 
+/** Uses a preset's amount, and its message unless the user typed their own. */
+private fun pick(preset: ZapPreset, presets: List<ZapPreset>, input: AmountInput, message: String, onMessage: (String) -> Unit) {
+    input.set(preset.amountSats)
+    if (message.isBlank() || presets.any { it.message.isNotEmpty() && it.message == message }) onMessage(preset.message)
+}
+
 /** The balance under the button. Tapping it opens that wallet. */
 @Composable
 private fun ZapBalance(text: String, onOpenWallet: () -> Unit, isError: Boolean = false) {
@@ -559,7 +597,7 @@ private fun ZapBalance(text: String, onOpenWallet: () -> Unit, isError: Boolean 
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(8.dp))
-            .clickable(onClickLabel = stringResource(R.string.btn_go_to_wallet), onClick = onOpenWallet)
+            .clickable(onClickLabel = stringResource(R.string.btn_go_to_wallet), role = Role.Button, onClick = onOpenWallet)
             .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
     ) {
@@ -606,7 +644,13 @@ class AmountInput(initial: Long) {
 
     fun set(amount: Long) { value = selected(amount) }
 
-    // Selected, so the first key typed replaces it.
+    /** So the first key typed replaces the number. */
+    fun selectAll() { value = value.copy(selection = TextRange(0, value.text.length)) }
+
+    companion object {
+        val Saver = Saver<AmountInput, Long>({ it.amount }, { AmountInput(it) })
+    }
+
     private fun selected(amount: Long) = amount.toString().let { TextFieldValue(it, TextRange(0, it.length)) }
 }
 
@@ -614,6 +658,15 @@ class AmountInput(initial: Long) {
 internal fun AmountField(input: AmountInput, unit: String, color: Color = MaterialTheme.colorScheme.onSurface) {
     val accent = SatoriThemeColors.zapColor
     val digits = input.value.text.length
+    val interactions = remember { MutableInteractionSource() }
+    val isFocused by interactions.collectIsFocusedAsState()
+    LaunchedEffect(isFocused) {
+        if (!isFocused) return@LaunchedEffect
+        // The tap that gives focus also places the cursor, right after.
+        withFrameNanos { }
+        input.selectAll()
+    }
+    val label = stringResource(R.string.wallet_tx_amount) + ", " + unit
     val style = TextStyle(
         color = if (input.amount > 0) color else MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = if (digits > 9) 40.sp else 56.sp,
@@ -628,15 +681,17 @@ internal fun AmountField(input: AmountInput, unit: String, color: Color = Materi
                 value = input.value,
                 onValueChange = { new ->
                     // The most a Scruple wallet holds has 11 digits.
-                    val kept = new.text.filter { it in '0'..'9' }.take(12)
+                    val digitsOnly = new.text.filter { it in '0'..'9' }.take(12)
+                    val kept = digitsOnly.trimStart('0').ifEmpty { digitsOnly.take(1) }
                     input.value = if (kept == new.text) new else new.copy(text = kept, selection = TextRange(kept.length))
                 },
                 textStyle = style,
                 singleLine = true,
+                interactionSource = interactions,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 cursorBrush = SolidColor(accent),
                 visualTransformation = ThousandsSeparatorTransformation,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
                         if (input.value.text.isEmpty()) Text("0", style = style)
@@ -668,7 +723,7 @@ private fun PresetRow(presets: List<ZapPreset>, amount: Long, onEdit: () -> Unit
                     color = if (isSelected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
                     border = BorderStroke(1.dp, if (isSelected) SatoriThemeColors.zapColor else MaterialTheme.colorScheme.outline)
                 ) {
-                    Box(modifier = Modifier.heightIn(min = 44.dp).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
                         Text(
                             shortAmount(preset.amountSats), style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface, maxLines = 1

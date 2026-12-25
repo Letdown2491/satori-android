@@ -333,6 +333,7 @@
     <string name="zap_wallet_not_connected">Portemonnee niet verbonden</string>
     <string name="zap_connect_wallet">Verbind een Lightning portemonnee om zaps te verzenden.</string>
     <string name="zap_failed">Zap mislukt</string>
+    <string name="zap_not_finished">Zap niet afgerond</string>
     <string name="lightning_invoice_pay_now">Nu betalen</string>
     <string name="lightning_invoice_expired">Verlopen</string>
     <string name="lightning_invoice_any_amount">Elk bedrag</string>
@@ -1569,11 +1570,19 @@
     <string name="scruple_delete">Portemonnee van deze telefoon verwijderen</string>
     <string name="scruple_delete_title">Deze portemonnee verwijderen?</string>
     <string name="scruple_delete_body">Er zit %1$s grains in. Zonder je 24 woorden ben je die voorgoed kwijt. Mensen kunnen je dan niet meer zappen in Scruple.</string>
+    <string name="scruple_delete_unopened">Deze portemonnee is niet open, dus Satori weet niet hoeveel erin zit. Zonder je 24 woorden ben je het voorgoed kwijt.</string>
+    <plurals name="scruple_delete_open">
+        <item quantity="one">%d betaling is niet afgerond. Je woorden halen die misschien niet terug.</item>
+        <item quantity="other">%d betalingen zijn niet afgerond. Je woorden halen die misschien niet terug.</item>
+    </plurals>
+    <string name="scruple_delete_still_on">Zaps in Scruple konden niet worden uitgezet. Als je de portemonnee nu verwijdert, kunnen mensen hem nog steeds zappen en heb je je 24 woorden nodig om bij dat geld te komen.</string>
+    <string name="scruple_delete_anyway">Toch verwijderen</string>
     <string name="scruple_logout_note">Je Scruple-portemonnee blijft versleuteld op deze telefoon en is terug als je weer inlogt.</string>
     <!-- Scruple problems -->
     <string name="scruple_err_tor">Scruple kan geen verbinding maken via Tor en is daarom gepauzeerd zolang Tor aan staat.</string>
     <string name="scruple_err_unreachable">De mint is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="scruple_err_balance">Er zit niet genoeg in je Scruple-portemonnee.</string>
+    <string name="scruple_err_pieces">Je saldo bestaat uit veel kleine stukjes, dus dit is te veel voor één betaling. Probeer een kleiner bedrag.</string>
     <string name="scruple_err_full">Hiermee komt er meer dan 100 XSL in je portemonnee, en dat is het maximum. Verstuur eerst een deel.</string>
     <string name="scruple_err_no_common_mint">Diegene gebruikt een Scruple-mint die niet in je portemonnee zit.</string>
     <string name="scruple_err_unknown_mint">Dit komt van een mint die niet in je portemonnee zit. Als je die vertrouwt, kun je hem toevoegen in de instellingen van de portemonnee.</string>
@@ -1588,5 +1597,8 @@
     <string name="scruple_err_storage">De portemonnee op deze telefoon kon niet worden geopend of opgeslagen.</string>
     <string name="scruple_err_unfinished">De verbinding viel halverwege weg. Satori rondt de betaling zelf af of draait die terug, dus verstuur die niet opnieuw.</string>
     <string name="scruple_err_undelivered">Het geld is gereserveerd, maar nog geen relay heeft de zap aangenomen. Probeer het opnieuw vanuit je portemonnee.</string>
+    <string name="scruple_elsewhere">Bezorgd bij openbare relays, maar nog niet bij die van de ontvanger, dus die ziet de zap misschien niet. Satori blijft het een week proberen.</string>
+    <string name="scruple_err_no_answer">Er antwoordden te weinig relays om te controleren hoe je diegene kunt zappen. Probeer het opnieuw.</string>
+    <string name="scruple_err_not_signed">Het geld is gereserveerd, maar de zap is niet ondertekend. Probeer het opnieuw vanuit je portemonnee.</string>
     <string name="scruple_err_other">Er ging iets mis met je Scruple-portemonnee. Probeer het opnieuw.</string>
 </resources>

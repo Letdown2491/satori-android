@@ -42,6 +42,8 @@ interface WalletProvider {
 
     fun hasConnection(): Boolean
     fun connect()
+    /** Connects unless it is, or is about to be. [connect] starts over, which drops a request under way. */
+    fun connectIfNeeded() { if (hasConnection() && !isConnected.value) connect() }
     fun disconnect()
     suspend fun fetchBalance(): Result<Long>
     /**

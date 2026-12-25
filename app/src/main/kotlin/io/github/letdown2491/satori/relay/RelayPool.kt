@@ -16,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -467,6 +468,29 @@ class RelayPool(
         return accepted.toSet()
     }
 
+    /**
+     * Like [deliver], for an event signed with a one-time key. The pool's connections may be signed in
+     * as the user, and a relay would see who the event came from. So this makes its own and never signs in.
+     */
+    suspend fun deliverUnnamed(urls: Collection<String>, event: NostrEvent, timeoutMs: Long = DELIVER_TIMEOUT_MS): Set<String> = coroutineScope {
+        urls.distinct().filter { it !in blockedUrls && isAllowedEphemeralUrl(it) }
+            .map { url -> async { url.takeIf { withTimeoutOrNull(timeoutMs) { offerUnnamed(url, event) } == true } } }
+            .awaitAll().filterNotNull().toSet()
+    }
+
+    private suspend fun offerUnnamed(url: String, event: NostrEvent): Boolean {
+        val relay = Relay(RelayConfig(url), clientProvider).apply { autoReconnect = false }
+        val answer = CompletableDeferred<Boolean>()
+        relay.onOk = { if (it.eventId == event.id) answer.complete(it.accepted || it.message.startsWith("duplicate:")) }
+        try {
+            relay.connect()
+            while (!relay.sendIfConnected(ClientMessage.event(event))) delay(POLL_MS)
+            return answer.await()
+        } finally {
+            relay.close()
+        }
+    }
+
     private suspend fun inTime(url: String, timeoutMs: Long, work: suspend () -> Boolean): Boolean = coroutineScope {
         val result = async { work() }
         val end = System.currentTimeMillis() + DELIVER_WITH_USER_MS
@@ -568,10 +592,17 @@ class RelayPool(
         repeat(MAX_QUERY_ROUNDS) {
             withTimeoutOrNull(timeoutMs) { while (isReconnecting) delay(POLL_MS) }
             val generation = reconnectGeneration
-            replies += ask(targets, filter, timeoutMs, generation)
+            // One may have started just now, and these relays are about to be let go.
+            if (isReconnecting) return@repeat
+            ask(targets, filter, timeoutMs, generation).forEach { (url, reply) ->
+                // What a relay sent before the connection was lost still counts.
+                val before = replies[url]?.events.orEmpty()
+                replies[url] = reply.copy(events = (before + reply.events).distinctBy { it.id })
+            }
             targets = targets.filter { replies[it]?.complete != true }
             if (targets.isEmpty() || reconnectGeneration == generation) return replies
         }
+        targets.forEach { replies.putIfAbsent(it, RelayReply(emptyList(), complete = false)) }
         return replies
     }
 

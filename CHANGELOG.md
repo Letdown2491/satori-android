@@ -11,7 +11,7 @@ Satori has a new zap sheet, and you can zap with Scruple eCash.
 - **Get zapped in Scruple:** turn this on and people can zap you even while you're offline. Satori collects the zaps when you open it and shows them in Notifications. If another app already set this up with a different wallet, Satori asks before replacing it.
 
 ### Changed
-- **The zap sheet** has a tab for each way to pay someone: Lightning, Scruple, and Other for the rest, such as Bitcoin or Monero. It only shows the ones they take. The amount is a large number you can tap to change, and your saved amounts are one tap away. To change those, tap the pencil. Instant zaps are there too.
+- **The zap sheet** has a tab for each way to pay someone: Lightning, Scruple, and Other for the rest, such as Bitcoin or Monero. It only shows the ones they take. The amount is a large number you can tap to change, and your saved amounts are one tap away. To change those, tap the pencil. Instant zaps and the button to copy someone's Lightning address are still there.
 - **The wallet screen** has a tab each for Lightning and Scruple.
 - Tap the balance in the zap sheet to open that wallet.
 - The side menu says Wallet and no longer shows a balance.
@@ -23,6 +23,7 @@ Satori has a new zap sheet, and you can zap with Scruple eCash.
 - Scruple can't connect through Tor yet, so it's paused while Tor is on.
 - You can only zap people who use a mint that's in your wallet. Satori never adds a mint by itself.
 - You see the Scruple zaps you send and receive, but not the ones other people send each other.
+- If none of someone's relays take your Scruple zap, Satori sends it to public ones and keeps trying theirs for a week. The zap says so in your wallet.
 - Scruple zaps aren't available in private messages, private replies, zap polls or anonymous mode.
 
 ## [1.10.0] - 2026-12-24

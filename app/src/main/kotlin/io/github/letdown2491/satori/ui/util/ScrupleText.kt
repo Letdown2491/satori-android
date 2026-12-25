@@ -28,11 +28,20 @@ fun ScrupleProblem.text(): UiText = uiText(
         ScrupleProblem.STORAGE -> R.string.scruple_err_storage
         ScrupleProblem.UNFINISHED -> R.string.scruple_err_unfinished
         ScrupleProblem.UNDELIVERED -> R.string.scruple_err_undelivered
+        ScrupleProblem.NOT_SIGNED -> R.string.scruple_err_not_signed
+        ScrupleProblem.PIECES -> R.string.scruple_err_pieces
+        ScrupleProblem.NO_ANSWER -> R.string.scruple_err_no_answer
         ScrupleProblem.OTHER -> R.string.scruple_err_other
     }
 )
 
 fun scrupleProblem(e: Exception): UiText = ((e as? ScrupleException)?.problem ?: ScrupleProblem.OTHER).text()
+
+/** A title for [error]. "Zap failed" would invite a second payment while the first is still set aside. */
+fun zapErrorTitle(error: UiText?): Int = when (error) {
+    ScrupleProblem.UNFINISHED.text(), ScrupleProblem.UNDELIVERED.text(), ScrupleProblem.NOT_SIGNED.text() -> R.string.zap_not_finished
+    else -> R.string.zap_failed
+}
 
 /** Grains as XSL, such as "0.0125". */
 fun xsl(grains: Long, locale: Locale = Locale.getDefault()): String =

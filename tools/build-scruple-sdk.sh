@@ -28,6 +28,8 @@ mkdir -p "$src"
 git -C "$src" init -q
 git -C "$src" fetch -q --depth 1 "$SCRUPLE_MINT_URL" "$SCRUPLE_MINT_REF"
 git -C "$src" checkout -q --force FETCH_HEAD
+# A reused folder may hold leftovers. Build folders are ignored by Git and stay.
+git -C "$src" clean -fdq
 
 bash "$src/sdk/kotlin/scripts/build-native.sh" android --release --abis arm64-v8a
 

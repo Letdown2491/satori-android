@@ -137,6 +137,7 @@ import io.github.letdown2491.satori.ui.theme.satoriSwitchColors
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.appLocale
 import io.github.letdown2491.satori.ui.util.asString
+import io.github.letdown2491.satori.ui.util.zapErrorTitle
 import io.github.letdown2491.satori.ui.util.compactAge
 import io.github.letdown2491.satori.viewmodel.NotificationFilter
 import io.github.letdown2491.satori.viewmodel.NotificationsViewModel
@@ -298,7 +299,7 @@ fun NotificationsScreen(
     if (zapErrorMessage != null) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { zapErrorMessage = null },
-            title = { Text(stringResource(R.string.zap_failed)) },
+            title = { Text(stringResource(zapErrorTitle(zapErrorMessage))) },
             text = { Text(zapErrorMessage?.asString().orEmpty()) },
             confirmButton = {
                 TextButton(onClick = { zapErrorMessage = null }) { Text(stringResource(R.string.btn_ok)) }

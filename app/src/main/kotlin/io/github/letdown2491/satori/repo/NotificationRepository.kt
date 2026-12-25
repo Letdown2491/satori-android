@@ -633,23 +633,25 @@ class NotificationRepository(
             seenEvents.put(event.id, true)
             val id = "scruplezap:${event.id}"
             if (!flatItemIds.add(id)) return
+            // A date in the future would hide what comes after it.
+            val at = minOf(event.created_at, System.currentTimeMillis() / 1000)
             flatItems.add(FlatNotificationItem(
                 id = id,
                 type = if (aboutMyPost) NotificationType.ZAP else NotificationType.PROFILE_ZAP,
                 actorPubkey = sender,
                 referencedEventId = postId.takeIf { aboutMyPost } ?: myPubkey,
-                timestamp = event.created_at,
+                timestamp = at,
                 zapGrains = grains,
                 zapMessage = message
             ))
-            if (event.created_at > lastReadTimestamp) {
+            if (at > lastReadTimestamp) {
                 if (isViewing) {
-                    lastReadTimestamp = event.created_at
-                    prefs.edit { putLong(KEY_LAST_READ, event.created_at) }
+                    lastReadTimestamp = at
+                    prefs.edit { putLong(KEY_LAST_READ, at) }
                 } else {
                     _hasUnread.value = true
                 }
-                if (event.created_at >= soundEligibleAfter && appIsActive) _zapReceived.tryEmit(Unit)
+                if (at >= soundEligibleAfter && appIsActive) _zapReceived.tryEmit(Unit)
             }
             scheduleRebuildSortedList()
         }

@@ -312,6 +312,7 @@
     <string name="zap_wallet_not_connected">Кошелёк не подключен</string>
     <string name="zap_connect_wallet">Подключите Lightning-кошелёк для отправки запов.</string>
     <string name="zap_failed">Zap не удался</string>
+    <string name="zap_not_finished">Зап не завершён</string>
     <string name="lightning_invoice_pay_now">Оплатить сейчас</string>
     <string name="lightning_invoice_expired">Истёк</string>
     <string name="lightning_invoice_any_amount">Любая сумма</string>
@@ -1626,11 +1627,21 @@
     <string name="scruple_delete">Удалить кошелёк с этого телефона</string>
     <string name="scruple_delete_title">Удалить этот кошелёк?</string>
     <string name="scruple_delete_body">В нём %1$s grains. Без 24 слов они пропадут навсегда. Вам больше не смогут отправлять запы в Scruple.</string>
+    <string name="scruple_delete_unopened">Кошелёк не открыт, поэтому Satori не знает, сколько в нём. Без 24 слов всё пропадёт навсегда.</string>
+    <plurals name="scruple_delete_open">
+        <item quantity="one">%d платёж не завершён. Слова могут его не вернуть.</item>
+        <item quantity="few">%d платежа не завершены. Слова могут их не вернуть.</item>
+        <item quantity="many">%d платежей не завершены. Слова могут их не вернуть.</item>
+        <item quantity="other">%d платежа не завершены. Слова могут их не вернуть.</item>
+    </plurals>
+    <string name="scruple_delete_still_on">Не удалось отключить запы в Scruple. Если удалить кошелёк сейчас, ему всё ещё смогут отправлять запы, и получить эти деньги можно будет только с вашими 24 словами.</string>
+    <string name="scruple_delete_anyway">Всё равно удалить</string>
     <string name="scruple_logout_note">Кошелёк Scruple останется на этом телефоне в зашифрованном виде и вернётся, когда вы снова войдёте.</string>
     <!-- Scruple problems -->
     <string name="scruple_err_tor">Scruple не может подключаться через Tor, поэтому приостановлен, пока Tor включён.</string>
     <string name="scruple_err_unreachable">Не удалось связаться с минтом. Проверьте соединение и попробуйте снова.</string>
     <string name="scruple_err_balance">В кошельке Scruple недостаточно средств.</string>
+    <string name="scruple_err_pieces">Ваш баланс состоит из множества мелких частей, поэтому для одного платежа это слишком много. Попробуйте сумму поменьше.</string>
     <string name="scruple_err_full">В кошельке стало бы больше 100 XSL, а это предел. Сначала отправьте часть куда-нибудь.</string>
     <string name="scruple_err_no_common_mint">Получатель пользуется минтом Scruple, которого нет в вашем кошельке.</string>
     <string name="scruple_err_unknown_mint">Это от минта, которого нет в вашем кошельке. Если вы ему доверяете, добавьте его в настройках кошелька.</string>
@@ -1645,5 +1656,8 @@
     <string name="scruple_err_storage">Не удалось открыть или сохранить кошелёк на этом телефоне.</string>
     <string name="scruple_err_unfinished">Связь прервалась на полпути. Satori сам завершит или отменит платёж, поэтому не отправляйте его повторно.</string>
     <string name="scruple_err_undelivered">Деньги отложены, но ни один релей пока не принял зап. Попробуйте ещё раз из кошелька.</string>
+    <string name="scruple_elsewhere">Доставлено на публичные релеи, но пока не на релеи получателя, поэтому он может не увидеть зап. Satori будет пытаться ещё неделю.</string>
+    <string name="scruple_err_no_answer">Ответило слишком мало релеев, поэтому не удалось проверить, как отправить зап этому человеку. Попробуйте ещё раз.</string>
+    <string name="scruple_err_not_signed">Деньги отложены, но зап не подписан. Попробуйте ещё раз из кошелька.</string>
     <string name="scruple_err_other">С кошельком Scruple что-то пошло не так. Попробуйте ещё раз.</string>
 </resources>

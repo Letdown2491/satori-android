@@ -333,6 +333,7 @@
     <string name="zap_wallet_not_connected">Portefeuille non connecté</string>
     <string name="zap_connect_wallet">Connectez un portefeuille Lightning pour envoyer des zaps.</string>
     <string name="zap_failed">Zap échoué</string>
+    <string name="zap_not_finished">Zap non terminé</string>
     <string name="lightning_invoice_pay_now">Payer maintenant</string>
     <string name="lightning_invoice_expired">Expirée</string>
     <string name="lightning_invoice_any_amount">Montant libre</string>
@@ -1618,11 +1619,20 @@
     <string name="scruple_delete">Supprimer le portefeuille de ce téléphone</string>
     <string name="scruple_delete_title">Supprimer ce portefeuille ?</string>
     <string name="scruple_delete_body">Il contient %1$s grains. Sans vos 24 mots, ils sont perdus pour toujours. On ne pourra plus vous zapper en Scruple.</string>
+    <string name="scruple_delete_unopened">Ce portefeuille n\'est pas ouvert, donc Satori ne sait pas combien il contient. Sans vos 24 mots, tout est perdu pour toujours.</string>
+    <plurals name="scruple_delete_open">
+        <item quantity="one">%d paiement n\'est pas terminé. Vos mots ne le récupéreront peut-être pas.</item>
+        <item quantity="many">%d paiements ne sont pas terminés. Vos mots ne les récupéreront peut-être pas.</item>
+        <item quantity="other">%d paiements ne sont pas terminés. Vos mots ne les récupéreront peut-être pas.</item>
+    </plurals>
+    <string name="scruple_delete_still_on">Impossible de désactiver les zaps en Scruple. Si vous supprimez le portefeuille maintenant, on pourra encore le zapper, et il vous faudra vos 24 mots pour récupérer cet argent.</string>
+    <string name="scruple_delete_anyway">Supprimer quand même</string>
     <string name="scruple_logout_note">Votre portefeuille Scruple reste sur ce téléphone, chiffré, et revient quand vous vous reconnectez.</string>
     <!-- Scruple problems -->
     <string name="scruple_err_tor">Scruple ne peut pas se connecter via Tor, il est donc en pause tant que Tor est activé.</string>
     <string name="scruple_err_unreachable">Impossible de joindre le mint. Vérifiez votre connexion et réessayez.</string>
     <string name="scruple_err_balance">Le solde de votre portefeuille Scruple est insuffisant.</string>
+    <string name="scruple_err_pieces">Votre solde est réparti en nombreux petits morceaux, c\'est donc trop pour un seul paiement. Essayez un montant plus petit.</string>
     <string name="scruple_err_full">Votre portefeuille dépasserait 100 XSL, le maximum qu\'il peut contenir. Envoyez-en d\'abord une partie ailleurs.</string>
     <string name="scruple_err_no_common_mint">Cette personne utilise un mint Scruple qui n\'est pas dans votre portefeuille.</string>
     <string name="scruple_err_unknown_mint">Ceci vient d\'un mint qui n\'est pas dans votre portefeuille. Si vous lui faites confiance, vous pouvez l\'ajouter dans les réglages du portefeuille.</string>
@@ -1637,5 +1647,8 @@
     <string name="scruple_err_storage">Impossible d\'ouvrir ou d\'enregistrer le portefeuille sur ce téléphone.</string>
     <string name="scruple_err_unfinished">La connexion a été perdue en cours de route. Satori termine ou annule le paiement tout seul, ne le renvoyez donc pas.</string>
     <string name="scruple_err_undelivered">L\'argent est réservé, mais aucun relais n\'a encore accepté le zap. Réessayez depuis votre portefeuille.</string>
+    <string name="scruple_elsewhere">Remis à des relais publics, mais pas encore aux siens. Cette personne ne le verra peut-être pas. Satori continue d\'essayer pendant une semaine.</string>
+    <string name="scruple_err_no_answer">Impossible de vérifier comment zapper cette personne, car trop peu de relais ont répondu. Réessayez.</string>
+    <string name="scruple_err_not_signed">L\'argent est réservé, mais le zap n\'a pas été signé. Réessayez depuis votre portefeuille.</string>
     <string name="scruple_err_other">Un problème est survenu avec votre portefeuille Scruple. Réessayez.</string>
 </resources>

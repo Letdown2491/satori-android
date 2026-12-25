@@ -27,7 +27,9 @@ data class ScrupleRecord(
     val quoteId: String? = null,
     val address: String? = null,
     /** Identifies the money in a claimed zap, so the same token sent again doesn't count twice. */
-    val note: String? = null
+    val note: String? = null,
+    /** Where a deposit or withdrawal is under way. */
+    val mintId: String? = null
 ) {
     @Serializable
     enum class Kind { ZAP_SENT, ZAP_RECEIVED, TOKEN_SENT, TOKEN_RECEIVED, DEPOSIT, WITHDRAWAL }
@@ -35,8 +37,11 @@ data class ScrupleRecord(
     @Serializable
     enum class Status { PENDING, DONE, FAILED }
 
-    /** Money has left the wallet for this zap, but no relay has it yet. */
+    /** Money has left the wallet for this zap, but none of the recipient's relays has it yet. */
     val isUndelivered: Boolean get() = kind == Kind.ZAP_SENT && status == Status.PENDING && token != null
+
+    /** Waiting for the mint or the network. A token nobody has yet waits for the user instead. */
+    val isWaitingForMint: Boolean get() = status == Status.PENDING && token == null
 }
 
 /** Everything needed to finish a zap later, from any point where it stopped. */
@@ -51,7 +56,9 @@ data class OutgoingZap(
     /** The one-time key an anonymous zap is signed with. Forgotten once it's delivered. */
     val anonymousKey: String? = null,
     /** The signed event as JSON. */
-    val signed: String? = null
+    val signed: String? = null,
+    /** Only relays other than the recipient's have it, so they may not see it. We keep trying theirs. */
+    val isElsewhere: Boolean = false
 )
 
 /** Small secrets kept encrypted on the phone. [put] returns true once the value is on disk. */
@@ -81,7 +88,7 @@ class PrefsSecretStore(private val prefs: SharedPreferences) : SecretStore {
     }
 }
 
-/** One wallet's records, newest first. Finished ones are dropped after [MAX_FINISHED]; open ones never are. */
+/** One wallet's records, newest first. Finished ones are dropped after [MAX_FINISHED]; open ones and tokens never are. */
 class ScrupleRecordBook(private val store: SecretStore) {
     var all: List<ScrupleRecord> = read()
         private set
@@ -98,7 +105,7 @@ class ScrupleRecordBook(private val store: SecretStore) {
 
     private fun save(records: List<ScrupleRecord>) {
         var finished = 0
-        val kept = records.filter { it.status == ScrupleRecord.Status.PENDING || ++finished <= MAX_FINISHED }
+        val kept = records.filter { it.status == ScrupleRecord.Status.PENDING || it.token != null || ++finished <= MAX_FINISHED }
         if (!store.put(KEY, json.encodeToString(kept))) throw ScrupleException(ScrupleProblem.STORAGE)
         all = kept
     }

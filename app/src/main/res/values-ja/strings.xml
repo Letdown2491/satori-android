@@ -333,6 +333,7 @@
     <string name="zap_wallet_not_connected">ウォレット未接続</string>
     <string name="zap_connect_wallet">サップを送信するにはLightningウォレットを接続してください。</string>
     <string name="zap_failed">サップ失敗</string>
+    <string name="zap_not_finished">Zapは完了していません</string>
     <string name="lightning_invoice_pay_now">今すぐ支払う</string>
     <string name="lightning_invoice_expired">期限切れ</string>
     <string name="lightning_invoice_any_amount">任意の金額</string>
@@ -1521,11 +1522,18 @@
     <string name="scruple_delete">この端末からウォレットを削除</string>
     <string name="scruple_delete_title">このウォレットを削除しますか？</string>
     <string name="scruple_delete_body">%1$s grainsが入っています。24単語がなければ二度と取り戻せません。ScrupleでZapを受け取ることもできなくなります。</string>
+    <string name="scruple_delete_unopened">ウォレットが開いていないため、残高を確認できません。24単語がなければ二度と取り戻せません。</string>
+    <plurals name="scruple_delete_open">
+        <item quantity="other">完了していない支払いが%d件あります。24単語でも取り戻せない場合があります。</item>
+    </plurals>
+    <string name="scruple_delete_still_on">ScrupleのZapをオフにできませんでした。今ウォレットを削除しても、まだZapが届くことがあり、そのお金を受け取るには24単語が必要です。</string>
+    <string name="scruple_delete_anyway">それでも削除</string>
     <string name="scruple_logout_note">Scrupleウォレットは暗号化されたままこの端末に残り、もう一度ログインすると元に戻ります。</string>
     <!-- Scruple problems -->
     <string name="scruple_err_tor">ScrupleはTor経由で接続できないため、Torがオンの間は一時停止します。</string>
     <string name="scruple_err_unreachable">ミントに接続できませんでした。接続を確認して、もう一度お試しください。</string>
     <string name="scruple_err_balance">Scrupleウォレットの残高が足りません。</string>
+    <string name="scruple_err_pieces">残高が細かく分かれているため、一度に支払える金額を超えています。金額を減らしてお試しください。</string>
     <string name="scruple_err_full">ウォレットの上限である100 XSLを超えてしまいます。先に一部を送り出してください。</string>
     <string name="scruple_err_no_common_mint">相手が使っているScrupleミントは、あなたのウォレットにありません。</string>
     <string name="scruple_err_unknown_mint">これはあなたのウォレットにないミントのものです。信頼できる場合は、ウォレットの設定で追加できます。</string>
@@ -1540,5 +1548,8 @@
     <string name="scruple_err_storage">この端末のウォレットを開けないか、保存できませんでした。</string>
     <string name="scruple_err_unfinished">途中で接続が切れました。Satoriが自動で支払いを完了するか取り消すため、もう一度送らないでください。</string>
     <string name="scruple_err_undelivered">お金は取り置かれましたが、まだどのリレーもZapを受け付けていません。ウォレットからもう一度お試しください。</string>
+    <string name="scruple_elsewhere">公開リレーには届きましたが、相手のリレーにはまだ届いていないため、相手に見えない可能性があります。Satoriは1週間、送信を続けます。</string>
+    <string name="scruple_err_no_answer">応答したリレーが少なすぎて、相手へのZapの方法を確認できませんでした。もう一度お試しください。</string>
+    <string name="scruple_err_not_signed">お金は取り置かれましたが、Zapに署名されていません。ウォレットからもう一度お試しください。</string>
     <string name="scruple_err_other">Scrupleウォレットで問題が発生しました。もう一度お試しください。</string>
 </resources>

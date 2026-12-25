@@ -1,6 +1,7 @@
 package io.github.letdown2491.satori.ui.util
 
 import android.content.ClipData
+import android.os.PersistableBundle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -21,8 +22,11 @@ class TextClipboard internal constructor(
 ) {
     fun setText(text: AnnotatedString) = setText(text.text)
 
-    fun setText(text: String) {
-        scope.launch { clipboard.setClipEntry(ClipData.newPlainText("", text).toClipEntry()) }
+    /** [isSecret] keeps it out of the preview Android shows. */
+    fun setText(text: String, isSecret: Boolean = false) {
+        val clip = ClipData.newPlainText("", text)
+        if (isSecret) clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+        scope.launch { clipboard.setClipEntry(clip.toClipEntry()) }
     }
 
     /** Reads the clipboard's text, if it has any, and passes it to [onText]. */

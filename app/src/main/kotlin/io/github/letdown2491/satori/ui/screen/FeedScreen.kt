@@ -143,6 +143,7 @@ import io.github.letdown2491.satori.ui.theme.authorName
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.appLocale
 import io.github.letdown2491.satori.ui.util.asString
+import io.github.letdown2491.satori.ui.util.zapErrorTitle
 import io.github.letdown2491.satori.ui.util.compactAge
 import io.github.letdown2491.satori.ui.util.uiText
 import io.github.letdown2491.satori.viewmodel.FeedContentFilter
@@ -541,7 +542,7 @@ fun FeedScreen(
         AlertDialog(
             onDismissRequest = { zapErrorMessage = null },
             containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text(stringResource(R.string.zap_failed)) },
+            title = { Text(stringResource(zapErrorTitle(zapErrorMessage))) },
             text = { Text(zapErrorMessage?.asString().orEmpty()) },
             confirmButton = {
                 TextButton(onClick = { zapErrorMessage = null }) { Text(stringResource(R.string.btn_ok)) }

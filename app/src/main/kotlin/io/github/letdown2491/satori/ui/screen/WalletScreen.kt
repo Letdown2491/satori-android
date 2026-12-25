@@ -5,6 +5,7 @@ import io.github.letdown2491.satori.viewmodel.ScruplePage
 import io.github.letdown2491.satori.ui.component.SegmentedTabs
 import io.github.letdown2491.satori.ui.component.SegmentedTab
 import io.github.letdown2491.satori.ui.component.LocalWalletOff
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalResources
 import io.github.letdown2491.satori.ui.util.appLocale
@@ -222,6 +223,12 @@ fun WalletScreen(
     }
 
     // Scruple has pages of its own. Anonymous mode has no wallet at all.
+    // The bottom bar and links leave Wallet without closing its pages. The 24 words must not wait there.
+    val activity = LocalActivity.current
+    DisposableEffect(scruple) {
+        scruple.entered()
+        onDispose { if (activity?.isChangingConfigurations != true) scruple.left() }
+    }
     if (scruple.page != ScruplePage.Home) {
         ScruplePages(scruple)
         return

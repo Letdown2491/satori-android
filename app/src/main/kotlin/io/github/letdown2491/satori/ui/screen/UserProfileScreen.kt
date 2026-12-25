@@ -126,6 +126,7 @@ import io.github.letdown2491.satori.ui.component.ZapDialog
 import io.github.letdown2491.satori.ui.util.UiText
 import io.github.letdown2491.satori.ui.util.appLocale
 import io.github.letdown2491.satori.ui.util.asString
+import io.github.letdown2491.satori.ui.util.zapErrorTitle
 import io.github.letdown2491.satori.ui.util.fullDate
 import io.github.letdown2491.satori.viewmodel.UserProfileViewModel
 import android.content.ClipData
@@ -375,7 +376,7 @@ fun UserProfileScreen(
     if (zapErrorMessage != null) {
         AlertDialog(
             onDismissRequest = { zapErrorMessage = null },
-            title = { Text(stringResource(R.string.zap_failed)) },
+            title = { Text(stringResource(zapErrorTitle(zapErrorMessage))) },
             text = { Text(zapErrorMessage?.asString().orEmpty()) },
             confirmButton = {
                 TextButton(onClick = { zapErrorMessage = null }) { Text(stringResource(R.string.btn_ok)) }
