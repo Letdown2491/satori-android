@@ -1638,6 +1638,7 @@
     <string name="scruple_err_no_common_mint">Usa un mint de Scruple que no está en tu billetera.</string>
     <string name="scruple_err_unknown_mint">Esto viene de un mint que no está en tu billetera. Si confías en él, puedes añadirlo en los ajustes de la billetera.</string>
     <string name="scruple_err_bad_token">No hay Scruple eCash en ese texto.</string>
+    <string name="scruple_err_several_notes">Satori no puede recibir este eCash porque está formado por varios billetes. Pide que te lo envíen en uno solo.</string>
     <string name="scruple_err_not_yours">Este eCash está reservado para la billetera de otra persona.</string>
     <string name="scruple_err_spent">Este eCash ya se usó.</string>
     <string name="scruple_err_too_small">Esa cantidad es demasiado pequeña.</string>

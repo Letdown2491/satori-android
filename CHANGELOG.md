@@ -4,6 +4,21 @@ Notable changes to Satori for Android. Versions 1.2.5 and earlier were released 
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-25
+
+Fixes for Scruple eCash zaps. If you use the Scruple wallet, please update.
+
+### Security
+- **Your zaps can't be blocked.** Someone could copy a zap sent to you, add to it, and send it on. Satori then couldn't collect the real one. It now refuses such copies.
+- **The real sender gets the credit.** If someone else's copy of a zap was collected first, the real sender never showed up. Now they do, and the copy's message isn't shown.
+- **Made-up zaps can't push out real ones.** Satori looks further back for zaps that came while it was closed, and collects them in the order they came.
+
+### Fixed
+- One mint that doesn't answer no longer holds up zaps from your other mints.
+- Before you send a Scruple zap, Satori checks with enough of the recipient's relays that their wallet is still the right one.
+- If Satori can't find out where someone reads their zaps, it keeps your zap and tries again, instead of counting it as delivered.
+- When your phone's storage is full, a zap that was delivered no longer looks like it failed.
+
 ## [1.11.0] - 2026-12-25
 
 Satori has a new zap sheet, and you can zap with Scruple eCash.

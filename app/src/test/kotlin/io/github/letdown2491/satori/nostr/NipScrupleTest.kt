@@ -129,10 +129,12 @@ class NipScrupleTest {
 
     @Test fun `only money locked to this wallet for good can be claimed`() {
         fun note(amount: Long, lock: String?, time: Long = 0) = NipScruple.Note(amount, lock, time)
-        assertEquals(30L, NipScruple.claimable(listOf(note(10, key), note(20, key.uppercase())), key))
+        assertEquals(20L, NipScruple.claimable(listOf(note(20, key.uppercase())), key))
+        // A copy of a zap with one more note would keep the real one from being claimed.
+        assertNull(NipScruple.claimable(listOf(note(10, key), note(20, key)), key))
         assertNull(NipScruple.claimable(emptyList(), key))
         assertNull(NipScruple.claimable(listOf(note(10, null)), key))
-        assertNull(NipScruple.claimable(listOf(note(10, key), note(10, otherKey)), key))
+        assertNull(NipScruple.claimable(listOf(note(10, otherKey)), key))
         assertNull(NipScruple.claimable(listOf(note(10, key, time = 5)), key))
     }
 }

@@ -1587,6 +1587,7 @@
     <string name="scruple_err_no_common_mint">Diegene gebruikt een Scruple-mint die niet in je portemonnee zit.</string>
     <string name="scruple_err_unknown_mint">Dit komt van een mint die niet in je portemonnee zit. Als je die vertrouwt, kun je hem toevoegen in de instellingen van de portemonnee.</string>
     <string name="scruple_err_bad_token">Er zit geen Scruple eCash in die tekst.</string>
+    <string name="scruple_err_several_notes">Satori kan deze eCash niet aannemen, omdat hij uit meerdere biljetten bestaat. Vraag of je hem als één kunt krijgen.</string>
     <string name="scruple_err_not_yours">Deze eCash is bedoeld voor de portemonnee van iemand anders.</string>
     <string name="scruple_err_spent">Deze eCash is al gebruikt.</string>
     <string name="scruple_err_too_small">Dat bedrag is te klein.</string>

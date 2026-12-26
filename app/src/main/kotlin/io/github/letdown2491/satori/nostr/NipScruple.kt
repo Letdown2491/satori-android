@@ -164,12 +164,17 @@ object NipScruple {
     }
 
     /**
-     * The grains [walletKey] can claim, or null if any part of the token isn't theirs for good. A
-     * note with a locktime could still be taken back by its sender, so it doesn't count.
+     * The grains [walletKey] can claim, or null if the token isn't theirs for good. A note with a
+     * locktime could still be taken back by its sender, so it doesn't count.
+     *
+     * A token has to hold exactly one note, as the SDK makes them. The SDK knows a token by its first
+     * note, so a copy of someone's zap with another note added would keep the real one from ever
+     * being claimed.
      */
     fun claimable(notes: List<Note>, walletKey: String): Long? {
-        if (notes.isEmpty() || notes.any { it.lockedTo?.lowercase() != walletKey.lowercase() || it.locktime != 0L }) return null
-        return notes.sumOf { it.amount }.takeIf { it > 0 }
+        val note = notes.singleOrNull() ?: return null
+        if (note.lockedTo?.lowercase() != walletKey.lowercase() || note.locktime != 0L) return null
+        return note.amount.takeIf { it > 0 }
     }
 
     /** An address a mint can be reached at, or null. Plain http is only safe for an onion address. */

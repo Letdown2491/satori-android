@@ -1539,6 +1539,7 @@
     <string name="scruple_err_no_common_mint">对方使用的 Scruple 铸币厂不在你的钱包里。</string>
     <string name="scruple_err_unknown_mint">这来自你钱包里没有的铸币厂。如果你信任它，可以在钱包设置中添加。</string>
     <string name="scruple_err_bad_token">这段文字里没有 Scruple eCash。</string>
+    <string name="scruple_err_several_notes">这笔 eCash 由多张票据组成，Satori 无法接收。请让对方合并为一张再发送。</string>
     <string name="scruple_err_not_yours">这笔 eCash 只能由别人的钱包领取。</string>
     <string name="scruple_err_spent">这笔 eCash 已经被使用。</string>
     <string name="scruple_err_too_small">金额太小。</string>

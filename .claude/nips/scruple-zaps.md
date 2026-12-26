@@ -30,7 +30,8 @@ The content is an optional public message.
 
 ## What to watch for
 
-- **Anyone can copy a token into their own event.** The sender works a BLAKE3 hash of sender, recipient and post into the token (`contextHash`), so a copy doesn't match. Tokens without a salt can't prove who sent them, so Satori takes the money but names no one.
+- **Anyone can copy a token into their own event.** The sender works a BLAKE3 hash of sender, recipient and post into the token (`contextHash`), so a copy doesn't match. Tokens without a salt can't prove who sent them, so Satori takes the money but names no one and leaves out the message. When the real zap arrives after a copy was claimed, it takes the copy's place.
+- **Refuse a token with more than one note.** The SDK knows a token by its first note, so a copy with another note added would keep the real zap from being claimed.
 - **A zap counts only once it's claimed.** The amount tag can say anything, and a note with a locktime can be taken back.
 - **Never join a mint because an event names it.** A mint holds the money, so the user chooses.
 - **The event is the money.** If no relay takes it, keep the signed event and send the same one again. Never make a new token for the same zap.

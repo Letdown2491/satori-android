@@ -1620,6 +1620,7 @@
     <string name="scruple_err_no_common_mint">They use a Scruple mint that isn\'t in your wallet.</string>
     <string name="scruple_err_unknown_mint">This comes from a mint that isn\'t in your wallet. You can add it in the wallet\'s settings if you trust it.</string>
     <string name="scruple_err_bad_token">There\'s no Scruple eCash in that text.</string>
+    <string name="scruple_err_several_notes">Satori can\'t take this eCash, because it\'s made of several notes. Ask for it as one.</string>
     <string name="scruple_err_not_yours">This eCash is locked to someone else\'s wallet.</string>
     <string name="scruple_err_spent">This eCash was already used.</string>
     <string name="scruple_err_too_small">That amount is too small.</string>

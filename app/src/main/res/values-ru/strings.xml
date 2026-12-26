@@ -1646,6 +1646,7 @@
     <string name="scruple_err_no_common_mint">Получатель пользуется минтом Scruple, которого нет в вашем кошельке.</string>
     <string name="scruple_err_unknown_mint">Это от минта, которого нет в вашем кошельке. Если вы ему доверяете, добавьте его в настройках кошелька.</string>
     <string name="scruple_err_bad_token">В этом тексте нет Scruple eCash.</string>
+    <string name="scruple_err_several_notes">Satori не может принять этот eCash, потому что он состоит из нескольких банкнот. Попросите отправить его одной.</string>
     <string name="scruple_err_not_yours">Этот eCash предназначен для чужого кошелька.</string>
     <string name="scruple_err_spent">Этот eCash уже использован.</string>
     <string name="scruple_err_too_small">Сумма слишком мала.</string>

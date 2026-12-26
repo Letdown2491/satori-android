@@ -1637,6 +1637,7 @@
     <string name="scruple_err_no_common_mint">Cette personne utilise un mint Scruple qui n\'est pas dans votre portefeuille.</string>
     <string name="scruple_err_unknown_mint">Ceci vient d\'un mint qui n\'est pas dans votre portefeuille. Si vous lui faites confiance, vous pouvez l\'ajouter dans les réglages du portefeuille.</string>
     <string name="scruple_err_bad_token">Il n\'y a pas de Scruple eCash dans ce texte.</string>
+    <string name="scruple_err_several_notes">Satori ne peut pas recevoir cet eCash, car il est composé de plusieurs billets. Demandez à le recevoir en un seul.</string>
     <string name="scruple_err_not_yours">Cet eCash est réservé au portefeuille de quelqu\'un d\'autre.</string>
     <string name="scruple_err_spent">Cet eCash a déjà été utilisé.</string>
     <string name="scruple_err_too_small">Ce montant est trop petit.</string>

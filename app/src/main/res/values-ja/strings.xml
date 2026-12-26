@@ -1538,6 +1538,7 @@
     <string name="scruple_err_no_common_mint">相手が使っているScrupleミントは、あなたのウォレットにありません。</string>
     <string name="scruple_err_unknown_mint">これはあなたのウォレットにないミントのものです。信頼できる場合は、ウォレットの設定で追加できます。</string>
     <string name="scruple_err_bad_token">このテキストにScruple eCashは含まれていません。</string>
+    <string name="scruple_err_several_notes">このeCashは複数のノートに分かれているため、Satoriでは受け取れません。1つにまとめて送ってもらってください。</string>
     <string name="scruple_err_not_yours">このeCashは別の人のウォレット専用です。</string>
     <string name="scruple_err_spent">このeCashはすでに使われています。</string>
     <string name="scruple_err_too_small">金額が小さすぎます。</string>

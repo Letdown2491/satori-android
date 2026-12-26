@@ -93,6 +93,9 @@ class ScrupleRecordBook(private val store: SecretStore) {
     var all: List<ScrupleRecord> = read()
         private set
 
+    /** The notes of dropped records, shortened, so nobody asks the mint about them again. */
+    private var handled: Set<String> = store.get(HANDLED)?.split(",").orEmpty().filter { it.isNotEmpty() }.toSet()
+
     operator fun get(id: String): ScrupleRecord? = all.firstOrNull { it.id == id }
 
     /** Adds or replaces a record. Throws if it can't be saved, so no money moves without one. */
@@ -103,9 +106,32 @@ class ScrupleRecordBook(private val store: SecretStore) {
 
     fun remove(id: String) = save(all.filter { it.id != id })
 
+    /**
+     * Someone else's copy of a zap may be claimed first. When [real], which proves its sender, arrives
+     * for the same money, it takes the copy's place. Returns null if there's no such copy.
+     */
+    fun replaceCopy(real: ScrupleRecord): ScrupleRecord? {
+        if (real.person == null || real.note == null) return null
+        val copy = all.firstOrNull { it.note == real.note } ?: return null
+        val isCopy = copy.kind == ScrupleRecord.Kind.ZAP_RECEIVED && copy.status == ScrupleRecord.Status.DONE && copy.person == null
+        if (!isCopy) return null
+        val record = real.copy(amount = copy.amount, status = ScrupleRecord.Status.DONE)
+        save((all.filter { it.id != copy.id && it.id != real.id } + record).sortedByDescending { it.createdAt })
+        return record
+    }
+
+    /** Whether the money in a zap was dealt with before, also when its record was dropped since. */
+    fun hasNote(note: String): Boolean = all.any { it.note == note } || note.take(MARK_LENGTH) in handled
+
     private fun save(records: List<ScrupleRecord>) {
         var finished = 0
         val kept = records.filter { it.status == ScrupleRecord.Status.PENDING || it.token != null || ++finished <= MAX_FINISHED }
+        val dropped = (records - kept.toSet()).mapNotNull { it.note?.take(MARK_LENGTH) }
+        if (dropped.isNotEmpty()) {
+            val next = (handled + dropped).toList().takeLast(MAX_HANDLED)
+            if (!store.put(HANDLED, next.joinToString(","))) throw ScrupleException(ScrupleProblem.STORAGE)
+            handled = next.toSet()
+        }
         if (!store.put(KEY, json.encodeToString(kept))) throw ScrupleException(ScrupleProblem.STORAGE)
         all = kept
     }
@@ -114,6 +140,9 @@ class ScrupleRecordBook(private val store: SecretStore) {
 
     companion object {
         private const val KEY = "records"
+        private const val HANDLED = "handled_notes"
+        private const val MARK_LENGTH = 16
+        private const val MAX_HANDLED = 5_000
         const val MAX_FINISHED = 500
         private val json = Json { ignoreUnknownKeys = true }
     }

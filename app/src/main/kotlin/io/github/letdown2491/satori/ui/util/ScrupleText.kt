@@ -18,6 +18,7 @@ fun ScrupleProblem.text(): UiText = uiText(
         ScrupleProblem.NO_COMMON_MINT -> R.string.scruple_err_no_common_mint
         ScrupleProblem.UNKNOWN_MINT -> R.string.scruple_err_unknown_mint
         ScrupleProblem.BAD_TOKEN -> R.string.scruple_err_bad_token
+        ScrupleProblem.SEVERAL_NOTES -> R.string.scruple_err_several_notes
         ScrupleProblem.NOT_YOURS -> R.string.scruple_err_not_yours
         ScrupleProblem.SPENT -> R.string.scruple_err_spent
         ScrupleProblem.TOO_SMALL -> R.string.scruple_err_too_small

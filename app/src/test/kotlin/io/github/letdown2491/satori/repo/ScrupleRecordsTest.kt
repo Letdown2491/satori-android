@@ -55,6 +55,32 @@ class ScrupleRecordsTest {
         assertEquals("${ScrupleRecordBook.MAX_FINISHED + 5}", book.all.first().id)
     }
 
+    private fun received(id: String, person: String?, note: String, time: Long = 5) = ScrupleRecord(
+        id, ScrupleRecord.Kind.ZAP_RECEIVED, 99, time, ScrupleRecord.Status.DONE, person = person, note = note
+    )
+
+    @Test fun `a real zap takes the place of a copy, once`() {
+        val book = ScrupleRecordBook(FakeStore())
+        book.put(received("copy", null, "n1"))
+        assertNull("proves nothing", book.replaceCopy(received("another copy", null, "n1")))
+        assertNull("other money", book.replaceCopy(received("other", "alice", "n2")))
+        val real = received("real", "alice", "n1").copy(amount = 0, status = ScrupleRecord.Status.PENDING, message = "thanks")
+        assertEquals(real.copy(amount = 99, status = ScrupleRecord.Status.DONE), book.replaceCopy(real))
+        assertEquals(listOf("real"), book.all.map { it.id })
+        assertNull(book.replaceCopy(received("thief", "mallory", "n1")))
+    }
+
+    @Test fun `the money in a dropped record is still known after a restart`() {
+        val store = FakeStore()
+        val book = ScrupleRecordBook(store)
+        val note = "ab".repeat(32)
+        book.put(received("old", "alice", note, time = 0))
+        for (i in 1..ScrupleRecordBook.MAX_FINISHED) book.put(record("$i", i.toLong()))
+        assertNull(book["old"])
+        assertTrue(ScrupleRecordBook(store).hasNote(note))
+        assertFalse(ScrupleRecordBook(store).hasNote("cd".repeat(32)))
+    }
+
     @Test fun `a record that holds a token is never dropped`() {
         val book = ScrupleRecordBook(FakeStore())
         book.put(record("money", 0).copy(token = "scashAabc"))

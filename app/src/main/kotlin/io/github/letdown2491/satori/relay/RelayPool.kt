@@ -447,15 +447,18 @@ class RelayPool(
      * Sends [event] to [urls] and returns the ones that accepted it. Connects and signs in first
      * where needed. Returns soon after the first one accepts, while the others carry on. If none
      * accepts in time the rest are stopped, so nothing is delivered after the user was told it
-     * failed and sent it again. Time the user takes to approve a sign-in doesn't count.
+     * failed and sent it again. Time the user takes to approve a sign-in doesn't count. [onAnswer] is
+     * called for each relay that answers at all, even to refuse.
      */
-    suspend fun deliver(urls: Collection<String>, event: NostrEvent, timeoutMs: Long = DELIVER_TIMEOUT_MS): Set<String> {
+    suspend fun deliver(
+        urls: Collection<String>, event: NostrEvent, timeoutMs: Long = DELIVER_TIMEOUT_MS, onAnswer: () -> Unit = {}
+    ): Set<String> {
         val targets = urls.distinct()
         val accepted: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         val first = CompletableDeferred<Unit>()
         val jobs = targets.map { url ->
             scope.launch {
-                if (inTime(url, timeoutMs) { deliverTo(url, event) }) { accepted.add(url); first.complete(Unit) }
+                if (inTime(url, timeoutMs) { deliverTo(url, event, onAnswer) }) { accepted.add(url); first.complete(Unit) }
             }
         }
         val all = scope.launch { jobs.joinAll(); first.complete(Unit) }
@@ -472,20 +475,22 @@ class RelayPool(
      * Like [deliver], for an event signed with a one-time key. The pool's connections may be signed in
      * as the user, and a relay would see who the event came from. So this makes its own and never signs in.
      */
-    suspend fun deliverUnnamed(urls: Collection<String>, event: NostrEvent, timeoutMs: Long = DELIVER_TIMEOUT_MS): Set<String> = coroutineScope {
+    suspend fun deliverUnnamed(
+        urls: Collection<String>, event: NostrEvent, timeoutMs: Long = DELIVER_TIMEOUT_MS, onAnswer: () -> Unit = {}
+    ): Set<String> = coroutineScope {
         urls.distinct().filter { it !in blockedUrls && isAllowedEphemeralUrl(it) }
-            .map { url -> async { url.takeIf { withTimeoutOrNull(timeoutMs) { offerUnnamed(url, event) } == true } } }
+            .map { url -> async { url.takeIf { withTimeoutOrNull(timeoutMs) { offerUnnamed(url, event, onAnswer) } == true } } }
             .awaitAll().filterNotNull().toSet()
     }
 
-    private suspend fun offerUnnamed(url: String, event: NostrEvent): Boolean {
+    private suspend fun offerUnnamed(url: String, event: NostrEvent, onAnswer: () -> Unit): Boolean {
         val relay = Relay(RelayConfig(url), clientProvider).apply { autoReconnect = false }
         val answer = CompletableDeferred<Boolean>()
         relay.onOk = { if (it.eventId == event.id) answer.complete(it.accepted || it.message.startsWith("duplicate:")) }
         try {
             relay.connect()
             while (!relay.sendIfConnected(ClientMessage.event(event))) delay(POLL_MS)
-            return answer.await()
+            return answer.await().also { onAnswer() }
         } finally {
             relay.close()
         }
@@ -505,7 +510,7 @@ class RelayPool(
     private fun isUserAsked(url: String): Boolean =
         url in signing || synchronized(authLock) { waitingForUser.any { it.relayUrl == url } }
 
-    private suspend fun deliverTo(url: String, event: NostrEvent): Boolean {
+    private suspend fun deliverTo(url: String, event: NostrEvent, onAnswer: () -> Unit): Boolean {
         dmDeliveryTargets.add(url)
         // A connection can be lost, or turn out to have died in the phone's sleep, with the message
         // under way. Then it's sent once more: relays keep one copy of an event.
@@ -513,6 +518,7 @@ class RelayPool(
             if (attempt > 0) Log.d("RLC", "[Pool] connection to $url lost while delivering, once more")
             val relay = connectionTo(url) ?: return false
             var ok = offer(relay, event) ?: return@repeat
+            onAnswer()
             if (!ok.accepted && ok.message.startsWith(AUTH_REQUIRED)) {
                 if (!signIn(relay)) return false
                 ok = offer(relay, event) ?: return@repeat
@@ -1803,6 +1809,10 @@ class RelayPool(
     }
 
     fun isRelayConnected(url: String): Boolean = relayIndex[url]?.isConnected == true
+
+    /** Differs for each connection to [url], so a caller can tell that one was lost. Null while there's none. */
+    fun connectionTag(url: String): Any? =
+        relayIndex[url]?.takeIf { it.isConnected }?.let { System.identityHashCode(it) to it.connectionId }
 
     /** Clear cooldown for a specific relay so it can be retried immediately. */
     fun clearCooldown(url: String) {
